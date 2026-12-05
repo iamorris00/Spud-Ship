@@ -29,12 +29,12 @@ SOURCE = ("Parihaka 3D (New Zealand Petroleum & Minerals), facies labels from th
           "Pooled 4 x 4.")
 
 
-def write(name, title, z, zlabel, colormap, note, x, y):
+def write(name, title, z, zlabel, zunit, colormap, note, x, y):
     doc = {
         "title": title,
-        "x": {"label": "Crossline (index in cube)", "unit": "", "values": x},
+        "x": {"label": "Crossline (index in cube)", "unit": "index", "values": x},
         "y": {"label": "Time from top of cube", "unit": "ms", "values": y, "direction": "down"},
-        "z": {"label": zlabel, "unit": "", "values": z},
+        "z": {"label": zlabel, "unit": zunit, "values": z},
         "colormap": colormap,
         "provenance": {"synthetic": False, "note": note, "licence": LICENCE},
     }
@@ -56,11 +56,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     acc = float((pred == true).mean())
     write("seismic.json", f"Parihaka inline {a.inline}: seismic amplitude", np.round(seis, 2).tolist(),
-          "Amplitude (scaled)", "diverging", f"Held-out inline {a.inline} (index in cube). {SOURCE}", x, y)
+          "Amplitude", "scaled", "diverging", f"Held-out inline {a.inline} (index in cube). {SOURCE}", x, y)
     write("facies_true.json", f"Parihaka inline {a.inline}: interpreted facies", true.astype(int).tolist(),
-          "Facies class 0-5", "thermal", f"Interpreter labels for inline {a.inline}. {SOURCE}", x, y)
+          "Facies", "class 0-5", "thermal", f"Interpreter labels for inline {a.inline}. {SOURCE}", x, y)
     write("facies_pred.json", f"Parihaka inline {a.inline}: facies predicted by the tiny U-Net", pred.astype(int).tolist(),
-          "Facies class 0-5", "thermal",
+          "Facies", "class 0-5", "thermal",
           f"Model trained on inlines at least 20 away from this one (blocked split); {acc:.1%} of cells match the "
           f"interpreter. {SOURCE}", x, y)
 

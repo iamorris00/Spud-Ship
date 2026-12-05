@@ -1,10 +1,112 @@
 ---
-title: "1.2 Una CNN ve geología"
-description: "Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador."
+title: "1.2 · Una CNN ve geología"
+description: "Segmentación de facies en secciones sísmicas 2D con una U-Net pequeña entrenada en CPU, y un visor en el navegador."
 sidebar:
   order: 2
 ---
 
-**Qué construyes:** Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador.
+import WaterfallViewer from '../../../../components/WaterfallViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
 
-<span class="ss-coming-soon">Próximamente</span>
+**Etapa del pozo:** Pre-spud · **Paso del oficio:** Spec (sostener al agente en ella) · **Disciplina:** geología y geofísica · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** un intérprete corrige menos picks de los que haría desde cero, en líneas de un área que el modelo nunca vio.
+
+## 1 · Historia de campo
+
+> "Interpreto 40 líneas sísmicas a la semana. ¿Podría un modelo pre-picar las facies para que yo solo corrija?"
+>
+> *Historia ilustrativa, un compuesto de experiencias comunes de campo.*
+
+Puede, pero solo si es honesto con las líneas que no ha visto. Un mapa de facies le sirve al intérprete cuando corregirlo cuesta menos que dibujarlo. La manera fácil de armar un modelo que se vea bien es probarlo en líneas pegadas a las que usó para entrenar. En este laboratorio entrenas dos veces una CNN pequeña con etiquetas reales de facies y mides la diferencia.
+
+## 2 · Tarjeta visual: kernels que recorren la sísmica
+
+Una CNN mira la sísmica a través de ventanas pequeñas. Un **kernel** es una cuadrícula de 3 × 3 números. Deslízalo sobre la sección: en cada posición multiplica las nueve amplitudes que quedan debajo por los nueve números y suma. Un kernel responde a reflectores planos y continuos; otro a un borde inclinado; otro a una textura caótica de baja coherencia. Cada capa tiene muchos kernels y lee la salida de la anterior, así que las capas profundas ven vecindades más grandes: patrones de reflectores, luego paquetes de reflectores, luego algo que un intérprete llamaría depósito de transporte en masa. Una **U-Net** reduce la imagen para ver el contexto, la vuelve a agrandar y pasa el detalle fino por atajos, de modo que pinta una clase en cada celda.
+
+Abajo hay una inline del **área reservada** (la inline 120 de las 196 del archivo, una que el modelo nunca vio al entrenar; la inline de entrenamiento más cercana está a 20). La misma cuadrícula en los tres paneles: crossline a lo ancho, tiempo hacia abajo. Haz clic en un panel para ver los perfiles.
+
+<WaterfallViewer lang="es" src="/data/parihaka/seismic.json" height={300} title="Parihaka, inline 120: amplitud sísmica" xLabel="Crossline (índice en el cubo)" yLabel="Tiempo desde el tope del cubo" zLabel="Amplitud" />
+
+<WaterfallViewer lang="es" src="/data/parihaka/facies_true.json" height={300} title="Parihaka, inline 120: facies interpretadas" xLabel="Crossline (índice en el cubo)" yLabel="Tiempo desde el tope del cubo" zLabel="Facies" />
+
+<WaterfallViewer lang="es" src="/data/parihaka/facies_pred.json" height={300} title="Parihaka, inline 120: facies predichas por la U-Net pequeña" xLabel="Crossline (índice en el cubo)" yLabel="Tiempo desde el tope del cubo" zLabel="Facies" note="Modelo entrenado con inlines a 20 o más de esta (división por bloques); 84.5% de las celdas coinciden con el intérprete. Parihaka 3D (New Zealand Petroleum & Minerals), etiquetas del reto SEAM AI / SEG 2020, vía Mendeley Data doi:10.17632/gnvyh3msrj.1. Promediado 4 x 4." />
+
+| Panel | Qué te dice | Qué vigilar |
+|---|---|---|
+| **Sísmica** (amplitud escalada) | Lo que ve el modelo: solo esto, sin etiquetas | La continuidad de los reflectores cambia en los límites de facies |
+| **Facies interpretadas** (clase 0–5) | Lo que picó una persona | Paquetes grandes y suaves |
+| **Facies predichas** (clase 0–5) | Lo que pintó la U-Net en una línea que nunca vio | Aquí coincide 84.5% de las celdas, pero los límites son irregulares: cada borde irregular es un pick por borrar o mover |
+
+Los colores son números de clase (0 basamento/otro, 1 lodolita de talud A, 2 depósito de transporte en masa, 3 lodolita de talud B, 4 valle de talud, 5 sistema de cañón submarino), no una magnitud física. Parihaka 3D, Nueva Zelanda; etiquetas del reto SEAM AI / SEG 2020; CC BY 4.0. Las secciones se promedian en bloques de 4 × 4 para que los archivos sean livianos.
+
+## 3 · Escribe la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **Ejes:** el arreglo es `(inline, crossline, muestra)`. ¿Qué eje es el tiempo y qué haces antes de dibujar una sección?
+- **División:** por área, nunca aleatoria. ¿Qué inlines son de prueba, cuáles son buffer y cuáles de entrenamiento? ¿De dónde sale el buffer?
+- **Métricas:** mIoU, exactitud por píxel e IoU por facies. El valle de talud es 1.0% de las celdas.
+- **Prueba de aceptación:** ¿qué es un "pick", cómo cuentas las correcciones y qué es "desde cero"?
+
+Pregúntate: si el agente reporta 93% de exactitud, ¿cómo sabré en 30 segundos si es para líneas que el modelo ya vio?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala:** `pip install numpy torch --index-url https://download.pytorch.org/whl/cpu`. La versión de CPU basta.
+2. **Descarga los datos** (582 MB): `python data/fetch.py parihaka-hf-seismic` y `python data/fetch.py parihaka-hf-labels`. Ambos verifican su sha256.
+3. **Mira antes de entrenar:** `python facies.py --autocorr` en [`starter/`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/starter/facies.py). Dos inlines contiguas coinciden en 98.9% de las celdas de facies. A cinco de distancia: 95.9%. A veinte: 87.4%.
+4. **Entrena dos veces:** `python facies.py --split both` (unos 4 y 7 minutos en la CPU de una laptop). Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/starter/README.md) y dáselas a tu agente con tu spec.
+
+| División | Exactitud por píxel (prueba) | mIoU (prueba) | IoU del valle de talud |
+|---|---|---|---|
+| (a) Tiles al azar, 70/30 | 92.9% | 0.720 | 0.084 |
+| (b) Por bloques: inlines 100–139 reservadas, buffer de 20 inlines | 77.8% | 0.490 | 0.000 |
+
+La misma red y la misma semilla. La caída de 15 puntos es el costo de la fuga.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas |
+| 🔵 Ingeniería y 🟣 Ciencia de datos | **Tutor:** elige tú el buffer (el `TODO(human)` en `split_tiles`) con los números de `--autocorr` antes de que el agente entrene nada |
+
+## 5 · Checklist petrolero
+
+Revisa tu construcción con el [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/checklist.yaml):
+
+<LabChecklist lang="es" lab="1.2-cnn-seismic" />
+
+## 6 · Critica al agente
+
+Lee la sesión "El 93% que nunca salió del vecindario" ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/critique.json)). Es una reconstrucción de una falla común: un agente entrena un modelo de facies a partir de una sola línea de instrucción. Hay **3 errores plantados**: **STAT**, **ENG** y **AI**. Encuéntralos antes de abrir las pistas: haz clic en la línea que crees que está mal.
+
+<CritiqueViewer lang="es" lab="1.2" headingLevel={3} />
+
+## 7 · Publícalo
+
+Este segmentador todavía no forma parte del Asistente Digital de Pozo: la sísmica queda como laboratorio independiente hasta que el pozo sintético tenga datos que coincidan. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste, como la división, el número de inlines del área de prueba o la razón correcciones sobre desde cero, no algo que te dijo el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este laboratorio (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/1.2-cnn-seismic/agent-log). Se grabó con un agente de referencia; el laboratorio se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="1.2-cnn-seismic" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué número estuviste a punto de reportar y qué te hizo revisar cómo se relacionaban las líneas de prueba con las de entrenamiento?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Campo receptivo.** Tres niveles de convoluciones de 3 × 3 con dos pasos de pooling le dan a cada celda de salida una vista de unas 40 × 40 celdas agrupadas (contadas capa por capa), unas 160 × 160 muestras originales. Una facies que necesite más contexto es invisible para esta red.
+- **La referencia todavía no pasa.** En las 40 inlines de prueba el modelo traza 61,753 picks contra 60,853 verdaderos, y 62,443 acciones del intérprete son correcciones (31,606 picks por borrar, 30,837 por agregar): 1.026 veces el trabajo de empezar desde cero. La exactitud por celda es 83.9%, pero un clasificador celda por celda hace límites irregulares. Prueba un posprocesado (un filtro de mediana a lo largo de las trazas), más contexto o más épocas, y vuelve a correr la prueba de aceptación. No ajustes sobre las inlines de prueba.
+- **Por qué un buffer.** Los mapas de facies a 20 inlines de distancia todavía coinciden en 87.4% de las celdas. El buffer depende de la continuidad lateral de la geología, no del modelo.
+- **Pregunta de entrevista.** "Tu modelo de segmentación saca 93% en tiles reservados. ¿Qué revisas antes de decirle al intérprete que le ahorra tiempo?" Respuesta esperada: cómo se relacionan en el espacio los tiles reservados con los de entrenamiento, los puntajes por facies y un conteo en las unidades del intérprete.
