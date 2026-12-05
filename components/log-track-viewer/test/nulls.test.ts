@@ -1,7 +1,7 @@
 // Contracts: nulls are gaps (never drawn or bridged); resistivity is log-scaled; units are never blank.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { curvePath, curveStyle, drawableRuns, makeScale, unitLabel } from '../src/core.ts';
+import { curvePath, curveStyle, depthsIncreasing, drawableRuns, makeScale, unitLabel } from '../src/core.ts';
 
 test('viewer skips nulls instead of drawing or bridging them', () => {
 	const depths = [100, 100.5, 101, 101.5, 102, 102.5, 103];
@@ -36,4 +36,12 @@ test('resistivity units get a log scale; a missing unit is labelled, never blank
 	assert.equal(unitLabel('   ', 'sin unidad'), 'sin unidad');
 	assert.equal(unitLabel(undefined, 'no unit'), 'no unit');
 	assert.equal(unitLabel('g/cm3', 'no unit'), 'g/cm3');
+});
+
+test('viewer refuses depths that are not strictly increasing (nulls ignored)', () => {
+	assert.equal(depthsIncreasing([100, 101, 102]), true);
+	assert.equal(depthsIncreasing([100, null as unknown as number, 102]), true);
+	assert.equal(depthsIncreasing([100, 102, 101]), false, 'unsorted');
+	assert.equal(depthsIncreasing([100, 101, 101]), false, 'repeated');
+	assert.equal(depthsIncreasing([102, 101, 100]), false, 'decreasing');
 });

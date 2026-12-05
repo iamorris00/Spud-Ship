@@ -6,6 +6,7 @@ import {
 	type LogsJson,
 	type TrackSpec,
 	defaultTracks,
+	depthsIncreasing,
 	drawableRuns,
 	formatValue,
 	isNull,
@@ -25,6 +26,7 @@ export interface ViewerLabels {
 	log: string;
 	ariaLabel: string;
 	outOfRange: string;
+	depthNotIncreasing: string;
 }
 
 export interface ViewerOptions {
@@ -48,6 +50,7 @@ const DEFAULT_LABELS: ViewerLabels = {
 	log: 'log',
 	ariaLabel: 'Well logs by depth. Use the arrow keys to move the depth cursor.',
 	outOfRange: 'off scale',
+	depthNotIncreasing: 'Depth is not increasing; the file cannot be shown',
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -77,6 +80,12 @@ const scaleLabel = (v: number) => String(Number(v.toPrecision(4)));
 export function createLogTrackViewer(container: HTMLElement, data: LogsJson, options: ViewerOptions = {}): ViewerHandle {
 	const L = { ...DEFAULT_LABELS, ...options.labels };
 	const H = options.height ?? 640;
+	if (!depthsIncreasing(data.depth.values)) {
+		const msg = html('p', 'ltv-error', L.depthNotIncreasing);
+		msg.setAttribute('role', 'alert');
+		container.replaceChildren(msg);
+		return { setCursor() {}, destroy() {} };
+	}
 	const tracks = options.tracks ?? defaultTracks(data);
 	const nullValue = data.null_value;
 	const depths = data.depth.values;

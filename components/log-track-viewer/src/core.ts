@@ -128,7 +128,18 @@ export function curvePath(
 	return parts.join('');
 }
 
-/** Index of the sample nearest to depth `d` (depths monotonic, increasing or decreasing). */
+/** True when the finite depths (nulls ignored) are strictly increasing, the precondition for nearestIndex. */
+export function depthsIncreasing(depths: ReadonlyArray<number | null | undefined>): boolean {
+	let prev = -Infinity;
+	for (const d of depths) {
+		if (d === null || d === undefined || !Number.isFinite(d)) continue;
+		if (!(d > prev)) return false;
+		prev = d;
+	}
+	return true;
+}
+
+/** Index of the sample nearest to depth `d` (depths must be sorted; check with depthsIncreasing first). */
 export function nearestIndex(depths: ReadonlyArray<number>, d: number): number {
 	const n = depths.length;
 	if (n === 0) return -1;

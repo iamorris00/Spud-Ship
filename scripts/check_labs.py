@@ -101,6 +101,8 @@ def check_critique(lab, crit, rep):
         if not isinstance(turn, dict):
             rep.fail(lab, "turn is not a mapping")
             continue
+        if turn.get("id") in turn_by_id:
+            rep.fail(lab, f"duplicate turn id {turn.get('id')!r}")
         turn_by_id[turn.get("id")] = turn
         if "text" in turn and not is_bilingual(turn["text"]):
             rep.fail(lab, f"turn {turn.get('id')} text needs non-empty es and en")
@@ -132,7 +134,11 @@ def check_critique(lab, crit, rep):
                 rep.fail(lab, f"mistake {mid} turn {turn_id} has no code.content")
             else:
                 n_lines = len(content.splitlines())
-                for ln in m.get("lines") or []:
+                lines = m.get("lines")
+                if not isinstance(lines, list) or not lines:
+                    rep.fail(lab, f"mistake {mid} needs a non-empty 'lines' list")
+                    lines = []
+                for ln in lines:
                     if not is_int(ln) or not 1 <= ln <= n_lines:
                         rep.fail(
                             lab,
@@ -216,6 +222,11 @@ def check_lab(lab_dir, root, manifest_ids, rep):
                 if str(ds) not in manifest_ids:
                     rep.fail(lab, f"dataset '{ds}' has no id in data/manifest.yaml")
 
+    for name, is_dir in (("spec.md", False), ("starter", True), ("agent-log", True)):
+        path = lab_dir / name
+        if not (path.is_dir() if is_dir else path.is_file()):
+            rep.fail(lab, f"missing {name}{'/' if is_dir else ''}")
+
     ok, checklist = load(lab_dir / "checklist.yaml", rep, lab)
     if ok:
         if not isinstance(checklist, dict) or set(checklist) != set(TAGS):
@@ -244,7 +255,7 @@ def check_lab(lab_dir, root, manifest_ids, rep):
             continue
         path = root / rel
         if not path.is_file():
-            rep.warn(lab, f"lesson page {lang} not written yet: {rel}")
+            rep.fail(lab, f"lesson page {lang} does not exist: {rel}")
             continue
         text = path.read_text(encoding="utf-8-sig")
         found = [
@@ -284,6 +295,9 @@ def main(argv=None):
         rep.fail("labs", "directory not found")
         return 1
     lab_yamls = sorted(labs_dir.glob("*/lab.yaml"))
+    for lab_dir in sorted(p for p in labs_dir.iterdir() if p.is_dir()):
+        if not (lab_dir / "lab.yaml").is_file():
+            rep.fail(lab_dir.name, "labs/ directory has no lab.yaml")
     for lab_yaml in lab_yamls:
         check_lab(lab_yaml.parent, root, manifest_ids, rep)
 

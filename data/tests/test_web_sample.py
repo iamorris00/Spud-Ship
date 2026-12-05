@@ -53,7 +53,7 @@ class TestNullsBecomeNull(unittest.TestCase):
         self.assertGreater(expected["GR"], 0)
         self.assertGreater(expected["CD"], 0)
         well = {"id": "t", "name": "t", "source_url": "t", "licence": "t", "attribution": "t"}
-        curves = [{"mnemonic": m, "unit": "", "description": ""} for m in ("GR", "CD")]
+        curves = [{"mnemonic": m, "unit": "", "las_unit": u, "description": ""} for m, u in (("GR", ""), ("CD", "PU"))]
         doc = bws.build(KGS, well, curves, max_samples=10**6)
         self.assertEqual(len(doc["depth"]["values"]), len(rows))
         for c in doc["curves"]:
@@ -66,6 +66,21 @@ class TestNullsBecomeNull(unittest.TestCase):
             for v in c["values"]:
                 if v is not None:
                     self.assertTrue(math.isfinite(v) and abs(v + 999.25) > 1e-6, c["mnemonic"])
+
+
+class TestDepthMustIncrease(unittest.TestCase):
+    def test_builder_rejects_non_monotonic_depth(self):
+        import tempfile
+        raw = KGS.read_text(encoding="latin-1").splitlines()
+        a = next(i for i, ln in enumerate(raw) if ln.startswith("~A"))
+        raw[a + 1], raw[a + 2] = raw[a + 2], raw[a + 1]  # swap the first two depth rows
+        well = {"id": "t", "name": "t", "source_url": "t", "licence": "t", "attribution": "t"}
+        curves = [{"mnemonic": "CD", "unit": "", "las_unit": "PU", "description": ""}]
+        with tempfile.TemporaryDirectory() as tmp:
+            las = Path(tmp) / "swapped.las"
+            las.write_text("\n".join(raw) + "\n", encoding="latin-1")
+            with self.assertRaisesRegex(ValueError, "not strictly increasing"):
+                bws.build(las, well, curves, max_samples=10**6)
 
 
 if __name__ == "__main__":

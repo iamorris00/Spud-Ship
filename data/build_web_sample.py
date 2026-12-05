@@ -45,15 +45,15 @@ WELL_ID = "forge-16a78-32"
 RES_NOTE = ("Values of 1950 ohm.m are the tool processing ceiling (saturation), not a measurement. "
             "Above the casing shoe (1557.5 m) the reading is not formation resistivity.")
 CURVES = [
-    {"mnemonic": "GR_TMG", "unit": "gAPI",
+    {"mnemonic": "GR_TMG", "unit": "gAPI", "las_unit": "GAPI",
      "description": "Gamma ray, ThruBit TMG. LAS unit GAPI."},
-    {"mnemonic": "TBIT20", "unit": "ohm.m",
+    {"mnemonic": "TBIT20", "unit": "ohm.m", "las_unit": "OHMM",
      "description": "Array induction resistivity, 20 in depth of investigation, 2 ft resolution. LAS unit OHMM. " + RES_NOTE},
-    {"mnemonic": "TBIT90", "unit": "ohm.m",
+    {"mnemonic": "TBIT90", "unit": "ohm.m", "las_unit": "OHMM",
      "description": "Array induction resistivity, 90 in depth of investigation (deep), 2 ft resolution. LAS unit OHMM. " + RES_NOTE},
-    {"mnemonic": "TNPH", "unit": "%",
+    {"mnemonic": "TNPH", "unit": "%", "las_unit": "%",
      "description": "Thermal neutron porosity, limestone matrix, in percent (not v/v). LAS unit %."},
-    {"mnemonic": "DTCO_MH", "unit": "us/ft",
+    {"mnemonic": "DTCO_MH", "unit": "us/ft", "las_unit": "US/F",
      "description": "Compressional slowness, monopole high frequency. LAS unit US/F."},
 ]
 
@@ -78,6 +78,11 @@ def clean_values(values, null_value: float = NULL_VALUE, ndigits: int = 4) -> li
     return out
 
 
+def norm_unit(unit) -> str:
+    """Unit for comparison: upper case, without spaces, dots, dashes or underscores (ohm.m == OHMM)."""
+    return "".join(ch for ch in str(unit or "").upper() if ch not in " .-_")
+
+
 def decimation_step(n: int, max_samples: int = MAX_SAMPLES) -> int:
     return max(1, math.ceil(n / max_samples))
 
@@ -99,8 +104,10 @@ def build(las_path: Path, well: dict, curves: list[dict], max_samples: int = MAX
     header_null = _header(las, "NULL")
     null_value = float(header_null) if header_null else NULL_VALUE
 
-    depth_unit = (las.curves[0].unit or _header(las, "STRT")).strip().upper()
+    depth_unit = (las.curves[0].unit or las.well["STRT"].unit or "").strip().upper()
     raw_depth = [float(x) for x in las.index]
+    if any(d is None for d in clean_values(raw_depth, null_value=null_value)):
+        raise ValueError("depth index contains nulls; refusing to build")
     if depth_unit in FEET:
         factor, converted = FT_TO_M, f"converted from ft (LAS unit {las.curves[0].unit}) x 0.3048"
     elif depth_unit in METRES:
@@ -114,8 +121,8 @@ def build(las_path: Path, well: dict, curves: list[dict], max_samples: int = MAX
     step = decimation_step(len(raw_depth), max_samples)
     idx = list(range(0, len(raw_depth), step))
     depth_m = clean_values([raw_depth[i] * factor for i in idx], null_value=float("nan"))
-    if any(d is None for d in depth_m):
-        raise ValueError("depth index contains nulls; refusing to build")
+    if not all(b > a for a, b in zip(depth_m, depth_m[1:])):
+        raise ValueError("depth index is not strictly increasing; refusing to build")
 
     note = (f"{depth_type} from {reference if reference != 'unknown' else 'an unstated reference'}; "
             f"{converted}; every {step} sample(s) kept from {len(raw_depth)} "
@@ -125,6 +132,10 @@ def build(las_path: Path, well: dict, curves: list[dict], max_samples: int = MAX
 
     out_curves = []
     for c in curves:
+        las_unit = las.curves[c["mnemonic"]].unit
+        if norm_unit(las_unit) != norm_unit(c["las_unit"]):
+            raise ValueError(f"curve {c['mnemonic']}: LAS unit {las_unit!r} does not match "
+                             f"expected unit {c['las_unit']!r}; refusing to build")
         data = las[c["mnemonic"]]
         out_curves.append({
             "mnemonic": c["mnemonic"],
