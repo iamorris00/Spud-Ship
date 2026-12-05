@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/split-simulator",
+  "version": "0.1.0",
+  "description": "Random split vs by-well split on real well data (vanilla TypeScript, SVG, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/split-simulator.css"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}

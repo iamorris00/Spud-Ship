@@ -100,5 +100,28 @@
     "attribution": "Atribución",
     "outOfRange": "fuera de escala",
     "depthNotIncreasing": "La profundidad no es creciente; el archivo no se puede mostrar"
+  },
+  "split": {
+    "random": "División aleatoria",
+    "byWell": "División por pozo",
+    "depth": "Añadir la profundidad como variable",
+    "train": "entrenamiento",
+    "test": "prueba",
+    "accuracy": "Exactitud",
+    "macroF1": "F1 macro",
+    "baseline": "Siempre la clase mayoritaria",
+    "baselineHint": "puntaje de un modelo que siempre responde la litología más común",
+    "calloutRandom": "División aleatoria: filas del mismo pozo caen en entrenamiento y en prueba. Cada muestra de prueba tiene una casi gemela a menos de un metro en el entrenamiento, así que el modelo en parte recuerda el pozo, no aprende la roca.",
+    "calloutByWell": "División por pozo: los pozos de prueba nunca se ven en el entrenamiento. Es lo que enfrentas con un pozo nuevo, así que este es el puntaje en el que se puede confiar.",
+    "calloutDepth": "La profundidad es una fuga. Con división aleatoria deja que el modelo busque las filas vecinas del mismo pozo. Con división por pozo esa búsqueda es imposible.",
+    "summary": "{mode}: exactitud {acc}, F1 macro {f1}, línea base de clase mayoritaria {base}.",
+    "wellsAria": "Pozos como columnas de filas de colores. Cada fila es un bloque de profundidad, lo somero arriba; la marca de la derecha indica entrenamiento o prueba.",
+    "invalid": "El archivo de resultados no tiene la forma esperada.",
+    "loading": "Cargando resultados…",
+    "error": "No se pudieron cargar los resultados.",
+    "source": "Fuente",
+    "licence": "Licencia",
+    "attribution": "Atribución",
+    "changes": "Cambios"
   }
 }

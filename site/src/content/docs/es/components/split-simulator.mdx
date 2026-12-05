@@ -1,0 +1,33 @@
+---
+title: Simulador de divisiones
+description: Componente visual del curso. Mira cómo cae el puntaje cuando una división aleatoria entre pozos se cambia por una división por pozo, con pozos reales del Mar del Norte.
+---
+
+import SplitSimulator from '../../../../components/SplitSimulator.astro';
+
+El simulador de divisiones es uno de los seis componentes visuales del curso. Aparece en los labs 3.1, 4.1 y 4.3.
+
+<SplitSimulator lang="es" />
+
+## Cómo leerlo
+
+- **Cada columna es un pozo, cada fila un bloque de profundidad** (lo somero arriba), coloreado por su litología. La marca a la derecha de una fila se rellena cuando esa fila está en el conjunto de prueba.
+- **División aleatoria:** el 20 % de las filas va a prueba, elegidas al azar entre todos los pozos juntos. Cada pozo queda a la vez en entrenamiento y en prueba.
+- **División por pozo:** se apartan pozos completos (GroupKFold, 5 particiones). El modelo nunca ve un pozo de prueba al entrenar. El dibujo muestra la partición 1.
+- **Las barras son puntajes reales**, calculados de antemano en 16 pozos de FORCE 2020 (45,701 filas) con el mismo Random Forest cada vez:
+
+| Evaluación | Exactitud | F1 macro | Siempre "Shale" |
+|---|---:|---:|---:|
+| Aleatoria 80/20 | 82.2 % | 67.6 % | 58.5 % |
+| Por pozo (GroupKFold) | 64.6 % | 30.3 % | 58.2 % |
+| Aleatoria + profundidad como variable | 87.1 % | 77.6 % | 58.5 % |
+| Por pozo + profundidad como variable | 64.8 % | 28.7 % | 58.2 % |
+
+- **Por qué la aleatoria se ve mejor:** las muestras están a 0.76 m entre sí y la roca casi no cambia en un metro. Con división aleatoria, casi cada fila de prueba tiene una vecina del mismo pozo en el entrenamiento, así que el modelo puede reconocer el pozo en vez de la roca.
+- **Compara con la línea base.** El 58 % de las filas son lutita (Shale). Por pozo, el modelo logra 64.6 %, apenas 6 puntos por encima de responder siempre "Shale", y su F1 macro cae a la mitad: falla en las litologías raras.
+- **La profundidad es una fuga.** Añadir la profundidad sube la división aleatoria a 87.1 % (el modelo busca las filas vecinas por profundidad). Por pozo no aporta nada útil (64.8 %).
+- **Teclado:** usa Tab para llegar a los dos botones de división y a la casilla de profundidad; Enter o Espacio los cambian.
+
+La regla del curso: la validación de un modelo es siempre por pozo, nunca una división aleatoria entre pozos.
+
+Datos reales: conjunto de registros y litofacies **FORCE 2020**, Mar del Norte noruego (CC BY 4.0; registros originales NLOD 2.0). Aquí solo se publican los puntajes y una franja de litología de 40 bloques por pozo. Atribución completa debajo del simulador. Se regenera con `site/scripts/split_experiment.py`.

@@ -1,0 +1,33 @@
+---
+title: Split simulator
+description: Course visual component. Watch the score collapse when a random split across wells is replaced by a by-well split, on real North Sea wells.
+---
+
+import SplitSimulator from '../../../components/SplitSimulator.astro';
+
+The split simulator is one of the course's six visual components. It appears in labs 3.1, 4.1 and 4.3.
+
+<SplitSimulator lang="en" />
+
+## How to read it
+
+- **Each column is a well, each row a depth block** (shallow at the top), coloured by its lithology label. The mark to the right of a row is filled when that row is in the test set.
+- **Random split:** 20% of rows go to test, picked at random from all wells pooled together. Every well ends up in both train and test.
+- **By-well split:** whole wells are held out (GroupKFold, 5 folds). The model never sees a test well during training. The drawing shows fold 1.
+- **The bars are real scores**, precomputed on 16 FORCE 2020 wells (45,701 rows) with the same Random Forest every time:
+
+| Evaluation | Accuracy | Macro-F1 | Always "Shale" |
+|---|---:|---:|---:|
+| Random 80/20 | 82.2% | 67.6% | 58.5% |
+| By well (GroupKFold) | 64.6% | 30.3% | 58.2% |
+| Random + depth as a feature | 87.1% | 77.6% | 58.5% |
+| By well + depth as a feature | 64.8% | 28.7% | 58.2% |
+
+- **Why random looks better:** samples are 0.76 m apart, and the rock barely changes over one metre. With a random split, almost every test row has a neighbour from the same well in the training set, so the model can recognise the well instead of the rock.
+- **Compare with the baseline.** 58% of the rows are Shale. By well, the model scores 64.6%, only 6 points above always answering "Shale", and its macro-F1 halves: the rare lithologies are where it fails.
+- **Depth is a leak.** Adding depth raises the random-split score to 87.1% (the model looks up the neighbouring rows by depth). By well, it changes nothing useful (64.8%).
+- **Keyboard:** Tab to the two split buttons and the depth checkbox; Enter or Space switches them.
+
+The rule in this course: model validation is always by well, never a random split across wells.
+
+Real data: **FORCE 2020** well log and lithofacies dataset, Norwegian North Sea (CC BY 4.0; original logs NLOD 2.0). Only scores and a 40-block lithology strip per well are published here. Full attribution below the simulator. Regenerate with `site/scripts/split_experiment.py`.

@@ -100,5 +100,28 @@
     "attribution": "Attribution",
     "outOfRange": "off scale",
     "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+  },
+  "split": {
+    "random": "Random split",
+    "byWell": "By-well split",
+    "depth": "Add depth as a feature",
+    "train": "train",
+    "test": "test",
+    "accuracy": "Accuracy",
+    "macroF1": "Macro-F1",
+    "baseline": "Always the majority class",
+    "baselineHint": "score of a model that always answers the most common lithology",
+    "calloutRandom": "Random split: rows from the same well land in both train and test. A test sample has a near twin less than a metre away in the training set, so the model is partly remembering the well, not learning the rock.",
+    "calloutByWell": "By-well split: the test wells are never seen in training. This is what you face with a new well, so this is the score to trust.",
+    "calloutDepth": "Depth is a leak. With a random split it lets the model look up the neighbouring rows of the same well. With a by-well split that lookup is impossible.",
+    "summary": "{mode}: accuracy {acc}, macro-F1 {f1}, majority-class baseline {base}.",
+    "wellsAria": "Wells as columns of coloured rows. Each row is a depth block, shallow at the top; the mark on the right shows train or test.",
+    "invalid": "The results file does not have the expected shape.",
+    "loading": "Loading results…",
+    "error": "Could not load the results.",
+    "source": "Source",
+    "licence": "Licence",
+    "attribution": "Attribution",
+    "changes": "Changes"
   }
 }
