@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/waterfall-viewer",
+  "version": "0.1.0",
+  "description": "Waterfall / image viewer for depth × time, spectrograms and seismic tiles (vanilla TypeScript, canvas, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/waterfall-viewer.css"
+  },
+  "scripts": {
+    "test": "node --test test/gaps.test.ts"
+  }
+}

@@ -1,0 +1,34 @@
+---
+title: Visor de cascada
+description: Componente visual del curso. Un valor pintado sobre dos ejes (profundidad × tiempo, un espectrograma, un recorte sísmico), con escala de color, lectura puntual y perfiles.
+---
+
+import WaterfallViewer from '../../../../components/WaterfallViewer.astro';
+
+El visor de cascada es uno de los seis componentes visuales del curso. Pinta un valor sobre dos ejes: temperatura según profundidad y tiempo (lab 6.1), un espectrograma (lab 6.2) o un recorte sísmico (lab 1.2).
+
+La demostración de abajo es **sintética**: un pozo inventado, generado por un script corto y documentado (`site/scripts/make_dts_demo.py`). No son datos de campo.
+
+<WaterfallViewer
+	lang="es"
+	src="/data/demo/dts_warmback.json"
+	initialX={72}
+	initialY={1851}
+	title="SINTÉTICO: recuperación térmica DTS tras inyección de agua fría"
+	xLabel="Tiempo desde el cierre"
+	yLabel="Profundidad MD desde GL"
+	zLabel="Temperatura"
+	note="Sintético, generado por site/scripts/make_dts_demo.py (semilla 61). Línea base geotérmica T = 15 °C + 30 °C/km × profundidad. Recuperación T(z,t) = T_geo − ΔT0/(1 + t/τ); τ = 6 h fuera de las zonas que admiten agua, zonas 1820–1880 m (τ 90 h), 2050–2072 m (τ 40 h). Ruido σ = 0.15 °C. Huecos: traza de las 31.5 h, empalme de fibra 600–609 m. No es un pozo real."
+/>
+
+## Cómo leerlo
+
+- **La profundidad crece hacia abajo** (m MD desde el nivel del terreno); **el tiempo corre hacia la derecha** (horas desde el cierre del pozo). Cada columna es una traza DTS: un registro completo de temperatura a lo largo de la fibra en un momento.
+- **El color es la temperatura**, según la escala sobre la imagen: oscuro es frío, claro es caliente. Lee los valores en la escala o en la lectura puntual, no a ojo por el color.
+- **Haz clic en la imagen** (o enfócala y pulsa Intro) para dibujar dos perfiles. El de la derecha es el registro de temperatura en ese momento. El de abajo muestra cómo se calienta esa profundidad con el tiempo. Pasa el cursor, o usa las flechas, para leer tiempo, profundidad y temperatura.
+- **Qué estás viendo.** Se inyectó agua fría durante mucho tiempo y luego se cerró el pozo. La roca devuelve el pozo hacia su temperatura natural, la **línea base geotérmica**: aquí 15 °C en superficie más 30 °C por km. Casi todo el pozo se recupera en unas horas.
+- **Dos intervalos siguen fríos mucho más tiempo:** más o menos 1820–1880 m y 2050–2072 m. Son las zonas que admitieron el agua: el frío entró en la formación, así que vuelve despacio. Esa recuperación lenta es la señal.
+- **Las zonas rayadas son huecos.** Se perdió la traza de las 31.5 h y hay un empalme de fibra entre 600 y 609 m. Nunca se rellenan de color, y las líneas de los perfiles se cortan ahí en vez de unirse.
+- **Una señal es una diferencia respecto de una línea base. Pregunta cuál.** A las 72 h, la última traza, incluso la roca entre las zonas sigue unos 2 °C por debajo de la geotérmica, y las zonas están entre 13 y 20 °C por debajo. La última traza no es la línea base. Tampoco lo es una recta trazada a ojo. Una línea base equivocada mueve con ella cada "anomalía". En el lab 6.1 un agente construye el detector de zonas de flujo, y tú vas a comprobar de dónde sacó su línea base.
+
+Datos sintéticos, CC0. La fórmula, la semilla y los parámetros están en el pie del visor y en el script.
