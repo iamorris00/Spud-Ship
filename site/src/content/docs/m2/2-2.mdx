@@ -1,0 +1,100 @@
+---
+title: "2.2 · Read the rig's heartbeat"
+description: Load a real well's 10 s drilling data and build a multi-channel drilling dashboard.
+sidebar:
+  order: 2
+---
+
+**Well stage:** Spud · **Craft step:** Tool up · **Discipline:** drilling · **Time:** 60–90 min
+
+**Acceptance criterion:** the dashboard shows every channel with its unit (or "unit not stated"), greys out off-bottom time, and never averages a drilling parameter over off-bottom rows.
+
+## 1 · Field story
+
+> "The morning report said we averaged 6 feet an hour for two days. The driller said that was nonsense: every time the bit was on bottom it was making 60."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+They were both reading the same data. The report averaged ROP over every row, including connections, surveys and trips, when the bit was off bottom and ROP was zero. The driller only counted time on bottom. In this lab you build a drilling dashboard on real rig data, and you learn to ask which rows a number was computed over.
+
+## 2 · Visual card: the rig's heartbeat
+
+Open the [streaming chart](../../components/timeseries-chart/): WOB, RPM, torque and ROP moving together.
+
+| Channel | What it tells you | What to watch |
+|---|---|---|
+| **WOB** (klbf) | How hard the bit is pushed into the rock | Drops to near zero at every connection |
+| **RPM** (rpm) | How fast the string turns at the top drive | Stops while the slips are set |
+| **Torque** (ft.lbf) | How hard the rock resists turning | Spikes can mean stick-slip or a tight hole |
+| **ROP** (ft/h) | How fast the hole gets deeper | Zero whenever the bit is off bottom |
+
+When all four rise and fall together, the rig is drilling. When they all go flat, the bit is off bottom: a connection, a survey or a trip. That flat time is real and costly, but it is not drilling speed. Grey it out, and keep it out of every drilling average.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Order:** the rig clock has no time zone and steps back one hour on 1 November 2020. What column gives the true order?
+- **Units:** where does each channel's unit live, and what do you show when there is none?
+- **On bottom:** which column tells you, and what happens to its nulls?
+- **Physical limits:** ROP in this file reaches 147,629 ft/h and depth reaches 735,423 ft. The well is 10,987 ft deep.
+
+Ask yourself: if the agent shows me a mean ROP, how will I know in 30 seconds which rows went into it?
+
+## 4 · Build it with your agent
+
+1. **Install the libraries:** `pip install pandas pyarrow huggingface_hub plotly` (or `uv add pandas pyarrow huggingface_hub plotly`). `huggingface_hub` lets pandas read `hf://` paths.
+2. **Load the data.** It streams from Hugging Face (about 35 MB, 608,676 rows):
+
+   ```python
+   import pandas as pd
+   df = pd.read_parquet("hf://datasets/KoopaK/spud-ship-forge16a/drilling_10s.parquet")
+   ```
+
+3. **Look before you plot.** Run [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/starter/explore.py). It prints each channel's unit and its min, median and max. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/starter/README.md) and the dataset card, then give both to your agent with your spec.
+4. **Build the dashboard:** WOB, RPM, torque and ROP in stacked panels on one time axis, off-bottom time greyed out, and a summary for a window you choose (start with 8–9 December 2020).
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and review |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the on-bottom mask yourself (the `TODO(human)` in `explore.py`) before the agent averages anything |
+
+## 5 · Oilfield checklist
+
+Check your dashboard with the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/checklist.yaml):
+
+- **CODE:** is the data ordered by `row`? What happens to the repeated hour on 1 November 2020? Are nulls gaps, not zeros?
+- **ENG:** does every axis show its unit, or "unit not stated"? Is off-bottom time greyed out? Does any drilling average include off-bottom rows? Are impossible spikes flagged?
+- **STAT:** which rows is each average computed over, and how many?
+- **AI:** when the agent explained a number, what did it run to check the explanation?
+
+## 6 · Critique the agent
+
+Read the session ["The ROP that counted the connections"](../../critiques/2-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/critique.json)). It is a reconstruction of a common failure: an agent builds this dashboard from a one-line prompt. There are **2 planted mistakes**, one **CODE** and one **ENG**. Find them before opening the hints.
+
+The numbers are real. On 8–9 December 2020 the bit was on bottom in 1,800 of 17,023 rows (10.6%). Mean ROP over all rows is **6.5 ft/h**; on bottom only it is **61.6 ft/h**.
+
+## 7 · Ship it
+
+This dashboard is the **Digital Well Assistant**'s first view of the rig: its ability to read drilling data. Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran or looked at, such as the row count behind your mean ROP, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/2.2-rig-heartbeat/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: which trap in this data did you (or your agent) fall into first, and what made you notice?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Defining on bottom.** Where the rig records bit depth, a common rule is "bit depth within 0.5 ft of hole depth". This dataset has no bit-depth channel, so use the rig's `on_bottom` flag and count a null flag as off bottom. Cross-check: in the 8–9 December window, no off-bottom row has ROP above zero.
+- **Why the clock steps back.** The rig logged local time with no zone. A one-hour step back at 01:59 on 1 November 2020 matches the end of US daylight saving time, but the source does not confirm it. Never invent a time zone; order by `row` and say on the axis what you did.
+- **Averaging rates.** A mean of 10 s ROP samples weights every sample equally. Footage drilled divided by on-bottom hours is the field definition; compare the two on your window and explain any gap.
+- **Interview question.** "Your dashboard says ROP fell by half this week. What do you check before telling the drilling superintendent?" Expected answer: which rows the mean was computed over (on bottom only?), the row count, and whether spikes or nulls are inside it.
