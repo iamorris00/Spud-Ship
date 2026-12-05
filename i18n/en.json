@@ -402,6 +402,42 @@
           "example": "1 inventory users   2 freeze and tag\n3 archive reports   4 revoke access\n5 verify nothing calls it"
         }
       }
+    },
+    "rag": {
+      "title": "Ask the regulations, and check the answer",
+      "caption": "An answer is only grounded if the clause it cites says it, in the right country.",
+      "stages": {
+        "chunk": {
+          "title": "Chunk",
+          "body": "Each regulation is split into pieces that never cross a clause. Every piece keeps its jurisdiction and clause id.",
+          "watch": "Can you tell, from the chunk alone, which country and which article it came from?",
+          "example": "chunk_id      30 CFR 250.1715#5\njurisdiction  US\ntext          (b) You must test the first plug ..."
+        },
+        "index": {
+          "title": "Index",
+          "body": "The chunks go into a search index. Here it is BM25: it ranks chunks by the words they share with the question.",
+          "watch": "Word matching does not cross languages. An English question finds little in a Spanish text.",
+          "example": "123 clauses  ->  225 chunks\nUS 34 · NO 16 · CO 73 · BR pending"
+        },
+        "retrieve": {
+          "title": "Retrieve",
+          "body": "The question pulls the top chunks. A jurisdiction filter keeps only chunks from the country the question names.",
+          "watch": "Without the filter, 'In Colombia, what pipe weight ...' returns the US rule first.",
+          "example": "filter off  ->  30 CFR 250.1715#2   (US)\nfilter on   ->  Res. 40164 art. 59   (CO)\n               after translating the query"
+        },
+        "answer": {
+          "title": "Answer",
+          "body": "Your agent writes the answer from the retrieved chunks only, quoting and citing the clause each claim rests on.",
+          "watch": "Does every claim end with a [clause id]? Is a number quoted, or paraphrased from memory?",
+          "example": "At least \"10.000 libras\" of pipe weight\n[Resolucion 40164 de 2026 articulo 59]"
+        },
+        "grounded": {
+          "title": "Is it grounded?",
+          "body": "Code checks each citation: the clause exists, it is from the right jurisdiction, and the quoted text is really in it.",
+          "watch": "A clause that exists but does not say the quote is the most convincing kind of wrong.",
+          "example": "art. 59   exists  CO  quote found     ok\n250.1715  exists  US  wrong country   x"
+        }
+      }
     }
   },
   "split": {

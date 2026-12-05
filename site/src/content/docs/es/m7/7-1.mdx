@@ -1,0 +1,105 @@
+---
+title: "7.1 · Pregunta a la regulación, y verifica la respuesta"
+description: "Búsqueda multilingüe sobre normas de P&A (EE. UU., Noruega, Colombia; Brasil pendiente) con citas, evaluada contra un conjunto dorado de preguntas."
+sidebar:
+  order: 1
+---
+
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
+
+**Etapa del pozo:** P&A · **Paso del oficio:** Entrega y retiro · **Disciplina:** abandono, regulatorio · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** cada respuesta cita la cláusula en la que se apoya, y ninguna pregunta del conjunto dorado se responde con la norma de otra jurisdicción.
+
+## 1 · Historia de campo
+
+> "El programa decía 15,000 libras sobre cada tapón. El ingeniero del Ente de Fiscalización preguntó de qué artículo salía eso. Salía de la norma de EE. UU. Estábamos en Colombia."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+La cita era textual y la sección existía. Era la ley de otro país. La Resolución 40164 de 2026 pide al menos 10.000 libras sobre el tapón y 500 psi, no 15,000 lb y 1,000 psi. En este lab construyes una herramienta que responde preguntas de P&A con las normas mismas, cita la cláusula y demuestra con código que la cláusula lo dice, y que es del país correcto.
+
+## 2 · Tarjeta visual: pregunta a la regulación, y verifica la respuesta
+
+<PipelineDiagram lang="es" card="rag" />
+
+Haz clic en cada etapa. Las cuatro primeras son el flujo habitual de generación aumentada con recuperación (RAG). La quinta es la que casi todas las herramientas omiten: un programa, no el modelo, revisa que cada cláusula citada exista, sea de la jurisdicción que nombra la pregunta y contenga las palabras citadas.
+
+| Corpus | Norma | Cláusulas | Idioma |
+|---|---|---|---|
+| EE. UU. | 30 CFR 250 Subpart Q (BSEE), §§250.1700–250.1754 | 34 | inglés |
+| Noruega | Havtil, Activities Regulations §§81–89, Facilities Regulations §§48–54 | 16 | traducción al inglés |
+| Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | español |
+| Brasil | ANP Res. 46/2016 y 817/2020 | pendiente | portugués |
+
+## 3 · Escribe la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/spec.md). El criterio de aceptación va primero. Luego decide:
+
+- **Jurisdicción:** ¿cómo la lee tu herramienta de la pregunta? ¿Qué hace si la pregunta no nombra ninguna, o nombra dos?
+- **Idioma:** la norma colombiana está en español. ¿Qué pasa con una pregunta en inglés sobre Colombia?
+- **Formato de respuesta:** cada afirmación termina con `[id de cláusula]`; cada número va entre comillas, copiado del texto.
+- **Brasil:** el texto oficial no está en el corpus. ¿Qué responde tu herramienta?
+
+Pregúntate: si el agente me da un número con una cita, ¿cómo sé en 30 segundos que la cláusula lo dice?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala:** `pip install rank-bm25` (o `uv add rank-bm25`).
+2. **Mira primero la búsqueda.** Ejecuta [`ask_regs.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/ask_regs.py) `co8`. Imprime las tres cláusulas para "In Colombia, what pipe weight must be set down on a cement plug to test it?". Las tres son secciones de EE. UU.
+3. **Construye:** fragmentos que guardan jurisdicción e id de cláusula, BM25 con filtro de jurisdicción y un revisor de citas. Lee con tu agente las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/README.md) y [`corpus/SOURCE.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/corpus/SOURCE.md).
+4. **Responde el conjunto dorado.** Tu agente responde las 23 preguntas calificables de [`golden_qa.jsonl`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/golden_qa.jsonl) usando solo las cláusulas que trae tu búsqueda, y guarda `answers.json`. Luego califícalo con código.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas cada respuesta colombiana contra el PDF oficial |
+| 🔵 Ingeniería y 🟣 Ciencia de datos | **Tutor:** escribe tú `jurisdiction_of` (el `TODO(human)` de `ask_regs.py`) antes de que el agente responda nada |
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="7.1" />
+
+## 6 · Critica al agente
+
+<CritiqueViewer lang="es" lab="7.1" headingLevel={3} />
+
+La salida de búsqueda de la sesión es real. Con BM25 sobre cláusulas completas y sin filtro, `co8`, `co9` y `co10` (preguntas en inglés sobre Colombia) traen primero 30 CFR 250.1715. Para `co4` la búsqueda nunca trae el artículo 64, el que de verdad fija el aviso en cinco días hábiles.
+
+## 7 · Publícalo
+
+Esta es la consulta de normas del **Digital Well Assistant**. La referencia es `assistant/src/spudship_assistant/regs.py`. Ejecuta tu evaluación y pega la tabla en tu repositorio. La referencia da, con k=3:
+
+| Jurisdicción | hit@3, pregunta tal cual | hit@3, consulta en español | Top-1 de otro país, sin filtro |
+|---|---|---|---|
+| EE. UU. | 7/7 | 7/7 | 0/7 |
+| Noruega | 6/6 | 6/6 | 0/6 |
+| Colombia | 6/10 | 9/10 | 3/10 |
+
+Con el filtro encendido, el top-1 de otro país baja a 0/10, pero el hit@3 de Colombia sigue en 6/10: el filtro detiene la respuesta equivocada, no encuentra la correcta. Traducir las tres preguntas en inglés sí. Luego escribe:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste, como tu tabla por jurisdicción y el resultado de `check_citations` en cada respuesta.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/7.1-ask-the-regulations/agent-log). Se grabó con un agente de referencia; el lab se puede hacer con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="7.1" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué respuesta te pareció correcta antes de que el revisor la marcara, y por qué?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Fundamentar son tres revisiones, no una.** La cláusula existe; es de la jurisdicción de la pregunta; las palabras citadas están en ella. Una cita textual de la ley equivocada pasa la tercera y falla la segunda.
+- **Reporta por jurisdicción.** Sobre las 23 preguntas juntas, hit@5 sin filtro es 20/23 (87%). Los tres fallos son colombianos (7/10). Un número agregado esconde el país donde la herramienta falla.
+- **Búsqueda léxica o semántica.** BM25 necesita palabras en común. Los embeddings multilingües pueden cruzar idiomas, pero hay que demostrarlo con este mismo conjunto dorado; nunca suponerlo.
+- **El conjunto dorado es un borrador.** Sus 23 preguntas calificables se escribieron desde el texto, todavía sin validación de especialistas en P&A. Las dos preguntas de Brasil quedan pendientes hasta que el texto oficial de la ANP esté en el corpus.
+- **Pregunta de entrevista.** "Tu asistente cita una cláusula en cada respuesta. ¿Está fundamentado?" Respuesta esperada: solo si el código revisó que cada cláusula existe, es de la jurisdicción correcta y contiene la cita; y puedes mostrar la evaluación por jurisdicción.

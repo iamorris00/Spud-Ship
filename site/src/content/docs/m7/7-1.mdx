@@ -1,0 +1,105 @@
+---
+title: "7.1 · Ask the regulations, and check the answer"
+description: "Multilingual search over P&A rules (US, Norway, Colombia; Brazil pending) with citations, evaluated against a golden Q&A set."
+sidebar:
+  order: 1
+---
+
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../components/PipelineDiagram.astro';
+
+**Well stage:** P&A · **Craft step:** Handover & retire · **Discipline:** decommissioning, regulatory · **Time:** 90–120 min
+
+**Acceptance criterion:** every answer cites the clause it rests on, and no question in the golden set is answered from the wrong jurisdiction.
+
+## 1 · Field story
+
+> "The programme said 15,000 pounds on every plug. The regulator's engineer asked which article that came from. It came from the US rule. We were in Colombia."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+The quote was word for word, and the section existed. It was the wrong country's law. Colombia's Resolución 40164 de 2026 asks for at least 10,000 lb on the plug and 500 psi, not 15,000 lb and 1,000 psi. In this lab you build a tool that answers P&A questions from the regulations themselves, cites the clause, and proves with code that the clause says it, in the right country.
+
+## 2 · Visual card: ask the regulations, and check the answer
+
+<PipelineDiagram lang="en" card="rag" />
+
+Click each stage. The first four are the usual retrieval-augmented generation (RAG) flow. The fifth is the one most tools skip: a program, not the model, checks that every cited clause exists, comes from the jurisdiction the question names, and contains the quoted words.
+
+| Corpus | Instrument | Clauses | Language |
+|---|---|---|---|
+| US | 30 CFR 250 Subpart Q (BSEE), §§250.1700–250.1754 | 34 | English |
+| Norway | Havtil Activities Regulations §§81–89, Facilities Regulations §§48–54 | 16 | English translation |
+| Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | Spanish |
+| Brazil | ANP Res. 46/2016 and 817/2020 | pending | Portuguese |
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/spec.md). The acceptance criterion comes first. Then decide:
+
+- **Jurisdiction:** how does your tool read it from the question? What does it do when the question names none, or two?
+- **Language:** the Colombian rule is in Spanish. What happens to an English question about Colombia?
+- **Answer format:** every claim ends with `[clause id]`; every number is quoted from the text.
+- **Brazil:** the official text is not in the corpus. What does your tool answer?
+
+Ask yourself: if the agent gives me a number with a citation, how will I know in 30 seconds that the clause says it?
+
+## 4 · Build it with your agent
+
+1. **Install:** `pip install rank-bm25` (or `uv add rank-bm25`).
+2. **Look at retrieval first.** Run [`ask_regs.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/ask_regs.py) `co8`. It prints the three clauses for "In Colombia, what pipe weight must be set down on a cement plug to test it?". All three are US sections.
+3. **Build:** chunks that keep jurisdiction and clause id, BM25 with a jurisdiction filter, and a citation checker. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/README.md) and [`corpus/SOURCE.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/corpus/SOURCE.md) with your agent.
+4. **Answer the golden set.** Your agent answers the 23 gradable questions in [`golden_qa.jsonl`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.1-ask-the-regulations/starter/golden_qa.jsonl) using only the clauses your retrieval returns, and saves `answers.json`. Then grade it with code.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and check each Colombian answer against the official PDF |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write `jurisdiction_of` yourself (the `TODO(human)` in `ask_regs.py`) before the agent answers anything |
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="7.1" />
+
+## 6 · Critique the agent
+
+<CritiqueViewer lang="en" lab="7.1" headingLevel={3} />
+
+The retrieval output in the session is real. With BM25 over whole clauses and no filter, `co8`, `co9` and `co10` (English questions about Colombia) all return 30 CFR 250.1715 first. For `co4` retrieval never brings article 64, the one that actually sets the five-business-day notice.
+
+## 7 · Ship it
+
+This is the **Digital Well Assistant**'s regulation lookup. The reference is `assistant/src/spudship_assistant/regs.py`. Run your evaluation and paste the table into your repository. The reference gives, at k=3:
+
+| Jurisdiction | hit@3, question as written | hit@3, Spanish query | Top-1 from another country, no filter |
+|---|---|---|---|
+| US | 7/7 | 7/7 | 0/7 |
+| Norway | 6/6 | 6/6 | 0/6 |
+| Colombia | 6/10 | 9/10 | 3/10 |
+
+With the filter on, top-1 from another country drops to 0/10, but Colombia's hit@3 stays at 6/10: the filter stops the wrong answer, it does not find the right one. Translating the three English questions does. Then write:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as your per-jurisdiction table and the `check_citations` result for every answer.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/7.1-ask-the-regulations/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="7.1" />
+
+Then write three lines in `REFLECTION.md`: which answer looked right to you before the checker flagged it, and why?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Groundedness is three checks, not one.** The clause exists; it is from the question's jurisdiction; the quoted words are in it. A verbatim quote from the wrong law passes the third check and fails the second.
+- **Report per jurisdiction.** Pooled over 23 questions, hit@5 without the filter is 20/23 (87%). All three misses are Colombian (7/10). A pooled number hides the country where the tool fails.
+- **Lexical vs. semantic retrieval.** BM25 needs shared words. Multilingual embeddings can match across languages, but then you must prove they do with this same golden set; never assume it.
+- **The golden set is a draft.** Its 23 gradable questions were written from the text, not yet by P&A practitioners. Brazil's two questions stay pending until the official ANP text is in the corpus.
+- **Interview question.** "Your assistant cites a clause for every answer. Is it grounded?" Expected answer: only if code checked that each clause exists, is from the right jurisdiction, and contains the quote; and you can show the per-jurisdiction evaluation.

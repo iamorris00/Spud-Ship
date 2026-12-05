@@ -4,6 +4,7 @@ import { t, type Lang, type Strings } from '../course';
 import { agentLoop } from './agent-loop';
 import { ddrPipeline } from './ddr-pipeline';
 import { toolLifecycle } from './tool-lifecycle';
+import { rag } from './rag';
 
 export type CardKey = keyof Strings['cards'];
 
@@ -23,6 +24,7 @@ export const CARDS = {
 	'agent-loop': agentLoop,
 	'ddr-pipeline': ddrPipeline,
 	'tool-lifecycle': toolLifecycle,
+	rag,
 } satisfies Record<string, PipelineCard>;
 
 export type CardId = keyof typeof CARDS;
