@@ -56,6 +56,10 @@ def test_check_citations():
     r = check_citations(good, CLAUSES, jurisdiction="CO")
     assert r["ok"] and r["citations"][0]["quote_found"] is True
 
+    two = 'Notify "within five days" of the test and use "10.000 libras" on each plug [Resolucion 40164 de 2026 articulo 59].'
+    r = check_citations(two, CLAUSES, jurisdiction="CO")         # every quote before the citation is checked
+    assert not r["ok"] and r["citations"][0]["quotes_not_in_clause"] == ["within five days"]
+
     wrong_quote = 'Test with "no debe ser inferior a 15.000 libras" [Resolucion 40164 de 2026 articulo 59].'
     r = check_citations(wrong_quote, CLAUSES, jurisdiction="CO")
     assert not r["ok"] and r["citations"][0]["quote_found"] is False   # cited clause does not say that

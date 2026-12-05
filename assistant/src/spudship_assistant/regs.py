@@ -5,7 +5,7 @@ chunks that keep their jurisdiction and clause id, BM25 retrieval with a jurisdi
 checker, and an evaluation harness over a golden Q&A set.
 
 Answer format the checker understands: every claim ends with the clause it rests on in square brackets,
-and a quote, when there is one, sits in double quotes right before it:
+and quotes, when there are any, sit in double quotes before it (after any earlier citation):
     Each plug must be tested with "not less than 15,000 pounds" [30 CFR 250.1715].
 """
 from __future__ import annotations
@@ -105,30 +105,33 @@ class Index:
 
 
 CITE = re.compile(r"\[([^\[\]]+)\]")
-QUOTED_CITE = re.compile(r"[\"“]([^\"“”]+)[\"”]\s*\[([^\[\]]+)\]")
+QUOTE = re.compile(r"[\"“]([^\"“”]+)[\"”]")
 
 
 def check_citations(answer: str, clauses: list[dict], jurisdiction: str | None = None) -> dict:
     """Check every citation in `answer` against the corpus.
 
     For each [clause id]: does the clause exist, is it from the question's jurisdiction (when given),
-    and does the quoted text right before it appear in that clause (accents, case and spacing ignored)?
+    and does every quote between the previous citation and this one appear in that clause (accents,
+    case and spacing ignored)?
     `ok` is True only when there is at least one citation and every check passes.
     """
     by_id = {c["clause_id"]: c for c in clauses}
-    quotes = {m.start(2) - 1: m.group(1) for m in QUOTED_CITE.finditer(answer)}
-    found = []
+    found, prev = [], 0
     for m in CITE.finditer(answer):
         cid = m.group(1).strip()
         c = by_id.get(cid)
-        quote = quotes.get(m.start())
+        quotes = QUOTE.findall(answer[prev:m.start()])  # every quote since the previous citation
+        prev = m.end()
+        missing = [q for q in quotes if c is not None and norm(q) not in norm(c["text"])]
         found.append({
             "clause_id": cid,
             "exists": c is not None,
             "jurisdiction": c["jurisdiction"] if c else None,
             "right_jurisdiction": None if jurisdiction is None or c is None else c["jurisdiction"] == jurisdiction,
-            "quote": quote,
-            "quote_found": None if quote is None or c is None else norm(quote) in norm(c["text"]),
+            "quotes": quotes,
+            "quote_found": None if not quotes or c is None else not missing,
+            "quotes_not_in_clause": missing,
         })
     ok = bool(found) and all(
         f["exists"] and f["right_jurisdiction"] is not False and f["quote_found"] is not False for f in found
