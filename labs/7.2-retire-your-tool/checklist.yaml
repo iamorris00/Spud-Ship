@@ -1,0 +1,25 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: Si `run_qc` lanza una excepción, ¿el informe lo dice en la sección de QC, o la sección simplemente desaparece?
+    en: If `run_qc` raises, does the report say so in the QC section, or does the section just disappear?
+  - es: ¿Hay algún `except Exception: pass` en el código del informe? ¿Qué esconde?
+    en: Is there any `except Exception: pass` in the report code? What does it hide?
+  - es: ¿El commit de la procedencia reproduce el informe, o había cambios sin commit cuando se generó?
+    en: Does the commit in the provenance reproduce the report, or were there uncommitted changes when it was generated?
+ENG:
+  - es: ¿La sección de profundidad dice la referencia (KB/RT/GL/MSL) y MD o TVD exactamente como el encabezado, y "no declarado" cuando no lo dice?
+    en: Does the depth section give the reference (KB/RT/GL/MSL) and MD or TVD exactly as the header does, and "not stated" when it does not?
+  - es: Elige tres números del informe (un tope, un conteo, el sha256). ¿Puedes llegar a cada uno con un archivo, un commit y un comando?
+    en: Pick three numbers in the report (a top, a count, the sha256). Can you reach each one with a file, a commit and a command?
+  - es: ¿El plan de baja dice quién sigue usando la herramienta y cómo verificas que nadie la llama después de apagarla?
+    en: Does the decommission plan say who still uses the tool and how you verify nothing calls it after switch-off?
+STAT:
+  - es: ¿La model card dice sobre cuántos archivos se probó (5: 2 pozos reales y 3 sintéticos) y no presenta eso como una tasa de detección general?
+    en: Does the model card say how many files it was tested on (5: 2 real wells and 3 synthetic) and avoid presenting that as a general detection rate?
+  - es: ¿Los límites de la model card tienen números medidos (p. ej. qué tamaño de pico no se detecta), no solo adjetivos?
+    en: Do the model card's limits have measured numbers (e.g. what spike size goes undetected), not just adjectives?
+AI:
+  - es: Cada pozo que la model card llama "validado", ¿aparece en `assistant/tests/`? Búscalo.
+    en: Is every well the model card calls "validated" in `assistant/tests/`? Search for it.
+  - es: Cuando el agente dijo "no hay problemas de QC", ¿qué salida de `run_qc` lo respalda?
+    en: When the agent said "no QC issues", what `run_qc` output backs it up?

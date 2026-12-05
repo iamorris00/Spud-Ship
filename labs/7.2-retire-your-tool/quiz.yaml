@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: El informe de Prouse L 1-35 no tiene sección de hallazgos de QC. ¿Qué concluyes?
+    en: The Prouse L 1-35 report has no QC findings section. What do you conclude?
+  options:
+    - {es: "El archivo está limpio: el QC no encontró nada", en: "The file is clean: QC found nothing"}
+    - {es: "Nada todavía: una sección ausente no es un resultado; hay que ver si el QC corrió", en: "Nothing yet: a missing section is not a result; check whether QC ran"}
+    - {es: "El archivo está dañado y hay que descartarlo", en: "The file is corrupt and must be discarded"}
+  answer: 1
+  why:
+    es: En la crítica, un `except Exception: pass` se tragó un error de import y borró la sección. `run_qc` sí encuentra 6 hallazgos en ese archivo (3 warning, 3 info). Un buen informe dice "QC no se completó" en vez de callar.
+    en: In the critique, an `except Exception: pass` swallowed an import error and deleted the section. `run_qc` does find 6 findings in that file (3 warning, 3 info). A good report says "QC did not complete" instead of going quiet.
+- id: q2
+  q:
+    es: La procedencia de un informe dice `git commit 7b32858… (assistant source has UNCOMMITTED changes)`. ¿Qué significa para quien lo audite?
+    en: A report's provenance says `git commit 7b32858… (assistant source has UNCOMMITTED changes)`. What does that mean for an auditor?
+  options:
+    - {es: "Nada: el commit identifica el código", en: "Nothing: the commit identifies the code"}
+    - {es: "Que ese commit solo no reproduce el informe: el código que lo generó no está guardado en ningún lado", en: "That commit alone does not reproduce the report: the code that produced it is not saved anywhere"}
+    - {es: "Que el archivo de entrada cambió", en: "That the input file changed"}
+  answer: 1
+  why:
+    es: El sha256 rastrea la entrada; el commit rastrea el código, pero solo si el árbol estaba limpio. Con cambios sin commit, nadie puede volver a correr exactamente lo mismo. Por eso el informe de referencia lo marca en voz alta.
+    en: The sha256 traces the input; the commit traces the code, but only if the tree was clean. With uncommitted changes nobody can rerun exactly the same thing. That is why the reference report flags it loudly.
+- id: q3
+  q:
+    es: El QC del Asistente se probó en 5 archivos (2 pozos reales, 3 sintéticos). ¿Qué escribes en la model card sobre un pozo de FORCE 2020?
+    en: The Assistant's QC was tested on 5 files (2 real wells, 3 synthetic). What do you write in the model card about a FORCE 2020 well?
+  options:
+    - {es: "Validado: es un LAS como los otros", en: "Validated: it is a LAS like the others"}
+    - {es: "No probado: nunca estuvo en las pruebas", en: "Not tested: it was never in the tests"}
+    - {es: "Nada: la model card solo lista éxitos", en: "Nothing: a model card only lists successes"}
+  answer: 1
+  why:
+    es: Solo cuenta como validado lo que estuvo en una prueba que puedes volver a correr. FORCE 2020 está en el manifiesto del curso, no en `assistant/tests/`. Decir dónde no se probó es la parte más útil de una model card.
+    en: Only what was in a test you can rerun counts as validated. FORCE 2020 is in the course manifest, not in `assistant/tests/`. Saying where it was not tested is the most useful part of a model card.

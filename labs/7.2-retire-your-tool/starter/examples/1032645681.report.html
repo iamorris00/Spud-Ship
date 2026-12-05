@@ -1,0 +1,220 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>1032645681</title></head><body>
+<h1>Engineering report: Prouse, L., 1</h1>
+<h2>1. Well header</h2>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WELL</td>
+<td>Prouse, L., 1</td>
+</tr>
+<tr>
+<td>COMP</td>
+<td>McCoy Petroleum Co</td>
+</tr>
+<tr>
+<td>FLD</td>
+<td>Wharton</td>
+</tr>
+<tr>
+<td>LOC</td>
+<td>35-33S-8W</td>
+</tr>
+<tr>
+<td>CNTY</td>
+<td>Harper</td>
+</tr>
+<tr>
+<td>STAT</td>
+<td>Kansas</td>
+</tr>
+<tr>
+<td>CTRY</td>
+<td>USA</td>
+</tr>
+<tr>
+<td>UWI</td>
+<td>15-077-21395</td>
+</tr>
+<tr>
+<td>API</td>
+<td>15-077-21395</td>
+</tr>
+<tr>
+<td>DATE</td>
+<td>21-APR-2001</td>
+</tr>
+<tr>
+<td>SRVC</td>
+<td>Log-Tech</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Depth</h2>
+<ul>
+<li>Source unit: FT (converted to m: yes)</li>
+<li>Reference: unknown (not stated in the header)</li>
+<li>MD or TVD: unknown (not stated in the header; do not call it TVD)</li>
+<li>Range: 1036.32 to 1438.656 m, 2641 samples, median step 0.1524 m</li>
+</ul>
+<h2>3. Curves</h2>
+<table>
+<thead>
+<tr>
+<th>curve</th>
+<th>unit</th>
+<th>description</th>
+<th>valid samples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GR</td>
+<td>not stated</td>
+<td>Gamma Ray</td>
+<td>2601</td>
+</tr>
+<tr>
+<td>CN</td>
+<td>PU</td>
+<td>Compensated Neutron</td>
+<td>2641</td>
+</tr>
+<tr>
+<td>CD</td>
+<td>PU</td>
+<td>Compensated Density</td>
+<td>979</td>
+</tr>
+</tbody>
+</table>
+<h2>4. QC findings</h2>
+<p>6 findings: 0 error, 3 warning, 3 info.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>severity</th>
+<th>check</th>
+<th>curve</th>
+<th>top (m)</th>
+<th>base (m)</th>
+<th>count</th>
+<th>message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>warning</td>
+<td>depth_reference</td>
+<td>-</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>Depth reference (KB/RT/GL/MSL) not stated in the header</td>
+</tr>
+<tr>
+<td>2</td>
+<td>warning</td>
+<td>flatline</td>
+<td>CN</td>
+<td>1437.284</td>
+<td>1438.656</td>
+<td>10</td>
+<td>Value 29.7156 repeated 10 samples at 1437.28-1438.66 m</td>
+</tr>
+<tr>
+<td>3</td>
+<td>warning</td>
+<td>missing_unit</td>
+<td>GR</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>Unit is blank in the header; values cannot be checked against physical bounds</td>
+</tr>
+<tr>
+<td>4</td>
+<td>info</td>
+<td>null_run</td>
+<td>CD</td>
+<td>1036.32</td>
+<td>1289.456</td>
+<td>1662</td>
+<td>1662 null samples at the top of the curve (1036.32-1289.46 m)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>info</td>
+<td>depth_type</td>
+<td>DEPT</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>Depth curve does not say whether it is MD or TVD</td>
+</tr>
+<tr>
+<td>6</td>
+<td>info</td>
+<td>null_run</td>
+<td>GR</td>
+<td>1432.712</td>
+<td>1438.656</td>
+<td>40</td>
+<td>40 null samples at the bottom of the curve (1432.71-1438.66 m)</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Plots</h2>
+<p><img alt="Curve tracks" src="1032645681.tracks.png" /></p>
+<h2>6. Provenance</h2>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input file</td>
+<td>1032645681.las</td>
+</tr>
+<tr>
+<td>input sha256</td>
+<td>940b31346a219bd37b7e3d03ecfa10d5868ca50f714137db206829ef6a385737</td>
+</tr>
+<tr>
+<td>assistant version</td>
+<td>0.1.0</td>
+</tr>
+<tr>
+<td>git commit</td>
+<td>7b3285899efbe52a84c1c046ee621e18a9ef8b60 (clean)</td>
+</tr>
+<tr>
+<td>command</td>
+<td>python -m spudship_assistant.report ../data/samples/kgs/1032645681.las --out ../labs/7.2-retire-your-tool/starter/examples --html</td>
+</tr>
+<tr>
+<td>generated (UTC)</td>
+<td>2026-12-05T20:55:53+00:00</td>
+</tr>
+<tr>
+<td>QC thresholds</td>
+<td>SPIKE_K=30.0, SPIKE_WINDOW=11, SPIKE_MAX_WIDTH=2, FLAT_MIN_RUN=10, SAT_MIN_RUN=5, GAP_FACTOR=1.5, STEP_TOLERANCE=0.02</td>
+</tr>
+<tr>
+<td>software</td>
+<td>python 3.12.13, lasio 0.34, numpy 2.5.5</td>
+</tr>
+</tbody>
+</table>
+</body></html>

@@ -354,6 +354,54 @@
           "example": "time   md_m  type      page\n06:00  2190  drilling  2"
         }
       }
+    },
+    "toolLifecycle": {
+      "title": "The tool lifecycle: from spec to P&A",
+      "caption": "A tool is not finished when it works. It is finished when someone else can run it, or safely switch it off.",
+      "stages": {
+        "spec": {
+          "title": "Spec",
+          "body": "Write down what the tool must do, acceptance criterion first (lab 1.1).",
+          "watch": "Could someone else tell from the spec alone whether the tool passed?",
+          "example": "Every depth names KB/RT/GL/MSL and MD or TVD"
+        },
+        "build": {
+          "title": "Build",
+          "body": "The agent writes code against the spec; you steer and review (labs 2.1 onward).",
+          "watch": "Is every threshold a named constant with its reason next to it?",
+          "example": "SPIKE_K = 30.0  # local robust sigmas"
+        },
+        "test": {
+          "title": "Test",
+          "body": "Hand-checked fixtures and automated tests prove the tool on data you checked yourself (lab 4.3).",
+          "watch": "Which wells were actually in the tests? Only those count as validated.",
+          "example": "QC fixtures: 2 real wells + 3 synthetic files"
+        },
+        "deploy": {
+          "title": "Deploy",
+          "body": "The tool runs somewhere other than your laptop, from a known version (lab 5.3).",
+          "watch": "Can you say which commit is running right now?",
+          "example": "spudship-assistant 0.1.0 @ 7b32858"
+        },
+        "monitor": {
+          "title": "Monitor",
+          "body": "After go-live, watch what goes in and what comes out: new wells, new formats, new failure modes.",
+          "watch": "Has the tool been run on a well unlike anything it was tested on?",
+          "example": "FORGE 16A run 8   in the fixtures   ✓\nFORCE 2020 well   never tested      ✗"
+        },
+        "handover": {
+          "title": "Hand over",
+          "body": "Model card, handover document and traceable reports let someone who never met you run and audit the tool (lab 7.2).",
+          "watch": "Could a new engineer rerun last month's report from the documents alone?",
+          "example": "input sha256  940b3134…\ngit commit    7b32858 (clean)\ncommand       python -m spudship_assistant.report …"
+        },
+        "retire": {
+          "title": "Retire",
+          "body": "Like a P&A: switch it off on purpose, keep the records, cut the access and verify nothing still depends on it (lab 7.2).",
+          "watch": "Who still calls it? A forgotten agent config or scheduled job is a leaking barrier.",
+          "example": "1 inventory users   2 freeze and tag\n3 archive reports   4 revoke access\n5 verify nothing calls it"
+        }
+      }
     }
   },
   "split": {
