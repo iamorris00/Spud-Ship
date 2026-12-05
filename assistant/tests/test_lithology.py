@@ -1,6 +1,6 @@
 """Tests for lithology.py on a small synthetic set of wells (fast: a few hundred rows, no FORCE download).
 
-Run: cd assistant && uv run --with scikit-learn --with pandas --with shap pytest -q tests/test_lithology.py
+Run: cd assistant && uv run --with scikit-learn --with pandas --with shap --with lightgbm pytest -q tests/test_lithology.py
 """
 import numpy as np
 import pandas as pd

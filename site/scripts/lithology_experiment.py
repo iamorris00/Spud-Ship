@@ -3,7 +3,7 @@
 Every number in labs/4.1-lithology-from-logs and its lesson pages comes from this script.
 
 Run from the repo root (fetch first: uv run python data/fetch.py force2020-las --yes):
-  uv run --with pandas --with scikit-learn --with shap --with lasio --with numpy python site/scripts/lithology_experiment.py [zip_path]
+  uv run --with pandas --with scikit-learn --with shap --with lightgbm --with lasio --with numpy python site/scripts/lithology_experiment.py [zip_path]
 Writes site/public/data/force2020-lithology/{results.json,logs.json}. Raw data is never copied into the repo.
 The model code is assistant/src/spudship_assistant/lithology.py (the reference solution).
 """
@@ -94,14 +94,16 @@ def main():
         print("   recall:", {k: round(v["recall"], 2) for k, v in r["per_class"].items()}, flush=True)
 
     # The mistake the lab plants: shuffle rows across wells and add DEPTH. Not in lithology.py on purpose.
-    from sklearn.ensemble import GradientBoostingClassifier
     from sklearn.model_selection import train_test_split
 
     feats_d = lt.feature_list(True)
     Xtr, Xte, ytr, yte = train_test_split(data[feats_d].to_numpy(), data[lt.TARGET].to_numpy(), test_size=0.2, random_state=SEED)
-    leak = GradientBoostingClassifier(n_estimators=60, max_depth=3, subsample=0.5, random_state=SEED).fit(Xtr, ytr)
+    leak = lt._model("gb", SEED).fit(Xtr, ytr)
     leak_acc = float(np.mean(leak.predict(Xte) == yte))
-    print(f"LEAK random 80/20 + DEPTH: acc {leak_acc:.3f}", flush=True)
+    leak_m = lt.LithologyModel(leak, feats_d, [int(c) for c in leak.classes_], None)
+    leak_sh = lt.explain_shap(leak_m, Xte, max_rows=SHAP_ROWS, seed=SEED)
+    leak_rank = {k: int(v) for k, v in leak_sh["rank"].items()}
+    print(f"LEAK random 80/20 + DEPTH: acc {leak_acc:.3f}; SHAP rank {leak_rank}", flush=True)
 
     # SHAP of the boosted model, with and without DEPTH (fit on all wells; ranks describe the model, not a score)
     shap_out = {}
@@ -189,6 +191,7 @@ def main():
         "shares": shares,
         "runs": {k: pack(v) for k, v in runs.items()},
         "leak_random_depth_accuracy": round(leak_acc, 4),
+        "leak_random_depth_shap_rank": leak_rank,
         "shap": shap_out,
         "applicability_granite_sample": applic,
         "viewer_well": {"name": show, "rows": int(len(wdf)), "accuracy_held_out": round(acc_hold, 4), "legend": names_by_id},

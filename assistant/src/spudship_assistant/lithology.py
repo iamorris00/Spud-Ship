@@ -11,7 +11,7 @@ lithology label. Three rules are built in, because each one was a mistake an age
 The training domain (curve ranges, basin, depth range, lithologies) is recorded with the model so
 check_applicability() can warn when a well falls outside it, e.g. the FORGE 16A granite well.
 
-Needs scikit-learn (and shap for explain_shap), imported lazily so the rest of the assistant does not.
+Needs scikit-learn, lightgbm (kind "gb") and shap (explain_shap), imported lazily so the rest of the assistant does not.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def clean_frame(df):
 
 
 def _model(kind: str, seed: int):
-    from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+    from sklearn.ensemble import RandomForestClassifier
     from sklearn.tree import DecisionTreeClassifier
 
     if kind == "tree":
@@ -69,7 +69,10 @@ def _model(kind: str, seed: int):
     if kind == "rf":
         return RandomForestClassifier(n_estimators=100, n_jobs=-1, random_state=seed)
     if kind == "gb":
-        return GradientBoostingClassifier(n_estimators=60, max_depth=3, subsample=0.5, random_state=seed)
+        # LightGBM, not sklearn's GradientBoostingClassifier: shap cannot explain the latter for 12 classes
+        from lightgbm import LGBMClassifier
+
+        return LGBMClassifier(n_estimators=100, num_leaves=7, min_child_samples=200, reg_lambda=5.0, learning_rate=0.1, subsample=0.8, subsample_freq=1, random_state=seed, verbose=-1, n_jobs=4)
     raise ValueError(f"kind must be tree, rf or gb, not {kind!r}")
 
 
