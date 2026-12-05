@@ -436,4 +436,4 @@ datasets:
     tier: "git"
     local_path: "site/public/data/anp-production/production.sqlite"
     used_in: "5.1"
-    notes: "Built by site/scripts/lab51_build_sqlite.py from anp-well-month-hf (seeded). Committed under the owner decision that ANP open data is usable with citation. The ANP portal footer shows CC BY-ND 3.0 for site content; whether that covers data files is unconfirmed."
+    notes: "Built by site/scripts/lab51_build_sqlite.py from anp-well-month-hf (seeded). Committed under the owner decision that ANP open data is usable with citation. The ANP portal footer shows CC BY-ND 3.0 for site content; whether that covers data files is unconfirmed; owner decided to keep it (2026-12-05)."
