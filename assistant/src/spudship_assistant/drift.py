@@ -25,6 +25,14 @@ Thresholds are named constants below. PSI 0.10 / 0.25 are the usual credit-scori
 thumb; KS 0.10 / 0.20 are our choice for log curves. Neither is a law: tune them on wells
 you know are in and out of domain, and write down what you chose.
 
+Calibration warning (real run, site/scripts/lab5_3_drift_numbers.py): with a 12-well North Sea
+domain, three held-out North Sea wells all reach ALERT on most curves (PSI 0.09-3.27, KS
+0.08-0.58), because each well has its own lithology mix and log samples are autocorrelated, so
+the effective sample is far smaller than the row count. Utah FORGE 16A (granite) is worse
+(PSI 2.5-8.1, KS 0.54-0.98) but not separable on every curve. Treat the status as a screen
+that asks a person to look, and calibrate thresholds with leave-one-well-out runs on your
+own training wells before anyone relies on "ok".
+
 Usage:
     uv run spudship-drift build-domain a.las b.las -o domain.json
     uv run spudship-drift report new.las --domain domain.json [--json] [--fail-on alert]

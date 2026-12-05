@@ -1,0 +1,58 @@
+name: Assistant
+
+# Tests and an image build for the Digital Well Assistant. No deploy step, no secrets:
+# deploying is a separate, human-run command (see lab 5.3).
+on:
+  push:
+    paths:
+      - "assistant/**"
+      - ".github/workflows/assistant.yml"
+  pull_request:
+    paths:
+      - "assistant/**"
+      - ".github/workflows/assistant.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assistant
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: assistant/uv.lock
+
+      - name: Tests (uses the locked dependencies)
+        run: uv run --frozen pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image (not pushed)
+        run: docker build -t spudship-assistant:ci assistant
+
+      - name: Image carries no secret-like environment variable and runs as non-root
+        run: |
+          env_dump="$(docker run --rm --entrypoint env spudship-assistant:ci)"
+          echo "$env_dump"
+          # GPG_KEY in the base image is a public key id, not a secret.
+          if echo "$env_dump" | grep -v '^GPG_KEY=' | grep -iE 'token|secret|passw|api_key|credential'; then
+            echo "secret-like variable in the image" >&2; exit 1
+          fi
+          test "$(docker run --rm --entrypoint id spudship-assistant:ci -u)" != "0"
+
+      - name: Container answers /health
+        run: |
+          docker run -d --name assistant -p 7860:7860 spudship-assistant:ci
+          for i in $(seq 1 30); do curl -fs localhost:7860/health && exit 0; sleep 1; done
+          docker logs assistant; exit 1
