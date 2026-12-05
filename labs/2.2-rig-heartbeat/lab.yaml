@@ -1,0 +1,34 @@
+# Lab 2.2 — schema documented in labs/README.md
+id: "2.2"
+slug: rig-heartbeat
+module: 2
+wave: 2
+discipline: [drilling]
+title:
+  es: Lee el pulso del taladro
+  en: Read the rig's heartbeat
+builds:
+  es: Carga los datos de perforación a 10 s de un pozo real y arma un tablero multicanal de perforación.
+  en: Load a real well's 10 s drilling data and build a multi-channel drilling dashboard.
+craft_focus:
+  es: Primera construcción sobre datos reales y sucios; leer la ficha del dataset antes de graficar.
+  en: First build on real, messy data; read the dataset card before you plot.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: El tablero muestra cada canal con su unidad (o "unidad no declarada"), sombrea en gris el tiempo fuera de fondo y nunca promedia un parámetro de perforación sobre filas fuera de fondo.
+  en: The dashboard shows every channel with its unit (or 'unit not stated'), greys out off-bottom time, and never averages a drilling parameter over off-bottom rows.
+datasets: [forge16a-hf-drilling-10s]        # ids in data/manifest.yaml
+visual_card:
+  component: timeseries-chart
+  id: rig-heartbeat
+  title: {es: "El pulso del taladro: WOB, RPM, torque y ROP", en: "The rig's heartbeat: WOB, RPM, torque and ROP"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m2/2-2.mdx
+  es: site/src/content/docs/es/m2/2-2.mdx

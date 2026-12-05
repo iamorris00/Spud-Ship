@@ -1,0 +1,100 @@
+---
+title: "2.2 · Lee el pulso del taladro"
+description: Carga los datos de perforación a 10 s de un pozo real y arma un tablero de perforación multicanal.
+sidebar:
+  order: 2
+---
+
+**Etapa del pozo:** Spud · **Paso del oficio:** Herramientas · **Disciplina:** perforación · **Tiempo:** 60–90 min
+
+**Criterio de aceptación:** el tablero muestra cada canal con su unidad (o "unidad no declarada"), sombrea en gris el tiempo fuera de fondo y nunca promedia un parámetro de perforación sobre filas fuera de fondo.
+
+## 1 · Historia de campo
+
+> "El reporte de la mañana decía que promediamos 6 pies por hora durante dos días. El perforador dijo que eso no tenía sentido: cada vez que la barrena estaba en fondo, hacía 60."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Los dos leían los mismos datos. El reporte promedió la ROP sobre todas las filas, incluidas conexiones, surveys y viajes, cuando la barrena estaba fuera de fondo y la ROP era cero. El perforador solo contó el tiempo en fondo. En este lab construyes un tablero de perforación con datos reales de un taladro, y aprendes a preguntar sobre qué filas se calculó un número.
+
+## 2 · Tarjeta visual: el pulso del taladro
+
+Abre la [gráfica en tiempo real](../../components/timeseries-chart/): WOB, RPM, torque y ROP moviéndose juntos.
+
+| Canal | Qué te dice | Lo que debes vigilar |
+|---|---|---|
+| **WOB** (klbf) | Con cuánta fuerza se empuja la barrena contra la roca | Cae casi a cero en cada conexión |
+| **RPM** (rpm) | Qué tan rápido gira la sarta en el top drive | Se detiene mientras las cuñas están puestas |
+| **Torque** (ft.lbf) | Cuánto se resiste la roca al giro | Los picos pueden indicar stick-slip o hueco apretado |
+| **ROP** (ft/h) | Qué tan rápido se profundiza el hueco | Cero siempre que la barrena está fuera de fondo |
+
+Cuando los cuatro suben y bajan juntos, el taladro está perforando. Cuando todos se aplanan, la barrena está fuera de fondo: una conexión, un survey o un viaje. Ese tiempo plano es real y cuesta dinero, pero no es velocidad de perforación. Sombréalo en gris y déjalo fuera de todo promedio de perforación.
+
+## 3 · Escribe la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/spec.md). El criterio de aceptación va primero. Después, para estos datos:
+
+- **Orden:** el reloj del taladro no tiene zona horaria y retrocede una hora el 1 de noviembre de 2020. ¿Qué columna da el orden real?
+- **Unidades:** ¿dónde vive la unidad de cada canal y qué muestras cuando no hay?
+- **En fondo:** ¿qué columna te lo dice y qué pasa con sus nulos?
+- **Límites físicos:** en este archivo la ROP llega a 147,629 ft/h y la profundidad a 735,423 ft. El pozo mide 10,987 ft.
+
+Pregúntate: si el agente me muestra una ROP media, ¿cómo sabré en 30 segundos qué filas entraron en ella?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala las librerías:** `pip install pandas pyarrow huggingface_hub plotly` (o `uv add pandas pyarrow huggingface_hub plotly`). `huggingface_hub` permite que pandas lea rutas `hf://`.
+2. **Carga los datos.** Se transmiten desde Hugging Face (unos 35 MB, 608,676 filas):
+
+   ```python
+   import pandas as pd
+   df = pd.read_parquet("hf://datasets/KoopaK/spud-ship-forge16a/drilling_10s.parquet")
+   ```
+
+3. **Mira antes de graficar.** Ejecuta [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/starter/explore.py). Imprime la unidad de cada canal y su mínimo, mediana y máximo. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/starter/README.md) y la ficha del dataset, y dáselas a tu agente junto con tu spec.
+4. **Construye el tablero:** WOB, RPM, torque y ROP en paneles apilados sobre un mismo eje de tiempo, el tiempo fuera de fondo en gris y un resumen de una ventana que elijas (empieza con el 8–9 de diciembre de 2020).
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la máscara de "en fondo" (el `TODO(human)` de `explore.py`) antes de que el agente promedie nada |
+
+## 5 · Checklist petrolero
+
+Revisa tu tablero con el [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/checklist.yaml):
+
+- **CODE:** ¿los datos se ordenan por `row`? ¿Qué pasa con la hora repetida del 1 de noviembre de 2020? ¿Los nulos son huecos y no ceros?
+- **ENG:** ¿cada eje muestra su unidad, o "unidad no declarada"? ¿El tiempo fuera de fondo está en gris? ¿Algún promedio de perforación incluye filas fuera de fondo? ¿Los picos imposibles están marcados?
+- **STAT:** ¿sobre qué filas se calcula cada promedio, y cuántas son?
+- **AI:** cuando el agente explicó un número, ¿qué ejecutó para comprobar la explicación?
+
+## 6 · Critica al agente
+
+Lee la sesión ["La ROP que contaba las conexiones"](../../critiques/2-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/critique.json)). Es una reconstrucción de una falla común: un agente construye este tablero a partir de un prompt de una línea. Hay **2 errores plantados**, uno **CODE** y uno **ENG**. Encuéntralos antes de abrir las pistas.
+
+Los números son reales. El 8–9 de diciembre de 2020 la barrena estuvo en fondo en 1,800 de 17,023 filas (10.6%). La ROP media sobre todas las filas es **6.5 ft/h**; solo en fondo es **61.6 ft/h**.
+
+## 7 · Publícalo
+
+Este tablero es la primera mirada del **Asistente Digital de Pozo** al taladro: su capacidad de leer datos de perforación. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda oración debe nombrar algo que ejecutaste o miraste, como el número de filas detrás de tu ROP media, no algo que te dijo el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/2.2-rig-heartbeat/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.2-rig-heartbeat/quiz.yaml) (3 preguntas). Luego escribe tres líneas en `REFLECTION.md`: ¿en qué trampa de estos datos caíste primero (tú o tu agente), y qué te hizo notarlo?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Definir "en fondo".** Donde el taladro registra la profundidad de la barrena, una regla común es "profundidad de la barrena a menos de 0.5 ft de la profundidad del hueco". Este dataset no tiene canal de profundidad de la barrena, así que usa la bandera `on_bottom` del taladro y cuenta una bandera nula como fuera de fondo. Comprobación cruzada: en la ventana del 8–9 de diciembre ninguna fila fuera de fondo tiene ROP mayor que cero.
+- **Por qué el reloj retrocede.** El taladro registró hora local sin zona. Un retroceso de una hora a las 01:59 del 1 de noviembre de 2020 coincide con el fin del horario de verano en EE. UU., pero la fuente no lo confirma. Nunca inventes una zona horaria; ordena por `row` y di en el eje qué hiciste.
+- **Promediar tasas.** La media de muestras de ROP a 10 s pesa igual cada muestra. La definición de campo es pies perforados divididos por horas en fondo; compara las dos en tu ventana y explica cualquier diferencia.
+- **Pregunta de entrevista.** "Tu tablero dice que la ROP cayó a la mitad esta semana. ¿Qué revisas antes de decírselo al superintendente de perforación?" Respuesta esperada: sobre qué filas se calculó la media (¿solo en fondo?), cuántas filas son, y si hay picos o nulos dentro.

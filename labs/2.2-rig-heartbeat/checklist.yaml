@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Los datos se ordenan por `row` y no por `time_local`? ¿Qué pasa con la hora repetida del 1 de noviembre de 2020?
+    en: Is the data ordered by `row`, not by `time_local`? What happens to the repeated hour on 1 November 2020?
+  - es: ¿Los nulos llegan a la gráfica como huecos, o alguien los rellenó con cero?
+    en: Do nulls reach the plot as gaps, or did something fill them with zero?
+ENG:
+  - es: ¿Cada eje muestra la unidad de los metadatos, o "unidad no declarada" cuando no hay?
+    en: Does every axis show the unit from the metadata, or 'unit not stated' when there is none?
+  - es: ¿Algún promedio de ROP, WOB, RPM o torque incluye filas fuera de fondo?
+    en: Does any average of ROP, WOB, RPM or torque include off-bottom rows?
+  - es: ¿El tiempo fuera de fondo (conexiones, viajes) está sombreado en gris?
+    en: Is off-bottom time (connections, trips) greyed out?
+  - es: ¿Los picos imposibles (ROP de 147,629 ft/h, profundidad de 735,423 ft) están marcados en vez de estirar la escala?
+    en: Are impossible spikes (ROP of 147,629 ft/h, depth of 735,423 ft) flagged instead of stretching the scale?
+STAT:
+  - es: Un promedio es una estadística. ¿Sobre qué filas se calculó, cuántas son y qué fracción de la ventana representan?
+    en: An average is a statistic. Which rows was it computed over, how many are there, and what fraction of the window are they?
+AI:
+  - es: Cuando el agente explicó un número (por ejemplo "la ROP es baja porque la roca es dura"), ¿qué ejecutó para comprobarlo?
+    en: When the agent explained a number (for example "ROP is low because the rock is hard"), what did it run to check it?

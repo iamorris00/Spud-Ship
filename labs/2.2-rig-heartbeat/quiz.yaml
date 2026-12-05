@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: En la ventana del 8-9 dic 2020, la ROP media sobre todas las filas es 6.5 ft/h y la ROP media en fondo es 61.6 ft/h. ¿Cuál describe la velocidad de perforación?
+    en: In the 8-9 Dec 2020 window, mean ROP over all rows is 6.5 ft/h and mean on-bottom ROP is 61.6 ft/h. Which one describes how fast the bit drilled?
+  options:
+    - {es: "6.5 ft/h: incluye todo el tiempo, así que es más completa", en: "6.5 ft/h: it includes all the time, so it is more complete"}
+    - {es: "61.6 ft/h: solo cuenta el tiempo en que la barrena cortaba roca", en: "61.6 ft/h: it only counts time when the bit was cutting rock"}
+    - {es: "El promedio de las dos, unos 34 ft/h", en: "The average of the two, about 34 ft/h"}
+  answer: 1
+  why:
+    es: La barrena estuvo en fondo solo el 10.6% de la ventana. Fuera de fondo la ROP es 0, así que esos ceros diluyen la media. El tiempo fuera de fondo es un problema real, pero se mide aparte (tiempo de conexión, viajes), no escondido dentro de la ROP.
+    en: The bit was on bottom for only 10.6% of the window. Off bottom ROP is 0, so those zeros dilute the mean. Off-bottom time is a real problem, but it is measured separately (connection time, trips), not hidden inside ROP.
+- id: q2
+  q:
+    es: La columna `time_local` retrocede de 01:59 a 01:00 el 1 de noviembre de 2020. ¿Cómo ordenas los datos?
+    en: The `time_local` column steps back from 01:59 to 01:00 on 1 November 2020. How do you order the data?
+  options:
+    - {es: "Por `time_local`, para que el tiempo siempre avance", en: "By `time_local`, so time always moves forward"}
+    - {es: "Por `row`, el orden real de la fuente", en: "By `row`, the true source order"}
+    - {es: Borrando la hora repetida, en: By deleting the repeated hour}
+  answer: 1
+  why:
+    es: Ordenar por `time_local` intercala dos horas distintas minuto a minuto. En esa hora el WOB salta 136 veces entre dos niveles (medias horarias de unos 22 y 103 klbf). `row` es el orden de registro; borrar datos no es una corrección.
+    en: Sorting by `time_local` interleaves two different hours minute by minute. In that hour WOB jumps 136 times between two levels (hour means of about 22 and 103 klbf). `row` is the recording order; deleting data is not a fix.
+- id: q3
+  q:
+    es: El canal `pit_volume_active` no trae unidad en los metadatos (la ficha dice "probablemente bbl"). ¿Qué muestra tu eje?
+    en: The `pit_volume_active` channel has no unit in the metadata (the card says "bbl likely"). What does your axis show?
+  options:
+    - {es: bbl, en: bbl}
+    - {es: '"unidad no declarada"', en: "'unit not stated'"}
+    - {es: Nada, en: Nothing}
+  answer: 1
+  why:
+    es: '"Probablemente" no es una unidad declarada. Mostrarlo como bbl convierte una suposición en un hecho; dejar el eje vacío esconde el problema.'
+    en: '"Likely" is not a stated unit. Showing bbl turns a guess into a fact; leaving the axis blank hides the problem.'
