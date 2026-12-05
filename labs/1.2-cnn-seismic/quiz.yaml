@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Entrenas la U-Net con tiles al azar de las 196 inlines y obtienes 92.9% de exactitud por píxel en tiles de prueba. Con inlines 100-139 apartadas (y 20 de buffer a cada lado) el mismo modelo da 77.8%. ¿Qué número le dices al intérprete?
+    en: You train the U-Net on random tiles from all 196 inlines and get 92.9% pixel accuracy on test tiles. With inlines 100-139 held out (and a 20-inline buffer each side) the same model gives 77.8%. Which number do you tell the interpreter?
+  options:
+    - {es: "92.9%: tiene más datos de prueba", en: "92.9%: it has more test data"}
+    - {es: "77.8%: es el desempeño en un área que el modelo no vio", en: "77.8%: it is the performance on an area the model has not seen"}
+    - {es: "El promedio de los dos, unos 85%", en: "The average of the two, about 85%"}
+  answer: 1
+  why:
+    es: En la división aleatoria los tiles de prueba tienen vecinos casi idénticos en entrenamiento (dos inlines contiguas coinciden en 98.9% de las celdas). El modelo recuerda la zona en vez de aprender la geología. La pregunta del intérprete es sobre líneas nuevas, y eso lo mide la división por área.
+    en: In the random split the test tiles have near-identical neighbours in training (two adjacent inlines agree on 98.9% of cells). The model remembers the area instead of learning the geology. The interpreter's question is about new lines, and the split by area measures that.
+- id: q2
+  q:
+    es: El valle de talud es 1.0% de las celdas. En la división por área, ¿qué dice la exactitud por píxel (77.8%) sobre él?
+    en: Slope valley is 1.0% of cells. On the split by area, what does pixel accuracy (77.8%) tell you about it?
+  options:
+    - {es: "Nada: su IoU es 0.000 y la exactitud casi no lo nota", en: "Nothing: its IoU is 0.000 and accuracy barely notices"}
+    - {es: "Que el modelo lo predice bien, porque la exactitud es alta", en: "That the model predicts it well, because accuracy is high"}
+    - {es: "Que hay que borrar esa clase", en: "That the class should be deleted"}
+  answer: 0
+  why:
+    es: "Una clase de 1% casi no mueve la exactitud por píxel. El IoU por facies sí la ve: 0.000 en el área de prueba (0.084 en la división aleatoria). Para un intérprete que busca valles, ese es el resultado que importa. Borrar la clase esconde el problema."
+    en: "A 1% class barely moves pixel accuracy. Per-facies IoU does see it: 0.000 on the test area (0.084 on the random split). For an interpreter hunting valleys, that is the result that matters. Deleting the class hides the problem."
+- id: q3
+  q:
+    es: En las 40 inlines de prueba hay 60,853 picks verdaderos. El modelo hace 61,753 picks, de los cuales 31,606 sobran, y le faltan 30,837. ¿Pasa el criterio de aceptación?
+    en: The 40 test inlines hold 60,853 true picks. The model makes 61,753 picks, 31,606 of them wrong, and misses 30,837. Does it pass the acceptance criterion?
+  options:
+    - {es: "Sí: 83.9% de las celdas coinciden", en: "Yes: 83.9% of cells match"}
+    - {es: "No: 62,443 correcciones es más que los 60,853 picks desde cero (1.026)", en: "No: 62,443 corrections is more than the 60,853 picks from scratch (1.026)"}
+    - {es: "Sí: hay menos picks falsos que verdaderos", en: "Yes: there are fewer false picks than true ones"}
+  answer: 1
+  why:
+    es: El criterio cuenta el trabajo del intérprete, no los píxeles. Cada pick que sobra hay que borrarlo y cada pick que falta hay que dibujarlo; sumados, 1.026 veces el trabajo de empezar de cero. Un mapa con 83.9% de coincidencia puede seguir sin servir como pre-pick.
+    en: The criterion counts the interpreter's work, not pixels. Every extra pick must be deleted and every missing pick must be drawn; added up, that is 1.026 times the work of starting from scratch. A map with 83.9% agreement can still be useless as a pre-pick.

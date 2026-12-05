@@ -374,3 +374,36 @@ datasets:
     local_path: "site/public/data/lab6-1/"
     used_in: "6.1"
     notes: "Regenerate with: uv run --no-project --with numpy --with pandas --with pyarrow python site/scripts/lab6_1_build_waterfalls.py"
+
+  # Lab 1.2. Parihaka facies data (Taranaki Basin, New Zealand), fetched from a Hugging Face mirror.
+  # Licence read on the pages themselves on 2026-12-05: the HF card (license: cc-by-4.0) and the
+  # Mendeley Data record it cites, doi:10.17632/gnvyh3msrj.1 ("CC BY 4.0"). That record says the
+  # Parihaka volume and labels came from the AIcrowd Seismic Facies Identification Challenge, which
+  # describes Parihaka as a public-domain survey from the New Zealand government. Never committed.
+  - id: "parihaka-hf-seismic"
+    title: "Parihaka 3D seismic amplitude, facies-labelled sub-volume (NumPy float32, HF mirror SRaha23/parihaka-taranaki)"
+    url: "https://huggingface.co/datasets/SRaha23/parihaka-taranaki/resolve/main/parihaka_seismic.npy"
+    filename: "parihaka_seismic.npy"
+    source_page: "https://data.mendeley.com/datasets/gnvyh3msrj/1"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Parihaka 3D seismic (New Zealand Petroleum & Minerals) with facies labels from the SEAM AI / SEG 2020 Seismic Facies Identification Challenge. Redistributed in Mendeley Data, doi:10.17632/gnvyh3msrj.1 (CC BY 4.0); fetched from the Hugging Face mirror SRaha23/parihaka-taranaki. Layout (inline, crossline, sample)."
+    size_bytes: 465335488
+    sha256: "aa64ec3f8373a33796e37d9d9da30fdcb6a9a3c5246d5ed9d68a79df3a7c1c99"
+    tier: "runtime"
+    used_in: "1.2"
+    notes: "Shape (196, 590, 1006), 4 ms samples, float32. The mirror's card says 782 inlines; the file holds 196. The card asks users to cite the original, not the mirror."
+
+  - id: "parihaka-hf-labels"
+    title: "Parihaka facies labels, six classes 0..5 (NumPy int8, HF mirror SRaha23/parihaka-taranaki)"
+    url: "https://huggingface.co/datasets/SRaha23/parihaka-taranaki/resolve/main/parihaka_labels.npy"
+    filename: "parihaka_labels.npy"
+    source_page: "https://data.mendeley.com/datasets/gnvyh3msrj/1"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Parihaka 3D seismic (New Zealand Petroleum & Minerals) with facies labels from the SEAM AI / SEG 2020 Seismic Facies Identification Challenge. Redistributed in Mendeley Data, doi:10.17632/gnvyh3msrj.1 (CC BY 4.0); fetched from the Hugging Face mirror SRaha23/parihaka-taranaki."
+    size_bytes: 116333968
+    sha256: "d920446865f2ad9ad46a219b81be92caa177d21ab4bdc0472b4ad6fa4446c51c"
+    tier: "runtime"
+    used_in: "1.2"
+    notes: "Shape (196, 590, 1006), int8. Classes (mirror card): 0 basement/other, 1 slope mudstone A, 2 mass transport deposit, 3 slope mudstone B, 4 slope valley, 5 submarine canyon system."
