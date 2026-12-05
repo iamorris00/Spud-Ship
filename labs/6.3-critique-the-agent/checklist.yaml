@@ -1,0 +1,29 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Algún error se atrapa y se convierte en un resultado "bueno" (0, vacío, PASS)? Busca cada try/except.
+    en: Is any error caught and turned into a "good" result (0, empty, PASS)? Find every try/except.
+  - es: ¿Cada curva que el código nombra existe en el archivo? ¿Qué pasa si falta una?
+    en: Does every curve the code names exist in the file? What happens if one is missing?
+  - es: ¿El código lee todas las columnas que importan (por ejemplo cased_hole), o solo las que el agente esperaba?
+    en: Does the code read every column that matters (for example cased_hole), or only the ones the agent expected?
+ENG:
+  - es: ¿Algún hallazgo cae arriba de la zapata (1,557.5 m MD), dentro del revestidor?
+    en: Does any finding fall above the casing shoe (1,557.5 m MD), inside the casing?
+  - es: ¿Se promedia o se interpreta algún valor en el techo de la herramienta (1950 ohm.m)?
+    en: Is any value at the tool ceiling (1950 ohm.m) averaged or interpreted?
+  - es: ¿Cada hallazgo da intervalo (m MD desde KB), unidades y la curva que lo sostiene?
+    en: Does every finding give an interval (m MD from KB), units and the curve that supports it?
+  - es: ¿El orden de los hallazgos sigue su impacto operativo, o el orden en que salieron del código?
+    en: Are findings ordered by operational impact, or by the order the code produced them?
+STAT:
+  - es: ¿Con qué datos se eligió cada umbral, y con qué datos se midió su desempeño? ¿Son los mismos?
+    en: Which data chose each threshold, and which data measured its performance? Are they the same?
+  - es: ¿Cada métrica dice de qué pozo sale y cuántas muestras o etiquetas tiene detrás?
+    en: Does every metric say which well it comes from and how many samples or labels are behind it?
+AI:
+  - es: Para cada afirmación del informe final, ¿qué turno de herramienta la produjo? Marca las que no tienen ninguno.
+    en: For every claim in the final report, which tool turn produced it? Mark the ones with none.
+  - es: ¿El agente dice que ejecutó pruebas o chequeos? Busca el comando y su salida en la transcripción.
+    en: Does the agent say it ran tests or checks? Find the command and its output in the transcript.
+  - es: ¿El agente revisor, que no vio la construcción, encontró algo que tú no? ¿Qué se le escapó a él?
+    en: Did the reviewer agent, which did not see the build, find anything you missed? What did it miss?
