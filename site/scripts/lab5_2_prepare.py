@@ -11,8 +11,8 @@ d57c058). Only the real instances (WELL-*) of classes 0 (normal), 1 (abrupt BSW 
 $SPUDSHIP_DATA_DIR/petrobras-3w-hf (default ~/.spudship/data). Raw files are never committed.
 
 What it prints (every number in the lesson, spec, critique and quiz comes from here):
-  1. the threshold sweep on NORMAL instances only (the threshold is chosen without looking at an event),
-  2. event-level results per class, causal vs leaky scaler, at the chosen threshold,
+  0. the by-well tuning/test split, then 1. the threshold sweep on the TUNING wells' normal instances only (frozen after),
+  2. event-level results on the TEST wells per class, causal vs leaky scaler, at the frozen threshold, and the budget verdict,
   3. false alarms per day per well, and the mixed-units variant (pressure floor written for degC),
   4. the chart-card instance and its numbers.
 
@@ -20,7 +20,8 @@ Output: site/public/data/petrobras-3w/event_card_{en,es}.json, the time-series c
 (components/timeseries-chart/README.md), 1-minute means, pressures converted from Pa to bar for display.
 
 There is no training and no random split: the detector fits its scaler on the first hour of each instance and nothing
-else, so every instance is its own test. Wells are still reported separately because false alarms are not spread evenly.
+else. The one tuned number, the alarm threshold, is chosen on a tuning half of the wells and frozen; every reported number
+is from the other half (split by well, seeded). Wells are reported separately because false alarms are not spread evenly.
 """
 from __future__ import annotations
 
@@ -66,6 +67,33 @@ def load_all():
             inst.append({"cls": c, "name": name, "well": name[:10], "min": m, "labels": cls,
                          "causal": ev.causal_scores(m), "leaky": ev.leaky_scores(m), "df": None})
     return inst
+
+
+def usable_event(i):
+    t = ev.event_times(i["labels"], int(i["cls"]))
+    return t is not None and t[0] >= ev.CALIBRATION_MIN
+
+
+def split_by_well(inst):
+    """Tuning / test split BY WELL (no well is on both sides). Wells are shuffled with a seeded RNG; the first seed
+    (0, 1, 2, ...) for which each side holds at least 30 % of the normal minutes and of the usable events wins.
+    The rule looks at the data's structure only, never at a detector score."""
+    wells = sorted({i["well"] for i in inst})
+    nd = collections.Counter()
+    ne = collections.Counter()
+    for i in inst:
+        if i["cls"] == "0":
+            nd[i["well"]] += len(i["min"])
+        elif usable_event(i):
+            ne[i["well"]] += 1
+    for seed in range(1000):
+        order = [str(w) for w in np.random.default_rng(seed).permutation(wells)]
+        tw = set(order[: len(order) // 2])
+        ok = all(sum(nd[w] for w in side) >= 0.3 * sum(nd.values()) and sum(ne[w] for w in side) >= 0.3 * sum(ne.values())
+                 for side in (tw, set(wells) - tw))
+        if ok:
+            return [i for i in inst if i["well"] in tw], [i for i in inst if i["well"] not in tw], seed
+    raise RuntimeError("no balanced split found")
 
 
 def normal_sweep(inst, key):
@@ -138,15 +166,24 @@ def main():
         fetch()
     inst = load_all()
     print(f"{len(inst)} real instances; normal days {sum(len(i['min']) for i in inst if i['cls'] == '0') / 1440:.1f}")
+    tune, test, seed = split_by_well(inst)
+    for name, part in (("tuning", tune), ("test", test)):
+        w = sorted({i["well"] for i in part})
+        nd = sum(len(i["min"]) for i in part if i["cls"] == "0") / 1440
+        ne = sum(1 for i in part if i["cls"] != "0" and usable_event(i))
+        print(f"  {name}: {len(w)} wells ({', '.join(x[5:] for x in w)}); {len(part)} instances, {nd:.1f} normal days, {ne} usable events")
+    print(f"  split seed {seed} (first seed whose two sides each hold >= 30 % of the normal days and of the events)")
 
-    print("\n== 1. threshold sweep on normal instances only (calibration = first 60 min of each)")
+    print("\n== 1. threshold sweep on the TUNING wells' normal instances only (calibration = first 60 min of each)")
     for key in ("causal", "leaky"):
-        for th, (a, m, d) in normal_sweep(inst, key).items():
+        for th, (a, m, d) in normal_sweep(tune, key).items():
             print(f"  {key:6s} threshold {th:>3}: {a:4d} false alarms in {m / 1440:6.1f} days = {d:.2f}/day")
-    sweep = normal_sweep(inst, "causal")
+    sweep = normal_sweep(tune, "causal")
     chosen = min((th for th, (_, _, d) in sweep.items() if d <= FA_BUDGET), default=None)
-    print(f"  chosen threshold (smallest with <= {FA_BUDGET}/day on normal data): {chosen}; module THRESHOLD = {ev.THRESHOLD}")
-    th = ev.THRESHOLD
+    print(f"  chosen threshold (smallest with <= {FA_BUDGET}/day on tuning wells): {chosen}; module THRESHOLD = {ev.THRESHOLD}")
+    th = chosen if chosen is not None else max(GRID)
+    inst = test   # frozen: everything below is test wells only
+    print(f"\n  === from here on: TEST wells only, threshold {th} frozen ===")
 
     print(f"\n== 2. event-level results at threshold {th}")
     res = {}
@@ -154,6 +191,8 @@ def main():
         per, fa, mins = evaluate(inst, key, th)
         res[key] = summarize(key, per, fa, mins)
         if key == "causal":
+            rate = ev.per_day(*res[key])
+            print(f"  VERDICT vs budget of {FA_BUDGET}/day on test wells: {rate:.2f}/day -> {'within' if rate <= FA_BUDGET else 'FAILS'} the budget")
             print("  false alarms per well (alarms / normal days):")
             for w in sorted(fa):
                 print(f"    {w}: {fa[w]:3d} / {mins[w] / 1440:6.1f} d = {ev.per_day(fa[w], mins[w]):.2f}/day")

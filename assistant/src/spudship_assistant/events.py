@@ -31,7 +31,7 @@ SENSORS = {
 SPREAD_FLOOR = {"Pa": 1.0e5, "degC": 0.5}
 
 CALIBRATION_MIN = 60   # the first hour of every 3W instance is unlabeled: we use it to fit the scaler
-THRESHOLD = 8.0        # in calibration-spreads; smallest of a fixed grid with <= 0.5 alarms/day on NORMAL instances only
+THRESHOLD = 8.0        # in calibration-spreads; smallest of a fixed grid with <= 0.5 alarms/day on the TUNING wells (split by well), frozen before the test wells
 PERSIST_MIN = 5        # minutes in a row above the threshold before an alarm is raised
 MIN_CALIB_COVERAGE = 0.9  # a sensor needs 90 % of calibration minutes, else it is not used
 
