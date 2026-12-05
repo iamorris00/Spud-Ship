@@ -1,0 +1,29 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿El detector es causal? Cambia los datos del futuro y comprueba que ninguna alarma anterior cambie.
+    en: Is the detector causal? Change future data and check that no earlier alarm changes.
+  - es: ¿Las muestras dentro de la máscara son NaN y nunca cero? ¿Una media móvil cruza una conexión?
+    en: Are masked samples NaN and never zero? Does any rolling mean cross a connection?
+  - es: ¿Veinte banderas seguidas cuentan como una alarma o como veinte? ¿Dónde está escrita esa regla?
+    en: Do twenty flags in a row count as one alarm or twenty? Where is that rule written down?
+ENG:
+  - es: ¿Qué hace la alarma en cada conexión? El retorno con bombas apagadas y la caída del tanque al prender bombas son normales.
+    en: What does the alarm do at each connection? Flow with the pumps off and the pit drop when they restart are normal.
+  - es: ¿Una adición de lodo (+3 m³ sin desbalance de flujo) dispara la alarma?
+    en: Does a mud addition (+3 m³ with no flow imbalance) trigger the alarm?
+  - es: ¿La anticipación se mide contra el momento en que la cuadrilla reaccionó (ganancia de 1.4 m³), y cuánta ganancia había cuando sonó la alarma?
+    en: Is lead time measured against when the crew reacted (1.4 m³ gain), and how much gain was there when the alarm sounded?
+  - es: ¿Qué pasa si el influjo empieza durante una conexión, cuando la máscara está activa?
+    en: What happens if the kick starts during a connection, while the mask is on?
+STAT:
+  - es: ¿Los umbrales se eligieron en pozos de validación, y los pozos de prueba se leyeron una sola vez?
+    en: Were the thresholds chosen on validation wells, and were the test wells read only once?
+  - es: ¿Cuántos turnos hay detrás de "0 falsas alarmas"? Con 4 turnos, la cota superior al 95 % es 0.75 por turno.
+    en: How many tours are behind "0 false alarms"? With 4 tours, the 95 % upper bound is 0.75 per tour.
+  - es: ¿Cuántos influjos distintos hay en la prueba? Aquí todos son el mismo tipo de evento en la misma arena.
+    en: How many different kicks are in the test? Here they are all the same kind of event in the same sand.
+AI:
+  - es: Cuando el agente explicó una alarma ("influjo de conexión", "gas de viaje"), ¿qué ejecutó o qué ficha leyó para comprobarlo?
+    en: When the agent explained an alarm ("connection kick", "trip gas"), what did it run or which card did it read to check it?
+  - es: ¿El agente dijo "cumple el criterio" con números de los mismos datos que usó para ajustar?
+    en: Did the agent say "meets the criterion" with numbers from the same data it tuned on?
