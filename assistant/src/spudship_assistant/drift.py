@@ -321,7 +321,9 @@ def main(argv: list[str] | None = None) -> int:
 
     report = check_drift(read_las(args.las), load_domain(args.domain))
     print(json.dumps(report, indent=1) if args.json else to_markdown(report))
-    bad = {"warn": ("warn", "alert"), "alert": ("alert",), "unassessed": ("unassessed",)}
+    # "unassessed" is not ok: a well the domain cannot judge must fail any gate.
+    bad = {"warn": ("warn", "alert", "unassessed"), "alert": ("alert", "unassessed"),
+           "unassessed": ("unassessed",)}
     return 1 if args.fail_on and report["status"] in bad[args.fail_on] else 0
 
 

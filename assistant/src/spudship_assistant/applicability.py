@@ -52,9 +52,14 @@ def canonical_unit(curve: str, unit: str | None) -> str | None:
     return _UNIT_FAMILY.get(curve, {}).get(u, u)
 
 
+# Common LAS null markers; real nulls must never be fitted or predicted on.
+LAS_NULLS = (-999.25, -9999.0, -999.0, -9999.25)
+
+
 def to_model_space(curve: str, values) -> np.ndarray:
     """float array with NaN for nulls, and log10 for the curves in LOG10 (values <= 0 become NaN)."""
     v = np.asarray(values, dtype=float).copy()
+    v[np.isin(v, LAS_NULLS)] = np.nan
     if curve in LOG10:
         v[~(v > 0)] = np.nan
         v = np.log10(v)

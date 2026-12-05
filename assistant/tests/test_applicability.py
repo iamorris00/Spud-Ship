@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from spudship_assistant.applicability import TrainingDomain, check_applicability
+from spudship_assistant.applicability import TrainingDomain, check_applicability, to_model_space
 
 REPO = Path(__file__).resolve().parents[2]
 DOMAIN_JSON = REPO / "site" / "public" / "data" / "missing-log" / "domain_rhob.json"
@@ -118,3 +118,9 @@ def test_forge_granite_is_refused_by_the_force2020_density_model():
     assert converted.status == "refuse"  # even with the unit fixed, the granite is outside the domain
     assert ("outside_range", "DTC") in codes(converted, "refuse")  # granite sonic ~52 us/ft; GR is inside the training range
     assert ("saturated", "RDEP") in codes(converted, "warn")
+
+
+def test_las_null_markers_become_nan_in_model_space():
+    v = to_model_space("GR", [50.0, -999.25, -9999.0, 80.0])
+    assert np.isnan(v[1]) and np.isnan(v[2])
+    assert v[0] == 50.0 and v[3] == 80.0

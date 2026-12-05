@@ -179,3 +179,6 @@ def test_cli_build_and_report(tmp_path, capsys):
     assert "ALERT" in capsys.readouterr().out
     assert drift.main(["report", str(FORGE), "--domain", str(out),
                        "--fail-on", "unassessed"]) == 1
+    # an unassessed well must also fail the warn and alert gates
+    for gate in ("warn", "alert"):
+        assert drift.main(["report", str(FORGE), "--domain", str(out), "--fail-on", gate]) == 1
