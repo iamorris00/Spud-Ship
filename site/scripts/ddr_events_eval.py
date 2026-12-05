@@ -15,7 +15,7 @@ to 3 Jan 2021); `__MACOSX/` entries are macOS metadata, not PDFs.
 It prints:
   1. the gold set (labs/3.3-ddr-events/starter/gold_events.jsonl) checked by verify_events: every gold event must pass;
   2. precision / recall of the rule-based baseline (assistant ddr.extract_events) on the gold reports;
-  3. how many gold rows the critique's one-line regex finds (planted CODE mistake);
+  3. how many time rows have their PHASE, CODE and OPERATIONS columns wrapped onto the next line;
   4. the critique's agent events (planted AI and ENG mistakes), cited as well as they can be, through verify_events;
   5. the baseline over all 74 canonical reports: events, events passing verify_events, reports whose event hours add
      up to the report's TOTAL HRS.
@@ -39,9 +39,6 @@ GOLD = ROOT / "labs" / "3.3-ddr-events" / "starter" / "gold_events.jsonl"
 DATA_DIR = Path(os.environ.get("SPUDSHIP_DATA_DIR", Path.home() / ".spudship" / "data"))
 DEFAULT_ZIP = DATA_DIR / "forge16a-daily-reports" / "16A(78)-32_Daily_Reports.zip"
 CANONICAL = re.compile(r"^16A\(78\)-32_Daily_Reports/drilling/(Utah_Forge_FORGE_16A_\(78\)-32_Drilling-C_\d{8}_\d{8}_.*\.pdf)$")
-
-# The critique's regex (labs/3.3-ddr-events/critique.json, turn t3, line 8).
-CRITIQUE_ROW = re.compile(r"^(\d\d:\d\d) (\d\d:\d\d) ([\d.]+) (\w+ \w+) (\w+) (.+)$")
 
 # The critique's agent events for 10 Nov 2020 (turn t5), given the best source line a model could cite.
 F1110 = "Utah_Forge_FORGE_16A_(78)-32_Drilling-C_11102020_11102020_8_reporttmp.pdf"
@@ -88,12 +85,10 @@ def main() -> None:
             print("   differs:", p["date"], p["start"], {k: (p[k], g[k]) for k in ("phase", "code", "npt", "depth_md")
                                                          if p[k] != g[k]})
 
-    print("\n3. critique regex (one line per row, phase = two words, code = one word):")
-    for f in gold_reports:
-        lines = index[f][0]
-        hits = [CRITIQUE_ROW.match(line).groups() for line in lines if CRITIQUE_ROW.match(line)]
-        n_gold = sum(g["report"] == f for g in gold)
-        print(f"   {f[40:48]}: {len(hits)} of {n_gold} rows; codes read: {[h[4] for h in hits]}")
+    row_re = re.compile(r"^\d\d:\d\d \d\d:\d\d [\d.]+\s*(.*)$")
+    rows = [m for pages in index.values() for line in pages[0] if (m := row_re.match(line))]
+    print(f"\n3. time rows in the canonical set: {len(rows)}; columns wrapped onto the next line: "
+          f"{sum(not m.group(1) for m in rows)}")
 
     print("\n4. critique agent events through verify_events:")
     evs = [{"report": F1110, "date": "2020-11-10", "hours": None, "phase": None, "code": None, "npt": None,

@@ -1,0 +1,111 @@
+---
+title: "3.3 · Daily drilling reports talk"
+description: Turn daily drilling report PDFs into structured events, and check every event against the report text.
+sidebar:
+  order: 3
+---
+
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../components/PipelineDiagram.astro';
+
+**Well stage:** Drilling · **Craft step:** Check · **Discipline:** drilling · **Time:** 60–90 min
+
+**Acceptance criterion:** every extracted event cites the report, page and line it came from, and a checker rejects any event or depth that is not in the source text.
+
+## 1 · Field story
+
+> "The report said we fished a cutter for half an hour. I was on that rig. We washed the hole to be safe, found nothing, and kept drilling."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+Daily drilling reports hold the best record of what happened on a well, as PDF tables and free text. A language model can read 74 of them in minutes and give you a clean table of events. It can also write a fishing job that never happened, in perfect JSON. In this lab your agent does the extraction, and you write the part that matters: code that checks every event against the report.
+
+## 2 · Visual card: from PDF to structured events
+
+Click through the five stages, or press Play:
+
+<PipelineDiagram lang="en" card="ddr-pipeline" />
+
+The two stages that decide whether the table is true are the third and fourth. The model writes the events; code, not the model, checks them. Here is what the data looks like at the text stage, from the 10 Nov 2020 report of Utah FORGE well 16A(78)-32. The first number is the line the event must cite:
+
+```text
+l55 06:00 10:00 4.0
+l56 Intermediate Drilling Trips
+l59 Trip in hole to  bottom 4,964' no issues, no fill
+...
+l74 20:00 22:30 2.5
+l75 Intermediate Drilling Trips
+l76 Trip in hole to 4,885'
+```
+
+One thing to notice: the time, phase and code of a row are often not on one line. In the 74 reports there are 605 time rows, and in 245 of them the text extractor puts phase, code and operations on the line below the times.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Event schema:** which fields, and which of them is the quote that proves the event?
+- **Source index:** how do you number pages and lines, and who is allowed to produce those numbers (the model, or your code)?
+- **Depth and unit:** the report writes `4,885'`. What do you store, and what do you check?
+- **What the checker proves:** that the text is in the report, or that the event is true? These are different.
+
+Ask yourself: if the agent shows me a table, how will I know in 30 seconds that no row was invented?
+
+## 4 · Build it with your agent
+
+1. **Install and fetch:** `pip install pypdf`, then `uv run python data/fetch.py forge16a-daily-reports --yes` (13.3 MB, CC BY 4.0). The `drilling/` folder has 163 PDFs for 74 days; use the 74 files whose names start `Utah_Forge_FORGE_16A_(78)-32_Drilling-C_`.
+2. **Look before you extract.** Run [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/explore.py) on 10 Nov 2020. It prints the report with page and line numbers. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/README.md).
+3. **Index the text.** Pages and lines start at 1. Your code makes this index, not the model.
+4. **Have your agent extract events** into the schema, from the numbered text. Your agent does this step with a model of your choice; the lab calls no model for you.
+5. **Write the checker, then run it on what the model returned.** Rejected events get a reason, not a silent drop.
+6. **Score it** against [`gold_events.jsonl`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/gold_events.jsonl): 17 events from 3 reports, each with its exact quoted line.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and review |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the depth check yourself (the `TODO(human)` in `explore.py`) before the agent writes the checker |
+
+## 5 · Oilfield checklist
+
+Check your pipeline with the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/checklist.yaml):
+
+<LabChecklist lang="en" lab="3.3" />
+
+## 6 · Critique the agent
+
+Read the session "The cutter nobody lost". It is a reconstruction of a common failure: an agent extracts a day's events with one prompt and saves what the model returns. There are **3 planted mistakes**: one **ENG**, one **CODE** and one **AI**. Find them before opening the hints: click the line you think is wrong.
+
+<CritiqueViewer lang="en" lab="3.3" headingLevel={3} />
+
+The numbers are real. On the 10 Nov 2020 report, the checker rejects all three agent events: two because the report writes the depth in feet and the agent said metres, and one because 22:00-22:30 and 4,920 are not in the report at all.
+
+## 7 · Ship it
+
+This pipeline is the **Digital Well Assistant**'s ability to read reports: it turns PDFs into events it can cite. Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as how many events the checker accepted and rejected, and why. Not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/3.3-ddr-events/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="3.3" />
+
+Then write three lines in `REFLECTION.md`: which event or depth did your checker reject that you would have accepted by eye, and why?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **The reference solution.** [`ddr.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/ddr.py) has `extract_events` (a rule-based baseline, one event per time row), `verify_events` and `score`. The model call is the one part it does not contain.
+- **What `verify_events` checks.** The cited line exists; the quote is on it; the line sits under the time row the event claims; a stated depth is written on that line with the same unit; any depth in the description is written somewhere in the row. A depth with no unit next to it (`4,964-`) is not counted: without a unit, feet and metres cannot be told apart.
+- **What it cannot check.** Meaning. The right number on the wrong operation passes. Presence in the source is necessary, not sufficient.
+- **Baseline numbers.** On the 17 gold events the rule-based baseline finds 17 of 17 time rows (precision 1.00, recall 1.00) and gets phase, code, NPT and depth right on all 17. Treat that as a ceiling check, not a benchmark: the gold set is small (3 reports) and the rules were written looking at those same reports. Over all 74 reports it makes 605 events, all of which pass `verify_events` (it copies text, so it passes by construction), and the event hours add up to the report's `TOTAL HRS` in 74 of 74 reports. 11 events have no recognizable CODE value, and 253 carry a depth.
+- **Why 4,920 was caught three ways.** The time (22:00) is not a row start, the number is not on the cited line, and it is not in the row either. Any one is enough to reject.
+- **Interview question.** "Your agent summarized 74 daily reports and says no event was invented. What do you ask to see?" Expected answer: the checker's code, how many events it rejected and the reason for each, and a hand-checked sample of the accepted ones.
