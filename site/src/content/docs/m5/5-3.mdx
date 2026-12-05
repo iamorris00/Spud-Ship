@@ -31,7 +31,7 @@ The deployment pipeline, stage by stage. Each stage has one thing that can go wr
 | **2 · Test (CI)** | `uv run pytest` on every push that touches `assistant/` | Tests that pass without testing the API or the drift check | The workflow log: test count, all green |
 | **3 · Build** | `docker build` from a staged folder with only the files the image needs | `COPY . .`, `ENV HF_TOKEN=...`, running as root | `docker history --no-trunc` shows no secret |
 | **4 · Audit** | `audit_image.py` reads the image's env, history and files | A secret that is in the image but not in the Dockerfile | `PASSED: ... (0 problem(s))` |
-| **5 · Deploy** | Upload the staged folder to a Hugging Face Space (Docker SDK, free CPU) | The token used for the upload ending up anywhere else | The token is read from your shell at upload time, nowhere else |
+| **5 · Deploy** | Upload the staged folder (git-tracked files only) to a Hugging Face Space (Docker SDK, free CPU) | An untracked `.env` in the upload; an open, unauthenticated endpoint | The folder scan passes; the API key is a Space secret; `/health` says `"auth_mode": "key"` |
 | **6 · Run** | Each uploaded well gets QC findings **and** a drift report | "ok" when nothing could be compared | `/health` shows the drift domain id; a foreign well comes back `alert` or `unassessed` |
 
 The stages light up in order; a red stage stops the line. The dangerous failures are the quiet ones: stage 3 builds fine with a token inside, and stage 6 answers fine on a well from another basin.
@@ -40,7 +40,8 @@ The stages light up in order; a red stage stops the line. The dangerous failures
 
 Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.3-ship-it/spec.md). The acceptance criterion comes first. Then decide:
 
-- **Endpoints and limits:** what goes in, what comes out, how big an upload may be (the reference: 20 MB, `.las` only, nothing stored).
+- **Endpoints and limits:** what goes in, what comes out, how big an upload may be (the reference: 5 MB, `.las` only, at most 200 curves and 200,000 rows, two uploads at a time, nothing stored).
+- **Who may upload:** the reference refuses uploads (401) until `SPUDSHIP_API_KEY` is set; `SPUDSHIP_ALLOW_ANONYMOUS=1` is for your laptop only.
 - **Secrets:** which ones exist, where each one lives at run time, and how you will prove none is in the image.
 - **Drift domain:** which wells are "the training domain", which curves you compare, and what happens when the units differ.
 - **Thresholds:** PSI and KS limits per curve, and what the service does on `alert` and on `unassessed`.
@@ -49,7 +50,7 @@ Ask yourself: if a colleague asks "is my token in that image?", what will you sh
 
 ## 4 · Build it with your agent
 
-1. **Run the reference** (`assistant/`): `uv sync`, `uv run pytest -q`, then `uv run spudship-api` and open `http://localhost:7860/docs`. Upload `tests/fixtures/synth_b_units.las` to `/qc`: 4 QC findings and a drift report with status `alert` (NPHI is in % in that file and in V/V in the domain, so it is not compared).
+1. **Run the reference** (`assistant/`): `uv sync`, `uv run pytest -q`, then `SPUDSHIP_ALLOW_ANONYMOUS=1 uv run spudship-api` (local only: without a key or this opt-in, uploads answer 401) and open `http://localhost:7860/docs`. Upload `tests/fixtures/synth_b_units.las` to `/qc`: 4 QC findings and a drift report with status `alert` (NPHI is in % in that file and in V/V in the domain, so it is not compared).
 2. **Build the image:** `docker build -t spudship-assistant assistant`, then `docker run --rm -p 7860:7860 spudship-assistant`. The reference image is 332 MB, runs as uid 1000 and reports `healthy`.
 3. **Audit it:** `python labs/5.3-ship-it/starter/audit_image.py spudship-assistant`.
 4. **Build a real drift domain** from FORCE 2020 wells with [`lab5_3_drift_numbers.py`](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/lab5_3_drift_numbers.py) and serve it with `SPUDSHIP_DOMAIN_FILE`.
@@ -60,7 +61,7 @@ Ask yourself: if a colleague asks "is my token in that image?", what will you sh
    HF_TOKEN=... bash labs/5.3-ship-it/starter/deploy_space.sh YOUR_USER/spud-ship-assistant --push
    ```
 
-   The script creates the Space if needed (`hf repos create ... --type space --sdk docker`), uploads the staged folder (Dockerfile, `pyproject.toml`, `uv.lock`, `src/`, sample wells, and a README whose front matter says `sdk: docker` and `app_port: 7860`), and the Space builds the image itself. If you set `SPUDSHIP_API_KEY`, set it under the Space's **Settings → Variables and secrets**, never in a file.
+   The script creates the Space if needed (`hf repos create ... --type space --sdk docker`), uploads the staged folder (Dockerfile, `pyproject.toml`, `uv.lock`, `src/`, sample wells, and a README whose front matter says `sdk: docker` and `app_port: 7860`), and the Space builds the image itself. Then set `SPUDSHIP_API_KEY` as a **secret** under the Space's **Settings → Variables and secrets**, never in a file: until you do, `/health` says `"auth_mode": "locked"` and every upload gets 401. The script stages only git-tracked files into an empty folder and scans that folder for secret files and token-shaped strings before it builds or uploads anything.
 
 | Path | Mode |
 |---|---|

@@ -47,6 +47,51 @@ def test_runs_as_non_root_with_a_healthcheck_and_locked_deps():
     assert "uv sync --frozen --no-dev" in DOCKERFILE
 
 
+STARTER = ROOT.parent / "labs" / "5.3-ship-it" / "starter"
+
+
+def _audit_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("audit_image", STARTER / "audit_image.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_stage_scan_catches_a_planted_env_file(tmp_path):
+    audit = _audit_module()
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("print('ok')\n")
+    assert audit.scan_dir(tmp_path) == []
+    fake = "hf_" + "Ab3" * 12                     # token-shaped, built at run time, not real
+    (tmp_path / "src" / ".env").write_text(f"HF_TOKEN={fake}\n")
+    problems = audit.scan_dir(tmp_path)
+    assert any("src/.env looks like a secret file" in p for p in problems)
+    assert any("token-shaped string in src/.env" in p for p in problems)
+    import sys
+    argv, sys.argv = sys.argv, ["audit_image.py", "--dir", str(tmp_path)]
+    try:
+        assert audit.main() == 1                  # the deploy script aborts on this exit code
+    finally:
+        sys.argv = argv
+
+
+def test_stage_scan_passes_the_real_stage_contents():
+    audit = _audit_module()
+    assert audit.scan_dir(ROOT / "src") == []
+    assert audit.scan_dir(ROOT / "tests" / "fixtures") == []
+
+
+def test_deploy_script_guards():
+    script = (STARTER / "deploy_space.sh").read_text(encoding="utf-8")
+    assert "is not empty" in script and "exit 2" in script        # refuses a used stage folder
+    assert "ls-files" in script and "cp -r" not in script         # git-tracked files only
+    scan = script.index('audit_image.py" --dir "$STAGE"')
+    assert scan < script.index("$DOCKER build")                    # scanned before the build
+    assert script.rindex('--dir "$STAGE"') < script.index("$HF upload")  # and right before upload
+    assert "HF_TOKEN" not in script.split("$HF upload")[1].split("\n")[0]
+
+
 def test_no_secret_read_at_import_time_or_defaulted_in_code():
     src = (ROOT / "src" / "spudship_assistant" / "api.py").read_text(encoding="utf-8")
     assert not TOKEN_SHAPES.search(src)

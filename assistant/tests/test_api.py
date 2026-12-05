@@ -17,7 +17,7 @@ SYNTH_B = FIXTURES / "synth_b_units.las"
 
 @pytest.fixture(scope="module")
 def client():
-    return TestClient(api.create_app(samples=FIXTURES, api_key="", mount_mcp=False))
+    return TestClient(api.create_app(samples=FIXTURES, allow_anonymous=True, mount_mcp=False))
 
 
 def _up(path, name=None, content=None):
@@ -30,9 +30,9 @@ def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
     h = r.json()
-    assert h["status"] == "ok" and h["max_upload_bytes"] == 20 * 1024 * 1024
+    assert h["status"] == "ok" and h["max_upload_bytes"] == 5 * 1024 * 1024
     assert h["drift_domain"]["name"].startswith("default") and len(h["drift_domain"]["id"]) == 12
-    assert h["auth_required"] is False
+    assert h["auth_required"] is False and h["auth_mode"] == "anonymous"
 
 
 def test_wells_lists_only_the_allow_list(client):
@@ -108,7 +108,7 @@ def test_qc_runs_a_drift_report_on_every_upload(client):
 
 
 def test_qc_without_a_domain_says_so(tmp_path):
-    c = TestClient(api.create_app(samples=tmp_path, api_key=""))
+    c = TestClient(api.create_app(samples=tmp_path, allow_anonymous=True))
     body = c.post("/qc", files=_up(SYNTH_A)).json()
     assert body["drift"]["status"] == "no_domain" and body["findings"]
     assert c.get("/health").json()["drift_domain"] is None
@@ -150,14 +150,14 @@ def test_missing_file_field(client):
 
 
 def test_size_limit_on_real_bytes():
-    small = TestClient(api.create_app(samples=FIXTURES, api_key="", max_upload_bytes=100_000))
+    small = TestClient(api.create_app(samples=FIXTURES, allow_anonymous=True, max_upload_bytes=100_000))
     r = small.post("/qc", files=_up(KGS))                     # 175 KB > 100 KB
     assert r.status_code == 413
-    ok = TestClient(api.create_app(samples=FIXTURES, api_key="", max_upload_bytes=200_000))
+    ok = TestClient(api.create_app(samples=FIXTURES, allow_anonymous=True, max_upload_bytes=200_000))
     assert ok.post("/qc", files=_up(KGS)).status_code == 200
 
 
-def test_size_limit_20mb_default(client):
+def test_size_limit_5mb_default(client):
     big = b"~V\n" + b"x" * (21 * 1024 * 1024)
     r = client.post("/qc", files={"file": ("big.las", big)})
     assert r.status_code == 413
@@ -222,7 +222,7 @@ def test_api_key_is_read_from_the_environment_at_run_time(monkeypatch):
 # --- the MCP server, mounted ---------------------------------------------------------------------
 def test_mcp_mounted_over_http(monkeypatch):
     monkeypatch.setenv("SPUDSHIP_ALLOWED_ROOT", str(FIXTURES))
-    app = api.create_app(samples=FIXTURES, api_key="", mount_mcp=True)
+    app = api.create_app(samples=FIXTURES, allow_anonymous=True, mount_mcp=True)
     with TestClient(app, base_url="http://localhost") as c:
         init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
@@ -242,3 +242,83 @@ def test_mcp_mount_follows_the_api_key(monkeypatch):
         assert c.post("/mcp/", json=ping, headers=accept).status_code == 401
         assert c.post("/mcp/", json=ping, headers={**accept, "Authorization": "Bearer x"}
                       ).status_code == 401
+
+
+# --- closed by default ---------------------------------------------------------------------------
+def test_uploads_are_closed_without_key_or_opt_in(monkeypatch):
+    monkeypatch.delenv("SPUDSHIP_API_KEY", raising=False)
+    monkeypatch.delenv("SPUDSHIP_ALLOW_ANONYMOUS", raising=False)
+    monkeypatch.setenv("SPUDSHIP_ALLOWED_ROOT", str(FIXTURES))
+    app = api.create_app(samples=FIXTURES, mount_mcp=True)
+    with TestClient(app, base_url="http://localhost") as c:
+        h = c.get("/health").json()
+        assert h["auth_mode"] == "locked" and h["auth_required"] is True
+        r = c.post("/qc", files=_up(SYNTH_A))
+        assert r.status_code == 401 and "SPUDSHIP_API_KEY" in r.json()["detail"]
+        assert c.post("/drift", files=_up(SYNTH_A)).status_code == 401
+        assert c.post("/mcp/", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}, headers={
+            "Accept": "application/json, text/event-stream"}).status_code == 401
+        assert c.get("/wells/synth-a/logs").status_code == 200      # sample reads stay open
+
+
+def test_anonymous_opt_in_from_the_environment(monkeypatch):
+    monkeypatch.delenv("SPUDSHIP_API_KEY", raising=False)
+    monkeypatch.setenv("SPUDSHIP_ALLOW_ANONYMOUS", "1")
+    c = TestClient(api.create_app(samples=FIXTURES))
+    assert c.get("/health").json()["auth_mode"] == "anonymous"
+    assert c.post("/qc", files=_up(SYNTH_A)).status_code == 200
+
+
+def test_a_key_wins_over_the_anonymous_opt_in(monkeypatch):
+    monkeypatch.setenv("SPUDSHIP_ALLOW_ANONYMOUS", "1")
+    c = TestClient(api.create_app(samples=FIXTURES, api_key="k-123"))
+    assert c.get("/health").json()["auth_mode"] == "key"
+    assert c.post("/qc", files=_up(SYNTH_A)).status_code == 401
+
+
+# --- work caps and concurrency -------------------------------------------------------------------
+HDR = "~V\nVERS. 2.0:\nWRAP. NO:\n~W\nSTRT.M 0:\nSTOP.M 1:\nSTEP.M 0.1:\nNULL. -999.25:\n~C\nDEPT.M :\n"
+
+
+def _crafted(ncurves: int, nrows: int) -> bytes:
+    """The reviewer's crafted LAS: many curves and/or many rows of '1.5'."""
+    curves = "".join(f"C{i}.API :\n" for i in range(ncurves))
+    row = " ".join(["1.5"] * (ncurves + 1)) + "\n"
+    return (HDR + curves + "~A\n" + row * nrows).encode()
+
+
+@pytest.mark.parametrize("ncurves, nrows, what", [
+    (200_000, 1, "curves"),       # 3.4 MB; this shape ran > 300 s before the cap
+    (1, 250_000, "rows"),         # 2.0 MB of two-column rows
+    (100, 11_000, "values"),      # 101 curves x 11,000 rows = 1.1 M values, 4.4 MB
+])
+def test_crafted_files_are_refused_before_the_parse(client, ncurves, nrows, what):
+    import time
+    body = _crafted(ncurves, nrows)
+    assert len(body) < api.MAX_UPLOAD_BYTES                     # passes the byte limit
+    t = time.perf_counter()
+    r = client.post("/qc", files={"file": ("crafted.las", body)})
+    elapsed = time.perf_counter() - t
+    assert r.status_code == 413 and what in r.json()["detail"].lower(), r.text
+    assert elapsed < 2.0, f"took {elapsed:.1f}s"
+
+
+def test_upload_over_5mb_is_refused(client):
+    assert client.post("/qc", files={"file": ("x.las", b"~V\n" + b"1" * (5_300_000))}
+                       ).status_code == 413
+
+
+def test_busy_returns_503_instead_of_queueing():
+    app = api.create_app(samples=FIXTURES, allow_anonymous=True, max_concurrent=1)
+    c = TestClient(app)
+    assert app.state.slots.acquire(blocking=False)               # someone else is working
+    try:
+        r = c.post("/qc", files=_up(SYNTH_A))
+        assert r.status_code == 503 and r.headers["retry-after"] == "5"
+        assert c.post("/drift", files=_up(SYNTH_A)).status_code == 503
+        assert c.get("/health").status_code == 200                # health is never blocked
+    finally:
+        app.state.slots.release()
+    assert c.post("/qc", files=_up(SYNTH_A)).status_code == 200  # slot free again
+    assert c.post("/qc", files={"file": ("x.las", b"~V\nbroken\n")}).status_code == 422
+    assert c.post("/qc", files=_up(SYNTH_A)).status_code == 200  # an error frees the slot too
