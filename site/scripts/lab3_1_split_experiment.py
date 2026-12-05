@@ -13,7 +13,7 @@ Fetch the data first (about 72 MB transferred, 175 MB on disk):
   16A(78)-32 is the Hugging Face Parquet (manifest id forge16a-hf-drilling-10s), read from
   $SPUDSHIP_DATA_DIR/hf/forge16a/drilling_10s.parquet if present, else streamed from hf://.
 Run from the repo root:
-  uv run --with pandas --with pyarrow --with scikit-learn --with huggingface_hub python site/scripts/rop31_split_experiment.py
+  uv run --with pandas --with pyarrow --with scikit-learn --with huggingface_hub python site/scripts/lab3_1_split_experiment.py
 Writes site/public/data/forge-rop/split_results.json (scores and ROP-band strips only, no raw data).
 Deterministic: fixed seeds, no sampling.
 """
