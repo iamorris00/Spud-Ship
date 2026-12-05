@@ -89,7 +89,7 @@ def main() -> None:
 
     # Planted STAT mistake: tune on the test event itself (seed 42 alone), report on the same well.
     leaky_grid = [0.005, 0.0075, 0.01, 0.0125, 0.015, 0.02]
-    leaky = K.tune_threshold([wells[42]], lambda w, v: layers["threshold"](42, v), leaky_grid, FA_LIMIT)
+    leaky = K.tune_threshold([wells[42]], lambda w, v: layers["threshold"](42, v), leaky_grid, FA_LIMIT, upper_bound=False)
     others = [s for s in wells if s != 42]
     same = K.summarize([K.evaluate(wells[42], layers["threshold"](42, leaky))])
     fresh = K.summarize([K.evaluate(wells[s], layers["threshold"](s, leaky)) for s in others])
