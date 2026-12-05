@@ -156,9 +156,10 @@ datasets:
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
     attribution: "McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0."
     size_bytes: 13946322
+    sha256: "d2b5bf21cc5b2ef3fe811f06f5bea7f88401c569d14513c5444fb0000e0ad66c"
     tier: "runtime"
-    used_in: "Assistant (report ingestion), 3.3 (wave 3)"
-    notes: "Size from HEAD; not downloaded."
+    used_in: "Assistant (report ingestion), 3.3"
+    notes: "Downloaded and hashed 2026-12-05 for lab 3.3."
 
   - id: "force2020-las"
     title: "FORCE 2020 well log and lithofacies dataset, 118 Norwegian North Sea wells (LAS in ZIP)"
