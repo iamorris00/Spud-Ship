@@ -1,10 +1,10 @@
 """Lab 3.2 experiment: grow a kick detector in layers on synthetic wells, evaluate it by well, build the chart JSON.
 
 SYNTHETIC DATA. Every well here comes from `synthwell` (CC BY 4.0, credit "Spud & Ship synthwell"); no open, real,
-labelled kick data exists. Generate the eleven wells once (about 3.4 MB each, outside git):
+labelled kick data exists. Generate the fifteen wells once (about 3.4 MB each, outside git):
 
     cd synthwell
-    for s in 7 11 13 17 23 29 31 37 42 43 44; do uv run synthwell generate --seed $s --out <DATA>/synthwell-$s; done
+    for s in 7 11 13 17 23 29 31 37 42 43 44 101 102 103 104; do uv run synthwell generate --seed $s --out <DATA>/synthwell-$s; done
 
 <DATA> is $SPUDSHIP_DATA_DIR (default ~/.spudship/data). Then, from the repository root:
 
@@ -12,8 +12,10 @@ labelled kick data exists. Generate the eleven wells once (about 3.4 MB each, ou
 
 Split by WELL (each seed is one well with one kick, 38 connections and 11 mud additions):
     train       7 11 13 17   fit the ML layer's model of normal drilling
-    validation  23 29 31 37  choose every alarm threshold (most sensitive setting within the false-alarm limit)
-    test        42 43 44     read once, at the end, with the thresholds frozen
+    validation  23 29 31 37  choose every alarm threshold: the most sensitive setting whose false-alarm rate is
+                             within the limit with 95 % confidence (Poisson upper bound)
+    test        42 43 44     read with the thresholds frozen
+    fresh test  101-104      generated after the tuning rule was frozen (the test wells were read during development)
 Seed 42 is the well documented in synthwell/DATA_CARD.md.
 
 Prints the engineering table (false alarms per 12 h tour, lead time in minutes before the crew's own detection,
@@ -35,6 +37,7 @@ from spudship_assistant import kick as K  # noqa: E402
 
 DATA = Path(os.environ.get("SPUDSHIP_DATA_DIR", Path.home() / ".spudship" / "data"))
 TRAIN, VAL, TEST = [7, 11, 13, 17], [23, 29, 31, 37], [42, 43, 44]
+FRESH = [101, 102, 103, 104]   # generated after the tuning rule was frozen; see labs/3.2-kick-early-warning/agent-log
 FA_LIMIT = 0.5          # false alarms per 12 h tour (acceptance criterion)
 LEAD_MIN = 3.0          # minutes before the crew's own detection (acceptance criterion)
 GRIDS = {               # most sensitive first
@@ -55,7 +58,7 @@ def fmt(r: dict) -> str:
 
 
 def main() -> None:
-    wells = {s: K.load_well(DATA / f"synthwell-{s}", f"SW-{s}") for s in TRAIN + VAL + TEST}
+    wells = {s: K.load_well(DATA / f"synthwell-{s}", f"SW-{s}") for s in TRAIN + VAL + TEST + FRESH}
     feats = {s: K.make_features(w) for s, w in wells.items()}
     model = K.NoveltyModel().fit([wells[s] for s in TRAIN], [feats[s] for s in TRAIN])
 
@@ -72,7 +75,7 @@ def main() -> None:
                                         GRIDS[name], FA_LIMIT)
     print(f"Thresholds chosen on validation wells (FA limit {FA_LIMIT}/tour): {chosen}\n")
 
-    for split, seeds in (("train", TRAIN), ("validation", VAL), ("test", TEST)):
+    for split, seeds in (("train", TRAIN), ("validation", VAL), ("test", TEST), ("fresh test", FRESH)):
         print(f"== {split} wells {seeds}")
         for name, fn in layers.items():
             res = [K.evaluate(wells[s], fn(s, chosen[name])) for s in seeds]
