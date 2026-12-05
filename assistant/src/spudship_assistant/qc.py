@@ -169,7 +169,9 @@ def _depth_checks(log: WellLog) -> list[Finding]:
                            {"header_units": log.depth_unit_header}))
     if log.depth_reference == "unknown":
         out.append(Finding("depth_reference", "warning", None, None, None, 0,
-                           "Depth reference (KB/RT/GL/MSL) not stated in the header",
+                           ("Depth reference (KB/RT/GL/MSL) not stated in the header"
+                            if not log.depth_reference_raw else
+                            f"Depth reference '{log.depth_reference_raw}' not recognised"),
                            {"header_value": log.depth_reference_raw}))
     if log.depth_type == "unknown":
         out.append(Finding("depth_type", "info", dm, None, None, 0,

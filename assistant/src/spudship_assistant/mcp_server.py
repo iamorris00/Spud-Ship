@@ -33,7 +33,14 @@ mcp = MCPServer("spudship-well-assistant",
 
 
 def allowed_root() -> Path:
-    return Path(os.environ.get("SPUDSHIP_ALLOWED_ROOT") or os.getcwd()).resolve()
+    root = Path(os.environ.get("SPUDSHIP_ALLOWED_ROOT") or os.getcwd()).resolve()
+    # Refuse roots that would expose a whole drive or the user's home folder.
+    if root == Path(root.anchor) or root == Path.home().resolve():
+        raise ToolError(
+            f"Refused: allowed root {root} is a drive root or the home folder. "
+            "Set SPUDSHIP_ALLOWED_ROOT to the folder that holds your LAS files."
+        )
+    return root
 
 
 def safe_path(path: str) -> Path:

@@ -40,6 +40,7 @@ uv run python -c "import hashlib, pathlib; [print(hashlib.sha256(p.read_bytes())
 | Null run (40 samples), at the bottom | GR | 4700.5–4720.0 | 1432.71–1438.66 | `-999.25` in every row | |
 | Missing unit | GR | whole file | whole file | `GR  .   : Gamma Ray` (nothing after the dot) | |
 | Unknown depth reference | DEPT | whole file | whole file | `PDAT. UNK`, `EPD.FT 0.0000`; no LMF/DMF | |
+| Flatline (10 samples), the last 10 rows | CN | 4715.5–4720.0 | 1437.28–1438.66 | value `29.7156` repeated in every row; often a tool pulled off bottom or padded data | |
 
 ### File 2 · `1032645681_truncated.las`
 

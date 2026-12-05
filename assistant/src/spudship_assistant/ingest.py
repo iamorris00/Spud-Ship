@@ -19,9 +19,11 @@ import lasio
 import numpy as np
 
 # Depth units we can convert, normalised to upper case without spaces or dots.
-FEET = {"F", "FT", "FEET", "FOOT", "USFT"}
+FEET = {"F", "FT", "FEET", "FOOT", "USFT"}  # all feet (QC treats them alike)
+US_SURVEY_FEET = {"USFT", "USSURVEYFOOT", "USSURVEYFEET"}
 METRES = {"M", "METER", "METERS", "METRE", "METRES"}
-FT_TO_M = 0.3048
+FT_TO_M = 0.3048                 # international foot, exact
+USFT_TO_M = 1200 / 3937          # US survey foot = 0.3048006096 m
 
 # Header mnemonics that state where depth is measured from, in order of preference.
 # DREF: LAS 2/3 depth reference; LMF: "logging measured from"; DMF: "drilling measured from".
@@ -31,6 +33,7 @@ DEPTH_REFERENCE_KEYS = ("DREF", "LMF", "DMF")
 DEPTH_REFERENCE_NAMES = {
     "KB": "KB", "KELLYBUSHING": "KB", "RKB": "KB",
     "RT": "RT", "ROTARYTABLE": "RT",
+    "DF": "DF", "DERRICKFLOOR": "DF",
     "GL": "GL", "GROUNDLEVEL": "GL",
     "MSL": "MSL", "MEANSEALEVEL": "MSL",
 }
@@ -81,6 +84,8 @@ def _blank_to_none(unit: str | None) -> str | None:
 
 def _depth_factor(unit: str | None) -> float | None:
     u = _norm(unit)
+    if u in US_SURVEY_FEET:
+        return USFT_TO_M
     if u in FEET:
         return FT_TO_M
     if u in METRES:
