@@ -21,4 +21,4 @@ Each lesson page (ES and EN) has exactly ten step headings, written `## <n> · <
 - `provenance`: `recorded` (a real agent session) or `authored` (written to reproduce a known failure; must be replaced or confirmed before release).
 - `mistake_count` equals `len(mistakes)`.
 - `tag` is one of CODE, ENG, STAT, AI.
-- `turn` points to a turn id; `lines` are 1-based line numbers inside that turn's `code.content`.
+- `turn` points to a turn id; `lines` are 1-based line numbers inside that turn's `code.content`. A mistake in a message turn (no code, e.g. an unsupported AI claim) omits `lines` and points at the whole turn.
