@@ -1,9 +1,18 @@
 ---
-// Splash pages (the homepage) draw their own title inside the well schematic; doc pages keep Starlight's.
+// Splash pages (the homepage) draw their own title inside the well schematic; doc pages keep Starlight's,
+// followed by the lesson tools (feedback link on every page; path banner and "Mark lab as done" on labs).
 import Default from '@astrojs/starlight/components/PageTitle.astro';
+import LessonTools from './LessonTools.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const isHome = entry.data.template === 'splash';
 ---
 
-{!isHome && <Default />}
+{
+	!isHome && (
+		<>
+			<Default />
+			<LessonTools />
+		</>
+	)
+}

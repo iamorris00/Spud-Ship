@@ -446,5 +446,131 @@
     "events": {
       "slips_set": "Cuñas puestas"
     }
+  },
+  "start": {
+    "sidebar": "Empieza aquí",
+    "cta": "Empieza aquí: elige tu ruta",
+    "lede": "¿Nuevo en el curso? Elige una ruta de aprendizaje, revisa tu equipo y sigue el orden de los laboratorios. Tu ruta y tu avance se quedan en este navegador.",
+    "path": {
+      "title": "1 · Elige tu ruta",
+      "lede": "Todos los laboratorios tienen los mismos 10 pasos. Tu ruta decide qué pasos son para ti y cómo usas el agente en el paso 4. Puedes cambiarla cuando quieras.",
+      "legend": "Ruta de aprendizaje",
+      "default": "Por defecto",
+      "current": "Tu ruta",
+      "includes": "Qué incluye",
+      "mode": "Paso 4",
+      "saved": "Guardado en este navegador. Las páginas de los laboratorios ya muestran tu ruta.",
+      "notSaved": "Este navegador bloquea el almacenamiento local, así que tu elección no se guarda. Las páginas de los laboratorios asumirán la ruta Ingeniería.",
+      "options": {
+        "field": {
+          "icon": "🟢",
+          "name": "Campo",
+          "summary": "Construye una herramienta que funcione a base de prompts. Céntrate en la especificación, la crítica y los visuales. No hace falta teoría.",
+          "includes": [
+            "Pasos 1–7: historia de campo, tarjeta visual, especificación, construcción, lista de verificación, crítica, entrega",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz; la reflexión es opcional",
+            "Paso 10, Bajo el capó: no forma parte de tu ruta"
+          ],
+          "mode": "Modo copiloto: el agente construye, tú diriges y revisas."
+        },
+        "engineer": {
+          "icon": "🔵",
+          "name": "Ingeniería",
+          "summary": "Todo lo de la ruta Campo, más el notebook, las métricas y la validación.",
+          "includes": [
+            "Pasos 1–7, con el notebook, las métricas y la validación",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz y REFLECTION.md",
+            "Paso 10, Bajo el capó: opcional"
+          ],
+          "mode": "Modo tutor: el agente te guía y deja TODO(human) para que lo escribas tú."
+        },
+        "ds": {
+          "icon": "🟣",
+          "name": "Datos",
+          "summary": "Todo lo de la ruta Ingeniería, más Bajo el capó: matemáticas, estadística, MLOps a fondo y patrones avanzados de agentes.",
+          "includes": [
+            "Pasos 1–7, con el notebook, las métricas y la validación",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz y REFLECTION.md",
+            "Paso 10, Bajo el capó: forma parte de tu ruta"
+          ],
+          "mode": "Modo tutor: el agente te guía y deja TODO(human) para que lo escribas tú."
+        }
+      }
+    },
+    "before": {
+      "title": "2 · Antes de empezar",
+      "items": {
+        "computer": {
+          "name": "Un computador con disco libre",
+          "text": "Cualquier portátil que ejecute Python. La instalación completa (repositorio, entorno de Python y datos) está pensada para caber en {link}, y la caché de datos puede ir en otra unidad.",
+          "link": "1,5 GB"
+        },
+        "agent": {
+          "name": "Un agente de programación",
+          "text": "Hay opciones gratuitas. Compáralas en las {link} e instala uno. Usas un solo agente por laboratorio.",
+          "link": "páginas de configuración de agentes"
+        },
+        "git": {
+          "name": "Git",
+          "text": "Instalado, de modo que git --version muestre una versión. ¿Nuevo en Git? Prueba {link}.",
+          "link": "Learn Git Branching"
+        },
+        "python": {
+          "name": "Python con uv",
+          "text": "uv instala Python y los paquetes de cada laboratorio en un solo paso. Instálalo desde la {link}.",
+          "link": "documentación de uv"
+        },
+        "time": {
+          "name": "30–45 minutos por laboratorio",
+          "text": "Cada laboratorio cabe en una sesión. Puedes parar entre pasos y seguir después.",
+          "link": ""
+        }
+      }
+    },
+    "order": {
+      "title": "3 · Orden de los laboratorios",
+      "wave1": "Ola 1: lista ya",
+      "wave1Lede": "Hazlos en este orden. Cada uno añade una pieza al Asistente Digital de Pozo.",
+      "wave2": "Ola 2: la siguiente",
+      "wave2Lede": "Estos laboratorios se están escribiendo. Sus páginas se publican una a una.",
+      "comingSoon": "Próximamente",
+      "done": "Hecho"
+    },
+    "progress": {
+      "title": "Tu avance",
+      "drilled": "{m} m de {td} m perforados",
+      "labs": "{n} de {total} laboratorios hechos",
+      "local": "El avance se guarda solo en este navegador (localStorage). No se envía a ningún sitio y no te sigue a otro navegador ni a otro dispositivo.",
+      "clear": "Borrar mi avance",
+      "noStorage": "Este navegador bloquea el almacenamiento local, así que aquí no se puede guardar el avance.",
+      "noScript": "El avance necesita JavaScript.",
+      "depth": "MD (m)",
+      "clearConfirm": "¿Borrar tu avance de todos los laboratorios en este navegador?"
+    },
+    "lab": {
+      "markDone": "Marcar laboratorio como hecho",
+      "doneStatus": "Hecho. Guardado solo en este navegador.",
+      "notSaved": "No se pudo guardar: este navegador bloquea el almacenamiento local.",
+      "progressLink": "Tu avance"
+    },
+    "banner": {
+      "field": "Estás en la ruta {path}: el paso 10 y la reflexión del paso 9 son opcionales para ti. Paso 4: modo copiloto.",
+      "engineer": "Estás en la ruta {path}: el paso 10 es opcional para ti. Paso 4: modo tutor.",
+      "ds": "Estás en la ruta {path}: los 10 pasos son para ti, también el paso 10. Paso 4: modo tutor.",
+      "change": "Cambiar de ruta"
+    },
+    "feedback": {
+      "link": "Comentarios sobre esta página",
+      "issueTitle": "[Comentario] {page}",
+      "language": "Español",
+      "title": "4 · Dinos qué está mal",
+      "text": "Ingenieros del piloto: cada lección tiene arriba un enlace \"Comentarios sobre esta página\". Abre un issue de GitHub con la página ya rellenada. Necesitas una cuenta gratuita de GitHub.",
+      "lessonIssue": "Reportar un problema en una lección",
+      "critiqueIssue": "Aportar un error real de un agente a la Galería de críticas",
+      "contributing": "Cómo contribuir"
+    }
   }
 }

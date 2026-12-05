@@ -17,6 +17,8 @@ const sidebar = Object.keys(en.modules).map((id) => ({
 }));
 // After the modules: the Critique Gallery (site/src/pages/critiques/, one critique per lab).
 sidebar.push({ label: en.critique.sidebar, translations: { es: es.critique.sidebar }, link: '/critiques/' });
+// Before everything: the front door (site/src/content/docs/start.mdx).
+sidebar.unshift({ label: en.start.sidebar, translations: { es: es.start.sidebar }, link: '/start/' });
 
 export default defineConfig({
 	// GitHub Pages project site: https://iamorris00.github.io/Spud-Ship/

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Start here / Empieza aquí
+    url: https://iamorris00.github.io/Spud-Ship/start/
+    about: Choose a learner path, check your setup and see the lab order. / Elige una ruta, revisa tu equipo y mira el orden de los laboratorios.
+  - name: How to contribute / Cómo contribuir
+    url: https://github.com/iamorris00/Spud-Ship/blob/main/CONTRIBUTING.md
+    about: How to report problems, contribute a critique and author a lab. / Cómo reportar, aportar una crítica y escribir un laboratorio.
