@@ -3,7 +3,7 @@
 
     uv run --with numpy --with scipy python site/scripts/leak_spectrograms.py [path/to/Hydrophone.zip]
 
-Default zip: $SPUDSHIP_DATA_DIR/leak-hydrophone/Hydrophone.zip (python data/fetch.py leak-hydrophone-acoustic).
+Default zip: $SPUDSHIP_DATA_DIR/leak-hydrophone-acoustic/Hydrophone.zip (python data/fetch.py leak-hydrophone-acoustic).
 Writes site/public/data/leak-acoustics/{leak,no_leak}.json (deterministic, no random numbers).
 
 Source: Aghashahi, Sela & Banks, "Dataset of Leak Simulations in Experimental Testbed Water Network",
@@ -37,7 +37,7 @@ OUT = Path(__file__).resolve().parents[1] / "public" / "data" / "leak-acoustics"
 
 
 def main() -> None:
-    default = Path(os.environ.get("SPUDSHIP_DATA_DIR", Path.home() / ".spudship" / "data")) / "leak-hydrophone" / "Hydrophone.zip"
+    default = Path(os.environ.get("SPUDSHIP_DATA_DIR", Path.home() / ".spudship" / "data")) / "leak-hydrophone-acoustic" / "Hydrophone.zip"
     zpath = Path(sys.argv[1]) if len(sys.argv) > 1 else default
     OUT.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zpath) as z:
