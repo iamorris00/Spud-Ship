@@ -100,5 +100,86 @@
     "attribution": "Attribution",
     "outOfRange": "off scale",
     "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+  },
+  "pipeline": {
+    "play": "Play",
+    "pause": "Pause",
+    "whatHappens": "What happens",
+    "watch": "What to watch",
+    "example": "Example",
+    "hint": "Select a stage to see what happens there, or press Play to step through them.",
+    "stageOf": "Stage {n} of {total}",
+    "stages": "Stages. The arrow keys move between them."
+  },
+  "cards": {
+    "agentLoop": {
+      "title": "The agent loop",
+      "caption": "The step most often skipped is Check. Your job is to demand it.",
+      "edges": {
+        "return": "repeat"
+      },
+      "stages": {
+        "read": {
+          "title": "Read",
+          "body": "Opens files and reads the LAS header.",
+          "watch": "Did it see the NULL line and the units?",
+          "example": "~W NULL. -999.2500 : NULL VALUE\nGR  .        : Gamma Ray   <- no unit!"
+        },
+        "plan": {
+          "title": "Plan",
+          "body": "Decides what to build and in what order.",
+          "watch": "Does the plan follow your spec, or one it invented?",
+          "example": "1. read LAS\n2. convert to JSON\n3. plot tracks"
+        },
+        "act": {
+          "title": "Act",
+          "body": "Writes code and runs commands.",
+          "watch": "Was it allowed to do that? Did it touch files outside the task?",
+          "example": "$ python viewer.py"
+        },
+        "check": {
+          "title": "Check",
+          "body": "Runs, tests and looks at the result.",
+          "watch": "Did it check anything, or just say 'done'?",
+          "example": "$ python -c \"print(min(gr))\"  -> -999.25  ✗"
+        }
+      }
+    },
+    "ddrPipeline": {
+      "title": "From PDF to structured events",
+      "caption": "An event is only real if you can point to it in the report.",
+      "stages": {
+        "pdf": {
+          "title": "PDF",
+          "body": "The daily drilling report as the rig sent it: tables, free text, sometimes a scan.",
+          "watch": "Is it text, or a scanned image that needs OCR first?",
+          "example": "DDR_2024-03-14.pdf   6 pages, 1 scanned"
+        },
+        "text": {
+          "title": "Text",
+          "body": "Text is pulled out page by page, keeping the page number.",
+          "watch": "Did the table columns stay aligned, or did time and depth run together?",
+          "example": "p.2  06:00-07:30  Drill 12-1/4in hole 2145-2190 m"
+        },
+        "events": {
+          "title": "Events",
+          "body": "A model turns the text into structured events: time, depth, type, description.",
+          "watch": "Every field must come from the text. A depth the report never states is invented.",
+          "example": "{\"time\": \"06:00\", \"md_m\": 2190, \"type\": \"drilling\", \"page\": 2}"
+        },
+        "checked": {
+          "title": "Checked against source",
+          "body": "Each event is matched back to the sentence it came from. Anything without a source is rejected.",
+          "watch": "Does code do the check, or is the same model asked whether it is sure?",
+          "example": "md_m 2190  found on p.2     ✓\nmd_m 2210  not in report    ✗"
+        },
+        "table": {
+          "title": "Table",
+          "body": "Only checked events reach the table, each with its page.",
+          "watch": "Can a reader trace every row back to the report?",
+          "example": "time   md_m  type      page\n06:00  2190  drilling  2"
+        }
+      }
+    }
   }
 }
