@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: "Una prueba dice `expected = run_qc(log); assert run_qc(log) == expected`. ¿Qué defecto la pone en rojo?"
+    en: "A test says `expected = run_qc(log); assert run_qc(log) == expected`. Which defect turns it red?"
+  options:
+    - {es: Un GR negativo sembrado en el archivo, en: A negative GR planted in the file}
+    - {es: Borrar la comprobación de límites del QC, en: Deleting the bounds check from the QC}
+    - {es: "Ninguno: compara el código consigo mismo", en: "None: it compares the code with itself"}
+  answer: 2
+  why:
+    es: El valor esperado sale del mismo código que se prueba. Si el código está mal, el esperado está igual de mal y la prueba sigue en verde.
+    en: The expected value comes from the same code under test. If the code is wrong, the expected value is just as wrong and the test stays green.
+- id: q2
+  q:
+    es: La curva GR del archivo no trae unidad y llega a 302. ¿Qué debe exigir la prueba de límites?
+    en: The file's GR curve has no unit and reaches 302. What should the bounds test demand?
+  options:
+    - {es: "Que el QC marque todo valor por encima de 150 gAPI", en: "That QC flags every value above 150 gAPI"}
+    - {es: "Que la unidad quede en None, que se reporte, y que solo aplique GR ≥ 0", en: "That the unit stays None, is reported, and only GR ≥ 0 applies"}
+    - {es: "Que la prueba asigne gAPI para poder aplicar los límites", en: "That the test assigns gAPI so the limits can apply"}
+  answer: 1
+  why:
+    es: GR ≥ 0 vale en cualquier unidad; un límite superior en gAPI no. Asignar la unidad en la prueba esconde justo el defecto que el QC debe reportar, y 150 gAPI es una escala de pista, no física.
+    en: GR ≥ 0 holds in any unit; an upper limit in gAPI does not. Assigning the unit in the test hides exactly the defect QC should report, and 150 gAPI is a track scale, not physics.
+- id: q3
+  q:
+    es: ¿Por qué el revisor independiente no recibe la transcripción de la construcción?
+    en: Why does the independent reviewer not get the build transcript?
+  options:
+    - {es: Para ahorrar tokens, en: To save tokens}
+    - {es: "Para que no herede las suposiciones del constructor y mida lo que se le escapó", en: "So it does not inherit the builder's assumptions, and measures what the builder missed"}
+    - {es: Porque la transcripción tiene datos privados, en: Because the transcript holds private data}
+  answer: 1
+  why:
+    es: Si el revisor lee el razonamiento del constructor, tiende a aceptar las mismas suposiciones. Con solo la spec y el código, lo que encuentra y tus pruebas no es una medida de lo que faltaba.
+    en: If the reviewer reads the builder's reasoning, it tends to accept the same assumptions. With only the spec and the code, whatever it finds that your tests did not is a measure of what was missing.
