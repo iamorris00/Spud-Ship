@@ -129,9 +129,10 @@ datasets:
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
     attribution: "McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0."
     size_bytes: 118580131
+    sha256: "2b7c7cd4ab01191db8f8fd2b0c202b19912133d4a8d6d3fa359330a437e026d7"
     tier: "hf"
     used_in: "Assistant (drilling data ingestion), 2.2 (wave 2)"
-    notes: "Size from HEAD; not downloaded. Candidate for a curated Parquet on Hugging Face."
+    notes: "Source of forge16a-hf-drilling-10s. sha256 recorded from the download of 5 Dec 2026. Times are local rig time at 1-minute resolution (see data/hf/build_forge16a.py)."
 
   - id: "forge16a-drilling-1s-csv"
     title: "Utah FORGE 16A(78)-32 rig time data at 1 s intervals (CSV)"
@@ -185,3 +186,45 @@ datasets:
     local_path: "data/samples/web/forge-16a78-32/logs.json"
     used_in: "site log viewer, 0.1"
     notes: "Regenerate with: uv run python -I data/build_web_sample.py"
+
+  # Curated Parquet for Hugging Face. Built locally by data/hf/build_forge16a.py into
+  # $SPUDSHIP_DATA_DIR/hf/forge16a/ (never committed) and uploaded by data/hf/publish.py.
+  # No url until the repo exists; replace hf_repo "TBD" with "<namespace>/<repo>" after upload.
+  - id: "forge16a-hf-logs"
+    title: "Utah FORGE 16A(78)-32 open-hole logs, full resolution (Parquet, HF config 'logs')"
+    filename: "logs.parquet"
+    source_page: "https://gdr.openei.org/submissions/1292"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Derived from: Gilmour, B., Wooden, J., Pulka, F., Rose, B., Barker, C., & Borchardt, E. (2021). Utah FORGE: Well 16A(78)-32 Logs [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1777912. Licensed CC BY 4.0. Changes: -999.25 to null, depth in m added, cased_hole flag added, converted to Parquet."
+    size_bytes: 938627
+    tier: "hf"
+    hf_repo: "TBD"
+    used_in: "Assistant (logs), 4.2 applicability check"
+    notes: "Built from forge16a-tcom-las by data/hf/build_forge16a.py. 11,894 rows, 5000.5-10947 ft MD from KB, 0.5 ft step."
+
+  - id: "forge16a-hf-drilling-10s"
+    title: "Utah FORGE 16A(78)-32 rig time data at 10 s intervals (Parquet, HF config 'drilling_10s')"
+    filename: "drilling_10s.parquet"
+    source_page: "https://gdr.openei.org/submissions/1283"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: -999.25 to null, typed columns, snake_case names, time parsed (naive), converted to Parquet."
+    size_bytes: 35176433
+    tier: "hf"
+    hf_repo: "TBD"
+    used_in: "2.2, 3.1, 3.2 (wave 2); Assistant"
+    notes: "Built from forge16a-drilling-10s-csv. 608,676 rows. Time is local rig clock (no zone stated), 1-minute resolution; one backward step at the 1 Nov 2020 DST change."
+
+  - id: "forge16a-hf-survey"
+    title: "Utah FORGE 16A(78)-32 directional survey (Parquet, HF config 'survey')"
+    filename: "survey.parquet"
+    source_page: "https://gdr.openei.org/submissions/1283"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: stations extracted from the report sheet, metre columns added, converted to Parquet."
+    size_bytes: 47216
+    tier: "hf"
+    hf_repo: "TBD"
+    used_in: "Assistant (MD to TVD)"
+    notes: "Built from forge16a-survey-xlsx. 422 stations, depth from RKB in US survey ft (RKB 5444 usft above MSL per report header)."
