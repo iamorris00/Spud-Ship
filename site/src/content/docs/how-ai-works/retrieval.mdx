@@ -1,0 +1,31 @@
+---
+title: "Embeddings and retrieval: finding the right rule"
+description: Ask a question about plug and abandonment and watch the nearest rule chunks light up, including one from the wrong jurisdiction.
+sidebar:
+  label: "4 · Finding the right rule"
+  order: 4
+---
+
+import AiExplainerRetrieval from '../../../components/AiExplainerRetrieval.astro';
+
+**About 4 minutes · Used in lab [7.1](../../m7/7-1/)**
+
+When you ask an AI tool about regulations, it usually does not "know" the rules. It **retrieves** a few short pieces of text (chunks) that look like your question, and writes its answer from those. To do that, every chunk is turned into a list of numbers so that similar texts get similar numbers: an **embedding**. On a map, similar chunks sit close together.
+
+The map below holds 60 short P&A rules written for this course from three made-up jurisdictions. Your well is in **North Shelf**.
+
+<AiExplainerRetrieval lang="en" />
+
+## Try this
+
+1. Pick **How long must a cement plug be above the reservoir?** Three chunks light up, with lines from your question.
+2. Tick **Show each chunk's jurisdiction**. One or more of the "nearest" rules are from the Gulf Basin or the Southern Basin. They use the same words (cement plug, above, reservoir) and a different number.
+3. Tick **Search only North Shelf rules**. Now only your rulebook can come back. Try the other questions with and without it.
+4. Type your own question. Try one with a word the rules never use, and see what happens.
+
+## What it means for your work
+
+- **Retrieval finds similar text, not correct text.** The wrong jurisdiction's rule can be the closest match.
+- **Filter before you search** when you know the jurisdiction, the field or the well, and **check the citation** of every chunk an answer relies on. Lab 7.1 builds both and plants "a Colombian question answered with the US rule" for you to catch.
+- **About this map:** positions come from a simple word-weight method (TF-IDF) flattened to two dimensions (PCA), computed in advance. It is **not a neural embedding**. Real tools use neural embeddings, which also match synonyms, but the idea and the trap are the same. The map squeezes hundreds of dimensions into two, so the nearest chunk may not look nearest on screen.
+- The rules here are **illustrative**, written for teaching. They are not real regulations.

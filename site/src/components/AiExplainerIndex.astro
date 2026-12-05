@@ -1,0 +1,104 @@
+---
+// Index of the "How the AI works" explainers: one card per explainer with its one-line takeaway and the labs
+// that use it. Strings: i18n `ai.index` and `labs`.
+import { href, labSlug, t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+
+const EXPLAINERS = [
+	{ id: 'tokens', slug: 'context-window', labs: ['0.1', '0.2', '2.1'], minutes: 4 },
+	{ id: 'tools', slug: 'agent-tools', labs: ['0.1', '2.1', '5.3'], minutes: 4 },
+	{ id: 'tree', slug: 'decision-tree', labs: ['4.1', '3.1'], minutes: 5 },
+	{ id: 'retrieval', slug: 'retrieval', labs: ['7.1'], minutes: 4 },
+	{ id: 'grounding', slug: 'grounding', labs: ['3.3', '6.3', '7.1'], minutes: 3 },
+] as const;
+
+const { lang } = Astro.props;
+const all = t(lang);
+const s = all.ai.index;
+const labTitle = (id: string) => (all.labs as Record<string, { title: string }>)[id]?.title ?? id;
+---
+
+<ol class="aix-index not-content">
+	{
+		EXPLAINERS.map((e, i) => (
+			<li class="aix-card">
+				<p class="aix-card-num">
+					{String(i + 1).padStart(2, '0')} · {s.minutes.replace('{n}', String(e.minutes))}
+				</p>
+				<h2 class="aix-card-title">
+					<a href={href(lang, `how-ai-works/${e.slug}/`)}>{s.cards[e.id].title}</a>
+				</h2>
+				<p class="aix-card-take">
+					<span class="aix-card-label">{s.takeaway}:</span> {s.cards[e.id].takeaway}
+				</p>
+				<p class="aix-card-labs">
+					<span class="aix-card-label">{s.usedIn}:</span>{' '}
+					{e.labs.map((id, k) => (
+						<>
+							{k > 0 && ' · '}
+							<a href={href(lang, `m${id.split('.')[0]}/${labSlug(id)}/`)}>
+								{id} {labTitle(id)}
+							</a>
+						</>
+					))}
+				</p>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.aix-index {
+		list-style: none;
+		margin: 1.5rem 0;
+		padding: 0;
+		display: grid;
+		gap: 1rem;
+	}
+	.aix-card {
+		margin: 0;
+		border: 1px solid var(--sl-color-gray-5);
+		border-left: 4px solid var(--sl-color-accent);
+		padding: 0.9rem 1rem;
+		display: grid;
+		gap: 0.4rem;
+		background: var(--sl-color-black);
+	}
+	.aix-card-num {
+		margin: 0;
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+	}
+	.aix-card-title {
+		margin: 0;
+		font-size: var(--sl-text-lg);
+		line-height: 1.3;
+	}
+	.aix-card-title a {
+		color: var(--sl-color-white);
+		text-decoration-color: var(--sl-color-accent);
+		text-underline-offset: 0.2em;
+	}
+	.aix-card-title a:hover {
+		color: var(--sl-color-accent);
+	}
+	.aix-card-take,
+	.aix-card-labs {
+		margin: 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.aix-card-label {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--sl-color-gray-3);
+	}
+</style>

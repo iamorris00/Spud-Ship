@@ -1,0 +1,31 @@
+---
+title: "Embeddings y recuperación: encontrar la regla correcta"
+description: Haz una pregunta sobre taponamiento y abandono y mira cómo se iluminan los fragmentos de reglas más cercanos, incluido uno de la jurisdicción equivocada.
+sidebar:
+  label: "4 · Encontrar la regla correcta"
+  order: 4
+---
+
+import AiExplainerRetrieval from '../../../../components/AiExplainerRetrieval.astro';
+
+**Unos 4 minutos · Se usa en el lab [7.1](../../m7/7-1/)**
+
+Cuando le preguntas a una herramienta de IA por la normativa, normalmente no «sabe» las reglas. **Recupera** unos pocos textos cortos (fragmentos) que se parecen a tu pregunta y escribe su respuesta a partir de ellos. Para eso, cada fragmento se convierte en una lista de números de modo que textos parecidos tengan números parecidos: un **embedding**. En un mapa, los fragmentos parecidos quedan cerca.
+
+El mapa de abajo tiene 60 reglas cortas de abandono escritas para este curso, de tres jurisdicciones inventadas. Tu pozo está en **Plataforma Norte**.
+
+<AiExplainerRetrieval lang="es" />
+
+## Prueba esto
+
+1. Elige **¿Qué longitud debe tener un tapón de cemento sobre el yacimiento?** Se iluminan tres fragmentos, con líneas desde tu pregunta.
+2. Marca **Mostrar la jurisdicción de cada fragmento**. Una o más de las reglas «más cercanas» son de la Cuenca del Golfo o de la Cuenca Sur. Usan las mismas palabras y otro número.
+3. Marca **Buscar solo reglas de Plataforma Norte**. Ahora solo puede volver tu reglamento. Prueba las otras preguntas con y sin el filtro.
+4. Escribe tu propia pregunta. Prueba una con una palabra que las reglas nunca usan y mira qué pasa.
+
+## Qué significa para tu trabajo
+
+- **La recuperación encuentra texto parecido, no texto correcto.** La regla de otra jurisdicción puede ser la más cercana.
+- **Filtra antes de buscar** cuando conoces la jurisdicción, el campo o el pozo, y **revisa la cita** de cada fragmento en el que se apoya una respuesta. El lab 7.1 construye las dos cosas y esconde «una pregunta colombiana respondida con la regla de EE. UU.» para que la atrapes.
+- **Sobre este mapa:** las posiciones salen de un método simple de pesos de palabras (TF-IDF) aplanado a dos dimensiones (PCA), calculado de antemano. **No es un embedding neuronal.** Las herramientas reales usan embeddings neuronales, que también reconocen sinónimos, pero la idea y la trampa son las mismas. El mapa aplasta cientos de dimensiones en dos, así que el fragmento más cercano puede no parecerlo en pantalla.
+- Las reglas son **ilustrativas**, escritas para enseñar. No son normas reales.
