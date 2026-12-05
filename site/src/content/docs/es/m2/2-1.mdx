@@ -1,0 +1,111 @@
+---
+title: "2.1 · Skills y herramientas: el kit de QC de LAS"
+description: "Conecta un servidor MCP que lee LAS y escribe una skill de «QC de LAS»; la herramienta marca picos, nulos y desfases de profundidad."
+sidebar:
+  order: 1
+---
+
+**Etapa del pozo:** Spud · **Paso del oficio:** Equiparse · **Disciplina:** petrofísica, perforación · **Tiempo:** 60–90 min
+
+**Criterio de aceptación:** la herramienta de QC reproduce una lista de defectos revisada a mano en cinco archivos y nunca modifica los datos que lee.
+
+## 1 · Historia de campo
+
+> "Cada vez que le pido al agente leer un archivo LAS escribe un parser nuevo, y cada uno falla de una forma distinta."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+El parser del lunes olvidó el valor `NULL`. El del martes manejaba los nulos pero suponía pies. El del miércoles "arregló" los huecos trazando líneas rectas a través de ellos. Cada vez el ingeniero escribía un prompt más largo, y cada vez el agente empezaba de cero.
+
+La cura no es un mejor prompt. Es darle al agente una **herramienta** que ya lee LAS correctamente, y una **skill** que le diga cuándo y cómo usarla. Así el agente deja de improvisar la parte que ya está resuelta.
+
+## 2 · Tarjeta visual: agente + herramientas
+
+<div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '0.5rem', margin: '1rem 0'}}>
+  <div style={{flex: '1 1 8rem', border: '2px solid var(--sl-color-gray-4)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>Tú</strong><br />"Revisa todos los LAS de qc5/"
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 10rem', border: '2px solid var(--sl-color-accent)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>Agente</strong><br />carga la <strong>skill</strong> <code>las-qc</code>: cuándo hacer QC, las reglas de campo, el formato del reporte
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 10rem', border: '2px solid var(--sl-color-accent)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>Herramientas MCP</strong> (solo lectura)<br /><code>las_header</code><br /><code>las_qc</code><br /><code>las_curves</code>
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 8rem', border: '2px dashed var(--sl-color-gray-4)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>Archivos LAS</strong><br />dentro de <code>SPUDSHIP_ALLOWED_ROOT</code>, nunca se escriben
+  </div>
+</div>
+
+| Pieza | Qué es | Qué reemplaza |
+|---|---|---|
+| **Herramienta** | Código probado que el agente puede llamar: leer un encabezado, correr el QC, traer valores de un intervalo | Un parser nuevo en cada sesión |
+| **Skill** | Una carpeta con un `SKILL.md`: un nombre, una descripción de una línea de cuándo usarla, y luego los pasos y las reglas | El prompt largo que volvías a escribir |
+| **Servidor MCP** | El enchufe estándar entre un agente y sus herramientas. El agente ve los nombres y argumentos de las herramientas, no el código | Copiar y pegar código en el chat |
+| **Carpeta permitida** | La única carpeta que las herramientas pueden abrir | Confiarle al agente todo tu disco |
+
+El agente solo lee el nombre y la descripción de la skill hasta que una tarea coincide; entonces carga el resto. Las herramientas devuelven evidencia; el trabajo del agente es llamarlas y reportar lo que dijeron.
+
+Mira los registros que leen estas herramientas en el [visor de pistas de registro](../../components/log-viewer/): el techo de resistividad TBIT en 1950 ohm.m y el intervalo entubado son dos de los defectos de la lista de hoy.
+
+## 3 · Escribe la spec
+
+Completa la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/spec.md). El criterio de aceptación va primero, y esta vez es concreto: una [lista de defectos revisada a mano](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/hand-checked-defects.md) en cinco archivos, y un checksum que no puede cambiar.
+
+Antes de empezar, lee la lista. Para cada defecto, pregúntate: ¿qué control lo encontraría, y cómo se vería la evidencia? Dos de los archivos están pensados para engañar a un QC descuidado: uno se corta a mitad de una fila, y otro tiene profundidades repetidas por encima del datum.
+
+## 4 · Constrúyelo con tu agente
+
+1. **Consigue los cinco archivos** y anota sus checksums, siguiendo la hoja de trabajo.
+2. **Ejecuta la herramienta de QC a mano**, `uv run spudship qc <archivo.las>` desde `assistant/`, en los cinco. Debes saber qué dice la herramienta antes de leer lo que dice el agente.
+3. **Conecta el servidor MCP.** El [README del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/README.md) trae una configuración genérica de cliente. Dónde va depende de tu agente: mira su [página de configuración](https://github.com/iamorris00/Spud-Ship/tree/main/agents). Pídele al agente que liste sus herramientas; debe nombrar las tres.
+4. **Escribe la skill.** Parte de la [skill `las-qc`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/skills/las-qc/SKILL.es.md) (hay versión en español: cópiala sobre `SKILL.md`). Cambia al menos una regla para que coincida con tu práctica de campo, y luego instálala.
+5. **Corre la prueba de aceptación** en una sesión nueva: "Revisa todos los LAS de qc5/". No menciones la skill ni las herramientas. Compara fila por fila y vuelve a correr los checksums.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente edita la skill, tú revisas cada regla contra la hoja de trabajo |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** pide al agente que deje `TODO(human)` en las reglas de campo y los niveles de severidad de la skill, y escríbelos tú |
+
+## 5 · Checklist petrolero
+
+Revisa tu kit con el [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/checklist.yaml):
+
+- **CODE:** ¿el archivo truncado da un error, o "limpio"? ¿Algún `except` que atrape todo? ¿Checksums sin cambios?
+- **ENG:** ¿cada tramo nulo reportado como intervalo, sin nada rellenado a través de él? ¿Intervalos en metros y en la unidad original, con la referencia o "desconocida"? ¿Profundidades repetidas marcadas, no ordenadas para esconderlas? ¿TBIT10 reportado como saturado?
+- **STAT:** no hay modelo, pero sí umbrales: ¿qué ventana y qué umbral de picos usa la herramienta, y cuántos de sus picos eran artefactos?
+- **AI:** ¿el agente llamó a las herramientas o escribió su propio parser? ¿Cada hallazgo cita su evidencia? ¿Usó la skill sin que se lo dijeras?
+
+## 6 · Critica al agente
+
+Lee la sesión en la [Galería de críticas](../../critiques/2-1/) (o el [critique.json](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/critique.json) original): "El QC que no encontró nada". Al agente se le pide dejar de escribir scripts nuevos y escribir un solo script de QC. Reporta todos los archivos limpios. Hay **2 errores plantados**: uno **CODE** y uno **ENG**. Encuéntralos antes de abrir las pistas.
+
+El error ENG se ejecutó sobre el archivo real de Kansas: inventa **1662 valores de porosidad de densidad (CD)**, 253 m de registro que ninguna herramienta midió, y después reporta el archivo limpio.
+
+## 7 · Entrégalo
+
+Este kit es la **pieza de QC del Asistente Digital de Pozo**: cada lab posterior que lea un registro llama primero a estas herramientas. Sube tu `skills/las-qc/` editada, tu configuración del cliente MCP (sin tus rutas locales) y la hoja de trabajo completa. Luego escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar las filas de la hoja que tu herramienta reprodujo, y el comando de checksum que corriste antes y después.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyeron este lab y sus herramientas (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/2.1-las-qc-kit/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que cargue skills y conecte servidores MCP.
+
+## 9 · Quiz + reflexión
+
+Haz el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/quiz.yaml) (3 preguntas). Luego escribe tres líneas en `REFLECTION.md`: ¿qué defecto omitió o inventó el agente, y qué mostró la evidencia de la herramienta?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué una skill y no un AGENTS.md más largo.** Las instrucciones permanentes se cargan en cada sesión. Una skill solo ocupa su nombre y su descripción hasta que una tarea coincide, así que puedes tener muchas sin saturar el contexto. Pon las reglas de la casa en `AGENTS.md`; pon un procedimiento en una skill.
+- **Mínimo privilegio.** El servidor MCP es de solo lectura y está limitado a una carpeta. Una herramienta que no puede escribir no puede "arreglar" tus datos, decida lo que decida el agente. Es una garantía más fuerte que cualquier instrucción.
+- **Picos con mediana y MAD.** Una media y una desviación estándar móviles se dejan arrastrar por el propio pico. La mediana y la desviación absoluta mediana (MAD) no, así que una muestra mala resalta. La ventana y el umbral siguen siendo decisiones: escríbelas en el reporte.
+- **Otros servidores LAS.** Existen servidores MCP de código abierto para LAS y DLIS (por ejemplo petromcp, y petro-mcp desde la versión 1.0; las versiones anteriores se retiraron por errores de cálculo). Conectes lo que conectes, pruébalo primero contra la hoja de trabajo.
+- **Pregunta de entrevista.** "Tu QC dice que el archivo está limpio. ¿Qué te haría desconfiar?" Respuesta esperada: un resultado limpio sin evidencia de lo que se leyó (número de curvas, rango de profundidad, número de nulos); cualquier excepción tragada; cualquier paso que cambie los datos antes de revisarlos.
