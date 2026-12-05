@@ -1,0 +1,115 @@
+---
+title: "5.1 · From the production database to P10/P50/P90"
+description: Query a public production database with SQL in the browser, then forecast with Arps, a statistical baseline and ML, with bands checked by a backtest.
+sidebar:
+  order: 1
+---
+
+import SqlPlayground from '../../../components/SqlPlayground.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Production · **Craft step:** Deploy and monitor · **Discipline:** production / reservoir · **Time:** 90–120 min
+
+**Acceptance criterion:** in the backtest, actual production falls inside the P10–P90 band about as often as the band claims, on wells held out of fitting.
+
+## 1 · Field story
+
+> "Last year's forecast said P10 to P90. Production came in below the low case in eight months out of twelve. Nobody had ever checked how often the band was right."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A P10–P90 band is a promise: about 8 times in 10, the real number lands inside it. Most bands are never checked against that promise. In this lab you pull monthly production out of a real public database with SQL, forecast it three ways, and then do what the story's team never did: replay the past, month by month, and count how often reality fell inside the band.
+
+## 2 · Visual card: the forecast fan as the history moves
+
+Move the slider. The model sees only the solid history, up to the month you choose; the dashed line and shaded band are its P50 and P10–P90 for the next 12 months; the second line is what the well actually did. Switch methods and watch which fans keep the actual inside.
+
+<SqlPlayground lang="en" kind="fan" src="/data/anp-production/fan_demo.json" />
+
+| What you see | What it tells you | What to watch |
+|---|---|---|
+| **History** (bbl/d) | Monthly oil rate up to the forecast origin | Drops to zero are shut-ins, not decline |
+| **Held out** (bbl/d) | What happened after the origin | The model never saw it |
+| **Fan** | P10–P90 band and dashed P50 | Too narrow and the actual escapes; too wide and it says nothing |
+
+Over the 72 origins of this well, the calibrated bands held 89 % (Arps), 84 % (baseline) and 87 % (ML) of 805 producing months. One well proves little, and one origin proves nothing. The number that matters is the coverage over hundreds of origins on wells the model never saw (step 6 and step 10).
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Grain:** one row per what, in each table? `contracts` has one row per well **and contract**.
+- **Shut-ins:** which months are excluded from a decline fit, and by what rule? Unknown hours (NULL, before 2015-07) are not shut-ins.
+- **Units:** `oil_bpd` is a daily rate averaged over the month; `oil_bbl` is `oil_bpd` × days.
+- **Split:** which wells fit the models, which calibrate the bands, which only score them? Never split months of one well across groups.
+- **Convention:** here P10 is the 10th percentile, the low side. In SPE-PRMS reserves language that low value is the P90 (90 % chance of being exceeded). Write in the spec which one you mean.
+
+Ask yourself: when the agent shows me a band, what number will tell me in 30 seconds whether to believe it?
+
+## 4 · Build it with your agent
+
+1. **Explore with SQL first.** The playground below runs SQLite in your browser on 100 Brazilian onshore wells (ANP open data, 21,361 well-months, 2005-01 to 2026-09). Run the presets in order: the total, the join that double-counts, why, and the fix.
+
+<SqlPlayground lang="en" src="/data/anp-production/production.sqlite" />
+
+2. **Get the data locally.** The same file is `site/public/data/anp-production/production.sqlite`. [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/starter/explore.py) loads it with the standard library and leaves a `TODO(human)` for the shut-in rule. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/starter/README.md) and give them to your agent with your spec.
+3. **Build three forecasters**, each returning P10/P50/P90 for the next 12 months: Arps hyperbolic fitted on producing months only; a statistical baseline (persist the recent level, bands from the well's own past errors); an ML quantile model trained on the training wells.
+4. **Backtest with rolling origins:** forecast from month T using only months up to T, compare with T+1 to T+12, step T forward 6 months, repeat. Report coverage by method and by horizon, on the test wells only.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and review the coverage table |
+| 🔵 Engineer | **Tutor:** write the shut-in mask yourself (the `TODO(human)`) before any fit |
+| 🟣 Data scientist | **Tutor:** write the split by well and the calibration step yourself |
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="5.1-production-p10-p50-p90" />
+
+## 6 · Critique the agent
+
+Read the session below. It is a reconstruction of a common failure: an agent asked for a total and a forecast in one line. There are **2 planted mistakes**, one **CODE** and one **ENG**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="5.1" headingLevel={3} />
+
+The numbers are real. The join returns 23,209 rows instead of 21,361 and inflates the total from 11,789,687 to 13,285,288 bbl (+12.7%). On well 7-CAM-123-RN the fit through four zero months and one 225-hour month gives P50 4.4 bbl/d; on producing months only, 6.4 bbl/d.
+
+Across the 30 test wells, at the 1,874 forecast points whose fit window held 3 or more shut-in months, fitting through them pushed the median P50 error from −20 % to −33 %.
+
+## 7 · Ship it
+
+The forecaster becomes the **Digital Well Assistant**'s production view: for any well it can give a P10/P50/P90 for the next year, and say how often bands like it were right in the backtest. Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name a number you ran, such as the coverage on the test wells by horizon, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/5.1-production-p10-p50-p90/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="5.1-production-p10-p50-p90" />
+
+Then write three lines in `REFLECTION.md`: before the backtest, which method did you trust most? Did the coverage table change your mind?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+**The backtest, run on the real data.** 100 wells split by well: 50 train the ML model, 20 calibrate the bands, 30 only score. Origins every 6 months, 12-month horizon, only producing target months scored (8,859 points for Arps, 9,088 for the others). The band claims 80 %.
+
+| Method | Raw coverage | Calibrated coverage (1–3 / 4–6 / 7–12 months) | Median P90/P10 ratio, calibrated | P50 median error | P50 median bias |
+|---|---|---|---|---|---|
+| Arps (residual bootstrap) | 54.8 % | 81.0 % (82 / 81 / 81) | 5.46 | 35.6 % | −11.2 % |
+| Statistical baseline | 71.4 % | 79.8 % (80 / 80 / 80) | 4.80 | 33.9 % | +1.4 % |
+| ML quantile model | 78.1 % | 78.9 % (78 / 79 / 79) | 4.38 | 32.5 % | −2.8 % |
+
+- **Raw bands lie, in different ways.** The Arps bootstrap only knows its own residuals, not that the model may be wrong: 55 % coverage. Calibration widens it per horizon until 80 % of the calibration wells' points fall inside (split-conformal), and the test wells confirm it.
+- **Arps is biased low here.** These are mature onshore wells on pump; many are nearly flat, and a decline curve keeps declining. The plain baseline is almost unbiased. Backtest before you believe.
+- **Shut-in risk is not in the band.** Only producing months are scored. A forecast for planning needs a separate estimate of how often the well will be down.
+- **Commands:** `uv run --with pandas --with pyarrow python -I site/scripts/lab51_build_sqlite.py` builds the database; `cd assistant && OMP_NUM_THREADS=2 uv run --with scikit-learn python -m spudship_assistant.forecast --db ../site/public/data/anp-production/production.sqlite --shut-in-effect` prints the table above.
+- **Interview question.** "Your P10–P90 band is 30 % wide. Is it good?" Expected answer: width alone says nothing; show its coverage on held-out wells, by horizon, and compare with a simple baseline.

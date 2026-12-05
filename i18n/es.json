@@ -529,7 +529,8 @@
     "attribution": "Atribución",
     "events": {
       "slips_set": "Cuñas puestas"
-    }
+    },
+    "months": "meses"
   },
   "start": {
     "sidebar": "Empieza aquí",

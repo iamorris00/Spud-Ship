@@ -529,7 +529,8 @@
     "attribution": "Attribution",
     "events": {
       "slips_set": "Slips set"
-    }
+    },
+    "months": "months"
   },
   "start": {
     "sidebar": "Start here",

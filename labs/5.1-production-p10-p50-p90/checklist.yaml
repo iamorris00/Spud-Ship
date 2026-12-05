@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: Después de cada JOIN, ¿la suma de volúmenes sigue igual a la de la tabla mensual sola? ¿Cuál es el grano (una fila por qué) de cada tabla?
+    en: After every JOIN, does the volume total still equal the monthly table alone? What is the grain (one row per what) of each table?
+  - es: ¿Los meses no publicados son filas ausentes y los cierres son ceros publicados, o alguien los mezcló?
+    en: Are unpublished months absent rows and shut-ins published zeros, or did something mix them up?
+ENG:
+  - es: ¿El ajuste de Arps excluye los meses cerrados (petróleo 0 o menos de la mitad de las horas)? ¿Cuántos puntos entraron al ajuste?
+    en: Does the Arps fit exclude shut-in months (oil 0 or under half the hours)? How many points went into the fit?
+  - es: ¿Qué tasa se pronostica (bbl/d) y qué unidad tiene el volumen mensual? ¿Se multiplicó por los días del mes?
+    en: Which rate is forecast (bbl/d) and what unit is the monthly volume? Was it multiplied by the days in the month?
+  - es: ¿La banda incluye el riesgo de que el pozo se cierre, o solo la dispersión de los meses produciendo?
+    en: Does the band include the risk of the well being shut in, or only the scatter of producing months?
+STAT:
+  - es: ¿La cobertura se midió en pozos que no se usaron para ajustar ni calibrar? ¿Cuántos pozos y cuántas predicciones?
+    en: Was coverage measured on wells not used for fitting or calibration? How many wells and how many predictions?
+  - es: ¿La cobertura se reporta por horizonte (1–3, 4–6, 7–12 meses) y no solo en total?
+    en: Is coverage reported by horizon (1–3, 4–6, 7–12 months), not only overall?
+AI:
+  - es: Cuando el agente dijo "la banda es P10–P90", ¿qué ejecutó para comprobar que cubre cerca de 80%?
+    en: When the agent said "the band is P10–P90", what did it run to check that it covers about 80%?

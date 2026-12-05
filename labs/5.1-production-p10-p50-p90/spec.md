@@ -1,0 +1,18 @@
+# Spec · Lab 5.1 · Pronóstico con bandas / Forecast with bands
+
+> Plantilla de spec petrolera. **El criterio de aceptación de ingeniería va primero.**
+> Oilfield spec template. **The engineering acceptance criterion comes first.**
+
+| Campo / Field | ES | EN |
+|---|---|---|
+| **Criterio de aceptación** / Acceptance criterion | En el backtest, la producción real cae dentro de la banda P10–P90 aproximadamente con la frecuencia que la banda afirma, en pozos reservados fuera del ajuste. | In the backtest, actual production falls inside the P10–P90 band about as often as the band claims, on wells held out of fitting. |
+| Objetivo / Goal | Un pronóstico de la tasa de petróleo a 12 meses por pozo, con P10/P50/P90, y una tabla de cobertura por método y por horizonte. | A 12-month oil-rate forecast per well with P10/P50/P90, and a coverage table by method and by horizon. |
+| Usuario / User | Un ingeniero de producción que reporta reservas y metas de producción a la gerencia y debe poder decir cuánto confiar en la banda. | A production engineer reporting forecasts and targets to management who must say how far the band can be trusted. |
+| Entrada / Input | `site/public/data/anp-production/production.sqlite`: 100 pozos terrestres de Brasil (ANP), tablas `wells`, `contracts`, `monthly` (21,361 pozo-meses, 2005-01 a 2026-09). | `site/public/data/anp-production/production.sqlite`: 100 Brazilian onshore wells (ANP), tables `wells`, `contracts`, `monthly` (21,361 well-months, 2005-01 to 2026-09). |
+| Grano / Grain | `wells`: un pozo; `contracts`: un pozo por contrato (10 pozos tienen dos); `monthly`: un pozo-mes. Unir `contracts` con `monthly` solo por `well_id` cuenta doble. | `wells`: one well; `contracts`: one well per contract (10 wells have two); `monthly`: one well-month. Joining `contracts` to `monthly` on `well_id` alone double-counts. |
+| Unidades / Units | `oil_bpd` es tasa diaria promedio del mes (bbl/d); `oil_bbl` = `oil_bpd` x `days`. | `oil_bpd` is the daily rate averaged over the month (bbl/d); `oil_bbl` = `oil_bpd` x `days`. |
+| Cierres / Shut-ins | Un mes cerrado tiene `oil_bpd = 0` o menos de la mitad de las horas calendario produciendo (las horas solo se conocen desde 2015-07; NULL no significa cerrado). Se excluyen del ajuste de Arps. | A shut-in month has `oil_bpd = 0` or under half the calendar hours on production (hours known only from 2015-07; NULL does not mean shut in). They are excluded from the Arps fit. |
+| Nulos / Nulls | Un mes no publicado es una fila ausente, nunca un cero. | An unpublished month is an absent row, never a zero. |
+| Backtest | Origen móvil: pronosticar desde el mes T con meses <= T, comparar con T+1..T+12. Pozos divididos 50 ajuste / 20 calibración / 30 prueba, por pozo. La cobertura se reporta solo en los 30 pozos de prueba. | Rolling origin: forecast from month T using months <= T, compare with T+1..T+12. Wells split 50 fit / 20 calibration / 30 test, by well. Coverage is reported on the 30 test wells only. |
+| Fuera de alcance / Out of scope | Riesgo de cierre futuro (la banda es de tasa produciendo), reservas, economía, cambio de contrato. | Future shut-in risk (the band is of producing rate), reserves, economics, contract change. |
+| Prueba de aceptación / Acceptance test | Cobertura P10–P90 en pozos de prueba cercana a 80% para cada método tras la calibración, reportada por horizonte; el join corregido suma lo mismo que `monthly` sola (11,789,687 bbl). | P10–P90 coverage on test wells close to 80% for each method after calibration, reported by horizon; the fixed join sums to the same as `monthly` alone (11,789,687 bbl). |
