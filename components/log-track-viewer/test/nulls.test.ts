@@ -1,7 +1,7 @@
-// Contract: nulls are gaps. The viewer never draws a null, a LAS null value, or a value it cannot place.
+// Contracts: nulls are gaps (never drawn or bridged); resistivity is log-scaled; units are never blank.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { curvePath, drawableRuns, makeScale } from '../src/core.ts';
+import { curvePath, curveStyle, drawableRuns, makeScale, unitLabel } from '../src/core.ts';
 
 test('viewer skips nulls instead of drawing or bridging them', () => {
 	const depths = [100, 100.5, 101, 101.5, 102, 102.5, 103];
@@ -21,4 +21,19 @@ test('viewer skips nulls instead of drawing or bridging them', () => {
 	// log scale (resistivity): zero and negative values cannot be placed, so they are gaps too
 	const rt = makeScale({ scale: 'log', left: 0.2, right: 2000 }, -999.25);
 	assert.deepEqual(drawableRuns(depths, [10, 0, 20, -1, 30, null, 40], rt), [[0], [2], [4], [6]]);
+});
+
+test('resistivity units get a log scale; a missing unit is labelled, never blank', () => {
+	const curve = (mnemonic: string, unit: string) => ({ mnemonic, unit, values: [1, 10, 100] });
+	for (const unit of ['ohm.m', 'ohmm', 'ohm-m', 'OHMM', 'Ohm.M']) {
+		assert.equal(curveStyle(curve('TBIT90', unit)).scale, 'log', `${unit} → log`);
+		assert.equal(curveStyle(curve('XYZ', unit)).scale, 'log', `${unit} → log even for an unknown mnemonic`);
+	}
+	assert.equal(curveStyle(curve('TBIT20', 'ohm.m')).color, 'res');
+	assert.equal(curveStyle(curve('GR_TMG', 'gAPI')).scale, 'linear');
+
+	assert.equal(unitLabel('', 'no unit'), 'no unit');
+	assert.equal(unitLabel('   ', 'sin unidad'), 'sin unidad');
+	assert.equal(unitLabel(undefined, 'no unit'), 'no unit');
+	assert.equal(unitLabel('g/cm3', 'no unit'), 'g/cm3');
 });

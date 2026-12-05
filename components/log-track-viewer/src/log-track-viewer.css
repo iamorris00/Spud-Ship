@@ -6,10 +6,13 @@
 	--ltv-grid: var(--sl-color-gray-6, #e6e3da);
 	--ltv-paper: var(--sl-color-black, #fbfaf6);
 	--ltv-accent: var(--sl-color-accent, #b8460b);
-	--ltv-c1: #2f7a4b; /* GR */
-	--ltv-c2: var(--ltv-ink); /* resistivity */
-	--ltv-c3: #b3261e; /* density */
-	--ltv-c4: #2463a6; /* neutron */
+	/* conventional curve colours (light); dark values below */
+	--ltv-gr: #1d7a3e; /* gamma ray: green */
+	--ltv-res: #c2410c; /* resistivity: red-orange */
+	--ltv-den: #b42318; /* density: red */
+	--ltv-neu: #1d5fb0; /* neutron: blue */
+	--ltv-son: #6b3fa0; /* sonic: purple */
+	--ltv-other: #4a5058; /* anything else: neutral */
 	--ltv-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
 
 	position: relative;
@@ -21,15 +24,17 @@
 	font-family: var(--ltv-mono);
 	font-size: 0.75rem;
 	line-height: 1.25;
-	max-width: 100%;
 	touch-action: pan-y;
 	user-select: none;
 }
 
 :root[data-theme='dark'] .ltv {
-	--ltv-c1: #6cc08b;
-	--ltv-c3: #ff7b70;
-	--ltv-c4: #74aef0;
+	--ltv-gr: #5cc97f;
+	--ltv-res: #ff8a4c;
+	--ltv-den: #ff6b6b;
+	--ltv-neu: #6fa8ff;
+	--ltv-son: #b48cf0;
+	--ltv-other: #b8bcc2;
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme]) .ltv {
@@ -38,9 +43,12 @@
 		--ltv-line: #3a4046;
 		--ltv-grid: #23282d;
 		--ltv-paper: #121518;
-		--ltv-c1: #6cc08b;
-		--ltv-c3: #ff7b70;
-		--ltv-c4: #74aef0;
+		--ltv-gr: #5cc97f;
+		--ltv-res: #ff8a4c;
+		--ltv-den: #ff6b6b;
+		--ltv-neu: #6fa8ff;
+		--ltv-son: #b48cf0;
+		--ltv-other: #b8bcc2;
 	}
 }
 
@@ -76,25 +84,35 @@
 
 .ltv-curve-head {
 	display: grid;
-	grid-template-columns: auto 1fr auto;
+	grid-template-columns: auto minmax(0.5rem, 1fr) auto;
 	grid-template-areas:
-		'name unit scale'
+		'name name scale'
+		'unit unit unit'
 		'left line right';
 	column-gap: 0.3rem;
+	row-gap: 0.1rem;
 	align-items: center;
 	color: var(--ltv-color);
 	min-width: 0;
 }
+/* the mnemonic may truncate (full name in its tooltip) ... */
 .ltv-curve-name {
 	grid-area: name;
 	font-weight: 700;
-}
-.ltv-curve-unit {
-	grid-area: unit;
-	color: var(--ltv-muted);
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+/* ... the unit never does: it wraps instead */
+.ltv-curve-unit {
+	grid-area: unit;
+	color: var(--ltv-muted);
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.ltv-curve-unit.is-missing {
+	font-style: italic;
 }
 .ltv-curve-scale {
 	grid-area: scale;
@@ -110,11 +128,13 @@
 .ltv-curve-right {
 	grid-area: right;
 	font-size: 0.65rem;
+	text-align: right;
 }
 .ltv-curve-line {
 	grid-area: line;
+	min-width: 0.5rem;
 	height: 0;
-	border-top: 2px solid var(--ltv-color);
+	border-top: 1px solid var(--ltv-color);
 }
 .ltv-curve-head.is-dashed .ltv-curve-line {
 	border-top-style: dashed;
@@ -125,21 +145,16 @@
 	min-width: 0;
 	height: var(--ltv-height);
 	cursor: crosshair;
+	overflow: hidden;
 }
 .ltv-plot-depth {
 	border-left: 0;
 	border-right: 1px solid var(--ltv-ink);
 }
-.ltv-plot svg {
+.ltv-plot svg,
+.ltv-canvas {
 	display: block;
 	width: 100%;
-	overflow: hidden;
-}
-
-.ltv-grid line {
-	stroke: var(--ltv-grid);
-	stroke-width: 1;
-	vector-effect: non-scaling-stroke;
 }
 .ltv-tick {
 	stroke: var(--ltv-ink);
@@ -150,21 +165,14 @@
 	font-family: var(--ltv-mono);
 	font-size: 11px;
 }
-.ltv-curve {
-	fill: none;
-	stroke-width: 1.25;
-	stroke-linejoin: round;
-	stroke-linecap: round;
-	vector-effect: non-scaling-stroke;
-}
-.ltv-curve.is-dashed {
-	stroke-dasharray: 5 3;
-}
-.ltv-cursor {
-	stroke: var(--ltv-accent);
-	stroke-width: 1;
-	vector-effect: non-scaling-stroke;
+.ltv-cursorline {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 0;
+	border-top: 1px solid var(--ltv-accent);
 	pointer-events: none;
+	z-index: 1;
 }
 
 .ltv-readout {
@@ -209,17 +217,23 @@
 
 @media (max-width: 30rem) {
 	.ltv {
-		grid-template-columns: 2.75rem repeat(var(--ltv-tracks), minmax(0, 1fr));
+		grid-template-columns: 2.75rem repeat(var(--ltv-tracks), minmax(3.25rem, 1fr));
+		/* many tracks on a phone: the viewer scrolls sideways inside its container, the page does not */
+		min-width: calc(2.75rem + var(--ltv-tracks) * 3.25rem + 2px);
 		font-size: 0.68rem;
 	}
 	.ltv-head {
 		padding: 0.3rem 0.25rem;
 	}
 	.ltv-curve-head {
-		grid-template-columns: auto 1fr auto;
+		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:
-			'name name scale'
-			'unit unit unit'
-			'left line right';
+			'name name'
+			'scale scale'
+			'unit unit'
+			'left right';
+	}
+	.ltv-curve-line {
+		display: none;
 	}
 }

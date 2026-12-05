@@ -42,7 +42,7 @@ export interface CurveStyle {
 	left: number;
 	/** Value drawn at the right edge of the track. */
 	right: number;
-	/** Colour slot 1..4 (mapped to CSS variables) or any CSS colour. */
+	/** Curve family ('gr', 'res', 'neu', 'den', 'son', 'other' → CSS token --ltv-<family>) or any CSS colour. */
 	color?: string;
 	dashed?: boolean;
 }
@@ -165,30 +165,79 @@ export function logTicks(a: number, b: number): number[] {
 	return ticks;
 }
 
-/** Conventional default presentation for common mnemonics; unknown curves get a linear track on their own data range. */
-export function defaultTracks(data: LogsJson): TrackSpec[] {
-	const has = (m: string) => data.curves.some((c) => c.mnemonic.toUpperCase() === m);
-	const tracks: TrackSpec[] = [];
-	const used = new Set<string>();
-	const add = (curves: CurveStyle[]) => {
-		const present = curves.filter((c) => has(c.mnemonic));
-		present.forEach((c) => used.add(c.mnemonic));
-		if (present.length) tracks.push({ curves: present });
-	};
-	add([{ mnemonic: 'GR', scale: 'linear', left: 0, right: 150, color: '1' }]);
-	add([{ mnemonic: 'RT', scale: 'log', left: 0.2, right: 2000, color: '2' }]);
-	add([
-		{ mnemonic: 'RHOB', scale: 'linear', left: 1.95, right: 2.95, color: '3' },
-		{ mnemonic: 'NPHI', scale: 'linear', left: 0.45, right: -0.15, color: '4', dashed: true },
-	]);
-	for (const c of data.curves) {
-		if (used.has(c.mnemonic.toUpperCase())) continue;
-		const vals = c.values.filter((v) => !isNull(v, data.null_value)) as number[];
-		const lo = vals.length ? Math.min(...vals) : 0;
-		const hi = vals.length ? Math.max(...vals) : 1;
-		tracks.push({ curves: [{ mnemonic: c.mnemonic, scale: 'linear', left: lo, right: hi === lo ? lo + 1 : hi, color: '2' }] });
+export type CurveFamily = 'gr' | 'res' | 'neu' | 'den' | 'son' | 'other';
+
+const norm = (u: string | undefined) => (u ?? '').trim().toLowerCase().replace(/\s+/g, '');
+
+/** ohm.m, ohmm, ohm-m, OHMM, ohm·m, ohm_m (case-insensitive). */
+export function isResistivityUnit(unit: string | undefined): boolean {
+	return /^(ohm|Ω)[-.·_]?m(et(er|re)s?)?$/i.test(norm(unit));
+}
+
+/** The unit as shown in headers and readouts: never blank. */
+export function unitLabel(unit: string | undefined, noUnit: string): string {
+	const u = (unit ?? '').trim();
+	return u === '' ? noUnit : u;
+}
+
+/** Log family from unit first (it is what the data says), mnemonic second. */
+export function curveFamily(curve: Pick<CurveData, 'mnemonic' | 'unit'>): CurveFamily {
+	const u = norm(curve.unit);
+	const m = curve.mnemonic.trim().toUpperCase();
+	if (isResistivityUnit(u)) return 'res';
+	if (u === 'gapi' || u === 'api' || /^(GR|SGR|CGR|HSGR|ECGR)/.test(m)) return 'gr';
+	if (/^(us|µs|μs)\/(ft|f|m)$/.test(u) || /^(DT|AC)/.test(m)) return 'son';
+	if (/^(g\/cm3|g\/cc|kg\/m3)$/.test(u) || /^(RHOB|RHOZ|ZDEN|DEN|RHO8)/.test(m)) return 'den';
+	if (/^(NPHI|TNPH|NPOR|CNL|NEU|APLC|PHIN|NPHS|TNPHI)/.test(m)) return 'neu';
+	if (!u && /^(RT|ILD|ILM|LLD|LLS|RD|RS|RES|AT\d|AF\d|TBIT|M2R|RXO|MSFL)/.test(m)) return 'res';
+	return 'other';
+}
+
+function finiteValues(c: CurveData, nullValue?: number): number[] {
+	return (c.values.filter((v) => !isNull(v, nullValue)) as number[]).sort((a, b) => a - b);
+}
+const pct = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+
+/** Conventional presentation for one curve: scale type, track range and colour family. */
+export function curveStyle(curve: CurveData, nullValue?: number): CurveStyle {
+	const family = curveFamily(curve);
+	const u = norm(curve.unit);
+	const base = { mnemonic: curve.mnemonic, color: family };
+	const vals = () => finiteValues(curve, nullValue);
+	switch (family) {
+		case 'res':
+			return { ...base, scale: 'log', left: 0.2, right: 2000 };
+		case 'gr': {
+			const v = vals();
+			const p99 = v.length ? pct(v, 0.99) : 0;
+			return { ...base, scale: 'linear', left: 0, right: Math.max(150, Math.ceil(p99 / 50) * 50) };
+		}
+		case 'den':
+			return u === 'kg/m3' ? { ...base, scale: 'linear', left: 1950, right: 2950 } : { ...base, scale: 'linear', left: 1.95, right: 2.95 };
+		case 'neu': {
+			const v = vals();
+			const percent = u === '%' || u === 'pu' || (!u && v.length > 0 && pct(v, 0.5) > 1);
+			return percent ? { ...base, scale: 'linear', left: 45, right: -15 } : { ...base, scale: 'linear', left: 0.45, right: -0.15 };
+		}
+		case 'son':
+			return u.endsWith('/m') ? { ...base, scale: 'linear', left: 460, right: 130 } : { ...base, scale: 'linear', left: 140, right: 40 };
+		default: {
+			const v = vals();
+			const lo = v.length ? v[0] : 0;
+			const hi = v.length ? v[v.length - 1] : 1;
+			return { ...base, scale: 'linear', left: lo, right: hi === lo ? lo + 1 : hi };
+		}
 	}
-	return tracks;
+}
+
+const ORDER: CurveFamily[] = ['gr', 'res', 'den', 'neu', 'son', 'other'];
+
+/** One track per curve, in the usual field order (GR, resistivity, density, neutron, sonic, others). */
+export function defaultTracks(data: LogsJson): TrackSpec[] {
+	return data.curves
+		.map((c, i) => ({ style: curveStyle(c, data.null_value), i }))
+		.sort((a, b) => ORDER.indexOf(a.style.color as CurveFamily) - ORDER.indexOf(b.style.color as CurveFamily) || a.i - b.i)
+		.map(({ style }) => ({ curves: [style] }));
 }
 
 export function formatValue(v: number): string {
