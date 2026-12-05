@@ -32,7 +32,9 @@ SECRET_NAME = re.compile(r"token|secret|passw|api[_-]?key|credential|private|aut
 TOKEN_SHAPES = re.compile(r"hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
                           r"|sk-[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 SECRET_FILES = re.compile(r"(^|/)(\.env(\..*)?|id_rsa|id_ed25519|credentials|.*\.pem|.*\.key)$")
-SKIP_DIRS = ("usr/share/", "usr/lib/", "var/lib/", "etc/ssl/", "app/.venv/lib/")  # distro and deps
+# Distro files and installed packages: libraries such as cryptography contain key *headers*
+# as constants, which would be false alarms. Your own code and data are still scanned.
+SKIP_DIRS = ("usr/share/", "usr/lib/", "usr/local/lib/", "var/lib/", "etc/ssl/", "app/.venv/lib/")
 MAX_TEXT = 2_000_000
 
 
