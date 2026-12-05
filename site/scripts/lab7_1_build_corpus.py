@@ -20,7 +20,7 @@ CO_LIC = "Official act of the Ministerio de Minas y Energia de Colombia (public 
 
 
 def clean(s):
-    s = html.unescape(s).replace("�", "§").replace("\xa0", " ")
+    s = html.unescape(s).replace("�", "§").replace("\xa0", " ").replace("\xad", "")
     return re.sub(r"[ \t]+", " ", re.sub(r"<[^>]+>", "", s)).strip()
 
 
@@ -29,7 +29,9 @@ def us():
     for m in re.finditer(r'<DIV8 N="(250\.\d+)" TYPE="SECTION".*?>\s*<HEAD>(.*?)</HEAD>(.*?)</DIV8>', x, re.S):
         n, head, body = m.groups()
         title = re.sub(r"^§\s*250\.\d+\s*", "", clean(head))
-        paras = [clean(p) for p in re.findall(r"<P>(.*?)</P>", body, re.S)]
+        body = re.sub(r"<CITA.*?</CITA>", "", body, flags=re.S)  # amendment history, not rule text
+        body = re.sub(r"</TD>|</TH>", " | ", re.sub(r"</TR>|</P>|<br/>|</CAPTION>", "\n", body))
+        paras = [clean(p).strip(" |") for p in body.split("\n")]
         yield dict(jurisdiction="US", instrument="30 CFR Part 250 Subpart Q (BSEE)", clause_id=f"30 CFR {n}",
                    title=title, text="\n".join(p for p in paras if p),
                    source_url=f"https://www.ecfr.gov/current/title-30/section-{n}", licence=CFR_LIC, language="en")
