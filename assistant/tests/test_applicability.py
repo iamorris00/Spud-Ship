@@ -116,5 +116,5 @@ def test_forge_granite_is_refused_by_the_force2020_density_model():
 
     converted = check_applicability(domain, dict(curves, NPHI=curves["NPHI"] / 100), dict(units, NPHI="v/v"))
     assert converted.status == "refuse"  # even with the unit fixed, the granite is outside the domain
-    assert ("outside_range", "GR") in codes(converted, "refuse")
+    assert ("outside_range", "DTC") in codes(converted, "refuse")  # granite sonic ~52 us/ft; GR is inside the training range
     assert ("saturated", "RDEP") in codes(converted, "warn")
