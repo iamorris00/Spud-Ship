@@ -1,0 +1,21 @@
+---
+title: Log track viewer
+description: Course visual component. Multiple depth-indexed tracks, linear and log scales, and nulls that stay as gaps.
+---
+
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
+
+The log track viewer is one of the course's six visual components. It appears in labs 0.1, 2.1, 4.1 and 4.2, and it is the log view of the Digital Well Assistant.
+
+<LogTrackViewer lang="en" src="/data/demo/logs.json" />
+
+## How to read it
+
+- **Depth increases downward.** The depth column header gives the type (MD or TVD), the unit and the reference (KB, RT, GL, MSL).
+- **Every curve carries its unit and scale** in the track header: value at the left edge, value at the right edge, linear or log.
+- **RT is on a log scale.** Resistivity spans several orders of magnitude.
+- **RHOB and NPHI share a track.** NPHI is reversed (0.45 on the left, −0.15 on the right), as in a field presentation.
+- **Nulls are gaps.** A null (or -999.25) is never drawn or bridged with a line. Look for the gaps near 1300 m and 1550 m.
+- **Point readout:** hover over the tracks, or focus the viewer with the keyboard and use ↑ ↓ (Shift for 10-sample steps, Home and End for the ends).
+
+The data in this demo are **synthetic**. A real well's file will follow the same JSON contract.

@@ -1,0 +1,225 @@
+/* Log track viewer. Theme with the --ltv-* variables; falls back to Starlight's palette when present. */
+.ltv {
+	--ltv-ink: var(--sl-color-white, #15181b);
+	--ltv-muted: var(--sl-color-gray-3, #5b6168);
+	--ltv-line: var(--sl-color-gray-5, #c9ccd1);
+	--ltv-grid: var(--sl-color-gray-6, #e6e3da);
+	--ltv-paper: var(--sl-color-black, #fbfaf6);
+	--ltv-accent: var(--sl-color-accent, #b8460b);
+	--ltv-c1: #2f7a4b; /* GR */
+	--ltv-c2: var(--ltv-ink); /* resistivity */
+	--ltv-c3: #b3261e; /* density */
+	--ltv-c4: #2463a6; /* neutron */
+	--ltv-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+
+	position: relative;
+	display: grid;
+	grid-template-columns: 3.5rem repeat(var(--ltv-tracks), minmax(0, 1fr));
+	border: 1px solid var(--ltv-ink);
+	background: var(--ltv-paper);
+	color: var(--ltv-ink);
+	font-family: var(--ltv-mono);
+	font-size: 0.75rem;
+	line-height: 1.25;
+	max-width: 100%;
+	touch-action: pan-y;
+	user-select: none;
+}
+
+:root[data-theme='dark'] .ltv {
+	--ltv-c1: #6cc08b;
+	--ltv-c3: #ff7b70;
+	--ltv-c4: #74aef0;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .ltv {
+		--ltv-ink: #e8e6e1;
+		--ltv-muted: #9aa0a6;
+		--ltv-line: #3a4046;
+		--ltv-grid: #23282d;
+		--ltv-paper: #121518;
+		--ltv-c1: #6cc08b;
+		--ltv-c3: #ff7b70;
+		--ltv-c4: #74aef0;
+	}
+}
+
+.ltv:focus-visible {
+	outline: 2px solid var(--ltv-accent);
+	outline-offset: 2px;
+}
+
+.ltv-head {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 0.35rem;
+	padding: 0.4rem 0.4rem 0.35rem;
+	border-bottom: 1px solid var(--ltv-ink);
+	border-left: 1px solid var(--ltv-line);
+	min-width: 0;
+}
+.ltv-head-depth {
+	border-left: 0;
+	gap: 0.1rem;
+	text-align: center;
+	align-items: center;
+}
+.ltv-head-title {
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+.ltv-head-unit,
+.ltv-head-ref {
+	color: var(--ltv-muted);
+}
+
+.ltv-curve-head {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	grid-template-areas:
+		'name unit scale'
+		'left line right';
+	column-gap: 0.3rem;
+	align-items: center;
+	color: var(--ltv-color);
+	min-width: 0;
+}
+.ltv-curve-name {
+	grid-area: name;
+	font-weight: 700;
+}
+.ltv-curve-unit {
+	grid-area: unit;
+	color: var(--ltv-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ltv-curve-scale {
+	grid-area: scale;
+	font-size: 0.65rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--ltv-muted);
+}
+.ltv-curve-left {
+	grid-area: left;
+	font-size: 0.65rem;
+}
+.ltv-curve-right {
+	grid-area: right;
+	font-size: 0.65rem;
+}
+.ltv-curve-line {
+	grid-area: line;
+	height: 0;
+	border-top: 2px solid var(--ltv-color);
+}
+.ltv-curve-head.is-dashed .ltv-curve-line {
+	border-top-style: dashed;
+}
+
+.ltv-plot {
+	border-left: 1px solid var(--ltv-line);
+	min-width: 0;
+	height: var(--ltv-height);
+	cursor: crosshair;
+}
+.ltv-plot-depth {
+	border-left: 0;
+	border-right: 1px solid var(--ltv-ink);
+}
+.ltv-plot svg {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+}
+
+.ltv-grid line {
+	stroke: var(--ltv-grid);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+.ltv-tick {
+	stroke: var(--ltv-ink);
+	stroke-width: 1;
+}
+.ltv-tick-label {
+	fill: var(--ltv-ink);
+	font-family: var(--ltv-mono);
+	font-size: 11px;
+}
+.ltv-curve {
+	fill: none;
+	stroke-width: 1.25;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+.ltv-curve.is-dashed {
+	stroke-dasharray: 5 3;
+}
+.ltv-cursor {
+	stroke: var(--ltv-accent);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+	pointer-events: none;
+}
+
+.ltv-readout {
+	position: absolute;
+	right: 0.5rem;
+	z-index: 2;
+	min-width: 9rem;
+	max-width: calc(100% - 4.5rem);
+	padding: 0.4rem 0.55rem;
+	background: var(--ltv-paper);
+	border: 1px solid var(--ltv-ink);
+	box-shadow: 3px 3px 0 var(--ltv-grid);
+	pointer-events: none;
+}
+.ltv-readout-depth {
+	font-weight: 700;
+	color: var(--ltv-accent);
+	margin-bottom: 0.2rem;
+}
+.ltv-readout-row {
+	display: flex;
+	gap: 0.5rem;
+	align-items: baseline;
+}
+.ltv-readout-name {
+	color: var(--ltv-color);
+	font-weight: 700;
+	min-width: 2.6rem;
+}
+.ltv-readout-off {
+	font-size: 0.65rem;
+	color: var(--ltv-muted);
+}
+.ltv-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+	.ltv {
+		grid-template-columns: 2.75rem repeat(var(--ltv-tracks), minmax(0, 1fr));
+		font-size: 0.68rem;
+	}
+	.ltv-head {
+		padding: 0.3rem 0.25rem;
+	}
+	.ltv-curve-head {
+		grid-template-columns: auto 1fr auto;
+		grid-template-areas:
+			'name name scale'
+			'unit unit unit'
+			'left line right';
+	}
+}

@@ -1,0 +1,98 @@
+---
+// Astro wrapper for components/log-track-viewer. Loads a logs.json (contract in the component README)
+// in the browser and prints the well's source, licence and attribution under the viewer at build time.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/log-track-viewer/src/log-track-viewer.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public, e.g. /data/demo/logs.json */
+	src: string;
+	height?: number;
+}
+
+const { lang, src, height = 640 } = Astro.props;
+const s = t(lang).logViewer;
+const url = import.meta.env.BASE_URL.replace(/\/$/, '') + src;
+
+let well: { name?: string; source_url?: string; licence?: string; attribution?: string } = {};
+const local = join(process.cwd(), 'public', src);
+if (existsSync(local)) well = JSON.parse(readFileSync(local, 'utf8')).well ?? {};
+
+const labels = {
+	depth: s.depth,
+	reference: s.reference,
+	noValue: s.noValue,
+	linear: s.linear,
+	log: s.log,
+	ariaLabel: s.ariaLabel,
+	outOfRange: s.outOfRange,
+};
+---
+
+<figure class="ltv-figure not-content">
+	<div class="ltv-mount" data-ltv-src={url} data-ltv-height={height} data-ltv-labels={JSON.stringify(labels)} data-ltv-error={s.error}>
+		<p class="ltv-status">{s.loading}</p>
+	</div>
+	<figcaption class="ltv-caption">
+		{well.name && <strong>{well.name}</strong>}
+		{well.attribution && <span>{s.attribution}: {well.attribution}</span>}
+		{well.licence && <span>{s.licence}: {well.licence}</span>}
+		{well.source_url && (
+			<span>
+				{s.source}: <a href={well.source_url}>{well.source_url}</a>
+			</span>
+		)}
+	</figcaption>
+</figure>
+
+<script>
+	import { createLogTrackViewer, type LogsJson } from '../../../components/log-track-viewer/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.ltv-mount')) {
+		const { ltvSrc, ltvHeight, ltvLabels, ltvError } = el.dataset;
+		if (!ltvSrc) continue;
+		fetch(ltvSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(`${r.status}`);
+				return r.json() as Promise<LogsJson>;
+			})
+			.then((data) => {
+				createLogTrackViewer(el, data, {
+					height: Number(ltvHeight) || 640,
+					labels: ltvLabels ? JSON.parse(ltvLabels) : undefined,
+				});
+			})
+			.catch(() => {
+				el.textContent = ltvError ?? 'Error';
+			});
+	}
+</script>
+
+<style>
+	.ltv-figure {
+		margin: 1.5rem 0;
+	}
+	.ltv-status {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.ltv-caption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+	.ltv-caption strong {
+		color: var(--sl-color-white);
+	}
+</style>

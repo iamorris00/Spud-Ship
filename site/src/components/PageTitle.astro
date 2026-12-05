@@ -1,0 +1,9 @@
+---
+// Splash pages (the homepage) draw their own title inside the well schematic; doc pages keep Starlight's.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const isHome = entry.data.template === 'splash';
+---
+
+{!isHome && <Default />}

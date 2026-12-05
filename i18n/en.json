@@ -1,0 +1,102 @@
+{
+  "site": {
+    "title": "Spud & Ship",
+    "description": "A free, visual, bilingual course for petroleum engineers who build oilfield tools with AI coding agents.",
+    "comingSoon": "Coming soon",
+    "module": "Module",
+    "overview": "Overview",
+    "labsInModule": "Labs in this module",
+    "whatYouBuild": "What you build"
+  },
+  "home": {
+    "eyebrow": "Course map · well schematic",
+    "title": "Spud & Ship",
+    "motto": "The map is the well. The spine is the craft.",
+    "lede": "8 modules from pre-spud to P&A, 20 labs and one deployed Digital Well Assistant. Each hole section is a stage of the well and a step in the craft of building with agents. Go down the well.",
+    "mapLabel": "Well schematic: the 8 course modules, from surface to bottom",
+    "tagsTitle": "Every mistake is tagged with one of four kinds of correctness",
+    "legendTitle": "Legend",
+    "legend": {
+      "casing": "Casing",
+      "cement": "Cement",
+      "openHole": "Open hole",
+      "perforations": "Perforations",
+      "plug": "Cement plug"
+    },
+    "depthAxis": "MD (m)",
+    "notToScale": "Not to scale",
+    "surface": "Surface",
+    "td": "Total depth (TD)",
+    "stage": "Well stage",
+    "craft": "Craft step",
+    "labCount": { "one": "{n} lab", "other": "{n} labs" },
+    "labsLabel": "Labs",
+    "holeSize": "Hole",
+    "openModule": "Go to module",
+    "titleBlock": {
+      "drawing": "Drawing",
+      "drawingValue": "Course map",
+      "well": "Well",
+      "wellValue": "Spud & Ship-1",
+      "scale": "Scale",
+      "scaleValue": "Not to scale",
+      "rev": "Rev.",
+      "revValue": "0.3"
+    },
+    "componentsTitle": "Visual components",
+    "logViewerLink": "Log track viewer (demo)"
+  },
+  "tags": {
+    "CODE": { "name": "Code", "question": "Does the software do what it claims?" },
+    "ENG": { "name": "Engineering", "question": "Does the result respect physics and field practice?" },
+    "STAT": { "name": "Statistics", "question": "Is the model really generalizing?" },
+    "AI": { "name": "AI", "question": "Is the agent grounding its claims in actual evidence?" }
+  },
+  "modules": {
+    "0": { "stage": "Induction", "subtitle": "Set up your AI crew", "craft": "Setup", "craftDetail": "Agent, AGENTS.md, Git, first tool" },
+    "1": { "stage": "Pre-spud", "subtitle": "The well plan", "craft": "Spec", "craftDetail": "What to build, constraints, acceptance test" },
+    "2": { "stage": "Spud", "subtitle": "Tool up and make first hole", "craft": "Tool up", "craftDetail": "Skills, MCP, first build on real data" },
+    "3": { "stage": "Drilling", "subtitle": "Build it step by step", "craft": "Build", "craftDetail": "Small steps, a check at every casing point" },
+    "4": { "stage": "Completion & formation evaluation", "subtitle": "Test and validate", "craft": "Test & validate", "craftDetail": "Is what we built right?" },
+    "5": { "stage": "Production", "subtitle": "Deploy and monitor", "craft": "Deploy & monitor", "craftDetail": "Run it for real, watch for drift" },
+    "6": { "stage": "Intervention & integrity", "subtitle": "Debug and critique", "craft": "Debug & critique", "craftDetail": "Diagnose failures in the agent's logic" },
+    "7": { "stage": "P&A", "subtitle": "Handover and retire", "craft": "Handover & retire", "craftDetail": "Document, evaluate, decommission a tool" }
+  },
+  "labs": {
+    "0.1": { "title": "First tool in 30 minutes", "builds": "Set up one agent, then vibe code a LAS viewer web page." },
+    "0.2": { "title": "Standing orders and the daily log", "builds": "An AGENTS.md with oilfield conventions (units, depth reference, nulls); commit, branch, revert what the agent broke." },
+    "1.1": { "title": "Your well plan is a spec", "builds": "The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria)." },
+    "1.2": { "title": "A CNN sees geology", "builds": "Facies segmentation on 2D seismic tiles, with a browser viewer." },
+    "2.1": { "title": "Skills and tools: the LAS QC kit", "builds": "Connect a LAS-reading MCP server and write a \"LAS QC\" skill; the tool flags spikes, nulls and depth shifts." },
+    "2.2": { "title": "Read the rig's heartbeat", "builds": "Load 1-second drilling data into a multi-channel drilling dashboard." },
+    "3.1": { "title": "Predict ROP", "builds": "Feature engineering and a gradient boosting ROP model, split by well." },
+    "3.2": { "title": "Kick and stuck-pipe early warning", "builds": "A layered anomaly detector: threshold → statistical → ML." },
+    "3.3": { "title": "Daily drilling reports talk", "builds": "Parse daily drilling report PDFs, extract and summarize events (NLP/LLM)." },
+    "4.1": { "title": "Lithology from logs, and why it said shale", "builds": "Trees → random forest → gradient boosting on FORCE 2020, with SHAP per depth." },
+    "4.2": { "title": "Predict a missing log", "builds": "Regression for sonic/density with honest validation, error bars and an applicability check." },
+    "4.3": { "title": "Test the agent's tool", "builds": "Tests for physical bounds, by-well splits and units, run in CI; then a reviewer agent that did not see the build." },
+    "5.1": { "title": "From the production database to P10/P50/P90", "builds": "SQL on a public production database in the browser; Arps, statistical and ML forecasts, backtested, with intervals." },
+    "5.2": { "title": "Catch the well event", "builds": "Multivariate anomaly detection on the 3W dataset." },
+    "5.3": { "title": "Ship it: the Digital Well Assistant", "builds": "Assemble the pieces into one application: API and MCP server, Docker, CI, experiment tracking and drift monitoring, deployed on a cloud free tier." },
+    "6.1": { "title": "Reading temperature, listening to the well", "builds": "DTS warmback / flow-zone detection and DAS event detection." },
+    "6.2": { "title": "Leak or no leak?", "builds": "An acoustic leak classifier on stand-in data, with spectrograms." },
+    "6.3": { "title": "Critique the agent (core lab)", "builds": "A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's." },
+    "7.1": { "title": "Ask the regulations, and check the answer", "builds": "Multilingual RAG over P&A rules (EN/ES/PT/NO) and the well's own reports, with citations, evaluated against a golden Q&A set." },
+    "7.2": { "title": "Retire your tool", "builds": "A traceable engineering report generated by the Assistant, plus its model card, handover document and decommission plan." }
+  },
+  "logViewer": {
+    "title": "Log track viewer",
+    "depth": "Depth",
+    "reference": "Ref.",
+    "noValue": "null",
+    "linear": "linear",
+    "log": "log",
+    "loading": "Loading logs…",
+    "error": "Could not load the logs.",
+    "ariaLabel": "Well logs by depth. Use the up and down arrow keys to move the depth cursor.",
+    "source": "Source",
+    "licence": "Licence",
+    "attribution": "Attribution",
+    "outOfRange": "off scale"
+  }
+}
