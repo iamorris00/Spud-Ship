@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: SW-1 es vertical hasta 1,400 m MD y luego se desvía a 30°. Ajustas la línea base geotérmica con el perfil antes de la inyección. ¿Contra qué profundidad?
+    en: SW-1 is vertical to 1,400 m MD and then deviates to 30°. You fit the geothermal baseline on the pre-injection profile. Against which depth?
+  options:
+    - {es: "MD, porque la fibra mide a lo largo del pozo", en: "MD, because the fibre measures along the hole"}
+    - {es: "TVD, porque la temperatura de la roca depende de la profundidad vertical", en: "TVD, because rock temperature depends on vertical depth"}
+    - {es: "Da igual: la diferencia es menor que el ruido", en: "It does not matter: the difference is below the noise"}
+  answer: 1
+  why:
+    es: En TVD el ajuste da 31.00 °C/km con dispersión de 0.01 °C. Una recta en MD sobre 100-2,900 m da 29.1 °C/km con dispersión de 0.83 °C; la misma recta en MD sobre el último registro (la del agente de la crítica) marca a 108 h 546 muestras "frías" de 16 a 3,000 m MD. La fibra mide en MD; la línea base se evalúa en el TVD de cada punto.
+    en: In TVD the fit gives 31.00 °C/km with 0.01 °C scatter. One line in MD over 100-2,900 m gives 29.1 °C/km with 0.83 °C scatter; the same MD line through the last record (the critique agent's) flags 546 "cold" samples from 16 to 3,000 m MD at 108 h. The fibre measures in MD; the baseline is evaluated at each point's TVD.
+- id: q2
+  q:
+    es: "En FORGE 16B(78)-32 una recta sobre 1,000-9,000 ft MD da 61.5 °C/km de MD con dispersión de 4.46 °C; sobre 7,000-9,000 ft da 37.9 °C/km con 0.26 °C. ¿Qué haces?"
+    en: "On FORGE 16B(78)-32 a line over 1,000-9,000 ft MD gives 61.5 °C/km of MD with 4.46 °C scatter; over 7,000-9,000 ft it gives 37.9 °C/km with 0.26 °C. What do you do?"
+  options:
+    - {es: "Uso 1,000-9,000 ft: más puntos, ajuste más robusto", en: "Use 1,000-9,000 ft: more points, a more robust fit"}
+    - {es: "Uso 7,000-9,000 ft, lo declaro, y solo reporto zonas dentro del rango donde dije que aplica", en: "Use 7,000-9,000 ft, state it, and only report zones inside the range where I said it applies"}
+    - {es: "Promedio los dos gradientes", en: "Average the two gradients"}
+  answer: 1
+  why:
+    es: Una dispersión de 4.46 °C dice que el perfil no es una recta en ese tramo (cambia la roca y el pozo se desvía), así que no es un intervalo tranquilo; la herramienta de referencia lo rechaza. Más puntos de un modelo equivocado no lo arreglan.
+    en: A scatter of 4.46 °C says the profile is not a line over that stretch (the rock changes and the well deviates), so it is not a quiet interval; the reference tool refuses it. More points from a wrong model do not fix it.
+- id: q3
+  q:
+    es: Tu herramienta reporta una zona fría en 2,390-2,508 m MD a 108 h. ¿Qué observación la refutaría?
+    en: Your tool reports a cold zone at 2,390-2,508 m MD at 108 h. What observation would prove it wrong?
+  options:
+    - {es: "Que el perfil antes de la inyección ya muestre la misma desviación en ese intervalo", en: "The pre-injection profile already showing the same departure over that interval"}
+    - {es: "Que el agente no esté seguro", en: "The agent not being sure"}
+    - {es: "Que la zona sea más delgada que los disparos", en: "The zone being thinner than the perforations"}
+  answer: 0
+  why:
+    es: Si la desviación ya estaba antes del evento, es geología, un empalme o un error de calibración, no flujo. Es la prueba que hace `confirm_zones`. El empalme de SW-1 en 1,200 m MD, por ejemplo, está en todos los registros.
+    en: If the departure was there before the event, it is geology, a splice or a calibration error, not flow. That is the test `confirm_zones` runs. The SW-1 splice at 1,200 m MD, for example, is in every record.
