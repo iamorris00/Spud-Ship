@@ -1,1 +1,2 @@
 * text=auto eol=lf
+i18n/*.json merge=jsonkeys
