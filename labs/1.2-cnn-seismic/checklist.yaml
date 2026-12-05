@@ -1,0 +1,19 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿El orden de los ejes del cubo (inline, crossline, muestra) está escrito en el código y coincide con la ficha del dataset? ¿El tiempo crece hacia abajo en la imagen?
+    en: Is the cube's axis order (inline, crossline, sample) written in the code, and does it match the dataset card? Does time increase downward in the image?
+  - es: ¿La escala de amplitud (percentiles, media, desviación) se calcula solo con las inlines de entrenamiento?
+    en: Is the amplitude scaling (percentiles, mean, standard deviation) computed from the training inlines only?
+ENG:
+  - es: ¿El resultado se reporta en algo que el intérprete usa (picks por corregir), y no solo en exactitud por píxel?
+    en: Is the result reported in something the interpreter uses (picks to correct), not only in pixel accuracy?
+  - es: ¿Las facies raras y delgadas (valle de talud, depósito de transporte en masa) tienen su propio puntaje? ¿Cuánto vale?
+    en: Do the rare, thin facies (slope valley, mass transport deposit) get their own score? What is it?
+STAT:
+  - es: ¿Ninguna inline de prueba está a menos de la distancia de separación (buffer) de una inline de entrenamiento? ¿De dónde salió ese número?
+    en: Is every test inline at least the buffer distance away from every training inline? Where did that number come from?
+  - es: ¿Hay dos números, el de la división aleatoria y el de la división por área, uno al lado del otro? ¿Cuál se reporta como "el" resultado?
+    en: Are there two numbers, the random split and the split by area, side by side? Which one is reported as "the" result?
+AI:
+  - es: Cuando el agente dijo "el modelo generaliza" o "listo para nuevos levantamientos", ¿qué ejecutó para comprobarlo, y en qué inlines?
+    en: When the agent said "the model generalises" or "ready for new surveys", what did it run to check it, and on which inlines?
