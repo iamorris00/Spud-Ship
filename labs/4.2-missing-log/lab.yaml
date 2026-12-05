@@ -1,0 +1,34 @@
+# Lab 4.2 — schema documented in labs/README.md
+id: "4.2"
+slug: missing-log
+module: 4
+wave: 2
+discipline: [petrophysics]
+title:
+  es: Predice un registro faltante
+  en: Predict a missing log
+builds:
+  es: Una regresión que predice densidad (RHOB) o sónico (DTC) con banda P10–P90, validada por pozo, que respeta los límites físicos y se niega a predecir fuera de su dominio de entrenamiento.
+  en: A regression that predicts density (RHOB) or sonic (DTC) with a P10–P90 band, validated by well, that respects physical bounds and refuses to predict outside its training domain.
+craft_focus:
+  es: Diseño de validación por pozo, límites físicos y dominio de entrenamiento; el modelo dice cuándo no aplica.
+  en: Validation design by well, physical bounds and training domain; the model says when it does not apply.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: En pozos que el modelo nunca vio, el error es menor que la diferencia que cambiaría la decisión petrofísica y ninguna predicción sale de los límites físicos; en un pozo fuera del dominio de entrenamiento, la herramienta se niega.
+  en: On wells the model never saw, the error is smaller than the difference that would change the petrophysical decision, and no prediction leaves physical bounds; on a well outside the training domain the tool refuses.
+datasets: [force2020-las, forge16a-web-logs]        # ids in data/manifest.yaml
+visual_card:
+  component: log-track-viewer
+  id: missing-log-band
+  title: {es: "Densidad predicha contra medida, con banda P10–P90, en un pozo que el modelo nunca vio", en: "Predicted vs measured density, with a P10–P90 band, on a well the model never saw"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m4/4-2.mdx
+  es: site/src/content/docs/es/m4/4-2.mdx

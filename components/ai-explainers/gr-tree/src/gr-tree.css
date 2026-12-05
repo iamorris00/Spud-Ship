@@ -1,0 +1,202 @@
+/* A tree splitting on GR. Shale and sandstone colours: --aix-shale, --aix-sand (base.css). */
+.aix-tree {
+	display: grid;
+	gap: 0.7rem;
+}
+.aix-tree-legend {
+	display: flex;
+	gap: 1.2rem;
+	font-family: var(--aix-mono);
+	font-size: 0.75rem;
+}
+.aix-tree-key::before {
+	content: '';
+	display: inline-block;
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 50%;
+	margin-right: 0.35rem;
+	vertical-align: -0.05rem;
+}
+.aix-tree-key-shale::before {
+	background: var(--aix-shale);
+}
+.aix-tree-key-sand::before {
+	background: var(--aix-sand);
+}
+.aix-tree-svg {
+	display: block;
+	width: 100%;
+	max-width: 44rem;
+	height: auto;
+	touch-action: pan-y;
+	user-select: none;
+}
+.aix-tree-svg:not(.aix-tree-fsvg) {
+	cursor: ew-resize;
+}
+.aix-tree-shade-sand {
+	fill: var(--aix-sand);
+	fill-opacity: 0.1;
+}
+.aix-tree-shade-shale {
+	fill: var(--aix-shale);
+	fill-opacity: 0.1;
+}
+.aix-tree-dot {
+	stroke: var(--aix-paper);
+	stroke-width: 0.6;
+	fill-opacity: 0.85;
+}
+.aix-tree-shale {
+	fill: var(--aix-shale);
+}
+.aix-tree-sand {
+	fill: var(--aix-sand);
+}
+.aix-tree-newwell .aix-tree-dot {
+	stroke: var(--aix-ink);
+}
+.aix-tree-axis line {
+	stroke: var(--aix-muted);
+	stroke-width: 1;
+}
+.aix-tree-axis text {
+	fill: var(--aix-muted);
+	font-family: var(--aix-mono);
+	font-size: 11px;
+}
+.aix-tree-cut {
+	stroke: var(--aix-accent);
+	stroke-width: 2.5;
+}
+.aix-tree-handle {
+	fill: var(--aix-accent);
+}
+.aix-tree-controls {
+	display: grid;
+	gap: 0.35rem;
+}
+.aix-tree-slider-label {
+	font-family: var(--aix-mono);
+	font-size: 0.8rem;
+}
+.aix-tree-val {
+	font-weight: 700;
+	color: var(--aix-accent);
+}
+
+.aix-tree-diagram {
+	display: grid;
+	justify-items: center;
+	gap: 0.6rem;
+}
+.aix-tree-root {
+	border: 2px solid var(--aix-ink);
+	padding: 0.35rem 0.8rem;
+	font-weight: 700;
+	position: relative;
+}
+.aix-tree-branches {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.6rem;
+	width: 100%;
+	position: relative;
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--aix-ink);
+}
+.aix-tree-leaf {
+	display: grid;
+	gap: 0.25rem;
+	padding: 0.5rem 0.6rem;
+	border: 1px solid var(--aix-line);
+	min-width: 0;
+}
+.aix-tree-edge {
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--aix-muted);
+}
+.aix-tree-counts {
+	font-size: 0.8rem;
+}
+.aix-tree-bar {
+	display: flex;
+	height: 0.7rem;
+	border: 1px solid var(--aix-ink);
+}
+.aix-tree-bar-sand,
+.aix-tree-bar-shale {
+	display: block;
+	height: 100%;
+}
+.aix-tree-bar-sand {
+	background: var(--aix-sand);
+}
+.aix-tree-bar-shale {
+	background: var(--aix-shale);
+}
+.aix-tree-purity {
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+.aix-tree-score {
+	display: grid;
+	grid-template-columns: auto 1fr 3.4rem;
+	gap: 0.6rem;
+	align-items: center;
+	font-family: var(--aix-mono);
+	font-size: 0.8rem;
+}
+@media (max-width: 30rem) {
+	.aix-tree-score {
+		grid-template-columns: 1fr 3.4rem;
+	}
+	.aix-tree-score > span:first-child {
+		grid-column: 1 / -1;
+	}
+}
+.aix-tree-track {
+	height: 0.8rem;
+	border: 1px solid var(--aix-ink);
+}
+.aix-tree-fill {
+	height: 100%;
+	width: 100%;
+	background: var(--aix-ink);
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.3s ease;
+}
+.aix-tree-score-val {
+	text-align: right;
+	font-weight: 700;
+}
+.aix-tree-callout {
+	border-color: var(--aix-bad);
+	background: var(--aix-bad-bg);
+}
+
+.aix-tree-forest {
+	display: grid;
+	gap: 0.4rem;
+	border-top: 1px solid var(--aix-line);
+	padding-top: 0.7rem;
+}
+.aix-tree-tick {
+	stroke: var(--aix-ink);
+	stroke-opacity: 0.35;
+	stroke-width: 1.2;
+}
+.aix-tree-cell {
+	fill: var(--aix-shale);
+}
+.aix-tree-vote {
+	font-weight: 700;
+}
+.aix-tree-fscore {
+	font-size: 0.8rem;
+}

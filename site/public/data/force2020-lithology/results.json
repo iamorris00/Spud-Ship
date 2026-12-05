@@ -1,0 +1,401 @@
+{
+ "n_wells": 30,
+ "n_rows": 80400,
+ "subsample_every": 5,
+ "seed": 42,
+ "decision_recall": 0.6,
+ "shares": {
+  "Shale": 0.6057,
+  "Sandstone": 0.1293,
+  "Sandstone/Shale": 0.1171,
+  "Limestone": 0.0615,
+  "Marl": 0.0444,
+  "Chalk": 0.0145,
+  "Halite": 0.0097,
+  "Tuff": 0.0089,
+  "Coal": 0.0044,
+  "Dolomite": 0.0022,
+  "Anhydrite": 0.002,
+  "Basement": 0.0002
+ },
+ "runs": {
+  "tree": {
+   "accuracy": 0.6872,
+   "macro_f1": 0.2696,
+   "baseline": 0.6056,
+   "recall": {
+    "Sandstone": 0.572,
+    "Shale": 0.925,
+    "Sandstone/Shale": 0.202,
+    "Limestone": 0.322,
+    "Chalk": 0.032,
+    "Dolomite": 0.0,
+    "Marl": 0.159,
+    "Anhydrite": 0.699,
+    "Halite": 0.0,
+    "Coal": 0.213,
+    "Basement": 0.0,
+    "Tuff": 0.003
+   },
+   "support": {
+    "Sandstone": 10393,
+    "Shale": 48699,
+    "Sandstone/Shale": 9417,
+    "Limestone": 4942,
+    "Chalk": 1169,
+    "Dolomite": 177,
+    "Marl": 3570,
+    "Anhydrite": 163,
+    "Halite": 782,
+    "Coal": 357,
+    "Basement": 19,
+    "Tuff": 712
+   },
+   "classes_below_threshold": [
+    "Basement",
+    "Chalk",
+    "Coal",
+    "Dolomite",
+    "Halite",
+    "Limestone",
+    "Marl",
+    "Sandstone",
+    "Sandstone/Shale",
+    "Tuff"
+   ],
+   "fold_accuracy": [
+    0.679,
+    0.724,
+    0.762,
+    0.618,
+    0.652
+   ]
+  },
+  "rf": {
+   "accuracy": 0.6953,
+   "macro_f1": 0.3269,
+   "baseline": 0.6056,
+   "recall": {
+    "Sandstone": 0.673,
+    "Shale": 0.896,
+    "Sandstone/Shale": 0.212,
+    "Limestone": 0.417,
+    "Chalk": 0.04,
+    "Dolomite": 0.0,
+    "Marl": 0.222,
+    "Anhydrite": 0.736,
+    "Halite": 0.0,
+    "Coal": 0.42,
+    "Basement": 0.0,
+    "Tuff": 0.117
+   },
+   "support": {
+    "Sandstone": 10393,
+    "Shale": 48699,
+    "Sandstone/Shale": 9417,
+    "Limestone": 4942,
+    "Chalk": 1169,
+    "Dolomite": 177,
+    "Marl": 3570,
+    "Anhydrite": 163,
+    "Halite": 782,
+    "Coal": 357,
+    "Basement": 19,
+    "Tuff": 712
+   },
+   "classes_below_threshold": [
+    "Basement",
+    "Chalk",
+    "Coal",
+    "Dolomite",
+    "Halite",
+    "Limestone",
+    "Marl",
+    "Sandstone/Shale",
+    "Tuff"
+   ],
+   "fold_accuracy": [
+    0.696,
+    0.744,
+    0.765,
+    0.602,
+    0.669
+   ]
+  },
+  "gb": {
+   "accuracy": 0.696,
+   "macro_f1": 0.332,
+   "baseline": 0.6056,
+   "recall": {
+    "Sandstone": 0.639,
+    "Shale": 0.911,
+    "Sandstone/Shale": 0.18,
+    "Limestone": 0.413,
+    "Chalk": 0.052,
+    "Dolomite": 0.0,
+    "Marl": 0.217,
+    "Anhydrite": 0.755,
+    "Halite": 0.0,
+    "Coal": 0.499,
+    "Basement": 0.0,
+    "Tuff": 0.14
+   },
+   "support": {
+    "Sandstone": 10393,
+    "Shale": 48699,
+    "Sandstone/Shale": 9417,
+    "Limestone": 4942,
+    "Chalk": 1169,
+    "Dolomite": 177,
+    "Marl": 3570,
+    "Anhydrite": 163,
+    "Halite": 782,
+    "Coal": 357,
+    "Basement": 19,
+    "Tuff": 712
+   },
+   "classes_below_threshold": [
+    "Basement",
+    "Chalk",
+    "Coal",
+    "Dolomite",
+    "Halite",
+    "Limestone",
+    "Marl",
+    "Sandstone/Shale",
+    "Tuff"
+   ],
+   "fold_accuracy": [
+    0.699,
+    0.74,
+    0.767,
+    0.604,
+    0.67
+   ]
+  },
+  "gb_depth": {
+   "accuracy": 0.7051,
+   "macro_f1": 0.28,
+   "baseline": 0.6056,
+   "recall": {
+    "Sandstone": 0.692,
+    "Shale": 0.908,
+    "Sandstone/Shale": 0.227,
+    "Limestone": 0.447,
+    "Chalk": 0.011,
+    "Dolomite": 0.0,
+    "Marl": 0.199,
+    "Anhydrite": 0.147,
+    "Halite": 0.0,
+    "Coal": 0.493,
+    "Basement": 0.0,
+    "Tuff": 0.021
+   },
+   "support": {
+    "Sandstone": 10393,
+    "Shale": 48699,
+    "Sandstone/Shale": 9417,
+    "Limestone": 4942,
+    "Chalk": 1169,
+    "Dolomite": 177,
+    "Marl": 3570,
+    "Anhydrite": 163,
+    "Halite": 782,
+    "Coal": 357,
+    "Basement": 19,
+    "Tuff": 712
+   },
+   "classes_below_threshold": [
+    "Anhydrite",
+    "Basement",
+    "Chalk",
+    "Coal",
+    "Dolomite",
+    "Halite",
+    "Limestone",
+    "Marl",
+    "Sandstone/Shale",
+    "Tuff"
+   ],
+   "fold_accuracy": [
+    0.702,
+    0.762,
+    0.765,
+    0.593,
+    0.702
+   ]
+  },
+  "gb_balanced": {
+   "accuracy": 0.4953,
+   "macro_f1": 0.3023,
+   "baseline": 0.6056,
+   "recall": {
+    "Sandstone": 0.615,
+    "Shale": 0.518,
+    "Sandstone/Shale": 0.392,
+    "Limestone": 0.309,
+    "Chalk": 0.246,
+    "Dolomite": 0.237,
+    "Marl": 0.507,
+    "Anhydrite": 0.804,
+    "Halite": 0.061,
+    "Coal": 0.79,
+    "Basement": 0.0,
+    "Tuff": 0.563
+   },
+   "support": {
+    "Sandstone": 10393,
+    "Shale": 48699,
+    "Sandstone/Shale": 9417,
+    "Limestone": 4942,
+    "Chalk": 1169,
+    "Dolomite": 177,
+    "Marl": 3570,
+    "Anhydrite": 163,
+    "Halite": 782,
+    "Coal": 357,
+    "Basement": 19,
+    "Tuff": 712
+   },
+   "classes_below_threshold": [
+    "Basement",
+    "Chalk",
+    "Dolomite",
+    "Halite",
+    "Limestone",
+    "Marl",
+    "Sandstone/Shale",
+    "Shale",
+    "Tuff"
+   ],
+   "fold_accuracy": [
+    0.484,
+    0.516,
+    0.61,
+    0.449,
+    0.417
+   ]
+  }
+ },
+ "leak_random_depth_accuracy": 0.8124,
+ "leak_random_depth_shap_rank": {
+  "DEPTH": 1,
+  "GR": 2,
+  "RHOB": 3,
+  "DTC": 4,
+  "RDEP": 5,
+  "NPHI": 6
+ },
+ "shap": {
+  "gb": {
+   "importance": {
+    "GR": 0.504,
+    "RHOB": 0.3654,
+    "NPHI": 0.2884,
+    "RDEP": 0.3542,
+    "DTC": 0.3834
+   },
+   "rank": {
+    "GR": 1,
+    "DTC": 2,
+    "RHOB": 3,
+    "RDEP": 4,
+    "NPHI": 5
+   }
+  },
+  "gb_depth": {
+   "importance": {
+    "GR": 0.442,
+    "RHOB": 0.3421,
+    "NPHI": 0.2579,
+    "RDEP": 0.2778,
+    "DTC": 0.2994,
+    "DEPTH": 0.4719
+   },
+   "rank": {
+    "DEPTH": 1,
+    "GR": 2,
+    "RHOB": 3,
+    "DTC": 4,
+    "RDEP": 5,
+    "NPHI": 6
+   }
+  }
+ },
+ "applicability_granite_sample": [
+  "basin 'Utah FORGE (granite)' is not the training basin 'Norwegian North Sea'",
+  "GR: 25% of samples outside the training P1-P99 range [10, 142]",
+  "RHOB: 25% of samples outside the training P1-P99 range [1.73, 2.69]",
+  "NPHI: 50% of samples outside the training P1-P99 range [0.0407, 0.577]",
+  "RDEP: 50% of samples outside the training P1-P99 range [-0.389, 2.94]",
+  "DTC: 75% of samples outside the training P1-P99 range [58.1, 171]"
+ ],
+ "viewer_well": {
+  "name": "16_4-1",
+  "rows": 2814,
+  "accuracy_held_out": 0.6759,
+  "legend": {
+   "0": "Shale",
+   "1": "Sandstone",
+   "2": "Sandstone/Shale",
+   "3": "Limestone",
+   "4": "Marl",
+   "5": "Chalk",
+   "6": "Halite",
+   "7": "Tuff",
+   "8": "Coal",
+   "9": "Dolomite",
+   "10": "Anhydrite",
+   "11": "Basement"
+  }
+ },
+ "domain": {
+  "basin": "Norwegian North Sea",
+  "n_wells": 30,
+  "n_rows": 80400,
+  "features": [
+   "GR",
+   "RHOB",
+   "NPHI",
+   "RDEP",
+   "DTC"
+  ],
+  "curve_ranges": {
+   "GR": [
+    9.998961715737,
+    141.95522674489982
+   ],
+   "RHOB": [
+    1.730423909419,
+    2.690813100381
+   ],
+   "NPHI": [
+    0.040700545713000004,
+    0.5773062210839996
+   ],
+   "RDEP": [
+    -0.3889420033440437,
+    2.9363386294698546
+   ],
+   "DTC": [
+    58.06038356826,
+    170.86819854999993
+   ]
+  },
+  "depth_range_m": [],
+  "lithologies": [
+   "Anhydrite",
+   "Basement",
+   "Chalk",
+   "Coal",
+   "Dolomite",
+   "Halite",
+   "Limestone",
+   "Marl",
+   "Sandstone",
+   "Sandstone/Shale",
+   "Shale",
+   "Tuff"
+  ]
+ }
+}

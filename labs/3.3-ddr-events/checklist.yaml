@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿La extracción de texto del PDF conserva todas las filas de la tabla de tiempos? En la fuente, 245 de 605 filas llevan fase, código y operaciones en la línea siguiente.
+    en: Does the PDF text extraction keep every row of the time table? In the source, 245 of 605 rows carry phase, code and operations on the next line.
+  - es: ¿Página y línea empiezan en 1, y son las del texto que usa el verificador (no las de otro texto que vio el modelo)?
+    en: Do page and line start at 1, and are they the ones in the text the checker uses (not in some other text the model saw)?
+ENG:
+  - es: ¿La unidad de cada profundidad es la que escribe el reporte (pies, `'`), y se guarda junto al número?
+    en: Is each depth's unit the one the report writes (feet, `'`), stored next to the number?
+  - es: ¿Una profundidad que el renglón no menciona queda en `null`, o el agente la rellenó con la del renglón anterior?
+    en: Is a depth the row does not mention left `null`, or did the agent fill it from the previous row?
+  - es: ¿Las horas de los eventos de un día suman las "TOTAL HRS" del reporte (24.0)? ¿Un evento que cruza la medianoche conserva su duración?
+    en: Do a day's event hours add up to the report's "TOTAL HRS" (24.0)? Does an event that crosses midnight keep its duration?
+STAT:
+  - es: Precisión y recall se miden contra un conjunto de referencia hecho a mano. ¿Cuántos eventos tiene, de cuántos reportes, y qué no mide (por ejemplo, que el resumen signifique lo mismo que la fuente)?
+    en: Precision and recall are measured against a hand-made gold set. How many events does it have, from how many reports, and what does it not measure (for example, that the summary means what the source means)?
+AI:
+  - es: "¿Quién comprueba cada evento: código que busca la cita en el texto, o el mismo modelo al que se le pregunta si está seguro?"
+    en: "Who checks each event: code that looks for the quote in the text, or the same model asked whether it is sure?"
+  - es: Un evento que pasa el verificador, ¿puede seguir estando mal? Da un ejemplo (la cifra correcta en la operación equivocada).
+    en: Can an event that passes the checker still be wrong? Give an example (the right number on the wrong operation).

@@ -1,0 +1,34 @@
+# Lab 5.1 — schema documented in labs/README.md
+id: "5.1"
+slug: production-p10-p50-p90
+module: 5
+wave: 2
+discipline: [production]
+title:
+  es: De la base de datos de producción a P10/P50/P90
+  en: From the production database to P10/P50/P90
+builds:
+  es: Consulta con SQL una base pública de producción en el navegador y pronostica con Arps, una línea base estadística y ML, con bandas verificadas en un backtest.
+  en: Query a public production database with SQL in the browser, then forecast with Arps, a statistical baseline and ML, with bands checked by a backtest.
+craft_focus:
+  es: Hacer backtest antes de creer; una banda P10-P90 vale lo que su cobertura en pozos reservados.
+  en: Backtest before you believe; a P10-P90 band is worth its coverage on held-out wells.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: En el backtest, la producción real cae dentro de la banda P10–P90 aproximadamente con la frecuencia que la banda afirma, en pozos reservados fuera del ajuste.
+  en: In the backtest, actual production falls inside the P10–P90 band about as often as the band claims, on wells held out of fitting.
+datasets: [anp-well-month-hf, anp-5-1-sqlite]        # ids in data/manifest.yaml
+visual_card:
+  component: timeseries-chart
+  id: forecast-fan
+  title: {es: "El abanico del pronóstico mientras se mueve la historia", en: "The forecast fan as the history moves"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m5/5-1.mdx
+  es: site/src/content/docs/es/m5/5-1.mdx

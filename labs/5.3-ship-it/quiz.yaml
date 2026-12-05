@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Tu `.env` con el token está en `.gitignore`. El Dockerfile tiene `COPY . .` y no hay `.dockerignore`. ¿Dónde termina el token?
+    en: Your `.env` with the token is in `.gitignore`. The Dockerfile has `COPY . .` and there is no `.dockerignore`. Where does the token end up?
+  options:
+    - {es: "En ningún lado: .gitignore lo protege", en: "Nowhere: .gitignore protects it"}
+    - {es: "Dentro de la imagen, en /app/.env, para cualquiera que la descargue", en: "Inside the image, at /app/.env, for anyone who pulls it"}
+    - {es: "Solo en el historial de git", en: "Only in the git history"}
+  answer: 1
+  why:
+    es: '`docker build` lee `.dockerignore`, no `.gitignore`. En la corrida de este lab, `ls -a /app` dentro del contenedor mostró `.env` con el token. La solución es un `.dockerignore` y pasar secretos solo en tiempo de ejecución.'
+    en: '`docker build` reads `.dockerignore`, not `.gitignore`. In this lab''s run, `ls -a /app` inside the container showed `.env` with the token. The fix is a `.dockerignore` and passing secrets at run time only.'
+- id: q2
+  q:
+    es: Subes el registro de FORGE 16A (granito) a un Asistente cuyo dominio son 12 pozos del Mar del Norte. Ninguna curva tiene el mismo nombre. ¿Qué debe decir el reporte de deriva?
+    en: You upload the FORGE 16A log (granite) to an Assistant whose domain is 12 North Sea wells. No curve has the same name. What should the drift report say?
+  options:
+    - {es: '"ok": no se encontró deriva', en: '"ok": no drift was found'}
+    - {es: '"unassessed": no se pudo comparar nada, así que no es un aprobado', en: '"unassessed": nothing could be compared, so it is not a pass'}
+    - {es: Que compare GR_TMG con GR automáticamente, en: That it should compare GR_TMG with GR automatically}
+  answer: 1
+  why:
+    es: 'Sin curvas comparables, "ok" sería una mentira por omisión. Mapear nombres es una decisión de ingeniería que se escribe explícitamente (lo hace `lab5_3_drift_numbers.py`); con ese mapeo, DTC queda 98% fuera del rango central del dominio.'
+    en: 'With no comparable curve, "ok" would be a lie by omission. Mapping names is an engineering decision written down explicitly (as `lab5_3_drift_numbers.py` does); with that mapping, 98% of DTC falls outside the domain''s central range.'
+- id: q3
+  q:
+    es: Con umbrales PSI 0.10/0.25, tres pozos del Mar del Norte que no se usaron para construir el dominio dan "alert" en la mayoría de sus curvas. ¿Qué concluyes?
+    en: With PSI thresholds of 0.10/0.25, three North Sea wells left out of the domain come out "alert" on most curves. What do you conclude?
+  options:
+    - {es: Que esos pozos están fuera del dominio y hay que descartarlos, en: That those wells are out of domain and must be dropped}
+    - {es: Que los umbrales no están calibrados para registros de pozo y hay que ajustarlos con pozos conocidos, en: That the thresholds are not calibrated for well logs and must be tuned on known wells}
+    - {es: Que PSI no sirve y hay que quitar el chequeo de deriva, en: That PSI is useless and the drift check should go}
+  answer: 1
+  why:
+    es: 'Las muestras de un registro están autocorrelacionadas y cada pozo tiene su propia mezcla de litologías, así que PSI salta aun dentro del dominio (0.09 a 3.27 en esos pozos). FORGE sigue siendo mucho peor (hasta 8.14). Calibra con corridas dejando un pozo fuera y escribe el umbral que elegiste.'
+    en: 'Log samples are autocorrelated and each well has its own lithology mix, so PSI jumps even inside the domain (0.09 to 3.27 on those wells). FORGE is still much worse (up to 8.14). Calibrate with leave-one-well-out runs and write down the threshold you chose.'

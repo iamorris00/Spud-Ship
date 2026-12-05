@@ -1,0 +1,111 @@
+---
+title: "3.3 · Los reportes diarios de perforación hablan"
+description: Convierte reportes diarios de perforación en PDF en eventos estructurados, y comprueba cada evento contra el texto del reporte.
+sidebar:
+  order: 3
+---
+
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
+
+**Etapa del pozo:** Perforación · **Paso del oficio:** Verificar · **Disciplina:** perforación · **Tiempo:** 60–90 min
+
+**Criterio de aceptación:** cada evento extraído cita el reporte, la página y la línea de donde salió, y un verificador rechaza cualquier evento o profundidad que no esté en el texto fuente.
+
+## 1 · Historia de campo
+
+> "El reporte decía que pescamos un inserto media hora. Yo estaba en ese equipo. Lavamos el hoyo por precaución, no encontramos nada y seguimos perforando."
+>
+> *Historia ilustrativa, un compuesto de experiencias comunes de campo.*
+
+Los reportes diarios de perforación son el mejor registro de lo que pasó en un pozo, en tablas PDF y texto libre. Un modelo de lenguaje puede leer 74 de ellos en minutos y darte una tabla limpia de eventos. También puede escribir una operación de pesca que nunca ocurrió, en un JSON perfecto. En este laboratorio tu agente hace la extracción, y tú escribes la parte que importa: el código que comprueba cada evento contra el reporte.
+
+## 2 · Tarjeta visual: de PDF a eventos estructurados
+
+Recorre las cinco etapas, o pulsa Reproducir:
+
+<PipelineDiagram lang="es" card="ddr-pipeline" />
+
+Las dos etapas que deciden si la tabla es verdadera son la tercera y la cuarta. El modelo escribe los eventos; el código, no el modelo, los verifica. Así se ve el dato en la etapa de texto, en el reporte del 10 nov 2020 del pozo Utah FORGE 16A(78)-32. El primer número es la línea que el evento debe citar:
+
+```text
+l55 06:00 10:00 4.0
+l56 Intermediate Drilling Trips
+l59 Trip in hole to  bottom 4,964' no issues, no fill
+...
+l74 20:00 22:30 2.5
+l75 Intermediate Drilling Trips
+l76 Trip in hole to 4,885'
+```
+
+Fíjate en algo: la hora, la fase y el código de un renglón muchas veces no están en la misma línea. En los 74 reportes hay 605 renglones de tiempo, y en 245 el extractor de texto pone fase, código y operaciones en la línea de abajo.
+
+## 3 · Especifícalo
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **Esquema del evento:** qué campos, y cuál es la cita textual que prueba el evento.
+- **Índice de la fuente:** cómo numeras páginas y líneas, y quién puede producir esos números (el modelo o tu código).
+- **Profundidad y unidad:** el reporte escribe `4,885'`. ¿Qué guardas y qué verificas?
+- **Qué prueba el verificador:** que el texto está en el reporte, o que el evento es cierto. No es lo mismo.
+
+Pregúntate: si el agente me muestra una tabla, ¿cómo sabré en 30 segundos que no se inventó ninguna fila?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala y descarga:** `pip install pypdf`, luego `uv run python data/fetch.py forge16a-daily-reports --yes` (13.3 MB, CC BY 4.0). La carpeta `drilling/` tiene 163 PDF para 74 días; usa los 74 archivos cuyo nombre empieza con `Utah_Forge_FORGE_16A_(78)-32_Drilling-C_`.
+2. **Mira antes de extraer.** Ejecuta [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/explore.py) con el 10 nov 2020. Imprime el reporte con número de página y de línea. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/README.md).
+3. **Indexa el texto.** Páginas y líneas empiezan en 1. Tu código hace este índice, no el modelo.
+4. **Pide a tu agente que extraiga los eventos** al esquema, a partir del texto numerado. Tu agente hace este paso con el modelo que elijas; el laboratorio no llama a ningún modelo por ti.
+5. **Escribe el verificador y ejecútalo sobre lo que devolvió el modelo.** Un evento rechazado lleva su motivo, no se descarta en silencio.
+6. **Evalúa** contra [`gold_events.jsonl`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/starter/gold_events.jsonl): 17 eventos de 3 reportes, cada uno con su línea citada textualmente.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas |
+| 🔵 Ingeniería y 🟣 Ciencia de datos | **Tutor:** escribe tú la verificación de profundidad (el `TODO(human)` de `explore.py`) antes de que el agente escriba el verificador |
+
+## 5 · Lista de verificación petrolera
+
+Revisa tu pipeline con la [lista de verificación](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.3-ddr-events/checklist.yaml):
+
+<LabChecklist lang="es" lab="3.3" />
+
+## 6 · Critica al agente
+
+Lee la sesión "El cortador que nadie perdió". Es una reconstrucción de una falla común: un agente extrae los eventos de un día con un solo prompt y guarda lo que devuelve el modelo. Hay **3 errores sembrados**: uno **ENG**, uno **CODE** y uno **AI**. Encuéntralos antes de abrir las pistas: haz clic en la línea que creas incorrecta.
+
+<CritiqueViewer lang="es" lab="3.3" headingLevel={3} />
+
+Los números son reales. En el reporte del 10 nov 2020, el verificador rechaza los tres eventos del agente: dos porque el reporte escribe la profundidad en pies y el agente dijo metros, y uno porque 22:00-22:30 y 4,920 no están en el reporte.
+
+## 7 · Publícalo
+
+Este pipeline es la capacidad del **Asistente Digital de Pozo** para leer reportes: convierte PDF en eventos que puede citar. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste, como cuántos eventos aceptó y rechazó el verificador, y por qué. No algo que te dijo el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este laboratorio (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/3.3-ddr-events/agent-log). Se grabó con un agente de referencia; el laboratorio se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="3.3" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué evento o profundidad rechazó tu verificador que tú habrías aceptado a simple vista, y por qué?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **La solución de referencia.** [`ddr.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/ddr.py) tiene `extract_events` (un baseline por reglas, un evento por renglón de tiempo), `verify_events` y `score`. La llamada al modelo es lo único que no contiene.
+- **Qué comprueba `verify_events`.** Que la línea citada exista; que la cita esté en ella; que la línea quede bajo el renglón de hora que el evento dice; que la profundidad declarada esté escrita en esa línea con la misma unidad; y que cualquier profundidad de la descripción esté escrita en algún lugar del renglón. Una profundidad sin unidad al lado (`4,964-`) no cuenta: sin unidad no se distinguen pies de metros.
+- **Qué no puede comprobar.** El significado. La cifra correcta en la operación equivocada pasa. Estar en la fuente es necesario, no suficiente.
+- **Números del baseline.** Sobre los 17 eventos de referencia, el baseline por reglas encuentra 17 de 17 renglones (precisión 1.00, recall 1.00) y acierta fase, código, NPT y profundidad en los 17. Tómalo como una prueba de techo, no como un benchmark: el conjunto de referencia es pequeño (3 reportes) y las reglas se escribieron mirando esos mismos reportes. En los 74 reportes genera 605 eventos y todos pasan `verify_events` (copia texto, así que pasa por construcción), y las horas de los eventos suman las `TOTAL HRS` del reporte en 74 de 74 reportes. 11 eventos no tienen un valor de CODE reconocible y 253 llevan profundidad.
+- **Por qué 4,920 se atrapó de tres formas.** La hora (22:00) no es inicio de ningún renglón, el número no está en la línea citada y tampoco en el renglón. Con una basta para rechazar.
+- **Pregunta de entrevista.** "Tu agente resumió 74 reportes diarios y dice que no se inventó ningún evento. ¿Qué pides ver?" Respuesta esperada: el código del verificador, cuántos eventos rechazó y el motivo de cada uno, y una muestra revisada a mano de los aceptados.

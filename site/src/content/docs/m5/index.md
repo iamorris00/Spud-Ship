@@ -22,9 +22,9 @@ sidebar:
 
 | Lab | What you build | Status |
 |---|---|---|
-| [5.1 From the production database to P10/P50/P90](5-1/) | SQL on a public production database in the browser; Arps, statistical and ML forecasts, backtested, with intervals. | Wave 2 |
-| [5.2 Catch the well event](5-2/) | Multivariate anomaly detection on the 3W dataset. | Wave 3 |
-| [5.3 Ship it: the Digital Well Assistant](5-3/) | Assemble the pieces into one application: API and MCP server, Docker, CI, experiment tracking and drift monitoring, deployed on a cloud free tier. | Wave 2 |
+| [5.1 From the production database to P10/P50/P90](5-1/) | SQL on a public production database in the browser; Arps, statistical and ML forecasts, backtested, with intervals. | Ready |
+| [5.2 Catch the well event](5-2/) | Multivariate anomaly detection on the 3W dataset. | Ready |
+| [5.3 Ship it: the Digital Well Assistant](5-3/) | Assemble the pieces into one application: API and MCP server, Docker, CI, experiment tracking and drift monitoring, deployed on a cloud free tier. | Ready |
 
 ## Engineering acceptance criterion
 

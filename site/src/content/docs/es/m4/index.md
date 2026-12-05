@@ -22,8 +22,8 @@ sidebar:
 
 | Lab | Lo que construyes | Estado |
 |---|---|---|
-| [4.1 Litología desde registros, y por qué dijo lutita](4-1/) | Árboles → random forest → gradient boosting sobre FORCE 2020, con SHAP por profundidad. | Ola 2 |
-| [4.2 Predice un registro faltante](4-2/) | Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad. | Ola 2 |
+| [4.1 Litología desde registros, y por qué dijo lutita](4-1/) | Árboles → random forest → gradient boosting sobre FORCE 2020, con SHAP por profundidad. | Listo |
+| [4.2 Predice un registro faltante](4-2/) | Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad. | Listo |
 | [4.3 Prueba la herramienta del agente](4-3/) | Pruebas de límites físicos, división por pozo y unidades en CI; luego un agente revisor que no vio la construcción. | Listo |
 
 ## Criterio de aceptación de ingeniería

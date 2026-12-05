@@ -1,0 +1,229 @@
+---
+// Injected under the title of every doc page by PageTitle.astro:
+// - every page: "Feedback on this page" (prefilled GitHub issue, .github/ISSUE_TEMPLATE/lesson-feedback.yml)
+// - lab pages that are written (not the "coming soon" stub): the learner-path banner and "Mark lab as done"
+// Path and progress live in localStorage (start/store.ts). Without JavaScript the banner shows the default
+// Engineer path, the done button stays hidden and the feedback link still works.
+import { href, t, type Lang } from '../data/course';
+import { DEFAULT_PATH, PATHS } from './start/store';
+
+const route = Astro.locals.starlightRoute;
+const { entry } = route;
+const lang: Lang = route.locale === 'es' ? 'es' : 'en';
+const s = t(lang).start;
+
+// entry ids look like "m0/0-1" (English, root locale) and "es/m0/0-1"
+const labMatch = entry.id.match(/(?:^|\/)m(\d)\/(\d)-(\d)$/);
+const labId = labMatch ? `${labMatch[2]}.${labMatch[3]}` : null;
+const isStub = (entry.body ?? '').includes('ss-coming-soon');
+const showLab = labId !== null && !isStub;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const issue = new URL('https://github.com/iamorris00/Spud-Ship/issues/new');
+issue.searchParams.set('template', 'lesson-feedback.yml');
+issue.searchParams.set('title', s.feedback.issueTitle.replace('{page}', entry.data.title));
+issue.searchParams.set('page', pageUrl);
+issue.searchParams.set('language', s.feedback.language);
+
+const banners = Object.fromEntries(
+	PATHS.map((p) => [p, { text: s.banner[p], icon: s.path.options[p].icon, name: s.path.options[p].name }]),
+);
+const [pre, post = ''] = s.banner[DEFAULT_PATH].split('{path}');
+const def = s.path.options[DEFAULT_PATH];
+---
+
+<div class="lt not-content" data-lt-lab={showLab ? labId : undefined} data-lt-banners={showLab ? JSON.stringify(banners) : undefined}>
+	{
+		showLab && (
+			<p class="lt-banner" data-lt-banner>
+				<span data-lt-banner-text>
+					{pre}
+					<strong>
+						<span aria-hidden="true">{def.icon}</span> {def.name}
+					</strong>
+					{post}
+				</span>{' '}
+				<a href={`${href(lang, 'start/')}#sh-path-title`}>{s.banner.change}</a>
+			</p>
+		)
+	}
+	<div class="lt-row">
+		{
+			showLab && (
+				<div class="lt-done-wrap" data-lt-done-wrap hidden>
+					<button type="button" class="lt-done" aria-pressed="false" data-lt-done>
+						<span class="lt-box" aria-hidden="true" />
+						{s.lab.markDone}
+					</button>
+					<span class="lt-status" role="status" data-lt-status />
+					<a class="lt-progress" href={`${href(lang, 'start/')}#progress`}>
+						{s.lab.progressLink}
+					</a>
+				</div>
+			)
+		}
+		<a class="lt-feedback" href={issue.href} target="_blank" rel="noopener" data-lt-feedback>
+			{s.feedback.link} <span aria-hidden="true">↗</span>
+		</a>
+	</div>
+	{showLab && <span hidden data-lt-strings={JSON.stringify({ done: s.lab.doneStatus, notSaved: s.lab.notSaved })} />}
+</div>
+
+<script>
+	import { PATH_ISSUE_OPTION, getDone, getPath, onStoreChange, setDone, storedPath, type PathId } from './start/store';
+
+	for (const root of document.querySelectorAll<HTMLElement>('.lt')) {
+		// feedback link: add the learner path once one has been chosen
+		const fb = root.querySelector<HTMLAnchorElement>('[data-lt-feedback]');
+		const stored = storedPath();
+		if (fb && stored) {
+			const u = new URL(fb.href);
+			u.searchParams.set('path', PATH_ISSUE_OPTION[stored]);
+			fb.href = u.href;
+		}
+
+		const lab = root.dataset.ltLab;
+		if (!lab) continue;
+
+		// banner
+		const banners: Record<PathId, { text: string; icon: string; name: string }> = JSON.parse(root.dataset.ltBanners ?? '{}');
+		const bannerText = root.querySelector<HTMLElement>('[data-lt-banner-text]');
+		function renderBanner() {
+			const b = banners[getPath()];
+			if (!b || !bannerText) return;
+			const [pre, post = ''] = b.text.split('{path}');
+			const strong = document.createElement('strong');
+			const icon = document.createElement('span');
+			icon.setAttribute('aria-hidden', 'true');
+			icon.textContent = b.icon;
+			strong.append(icon, ` ${b.name}`);
+			bannerText.replaceChildren(pre, strong, post);
+		}
+
+		// done button
+		const strings = JSON.parse(root.querySelector<HTMLElement>('[data-lt-strings]')?.dataset.ltStrings ?? '{}');
+		const wrap = root.querySelector<HTMLElement>('[data-lt-done-wrap]');
+		const btn = root.querySelector<HTMLButtonElement>('[data-lt-done]');
+		const status = root.querySelector<HTMLElement>('[data-lt-status]');
+		function renderDone(message?: string) {
+			const done = getDone().has(lab!);
+			btn?.setAttribute('aria-pressed', String(done));
+			if (status) status.textContent = message ?? (done ? strings.done : '');
+		}
+		btn?.addEventListener('click', () => {
+			const next = btn.getAttribute('aria-pressed') !== 'true';
+			const ok = setDone(lab, next);
+			if (!ok) {
+				renderDone(strings.notSaved);
+				return;
+			}
+			renderDone();
+		});
+		if (wrap) wrap.hidden = false;
+
+		renderBanner();
+		renderDone();
+		onStoreChange(() => {
+			renderBanner();
+			renderDone();
+		});
+	}
+</script>
+
+<style>
+	.lt {
+		margin-top: 0.75rem;
+		display: grid;
+		gap: 0.6rem;
+		font-size: var(--sl-text-sm);
+	}
+	.lt-banner {
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		border-left: 3px solid var(--sl-color-accent);
+		background: color-mix(in srgb, var(--sl-color-accent) 9%, var(--sl-color-black));
+		color: var(--sl-color-white);
+		line-height: 1.45;
+	}
+	.lt-banner a {
+		color: var(--sl-color-text-accent);
+		white-space: nowrap;
+	}
+	.lt-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+	}
+	.lt-done-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.75rem;
+	}
+	.lt-done-wrap[hidden] {
+		display: none;
+	}
+	.lt-done {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font: inherit;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		background: var(--sl-color-black);
+		border: 1px solid var(--sl-color-white);
+		padding: 0.35rem 0.75rem;
+		cursor: pointer;
+	}
+	.lt-done:hover,
+	.lt-done:focus-visible {
+		border-color: var(--sl-color-accent);
+	}
+	.lt-done:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+	.lt-box {
+		width: 0.9rem;
+		height: 0.9rem;
+		border: 1.5px solid currentColor;
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+	}
+	.lt-done[aria-pressed='true'] {
+		border-color: var(--sl-color-accent);
+	}
+	.lt-done[aria-pressed='true'] .lt-box {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+	}
+	.lt-done[aria-pressed='true'] .lt-box::after {
+		content: '';
+		width: 0.25rem;
+		height: 0.5rem;
+		border: solid var(--sl-color-black);
+		border-width: 0 2px 2px 0;
+		transform: translateY(-1px) rotate(45deg);
+	}
+	.lt-status {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+	}
+	.lt-status:empty {
+		display: none;
+	}
+	.lt-progress,
+	.lt-feedback {
+		color: var(--sl-color-text-accent);
+		font-size: var(--sl-text-xs);
+		font-family: var(--ss-mono);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.lt-feedback {
+		margin-left: auto;
+	}
+</style>

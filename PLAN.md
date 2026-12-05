@@ -44,3 +44,5 @@ Ticked as steps land. Decisions log at the bottom.
 - 2026-12-05: English first, Spanish mirror (owner decision); site root is EN, Spanish under /es/.
 - 2026-12-05: Volve is usable incl. commercially (Equinor Open Data Licence: attribute, never sell); Brazil ANP open data usable with citation (owner decisions).
 - 2026-12-05: Site live at https://iamorris00.github.io/Spud-Ship/ (GitHub Pages, deploys on push to main). FORGE 16A dataset at https://huggingface.co/datasets/KoopaK/spud-ship-forge16a.
+- 2026-12-05: Keep the ANP SQLite subset in lab 5.1 (HF copy labelled CC BY 4.0; ANP portal footer shows CC BY-ND 3.0 for site content) and the committed regulation excerpts in lab 7.1 (US public domain, Havtil reuse with credit, Colombian official acts) (owner decision).
+- 2026-12-05: Synthetic six-well field published at https://huggingface.co/datasets/KoopaK/spud-ship-synthwell.

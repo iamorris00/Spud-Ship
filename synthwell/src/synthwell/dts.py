@@ -28,14 +28,20 @@ def geotherm(tvd) -> np.ndarray:
     return SURFACE_C + GRADIENT_C_PER_M * np.asarray(tvd, dtype=float)
 
 
-def generate(seed: int, traj) -> tuple[dict, dict]:
+def generate(seed: int, traj, spec=None) -> tuple[dict, dict]:
+    """spec: spec.WellSpec (None = standalone SW-1): TD, start time, injection point, leak and splice (None = absent)."""
     rng = rng_for(seed, "dts")
-    md = np.arange(0.0, TD_MD + 1e-6, DEPTH_STEP_M)
+    td = TD_MD if spec is None else spec.td_md
+    t_start = START_TIME if spec is None else np.datetime64(spec.dts.start)
+    inject_md = INJECT_POINT_MD if spec is None else spec.dts.inject_point_md
+    leak_md = LEAK_MD if spec is None else spec.dts.leak_md
+    splice_md = SPLICE_MD if spec is None else spec.dts.splice_md
+    md = np.arange(0.0, td + 1e-6, DEPTH_STEP_M)
     tvd = traj.tvd(md)
     te = geotherm(tvd)
     th = np.arange(0.0, TOTAL_H + 1e-9, SAMPLE_MIN / 60.0)
     nt, nz = th.size, md.size
-    k = int(np.searchsorted(md, INJECT_POINT_MD))
+    k = int(np.searchsorted(md, inject_md))
 
     # injection: steady-state exchange with a relaxation distance A(t) that grows as the formation warms the stream
     a_t = 100.0 + 1400.0 * (1.0 - np.exp(-np.clip(th - INJECT_START_H, 0, None) / 6.0))
@@ -55,39 +61,42 @@ def generate(seed: int, traj) -> tuple[dict, dict]:
     end_row = int(np.searchsorted(th, INJECT_STOP_H, side="left")) - 1   # last injection record
     tf_end = tf[end_row]
     wb = th >= INJECT_STOP_H
-    tau = 8.0 + 14.0 * np.exp(-0.5 * ((md - 2455.0) / 40.0) ** 2)        # cold water sits in the formation near the perfs
+    tau = 8.0 + 14.0 * np.exp(-0.5 * ((md - (inject_md - 25.0)) / 40.0) ** 2)        # cold water sits in the formation near the perfs
     t_wb = (th[wb] - th[end_row])[:, None]
     T[wb] = te[None, :] - (te - tf_end)[None, :] * np.exp(-t_wb / tau[None, :])
 
     # tubing leak anomaly
-    shape = np.exp(-0.5 * ((md - LEAK_MD) / LEAK_SIGMA_M) ** 2)
-    grow = np.where(inj, 1.0 - np.exp(-(th - INJECT_START_H) / 3.0), 0.0)
     peak = 1.0 - np.exp(-(th[end_row] - INJECT_START_H) / 3.0)
-    fade = np.where(wb, peak * np.exp(-(th - th[end_row]) / 20.0), 0.0)
-    T += LEAK_DELTA_C * (grow + fade)[:, None] * shape[None, :]
+    if leak_md is not None:
+        shape = np.exp(-0.5 * ((md - leak_md) / LEAK_SIGMA_M) ** 2)
+        grow = np.where(inj, 1.0 - np.exp(-(th - INJECT_START_H) / 3.0), 0.0)
+        fade = np.where(wb, peak * np.exp(-(th - th[end_row]) / 20.0), 0.0)
+        T += LEAK_DELTA_C * (grow + fade)[:, None] * shape[None, :]
 
     # daily air-temperature swing in the top few metres, static splice artifact, measurement noise
     T += 3.5 * np.sin(2 * np.pi * (th - 6.0) / 24.0)[:, None] * np.exp(-md / 10.0)[None, :]
-    T[:, (md >= SPLICE_MD) & (md < SPLICE_MD + 4.0)] += SPLICE_DELTA_C
+    if splice_md is not None:
+        T[:, (md >= splice_md) & (md < splice_md + 4.0)] += SPLICE_DELTA_C
     T += rng.normal(0.0, 1.0, T.shape) * (0.05 + 0.00002 * md)[None, :]
     T = np.round(T, 2)
 
-    times = START_TIME + np.round(th * 3600.0).astype("int64").astype("timedelta64[s]")
+    times = t_start + np.round(th * 3600.0).astype("int64").astype("timedelta64[s]")
     cols = {
         "time_utc": np.repeat(times, nz), "elapsed_h": np.repeat(th, nz).astype(np.float32),
         "md_m": np.tile(md, nt).astype(np.float32), "tvd_m": np.tile(tvd, nt).astype(np.float32),
         "temperature_c": T.reshape(-1).astype(np.float32),
     }
-    t_at = lambda h: str(START_TIME + np.timedelta64(int(round(h * 3600)), "s"))  # noqa: E731
+    t_at = lambda h: str(t_start + np.timedelta64(int(round(h * 3600)), "s"))  # noqa: E731
     meta = {
         "baseline": {"surface_c": SURFACE_C, "gradient_c_per_m_tvd": GRADIENT_C_PER_M,
                      "note": "T = surface + gradient x TVD (not MD). A baseline fitted against MD is wrong in a deviated well."},
         "phases": {"baseline": [t_at(0), t_at(INJECT_START_H)], "injection": [t_at(INJECT_START_H), t_at(INJECT_STOP_H)],
                    "warmback": [t_at(INJECT_STOP_H), t_at(TOTAL_H)]},
-        "inject_temp_c": INJECT_TEMP_C, "inject_point_md_m": INJECT_POINT_MD,
-        "leak": {"md_m": LEAK_MD, "tvd_m": round(float(traj.tvd(LEAK_MD)), 1), "sigma_m": LEAK_SIGMA_M,
-                 "delta_c_at_end_of_injection": round(LEAK_DELTA_C * peak, 2)},
-        "splice_artifact": {"md_m": [SPLICE_MD, SPLICE_MD + 2.0], "delta_c": SPLICE_DELTA_C},
+        "inject_temp_c": INJECT_TEMP_C, "inject_point_md_m": inject_md,
+        "leak": None if leak_md is None else
+        {"md_m": leak_md, "tvd_m": round(float(traj.tvd(leak_md)), 1), "sigma_m": LEAK_SIGMA_M,
+         "delta_c_at_end_of_injection": round(LEAK_DELTA_C * peak, 2)},
+        "splice_artifact": None if splice_md is None else {"md_m": [splice_md, splice_md + 2.0], "delta_c": SPLICE_DELTA_C},
         "n_times": int(nt), "n_depths": int(nz),
     }
     return cols, meta

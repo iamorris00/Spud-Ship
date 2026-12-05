@@ -27,12 +27,14 @@ chart.setRange(3600, 7200); chart.reset(); chart.setForecast({ channel, t, p10, 
 
 ```json
 {"well": {"id", "name", "source_url", "licence", "attribution"},
- "time": {"label", "unit": "s" | "min" | "h", "values": [strictly increasing], "start_local"?: "2020-11-24T13:00:00", ...},
+ "time": {"label", "unit": "s" | "min" | "h" | "mo", "values": [strictly increasing], "start_local"?: "2020-11-24T13:00:00", ...},
  "channels": [{"id", "label", "unit": "klbf" | null, "description"?, "values": [..., null, ...]}],
  "on_bottom"?: {"values": [1 | 0 | null], "rule"?, ...},
  "events"?: [{"t", "kind", "duration"?}],
  "stats"?: {...}}
 ```
+
+Monthly data (lab 5.1) uses `"unit": "mo"`: values count calendar months, `start_local` is the month of `values[0]` as `"YYYY-MM"`, ticks fall on calendar months (steps of 1, 3, 6, 12, 24, 60, 120) labelled `YYYY-MM`, and the readout gives months since the start with `labels.months` (i18n key `timeseries.months`). The other units are unchanged.
 
 `start_local` is a naive clock time; ticks show clock time (start + elapsed), labelled as rig clock. The FORGE sample is built by `site/scripts/build_drilling_sample.py`.
 

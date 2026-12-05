@@ -2,7 +2,16 @@
 // off-bottom bands come from bit depth vs hole depth with a 0.5 ft threshold.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type ForecastFan, fanPolygons, mean, offBottomBands, onBottomMask, runs, segments } from '../src/core.ts';
+import { type ForecastFan, fanPolygons, formatElapsed, formatTime, mean, offBottomBands, onBottomMask, runs, segments, timeTicks } from '../src/core.ts';
+
+test("unit 'mo': month ticks on calendar boundaries and YYYY-MM labels; other units unchanged", () => {
+	assert.deepEqual(timeTicks(0, 40, 'mo', 4, '2005-11'), [2, 14, 26, 38]); // yearly step: Jan 2006, 2007, 2008, 2009
+	assert.deepEqual(timeTicks(0, 40, 'mo', 8, '2005-11'), [2, 8, 14, 20, 26, 32, 38]); // half-yearly: Jan and Jul
+	assert.equal(formatTime(2, 'mo', '2005-11'), '2006-01');
+	assert.equal(formatTime(14, 'mo'), '+14');
+	assert.equal(formatElapsed(14, 'mo'), '14');
+	assert.equal(formatTime(3600, 's'), '+1:00');
+});
 
 test('NaN, null and Infinity are gaps: no line or fan band is drawn across them', () => {
 	const t = [0, 10, 20, 30, 40, 50, 60, 70];

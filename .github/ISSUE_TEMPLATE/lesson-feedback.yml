@@ -1,0 +1,61 @@
+name: Lesson feedback / Comentario sobre una lección
+description: Something on a lesson page is confusing, wrong or broken. / Algo en una lección es confuso, incorrecto o no funciona.
+title: "[Feedback] "
+labels: ["lesson-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping us fix the course. English or Spanish, both are fine.
+        Gracias por ayudarnos a mejorar el curso. Puedes escribir en español o en inglés.
+
+        **Do not paste confidential company data.** / **No pegues datos confidenciales de tu empresa.**
+  - type: input
+    id: page
+    attributes:
+      label: Page URL / URL de la página
+      description: Filled in for you when you use the "Feedback on this page" link. / Se rellena solo si usas el enlace "Comentarios sobre esta página".
+      placeholder: https://iamorris00.github.io/Spud-Ship/m0/0-1/
+    validations:
+      required: true
+  - type: dropdown
+    id: path
+    attributes:
+      label: Your learner path / Tu ruta
+      description: Field = Campo · Engineer = Ingeniería · Data scientist = Datos
+      options:
+        - Field
+        - Engineer
+        - Data scientist
+        - Not sure / No lo sé
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem / Tipo de problema
+      description: The four kinds of correctness the course uses (PROGRAM.md §2), or other. / Los cuatro tipos de corrección del curso, u otro.
+      options:
+        - CODE (the code or a tool does not do what it claims / el código no hace lo que dice)
+        - ENG (physics, units, depth or field practice is wrong / física, unidades, profundidad o práctica de campo)
+        - STAT (validation, splits, metrics / validación, particiones, métricas)
+        - AI (an agent claim without evidence, a wrong citation / afirmación del agente sin evidencia)
+        - Other (unclear text, typo, broken link, layout / texto confuso, errata, enlace roto, diseño)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What was confusing or wrong? / ¿Qué fue confuso o incorrecto?
+      description: Quote the sentence or name the step number (1–10). Say what you expected instead. / Cita la frase o indica el número de paso (1–10). Di qué esperabas.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the page / Idioma de la página
+      options:
+        - English
+        - Español
+    validations:
+      required: false

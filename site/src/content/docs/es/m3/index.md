@@ -22,9 +22,9 @@ sidebar:
 
 | Lab | Lo que construyes | Estado |
 |---|---|---|
-| [3.1 Predice la ROP](3-1/) | Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo. | Ola 2 |
-| [3.2 Alerta temprana de influjo y pega de tubería](3-2/) | Un detector de anomalías en capas: umbral → estadístico → ML. | Ola 2 |
-| [3.3 Los reportes diarios de perforación hablan](3-3/) | Procesa los PDF de reportes diarios de perforación, extrae y resume eventos (NLP/LLM). | Ola 3 |
+| [3.1 Predice la ROP](3-1/) | Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo. | Listo |
+| [3.2 Alerta temprana de influjo y pega de tubería](3-2/) | Un detector de anomalías en capas: umbral → estadístico → ML. | Listo |
+| [3.3 Los reportes diarios de perforación hablan](3-3/) | Procesa los PDF de reportes diarios de perforación, extrae y resume eventos (NLP/LLM). | Listo |
 
 ## Criterio de aceptación de ingeniería
 

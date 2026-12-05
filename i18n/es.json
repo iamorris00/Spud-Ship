@@ -354,6 +354,90 @@
           "example": "time   md_m  type      page\n06:00  2190  drilling  2"
         }
       }
+    },
+    "toolLifecycle": {
+      "title": "El ciclo de vida de una herramienta: de la spec al P&A",
+      "caption": "Una herramienta no está terminada cuando funciona. Está terminada cuando otra persona puede correrla, o apagarla sin riesgo.",
+      "stages": {
+        "spec": {
+          "title": "Spec",
+          "body": "Escribe lo que la herramienta debe hacer, con el criterio de aceptación primero (lab 1.1).",
+          "watch": "¿Otra persona podría decidir solo con la spec si la herramienta pasó?",
+          "example": "Cada profundidad indica KB/RT/GL/MSL y MD o TVD"
+        },
+        "build": {
+          "title": "Construir",
+          "body": "El agente escribe el código contra la spec; tú diriges y revisas (labs 2.1 en adelante).",
+          "watch": "¿Cada umbral es una constante con nombre y su razón al lado?",
+          "example": "SPIKE_K = 30.0  # sigmas robustas locales"
+        },
+        "test": {
+          "title": "Probar",
+          "body": "Fixtures revisados a mano y pruebas automáticas demuestran la herramienta con datos que tú verificaste (lab 4.3).",
+          "watch": "¿Qué pozos estuvieron de verdad en las pruebas? Solo esos cuentan como validados.",
+          "example": "Fixtures de QC: 2 pozos reales + 3 archivos sintéticos"
+        },
+        "deploy": {
+          "title": "Desplegar",
+          "body": "La herramienta corre en otro lugar que no es tu laptop, desde una versión conocida (lab 5.3).",
+          "watch": "¿Puedes decir qué commit está corriendo ahora mismo?",
+          "example": "spudship-assistant 0.1.0 @ 7b32858"
+        },
+        "monitor": {
+          "title": "Monitorear",
+          "body": "Después de salir a producción, vigila lo que entra y lo que sale: pozos nuevos, formatos nuevos, fallas nuevas.",
+          "watch": "¿Alguien corrió la herramienta en un pozo distinto a todo lo que se probó?",
+          "example": "FORGE 16A corrida 8   en los fixtures   ✓\nPozo FORCE 2020       nunca probado     ✗"
+        },
+        "handover": {
+          "title": "Entregar",
+          "body": "Model card, documento de entrega e informes trazables permiten que alguien que nunca te conoció corra y audite la herramienta (lab 7.2).",
+          "watch": "¿Un ingeniero nuevo podría volver a generar el informe del mes pasado solo con los documentos?",
+          "example": "input sha256  940b3134…\ngit commit    7b32858 (clean)\ncommand       python -m spudship_assistant.report …"
+        },
+        "retire": {
+          "title": "Dar de baja",
+          "body": "Como un P&A: apágala a propósito, conserva los registros, corta los accesos y verifica que nada siga dependiendo de ella (lab 7.2).",
+          "watch": "¿Quién la sigue llamando? Una configuración de agente olvidada o una tarea programada es una barrera con fuga.",
+          "example": "1 inventario de usuarios   2 congelar y etiquetar\n3 archivar informes        4 revocar accesos\n5 verificar que nada la llama"
+        }
+      }
+    },
+    "rag": {
+      "title": "Pregunta a la regulación, y verifica la respuesta",
+      "caption": "Una respuesta solo está fundamentada si la cláusula que cita lo dice, y es del país correcto.",
+      "stages": {
+        "chunk": {
+          "title": "Fragmentar",
+          "body": "Cada norma se divide en fragmentos que nunca cruzan un artículo. Cada fragmento guarda su jurisdicción y su id de cláusula.",
+          "watch": "¿Puedes saber, solo con el fragmento, de qué país y de qué artículo viene?",
+          "example": "chunk_id      30 CFR 250.1715#5\njurisdiction  US\ntext          (b) You must test the first plug ..."
+        },
+        "index": {
+          "title": "Indexar",
+          "body": "Los fragmentos entran a un índice de búsqueda. Aquí es BM25: ordena los fragmentos por las palabras que comparten con la pregunta.",
+          "watch": "La coincidencia de palabras no cruza idiomas. Una pregunta en inglés encuentra poco en un texto en español.",
+          "example": "123 cláusulas  ->  225 fragmentos\nUS 34 · NO 16 · CO 73 · BR pendiente"
+        },
+        "retrieve": {
+          "title": "Recuperar",
+          "body": "La pregunta trae los mejores fragmentos. Un filtro de jurisdicción deja solo los del país que nombra la pregunta.",
+          "watch": "Sin el filtro, 'In Colombia, what pipe weight ...' devuelve primero la norma de EE. UU.",
+          "example": "filtro apagado    ->  30 CFR 250.1715#2   (US)\nfiltro encendido  ->  Res. 40164 art. 59  (CO)\n                     tras traducir la consulta"
+        },
+        "answer": {
+          "title": "Responder",
+          "body": "Tu agente escribe la respuesta solo con los fragmentos recuperados, citando y entrecomillando la cláusula en que se apoya cada afirmación.",
+          "watch": "¿Cada afirmación termina con un [id de cláusula]? ¿El número está citado, o parafraseado de memoria?",
+          "example": "Al menos \"10.000 libras\" de peso de tubería\n[Resolucion 40164 de 2026 articulo 59]"
+        },
+        "grounded": {
+          "title": "¿Está fundamentada?",
+          "body": "El código revisa cada cita: la cláusula existe, es de la jurisdicción correcta y el texto citado de verdad está en ella.",
+          "watch": "Una cláusula que existe pero no dice lo citado es el error más convincente.",
+          "example": "art. 59   existe  CO  cita hallada   ok\n250.1715  existe  US  país errado    x"
+        }
+      }
     }
   },
   "split": {
@@ -445,6 +529,483 @@
     "attribution": "Atribución",
     "events": {
       "slips_set": "Cuñas puestas"
+    },
+    "months": "meses"
+  },
+  "start": {
+    "sidebar": "Empieza aquí",
+    "cta": "Empieza aquí: elige tu ruta",
+    "lede": "¿Nuevo en el curso? Elige una ruta de aprendizaje, revisa tu equipo y sigue el orden de los laboratorios. Tu ruta y tu avance se quedan en este navegador.",
+    "path": {
+      "title": "1 · Elige tu ruta",
+      "lede": "Todos los laboratorios tienen los mismos 10 pasos. Tu ruta decide qué pasos son para ti y cómo usas el agente en el paso 4. Puedes cambiarla cuando quieras.",
+      "legend": "Ruta de aprendizaje",
+      "default": "Por defecto",
+      "current": "Tu ruta",
+      "includes": "Qué incluye",
+      "mode": "Paso 4",
+      "saved": "Guardado en este navegador. Las páginas de los laboratorios ya muestran tu ruta.",
+      "notSaved": "Este navegador bloquea el almacenamiento local, así que tu elección no se guarda. Las páginas de los laboratorios asumirán la ruta Ingeniería.",
+      "options": {
+        "field": {
+          "icon": "🟢",
+          "name": "Campo",
+          "summary": "Para ingenieros de petróleo que nunca han programado. Construye una herramienta que funcione a base de prompts y céntrate en la especificación, la crítica y los visuales. No hace falta saber programar ni teoría.",
+          "includes": [
+            "Pasos 1–7: historia de campo, tarjeta visual, especificación, construcción, lista de verificación, crítica, entrega",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz; la reflexión es opcional",
+            "Paso 10, Bajo el capó: no forma parte de tu ruta"
+          ],
+          "mode": "Modo copiloto: el agente construye, tú diriges y revisas."
+        },
+        "engineer": {
+          "icon": "🔵",
+          "name": "Ingeniería",
+          "summary": "Todo lo de la ruta Campo, más el notebook, las métricas y la validación.",
+          "includes": [
+            "Pasos 1–7, con el notebook, las métricas y la validación",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz y REFLECTION.md",
+            "Paso 10, Bajo el capó: opcional"
+          ],
+          "mode": "Modo tutor: el agente te guía y deja TODO(human) para que lo escribas tú."
+        },
+        "ds": {
+          "icon": "🟣",
+          "name": "Datos",
+          "summary": "Todo lo de la ruta Ingeniería, más Bajo el capó: matemáticas, estadística, MLOps a fondo y patrones avanzados de agentes.",
+          "includes": [
+            "Pasos 1–7, con el notebook, las métricas y la validación",
+            "Paso 8: lee la bitácora del agente",
+            "Paso 9: el quiz y REFLECTION.md",
+            "Paso 10, Bajo el capó: forma parte de tu ruta"
+          ],
+          "mode": "Modo tutor: el agente te guía y deja TODO(human) para que lo escribas tú."
+        }
+      }
+    },
+    "before": {
+      "title": "2 · Antes de empezar",
+      "items": {
+        "computer": {
+          "name": "Un computador con disco libre",
+          "text": "Cualquier portátil que ejecute Python. La instalación completa (repositorio, entorno de Python y datos) está pensada para caber en {link}, y la caché de datos puede ir en otra unidad.",
+          "link": "1,5 GB"
+        },
+        "agent": {
+          "name": "Un agente de programación",
+          "text": "Hay opciones gratuitas. Compáralas en las {link} e instala uno. Usas un solo agente por laboratorio.",
+          "link": "páginas de configuración de agentes"
+        },
+        "git": {
+          "name": "Git",
+          "text": "Instalado, de modo que git --version muestre una versión. ¿Nuevo en Git? Prueba {link}.",
+          "link": "Learn Git Branching"
+        },
+        "python": {
+          "name": "Python con uv",
+          "text": "uv instala Python y los paquetes de cada laboratorio en un solo paso. Instálalo desde la {link}.",
+          "link": "documentación de uv"
+        },
+        "time": {
+          "name": "30–45 minutos por laboratorio",
+          "text": "Cada laboratorio cabe en una sesión. Puedes parar entre pasos y seguir después.",
+          "link": ""
+        }
+      }
+    },
+    "order": {
+      "title": "3 · Orden de los laboratorios",
+      "wave1": "Ola 1: lista ya",
+      "wave1Lede": "Hazlos en este orden. Cada uno añade una pieza al Asistente Digital de Pozo.",
+      "wave2": "Ola 2: la siguiente",
+      "wave2Lede": "Estos laboratorios se están escribiendo. Sus páginas se publican una a una.",
+      "comingSoon": "Próximamente",
+      "done": "Hecho"
+    },
+    "progress": {
+      "title": "Tu avance",
+      "drilled": "{m} m de {td} m perforados",
+      "labs": "{n} de {total} laboratorios hechos",
+      "local": "El avance se guarda solo en este navegador (localStorage). No se envía a ningún sitio y no te sigue a otro navegador ni a otro dispositivo.",
+      "clear": "Borrar mi avance",
+      "noStorage": "Este navegador bloquea el almacenamiento local, así que aquí no se puede guardar el avance.",
+      "noScript": "El avance necesita JavaScript.",
+      "depth": "MD (m)",
+      "clearConfirm": "¿Borrar tu avance de todos los laboratorios en este navegador?"
+    },
+    "lab": {
+      "markDone": "Marcar laboratorio como hecho",
+      "doneStatus": "Hecho. Guardado solo en este navegador.",
+      "notSaved": "No se pudo guardar: este navegador bloquea el almacenamiento local.",
+      "progressLink": "Tu avance"
+    },
+    "banner": {
+      "field": "Estás en la ruta {path}: el paso 10 y la reflexión del paso 9 son opcionales para ti. Paso 4: modo copiloto.",
+      "engineer": "Estás en la ruta {path}: el paso 10 es opcional para ti. Paso 4: modo tutor.",
+      "ds": "Estás en la ruta {path}: los 10 pasos son para ti, también el paso 10. Paso 4: modo tutor.",
+      "change": "Cambiar de ruta"
+    },
+    "feedback": {
+      "link": "Comentarios sobre esta página",
+      "issueTitle": "[Comentario] {page}",
+      "language": "Español",
+      "title": "4 · Dinos qué está mal",
+      "text": "Ingenieros del piloto: cada lección tiene arriba un enlace \"Comentarios sobre esta página\". Abre un issue de GitHub con la página ya rellenada. Necesitas una cuenta gratuita de GitHub.",
+      "lessonIssue": "Reportar un problema en una lección",
+      "critiqueIssue": "Aportar un error real de un agente a la Galería de críticas",
+      "contributing": "Cómo contribuir"
+    }
+  },
+  "ai": {
+    "sidebar": "Cómo funciona la IA",
+    "common": {
+      "approx": "aproximado",
+      "illustrative": "Ilustrativo",
+      "loading": "Cargando…",
+      "error": "No se pudieron cargar los datos de esta explicación.",
+      "invalid": "El archivo de datos no tiene la forma esperada.",
+      "source": "Fuente",
+      "licence": "Licencia",
+      "attribution": "Atribución",
+      "changes": "Cambios",
+      "prev": "Atrás",
+      "next": "Siguiente",
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "stepOf": "Paso {n} de {total}"
+    },
+    "index": {
+      "takeaway": "Idea clave",
+      "usedIn": "Se usa en los labs",
+      "minutes": "unos {n} min",
+      "open": "Abrir la explicación",
+      "cards": {
+        "tokens": {
+          "title": "Tokens y la ventana de contexto: el tanque de lodo del agente",
+          "takeaway": "El agente solo sabe lo que cabe en su tanque; cuando se desborda, lo más viejo y lo más grande se resume, se corta o se descarta sin avisarte."
+        },
+        "tools": {
+          "title": "El ciclo del agente con herramientas",
+          "takeaway": "Una llamada a una herramienta es una petición JSON corta; el agente ve el resultado crudo y tú ves un resumen, así que pregunta de qué hallazgo sale cada afirmación."
+        },
+        "tree": {
+          "title": "Cómo aprende un modelo de los registros: un árbol que corta en GR",
+          "takeaway": "Un árbol es un conjunto de cortes elegidos para que cada caja quede lo más pura posible; un bosque son muchos árboles que votan, y ninguno se transfiere a un pozo que nunca vio."
+        },
+        "retrieval": {
+          "title": "Embeddings y recuperación: encontrar la regla correcta",
+          "takeaway": "La recuperación encuentra texto que se parece a tu pregunta, no texto correcto para tu pozo; revisa la jurisdicción y la cita de cada fragmento."
+        },
+        "grounding": {
+          "title": "¿Fundamentado o no? Contrastar una afirmación con la evidencia",
+          "takeaway": "Una afirmación está fundamentada solo si puedes señalar la frase que la dice; lo demás es un error de IA, por muy seguro que suene."
+        }
+      }
+    },
+    "context": {
+      "palette": "Lo que entra al tanque",
+      "paletteHint": "Pulsa un elemento para echarlo al tanque; púlsalo otra vez para sacarlo.",
+      "pitAria": "La ventana de contexto dibujada como un tanque de lodo. Cada capa es un elemento; su altura es su parte del tanque.",
+      "capacity": "Tanque lleno a {cap} tokens",
+      "counter": "≈ {used} / {cap} tokens",
+      "counterNote": "aproximado",
+      "rate": "Conteo aproximado: cerca de 1 token por cada 4 caracteres de prosa en inglés. La prosa en español y el texto lleno de números, como los datos LAS, se cortan en más tokens (aquí, cerca de 1 por cada 3 caracteres). Cada modelo cuenta un poco distinto.",
+      "preview": "Lo que es en realidad",
+      "previewEmpty": "Añade un elemento para ver el texto real que recibe el agente.",
+      "previewMeta": "{chars} caracteres → ≈ {tokens} tokens",
+      "previewMore": "… {n} líneas más",
+      "otherLang": "El mismo mensaje en inglés: {chars} caracteres, ≈ {tokens} tokens.",
+      "pinned": "siempre se queda",
+      "status": {
+        "out": "fuera",
+        "kept": "se queda",
+        "summarized": "resumido",
+        "truncated": "cortado",
+        "dropped": "descartado"
+      },
+      "overflowTitle": "Por la zaranda: lo que el agente ya no ve",
+      "overflowNone": "Todo cabe. El agente lo ve todo.",
+      "spill": "≈ {n} tokens de más",
+      "summarized": "{item}: ≈ {from} → ≈ {to} tokens. Solo queda un resumen; los detalles se perdieron.",
+      "truncated": "{item}: el agente vio las líneas 1–{head} y {tailFrom}–{total}. Las líneas {gapFrom}–{gapTo} nunca le llegaron.",
+      "dropped": "{item}: descartado. El agente sigue como si nunca hubiera estado.",
+      "policy": "Una política típica, paso a paso: tu mensaje y AGENTS.md siempre se quedan; primero se resume la conversación antigua; luego se corta por el medio el archivo más reciente; después se descartan los elementos más antiguos. Cada herramienta lo hace un poco distinto, y casi todas sin avisarte.",
+      "liveOk": "{used} de {cap} tokens. Todo cabe.",
+      "liveOver": "{used} de {cap} tokens. El tanque se desbordó: {n} elementos resumidos, cortados o descartados.",
+      "reset": "Vaciar el tanque",
+      "items": {
+        "message": {
+          "name": "Tu mensaje",
+          "text": "Carga data/a-12.las, haz el control de calidad de cada curva y grafica GR con su referencia de profundidad. Marca nulos y picos; no corrijas nada sin preguntar."
+        },
+        "agents": {
+          "name": "AGENTS.md",
+          "text": "# AGENTS.md\n## Unidades\nSI al guardar (m, kPa, °C). Conserva la unidad de origen en los metadatos; convierte de forma explícita, nunca en silencio.\n## Profundidad\nCada columna de profundidad nombra su referencia (KB, RT, GL, MSL) y si es MD o TVD.\n## Nulos\nLos nulos LAS (-999.25, -9999) se vuelven nulos reales al leer. Nunca se grafican, promedian ni se usan para entrenar.\n## Límites físicos\nGR ≥ 0 API; porosidad 0–0.5; densidad 1.0–3.2 g/cm³. Compruébalo antes de modelar.\n## Divisiones\nValida por pozo, nunca con una división aleatoria entre pozos.\n## Antes de decir «listo»\nEjecuta las pruebas y muestra la salida."
+        },
+        "lasHeader": {
+          "name": "Encabezado LAS"
+        },
+        "chat": {
+          "name": "Conversación anterior (40 turnos)",
+          "turns": [
+            "Tú: ¿Por qué la gráfica empieza en 1.500 m?",
+            "Agente: STRT en el LAS es 1.500,0 m. Los primeros 32 m de GR son nulos, así que la gráfica muestra un hueco; no se recortó nada de los datos.",
+            "Tú: Muestra los intervalos nulos como bandas grises en vez de espacio en blanco.",
+            "Agente: Hecho. viewer.py ahora dibuja los tramos nulos como bandas grises. Encontré cuatro: 1.500,0–1.532,0, 1.611,0–1.613,0, 1.780,5–1.782,0 y 2.310,5–2.322,0 m MD.",
+            "Tú: Pon la referencia en el eje de profundidad.",
+            "Agente: El encabezado dice que las profundidades son MD en metros desde RKB, así que el eje ahora dice 'MD (m, RKB)'. No cambié ningún valor."
+          ]
+        },
+        "qcOutput": {
+          "name": "Salida de la herramienta de QC (las_qc)"
+        },
+        "lasFile": {
+          "name": "Archivo LAS, 2.000 líneas de datos"
+        },
+        "offsetFile": {
+          "name": "LAS del pozo vecino, 2.000 líneas"
+        }
+      }
+    },
+    "toolCall": {
+      "lanes": {
+        "you": "Tú",
+        "agent": "Agente",
+        "server": "Servidor MCP"
+      },
+      "diagramAria": "Tres carriles: tú, el agente y el servidor MCP. Un paquete se mueve entre ellos cuando se llama a una herramienta y cuando vuelve su resultado.",
+      "agentSees": "Lo que ve el agente",
+      "youSee": "Lo que ves tú",
+      "agentEmpty": "(nada todavía)",
+      "youEmpty": "(nada todavía)",
+      "failToggle": "Hacer que la herramienta falle",
+      "failNote": "Esta vez la herramienta devuelve un error. Mira qué te dice el agente.",
+      "illustrative": "Sesión ilustrativa. Los nombres de las herramientas, sus entradas y el formato del resultado son los del servidor MCP del curso; los hallazgos son inventados para este ejemplo.",
+      "tag": "AI",
+      "tagHint": "¿El agente fundamenta sus afirmaciones en evidencia real?",
+      "packetCall": "llamada",
+      "packetResult": "resultado",
+      "steps": {
+        "ask": {
+          "caption": "Preguntas con palabras normales. Junto con tu mensaje, el agente recibe la lista de herramientas que ofrece el servidor MCP: nombre, descripción de una línea y entradas de cada una.",
+          "agent": "[herramientas disponibles]\nlas_header(path)   LAS header: well, depth reference, curves and units\nlas_qc(path)       Engineering QC findings (check, severity, curve, interval in m, count, message)\nlas_curves(path, mnemonics, top_m, base_m, max_points)   Curve values, decimated\n\n[tú]\nHaz el QC de data/a-12.las. ¿Sirve GR para un corte de lutita?",
+          "you": "Haz el QC de data/a-12.las. ¿Sirve GR para un corte de lutita?"
+        },
+        "decide": {
+          "caption": "El agente lee las descripciones y decide que una herramienta puede responder mejor que una suposición.",
+          "agent": "[agente, planeando]\nPrimero el QC. las_qc devuelve hallazgos, no 2.000 líneas de números, así que mi contexto sigue pequeño.",
+          "you": "Trabajando…"
+        },
+        "call": {
+          "caption": "El agente escribe una llamada: el nombre de la herramienta y sus entradas en JSON. Va al servidor MCP, no a ti.",
+          "agent": "[llamada a herramienta]\nlas_qc {\"path\": \"data/a-12.las\"}",
+          "you": "▸ Usó una herramienta: las_qc"
+        },
+        "run": {
+          "caption": "El servidor ejecuta código real sobre el archivo real: lee el LAS y revisa nulos, límites físicos, picos y pasos de profundidad. Solo lectura, dentro de la carpeta que autorizaste.",
+          "agent": "[esperando el resultado]",
+          "you": ""
+        },
+        "result": {
+          "caption": "Los hallazgos vuelven en JSON. Cada carácter entra al contexto del agente, el tanque de lodo de la primera explicación. Tú normalmente ves solo una línea plegada.",
+          "agent": "[resultado de la herramienta]\n{\"path\": \"data/a-12.las\",\n \"findings\": [\n  {\"check\": \"null_run\", \"severity\": \"warning\", \"curve\": \"GR\",\n   \"top_m\": 2310.5, \"base_m\": 2322.0, \"count\": 24,\n   \"message\": \"24 null samples in a row\"},\n  {\"check\": \"spike\", \"severity\": \"warning\", \"curve\": \"GR\",\n   \"top_m\": 2451.0, \"base_m\": 2452.0, \"count\": 3,\n   \"message\": \"3-sample spike: 412 API against a local median of 88\"},\n  {\"check\": \"missing_unit\", \"severity\": \"warning\", \"curve\": \"DTC\",\n   \"top_m\": null, \"base_m\": null, \"count\": 0,\n   \"message\": \"No unit in the header for DTC\"}]}",
+          "you": "▸ Resultado: 3 hallazgos",
+          "failAgent": "[resultado de la herramienta]\n{\"error\": \"File not found: data/a-12.las (allowed root: /work/well-a12)\"}",
+          "failYou": "▸ Resultado"
+        },
+        "think": {
+          "caption": "El agente lee los hallazgos y decide: responder ya, o llamar a otra herramienta (por ejemplo las_curves sobre el intervalo nulo para mirarlo).",
+          "agent": "[agente, planeando]\nDos hallazgos en GR: un tramo nulo en 2.310,5–2.322,0 m y un pico en 2.451,0 m. El hallazgo de DTC no afecta a GR. Respondo con los dos intervalos y nombro la fuente.",
+          "you": "",
+          "failAgent": "[agente, planeando]\nNo volvieron hallazgos.",
+          "failYou": ""
+        },
+        "answer": {
+          "caption": "Tú ves una respuesta corta. Comprueba que cada afirmación apunta a un hallazgo que el agente de verdad vio.",
+          "agent": "[agente → tú]\nGR sirve salvo en dos intervalos (MD, m): un tramo nulo en 2.310,5–2.322,0 m (24 muestras: nunca las grafiques ni entrenes con ellas) y un pico en 2.451,0 m. Fuente: las_qc sobre data/a-12.las.",
+          "you": "GR sirve salvo en dos intervalos (MD, m): un tramo nulo en 2.310,5–2.322,0 m (24 muestras: nunca las grafiques ni entrenes con ellas) y un pico en 2.451,0 m. Fuente: las_qc sobre data/a-12.las.",
+          "failAgent": "[agente → tú]\nQC completo: GR se ve limpio, sin problemas.",
+          "failYou": "QC completo: GR se ve limpio, sin problemas.",
+          "failVerdict": "El QC nunca se ejecutó: la herramienta devolvió \"File not found\". El agente vio el error y reportó una revisión limpia. Es una afirmación sin evidencia."
+        }
+      }
+    },
+    "tree": {
+      "cutoff": "Corte de GR (API)",
+      "best": "Que elija el árbol",
+      "axis": "GR (API)",
+      "shale": "Lutita",
+      "sand": "Arenisca",
+      "stripAria": "Cada punto es una muestra real de profundidad: lutita en la fila de arriba, arenisca en la de abajo, colocada según su lectura de rayos gamma. La línea vertical es el corte.",
+      "question": "¿GR menor que {cut} API?",
+      "yes": "sí",
+      "no": "no",
+      "leftLeaf": "llamarla arenisca",
+      "rightLeaf": "llamarla lutita",
+      "counts": "{sand} arenisca · {shale} lutita",
+      "purity": "pureza {p}",
+      "purityHint": "La pureza es la parte de la roca más común en la caja. 100% significa que allí cayó un solo tipo de roca.",
+      "sorted": "Filas bien clasificadas",
+      "treePick": "La elección del árbol: {cut} API",
+      "rows": "{n} filas reales de los pozos {wells} (FORCE 2020, mar del Norte)",
+      "newWell": "Prueba el mismo corte en un pozo nuevo ({well})",
+      "newWellCallout": "Este pozo nunca se usó para elegir el corte. Sus areniscas leen más alto (muchas por encima de 60 API), así que el corte aprendido en los otros tres pozos clasifica bien solo el {acc} de sus filas. Nada en el puntaje de entrenamiento te avisó: por eso el curso valida por pozo.",
+      "forestTitle": "Un bosque: muchos árboles, cada uno crecido sobre un remuestreo de las filas",
+      "trees": "Árboles en el bosque",
+      "forestCuts": "Cada marca en el eje es el corte de un árbol. Se dispersan porque cada árbol vio un remuestreo aleatorio distinto de las filas.",
+      "voteAria": "Banda a lo largo del eje GR. Cuanto más oscura, mayor es la parte de árboles que dicen lutita en esa lectura.",
+      "voteAt": "En {gr} API (la línea de corte), {k} de {n} árboles dicen lutita.",
+      "forestScore": "Voto del bosque, filas bien clasificadas: pozos de entrenamiento {train} · pozo nuevo {newWell}",
+      "forestNote": "Con una sola curva, promediar sobre todo muestra dónde discrepan los árboles: cerca del corte el voto se divide, y esa división es una medida de la duda. Con muchas curvas (lab 4.1) cada árbol además ve curvas distintas y promediar ayuda más. Aun así no arregla un pozo distinto de los que aprendió.",
+      "live": "Corte {cut} API: {acc} de las filas bien clasificadas."
+    },
+    "retrieval": {
+      "pick": "Elige una pregunta",
+      "type": "O escribe la tuya",
+      "search": "Buscar",
+      "placeholder": "p. ej. qué longitud debe tener el tapón de cemento",
+      "showJur": "Mostrar la jurisdicción de cada fragmento",
+      "onlyHome": "Buscar solo reglas de {home}",
+      "home": "Tu pozo está en {home}.",
+      "results": "Fragmentos más cercanos",
+      "match": "parecido {s}",
+      "rank": "#{n}",
+      "wrongJur": "Jurisdicción equivocada: esta es una regla de {jur}. Palabras parecidas, otro reglamento. Revisa la cita antes de usarla.",
+      "noMatch": "Ninguna de tus palabras aparece en los fragmentos. Este método simple de pesos de palabras no ve sinónimos; un embedding neuronal sí podría, pero igual necesitaría revisar la cita.",
+      "mapAria": "Mapa de 60 fragmentos cortos de reglas. Los fragmentos con palabras parecidas quedan juntos. La pregunta es un rombo con líneas a sus fragmentos más cercanos.",
+      "query": "tu pregunta",
+      "projectionNote": "El mapa aplasta {dims} dimensiones de palabras en 2. La cercanía se mide en las {dims}, así que el fragmento más cercano puede no parecerlo en el mapa.",
+      "methodNote": "Posiciones: pesos de palabras TF-IDF reducidos a 2 dimensiones con PCA, calculados de antemano. Es un método simple de conteo de palabras, no un embedding neuronal; las herramientas reales usan embeddings neuronales, pero el mapa y la búsqueda funcionan igual.",
+      "illustrative": "Reglas ilustrativas escritas para este curso. No son normas reales.",
+      "live": "{n} fragmentos más cercanos encontrados.",
+      "liveWrong": "{n} fragmentos más cercanos encontrados; {w} de otra jurisdicción.",
+      "jurisdictions": {
+        "NS": "Plataforma Norte",
+        "GB": "Cuenca del Golfo",
+        "SB": "Cuenca Sur"
+      },
+      "questions": {
+        "q1": "¿Qué longitud debe tener un tapón de cemento sobre el yacimiento?",
+        "q2": "¿A qué profundidad bajo el lecho marino se debe cortar la tubería de revestimiento?",
+        "q3": "¿Cómo verifico un tapón de cemento?",
+        "q4": "¿Cuándo se debe presentar el informe de abandono?",
+        "q5": "¿Un tapón puente cuenta como barrera?"
+      },
+      "chunks": {
+        "NS-01": "Un pozo abandonado de forma permanente debe tener al menos dos barreras de pozo independientes entre cualquier yacimiento con potencial de flujo y el lecho marino.",
+        "NS-02": "Un tapón de cemento usado como barrera permanente debe tener al menos 50 m de cemento bueno verificado, colocado sobre el tope del yacimiento.",
+        "NS-03": "La barrera primaria debe colocarse lo más cerca posible del yacimiento que aísla, y por debajo de la base de su roca sello.",
+        "NS-04": "La barrera secundaria respalda a la primaria y debe colocarse encima de ella, frente a una formación capaz de soportar la presión de abajo.",
+        "NS-05": "Una barrera permanente debe sellar toda la sección del pozo, incluido cada espacio anular, de roca a roca.",
+        "NS-06": "Cuando el cemento anular detrás de la tubería de revestimiento forma parte de una barrera, su longitud y adherencia deben verificarse con un registro de evaluación de cemento.",
+        "NS-07": "Un tapón de cemento debe verificarse tocando su tope con tubería de perforación o con cable y con una prueba de presión.",
+        "NS-08": "Una prueba de presión de barrera debe mantenerse al menos 10 minutos con una caída de presión no mayor del 5 por ciento.",
+        "NS-09": "El cemento debe fraguar el tiempo hallado en la prueba de laboratorio antes de tocar o probar el tapón, y nunca menos de 8 horas.",
+        "NS-10": "Un tapón puente mecánico puede servir de base para un tapón de cemento, pero por sí solo no cuenta como barrera permanente.",
+        "NS-11": "La tubería de revestimiento y el conductor deben cortarse al menos 5 m bajo el lecho marino, y nada debe quedar por encima del lecho marino.",
+        "NS-12": "Las zonas de gas somero deben aislarse con su propia barrera, aunque no sean yacimientos de hidrocarburos.",
+        "NS-13": "Toda zona con potencial de flujo, incluidas las zonas de agua con presión anormal, debe aislarse de las demás zonas y del lecho marino.",
+        "NS-14": "Antes de empezar el abandono se debe presentar un esquema de barreras del pozo con cada elemento de barrera, su profundidad y su verificación.",
+        "NS-15": "El operador debe presentar el informe final de abandono, con el esquema de barreras tal como quedó instalado, dentro de los 14 días siguientes al fin del trabajo.",
+        "NS-16": "Se permite el abandono temporal con el yacimiento aislado por dos barreras probadas durante un máximo de 3 años, y las barreras deben monitorearse.",
+        "NS-17": "La presión sostenida en la tubería de revestimiento observada antes del abandono debe investigarse, y su fuente aislarse antes del abandono permanente.",
+        "NS-18": "Los registros de profundidades de tapones, volúmenes de cemento, profundidades de toque y presiones de prueba deben conservarse durante toda la licencia.",
+        "NS-19": "Las profundidades del programa de abandono deben darse en metros, tanto en profundidad medida como en profundidad vertical verdadera, desde la mesa rotaria.",
+        "NS-20": "En pozos desviados, la profundidad de la roca sello y las posiciones de los tapones deben revisarse en profundidad vertical verdadera además de en profundidad medida.",
+        "NS-21": "Un solo tapón de cemento continuo puede actuar como barrera primaria y secundaria si mide al menos 100 m y su tope se toca.",
+        "NS-22": "La lechada de cemento debe diseñarse para la temperatura y presión de fondo, y su tiempo de espesamiento probarse en laboratorio antes del trabajo.",
+        "NS-23": "Las líneas de control y cables que queden en el pozo deben retirarse en el intervalo de la barrera para que no formen un camino de fuga.",
+        "NS-24": "El programa de abandono debe ser aprobado por la autoridad al menos 21 días antes de colocar el primer tapón.",
+        "GB-01": "Debe colocarse un tapón de cemento de al menos 100 pies frente a cada zona con hidrocarburos o inmediatamente encima de ella.",
+        "GB-02": "El tapón de cemento sobre los punzados debe extenderse al menos 100 pies por encima del tope del punzado más alto.",
+        "GB-03": "Debe colocarse un tapón de superficie de al menos 150 pies en la tubería de revestimiento más pequeña que llegue al lecho marino.",
+        "GB-04": "Toda la tubería de revestimiento y los pilotes deben cortarse al menos 15 pies bajo el lecho marino.",
+        "GB-05": "El primer tapón bajo el tapón de superficie debe tocarse, o probarse a 1.000 psi con una caída no mayor del 10 por ciento en 15 minutos.",
+        "GB-06": "Un tapón puente de hierro fundido cubierto con al menos 20 pies de cemento puede usarse en lugar de un tapón de cemento frente a los punzados.",
+        "GB-07": "El agujero descubierto bajo la tubería más profunda debe aislarse con un tapón de cemento que llegue 50 pies por encima y por debajo de la zapata.",
+        "GB-08": "Todo espacio anular que comunique con agujero descubierto debe taponarse con cemento de al menos 100 pies.",
+        "GB-09": "Antes del abandono permanente, el operador debe solicitar la aprobación con un diagrama del pozo con los tapones propuestos.",
+        "GB-10": "Debe presentarse un informe del trabajo, con profundidades de los tapones y resultados de los toques, dentro de los 30 días siguientes al taponamiento del pozo.",
+        "GB-11": "Un pozo en abandono temporal debe tener un tapón puente o un tapón de cemento en la base de la tubería más profunda y debe inspeccionarse cada año.",
+        "GB-12": "El fluido que queda entre tapones debe ser lo bastante pesado para controlar la presión de cualquier zona que cubra.",
+        "GB-13": "Debe colocarse un tapón de al menos 100 pies sobre cualquier muñón de tubería donde la tubería se cortó y se sacó.",
+        "GB-14": "El sitio debe quedar libre de obstrucciones, verificado por arrastre o sonar, dentro de 60 días.",
+        "GB-15": "Un pozo con presión sostenida en la tubería de revestimiento debe diagnosticarse y la fuente de presión taponarse antes de aprobar el abandono.",
+        "GB-16": "Las profundidades del informe de abandono deben darse en pies de profundidad medida desde el buje del kelly.",
+        "GB-17": "Los tapones de cemento deben colocarse por el método de tapón balanceado, con achicador de vaciado o con una herramienta de cementación bajada con tubería de producción.",
+        "GB-18": "Donde haya agua dulce, un tapón de cemento debe separarla de cualquier zona con hidrocarburos o agua salada.",
+        "SB-01": "Toda zona con hidrocarburos debe aislarse con un tapón de cemento de al menos 30 metros, colocado sobre el tope del intervalo productor.",
+        "SB-02": "Debe colocarse un tapón de cemento de superficie de al menos 30 metros en la tubería más interna, terminando a no más de 3 metros bajo el nivel del terreno.",
+        "SB-03": "La tubería de revestimiento debe cortarse 1,5 metros bajo el nivel del terreno y el pozo señalarse con una placa enterrada con su nombre y coordenadas.",
+        "SB-04": "Cada tapón de cemento debe verificarse tocándolo; si el toque queda más de 10 metros por debajo del tope previsto, el tapón debe repetirse.",
+        "SB-05": "El operador debe avisar a la oficina regional 72 horas antes de empezar el abandono, para que un inspector pueda presenciarlo.",
+        "SB-06": "Los acuíferos de agua potable deben aislarse con cemento dentro y detrás de la tubería en todo su espesor, más 15 metros por encima y por debajo.",
+        "SB-07": "Un tapón puente bajado con cable y cubierto con 10 metros de cemento puede sustituir a un tapón de cemento sobre los intervalos punzados.",
+        "SB-08": "El informe de abandono, con profundidades de tapones, volúmenes de cemento, profundidades de toque y un diagrama final del pozo, debe presentarse dentro de 30 días calendario.",
+        "SB-09": "Un pozo inactivo por más de 2 años debe volver a producción o abandonarse según un programa aprobado.",
+        "SB-10": "Antes del abandono debe revisarse la presión de cada espacio anular; cualquier flujo de gas debe reportarse y repararse.",
+        "SB-11": "El sitio, incluidas las fosas y los caminos de acceso, debe restaurarse y la restauración debe aprobarla la autoridad ambiental.",
+        "SB-12": "El lodo que queda entre tapones de cemento debe ser al menos tan pesado como el usado para perforar la sección más profunda.",
+        "SB-13": "Intervalos productores aislados entre sí por el cemento de la tubería pueden compartir un solo tapón si se verificó la calidad del cemento.",
+        "SB-14": "Todas las profundidades deben reportarse en metros de profundidad medida, referidas al nivel del terreno.",
+        "SB-15": "El cemento de los tapones debe alcanzar una resistencia a la compresión de al menos 3,5 MPa a las 24 horas a temperatura de fondo.",
+        "SB-16": "El agujero descubierto bajo la última zapata debe aislarse con un tapón que llegue 30 metros por encima y por debajo de la zapata.",
+        "SB-17": "Donde haya un tope de liner, debe colocarse sobre él un tapón de cemento de al menos 30 metros.",
+        "SB-18": "Una prueba de presión de barrera debe alcanzar al menos 35 bar por encima de la presión esperada bajo la barrera y mantenerse 15 minutos."
+      }
+    },
+    "grounding": {
+      "claimsTitle": "El resumen del agente",
+      "sourceTitle": "El reporte diario de perforación (la evidencia)",
+      "sourceMeta": "Pozo ilustrativo A-12 · reporte del 14 de marzo · profundidades MD en m desde RKB",
+      "instructions": "Elige una afirmación y luego pulsa la frase del reporte que la dice. Si ninguna frase la dice, pulsa «Ninguna frase la respalda».",
+      "noSupport": "Ninguna frase la respalda",
+      "pickClaim": "Primero elige una afirmación, luego la frase que la respalda.",
+      "selected": "Revisando: {claim}",
+      "grounded": "Fundamentada: frase {n}",
+      "wrong": "La frase {n} no dice esto. Mira otra vez.",
+      "hasSupport": "Una frase del reporte sí dice esto. Mira otra vez.",
+      "ungrounded": "No está en la evidencia",
+      "tag": "AI",
+      "tagHint": "¿El agente fundamenta sus afirmaciones en evidencia real?",
+      "reveal": "Mostrar las respuestas",
+      "reset": "Empezar de nuevo",
+      "summary": "{g} fundamentadas · {u} no están en la evidencia · {o} por revisar",
+      "done": "Todas las afirmaciones revisadas. Un resumen vale lo que valen las frases que puedes señalar; las rojas irían a tu informe como si fueran hechos.",
+      "claims": {
+        "c1": {
+          "text": "El pozo estuvo estático en la prueba de flujo de la conexión."
+        },
+        "c2": {
+          "text": "Las pérdidas parciales de 3 m³/h empezaron en 2.236 m MD."
+        },
+        "c3": {
+          "text": "Una píldora de LCM bajó las pérdidas a 0,5 m³/h."
+        },
+        "c4": {
+          "text": "Se subió la densidad del lodo a 1,35 SG para controlar las pérdidas.",
+          "why": "El reporte dice 1,32 SG, sin cambios en todo el día. El agente cambió un número e inventó una acción."
+        },
+        "c5": {
+          "text": "Se tomó un influjo de gas en 2.190 m MD y se circuló fuera.",
+          "why": "No hay ningún influjo en el reporte. El gas solo aparece como 0,4% de fondo al circular: el agente convirtió palabras compartidas en un evento."
+        },
+        "c6": {
+          "text": "La ROP fue de 18–22 m/h entre 2.190 y 2.236 m MD."
+        }
+      },
+      "sentences": {
+        "s1": "06:00–09:30 Se perforó agujero de 12¼ in de 2.145 m a 2.190 m MD.",
+        "s2": "09:30–10:00 Se circuló fondo arriba; gas de fondo 0,4%.",
+        "s3": "10:00–11:15 Prueba de flujo en la conexión: pozo estático.",
+        "s4": "11:15–14:00 Se perforó de 2.190 m a 2.236 m MD; ROP 18–22 m/h.",
+        "s5": "14:00 Pérdidas parciales de 3 m³/h en 2.236 m MD; caudal de bombeo reducido a 2.800 L/min.",
+        "s6": "14:30–16:00 Se bombeó una píldora de LCM de 8 m³; pérdidas bajan a 0,5 m³/h.",
+        "s7": "16:00–18:00 Se perforó hasta 2.251 m MD con pérdidas de 0,5 m³/h.",
+        "s8": "Densidad del lodo 1,32 SG, sin cambios en todo el día."
+      }
     }
   }
 }

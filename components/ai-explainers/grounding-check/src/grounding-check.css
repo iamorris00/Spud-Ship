@@ -1,0 +1,132 @@
+/* Grounded or not? Claims on the left, the report (evidence) on the right; stacked on narrow screens. */
+.aix-gc {
+	display: grid;
+	gap: 0.75rem;
+}
+.aix-gc-cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	align-items: start;
+}
+@media (max-width: 40rem) {
+	.aix-gc-cols {
+		grid-template-columns: 1fr;
+	}
+}
+.aix-gc-col {
+	display: grid;
+	gap: 0.4rem;
+	min-width: 0;
+}
+.aix-gc-claims,
+.aix-gc-source {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.35rem;
+}
+.aix-gc-claims li,
+.aix-gc-source li {
+	margin: 0;
+}
+.aix-gc-claim {
+	display: grid;
+	gap: 0.2rem;
+}
+.aix-gc-claim-btn {
+	width: 100%;
+	font-family: inherit;
+	font-size: 0.86rem;
+}
+.aix-gc-grounded .aix-gc-claim-btn {
+	border-color: var(--aix-ok);
+	background: var(--aix-ok-bg);
+	color: var(--aix-ink);
+}
+.aix-gc-ungrounded .aix-gc-claim-btn {
+	border-color: var(--aix-bad);
+	background: var(--aix-bad-bg);
+	color: var(--aix-ink);
+	text-decoration: line-through;
+	text-decoration-color: var(--aix-bad);
+}
+.aix-gc-claim-btn[aria-pressed='true'] {
+	outline: 2px solid var(--aix-accent);
+	outline-offset: 1px;
+}
+.aix-gc-grounded .aix-gc-claim-btn[aria-pressed='true'],
+.aix-gc-ungrounded .aix-gc-claim-btn[aria-pressed='true'] {
+	background: var(--aix-ink);
+	color: var(--aix-paper);
+}
+.aix-gc-status {
+	font-size: 0.78rem;
+}
+.aix-gc-status:empty {
+	display: none;
+}
+.aix-gc-ok {
+	color: var(--aix-ok);
+	font-weight: 700;
+}
+.aix-gc-ungrounded .aix-gc-status {
+	color: var(--aix-bad);
+}
+.aix-gc-nosupport {
+	justify-self: start;
+	border-style: dashed;
+}
+.aix-gc-checking {
+	font-size: 0.8rem;
+	font-style: italic;
+	padding: 0.3rem 0.5rem;
+	border: 1px solid color-mix(in srgb, var(--aix-accent) 55%, transparent);
+	background: var(--aix-soft);
+}
+.aix-gc-sentence {
+	width: 100%;
+	display: grid;
+	grid-template-columns: 1.4rem 1fr;
+	gap: 0.4rem;
+	text-align: left;
+	font: inherit;
+	font-size: 0.86rem;
+	color: var(--aix-ink);
+	background: transparent;
+	border: 1px solid var(--aix-line);
+	padding: 0.35rem 0.5rem;
+	cursor: pointer;
+	min-height: 2.25rem;
+}
+.aix-gc-sentence:hover {
+	border-color: var(--aix-accent);
+}
+.aix-gc-num {
+	font-size: 0.74rem;
+	color: var(--aix-muted);
+}
+.aix-gc-evidence {
+	background: color-mix(in srgb, var(--aix-ok-bg) 70%, transparent);
+	border-color: var(--aix-ok);
+}
+.aix-gc-current {
+	outline: 2px solid var(--aix-ok);
+}
+.aix-gc-feedback {
+	min-height: 1.5em;
+	font-weight: 700;
+}
+.aix-gc-fb-wrong,
+.aix-gc-fb-hasSupport,
+.aix-gc-fb-ungrounded {
+	color: var(--aix-bad);
+}
+.aix-gc-fb-grounded {
+	color: var(--aix-ok);
+}
+.aix-gc-summary {
+	font-size: 0.8rem;
+	flex: 1 1 14rem;
+}

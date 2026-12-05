@@ -22,8 +22,8 @@ sidebar:
 
 | Lab | What you build | Status |
 |---|---|---|
-| [6.1 Reading temperature, listening to the well](6-1/) | DTS warmback / flow-zone detection and DAS event detection. | Wave 3 |
-| [6.2 Leak or no leak?](6-2/) | An acoustic leak classifier on stand-in data, with spectrograms. | Wave 3 |
+| [6.1 Reading temperature, listening to the well](6-1/) | DTS warmback / flow-zone detection and DAS event detection. | Ready |
+| [6.2 Leak or no leak?](6-2/) | An acoustic leak classifier on stand-in data, with spectrograms. | Ready |
 | [6.3 Critique the agent (core lab)](6-3/) | A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's. | Ready |
 
 ## Engineering acceptance criterion
@@ -49,8 +49,8 @@ Each lab's critique step hides these. Find them; each is tagged by kind of corre
 | Dataset | Licence | Use |
 |---|---|---|
 | [Utah FORGE 16B(78)-32 DTS](https://gdr.openei.org/submissions/1617) | CC BY 4.0 | Temperature interpretation |
-| [Utah FORGE DAS series](https://data.openei.org/submissions/7503) | CC BY 4.0 (verify per item) | DAS waterfalls and events |
-| Water-network leak acoustics ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY (verify) | Leak classifier stand-in |
+| [Utah FORGE DAS series](https://data.openei.org/submissions/7503) | CC BY 4.0 (verify per item) | DAS waterfalls and events (planned; lab 6.1 uses synthetic DAS for now) |
+| Water-network leak acoustics ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY 4.0 | Leak classifier stand-in (hydrophone recordings) |
 
 ## Visual cards
 

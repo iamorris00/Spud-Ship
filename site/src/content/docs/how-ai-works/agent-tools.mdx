@@ -1,0 +1,34 @@
+---
+title: The agent loop with tools
+description: Follow one tool call from your question to the MCP server and back, and compare what the agent sees with what you see.
+sidebar:
+  label: "2 · The agent loop with tools"
+  order: 2
+---
+
+import PipelineDiagram from '../../../components/PipelineDiagram.astro';
+import AiExplainerToolCall from '../../../components/AiExplainerToolCall.astro';
+
+**About 4 minutes · Used in labs [0.1](../../m0/0-1/), [2.1](../../m2/2-1/), [5.3](../../m5/5-3/)**
+
+Every agent repeats the same loop: read, plan, act, check. Click a stage, or press Play:
+
+<PipelineDiagram lang="en" card="agent-loop" />
+
+A **tool** lets the agent act on something real instead of guessing. In lab 2.1 you connect an **MCP server**: a small program that offers tools such as `las_qc(path)`, which reads a LAS file and returns QC findings. The agent decides when to call it; the server runs the code; the result comes back to the agent.
+
+Below is one call, step by step. Watch the two panels: on the left, everything the agent receives; on the right, what you see in your chat window.
+
+<AiExplainerToolCall lang="en" />
+
+## Try this
+
+1. Step through with **Next**. At step 3 the agent writes a short JSON request. At step 5 the full findings land on the agent's side; you only get a folded line.
+2. At the last step, check that each statement in the answer points to a finding the agent actually saw (the interval, the sample count, the file name).
+3. Tick **Make the tool fail** and step through again. The tool returns "File not found", and the agent tells you the QC is clean.
+
+## What it means for your work
+
+- **A tool call is a request, not magic.** A name and some inputs go out; text comes back. The agent then reads that text like anything else in its pit.
+- **You see less than the agent does.** Expand the folded tool result when it matters, or ask: "which finding does that come from?"
+- **"Done" is not evidence.** An agent can report a check that never ran. This is the AI kind of mistake in the course's four kinds of correctness: a claim not grounded in actual evidence. Lab 2.1 plants one for you to find.

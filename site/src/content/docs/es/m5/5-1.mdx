@@ -1,0 +1,115 @@
+---
+title: "5.1 · De la base de datos de producción a P10/P50/P90"
+description: Consulta con SQL una base pública de producción en el navegador y pronostica con Arps, una línea base estadística y ML, con bandas verificadas en un backtest.
+sidebar:
+  order: 1
+---
+
+import SqlPlayground from '../../../../components/SqlPlayground.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Producción · **Paso del oficio:** Despliegue y monitoreo · **Disciplina:** producción / yacimientos · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** en el backtest, la producción real cae dentro de la banda P10–P90 aproximadamente con la frecuencia que la banda afirma, en pozos reservados fuera del ajuste.
+
+## 1 · Historia de campo
+
+> "El pronóstico del año pasado decía P10 a P90. La producción quedó por debajo del caso bajo en ocho de doce meses. Nadie había revisado nunca qué tan seguido acertaba la banda."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Una banda P10–P90 es una promesa: cerca de 8 de cada 10 veces, el número real cae dentro. La mayoría de las bandas nunca se comparan con esa promesa. En este lab sacas producción mensual de una base pública real con SQL, la pronosticas de tres maneras y luego haces lo que el equipo de la historia nunca hizo: repetir el pasado, mes a mes, y contar cuántas veces la realidad cayó dentro de la banda.
+
+## 2 · Tarjeta visual: el abanico del pronóstico mientras se mueve la historia
+
+Mueve el control deslizante. El modelo ve solo la historia, hasta el mes que elijas; la línea punteada y la banda sombreada son su P50 y su P10–P90 para los siguientes 12 meses; la segunda línea es lo que el pozo hizo de verdad. Cambia de método y mira qué abanicos mantienen lo real adentro.
+
+<SqlPlayground lang="es" kind="fan" src="/data/anp-production/fan_demo.json" />
+
+| Lo que ves | Qué te dice | Lo que debes vigilar |
+|---|---|---|
+| **Historia** (bbl/d) | Tasa mensual de petróleo hasta el origen del pronóstico | Las caídas a cero son cierres, no declinación |
+| **Reservado** (bbl/d) | Lo que pasó después del origen | El modelo nunca lo vio |
+| **Abanico** | Banda P10–P90 y P50 punteada | Muy angosta y lo real se escapa; muy ancha y no dice nada |
+
+En los 72 orígenes de este pozo, las bandas calibradas contuvieron 89 % (Arps), 84 % (línea base) y 87 % (ML) de 805 meses produciendo. Un pozo prueba poco, y un origen no prueba nada.
+
+## 3 · Escribe la spec
+
+Completa la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **Grano:** ¿una fila por qué, en cada tabla? `contracts` tiene una fila por pozo **y contrato**.
+- **Cierres:** ¿qué meses se excluyen de un ajuste de declinación, y con qué regla? Las horas desconocidas (NULL, antes de 2015-07) no son cierres.
+- **Unidades:** `oil_bpd` es una tasa diaria promedio del mes; `oil_bbl` es `oil_bpd` × días.
+- **División:** ¿qué pozos ajustan los modelos, cuáles calibran las bandas y cuáles solo las califican? Nunca repartas los meses de un pozo entre grupos.
+- **Convención:** aquí P10 es el percentil 10, el lado bajo. En el lenguaje de reservas SPE-PRMS ese valor bajo es el P90 (90 % de probabilidad de ser superado). Escribe en la spec cuál usas.
+
+Pregúntate: cuando el agente me muestre una banda, ¿qué número me dirá en 30 segundos si creerle?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Explora primero con SQL.** El entorno de abajo corre SQLite en tu navegador sobre 100 pozos terrestres de Brasil (datos abiertos de la ANP, 21,361 pozo-meses, 2005-01 a 2026-09). Ejecuta los ejemplos en orden: el total, el join que cuenta doble, el porqué y la corrección.
+
+<SqlPlayground lang="es" src="/data/anp-production/production.sqlite" />
+
+2. **Trae los datos a tu máquina.** El mismo archivo es `site/public/data/anp-production/production.sqlite`. [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/starter/explore.py) lo carga con la biblioteca estándar y deja un `TODO(human)` para la regla de cierre. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.1-production-p10-p50-p90/starter/README.md) y dáselas a tu agente con tu spec.
+3. **Construye tres pronosticadores**, cada uno con P10/P50/P90 para los siguientes 12 meses: Arps hiperbólico ajustado solo con meses produciendo; una línea base estadística (persistir el nivel reciente, bandas a partir de los errores pasados del propio pozo); un modelo ML de cuantiles entrenado con los pozos de entrenamiento.
+4. **Haz backtest con origen móvil:** pronostica desde el mes T usando solo meses hasta T, compara con T+1 a T+12, avanza T 6 meses y repite. Reporta la cobertura por método y por horizonte, solo en los pozos de prueba.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas la tabla de cobertura |
+| 🔵 Ingeniero | **Tutor:** escribe tú la máscara de cierres (el `TODO(human)`) antes de cualquier ajuste |
+| 🟣 Científico de datos | **Tutor:** escribe tú la división por pozo y el paso de calibración |
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="5.1-production-p10-p50-p90" />
+
+## 6 · Critica al agente
+
+Lee la sesión de abajo. Es una reconstrucción de una falla común: a un agente se le pide un total y un pronóstico en una línea. Hay **2 errores plantados**, uno **CODE** y uno **ENG**. Encuéntralos antes de abrir las pistas.
+
+<CritiqueViewer lang="es" lab="5.1" headingLevel={3} />
+
+Los números son reales. El join devuelve 23,209 filas en lugar de 21,361 e infla el total de 11,789,687 a 13,285,288 bbl (+12.7%). En el pozo 7-CAM-123-RN, el ajuste que pasa por cuatro meses en cero y un mes de 225 horas da P50 de 4.4 bbl/d; solo con meses produciendo, 6.4 bbl/d.
+
+En los 30 pozos de prueba, en los 1,874 puntos de pronóstico cuya ventana de ajuste tenía 3 o más meses cerrados, ajustar a través de ellos llevó el error mediano del P50 de −20 % a −33 %.
+
+## 7 · Ponlo en producción
+
+El pronosticador se vuelve la vista de producción del **Digital Well Assistant**: para cualquier pozo puede dar un P10/P50/P90 del próximo año y decir qué tan seguido acertaron bandas como esa en el backtest. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda oración debe nombrar un número que ejecutaste, como la cobertura en los pozos de prueba por horizonte, no algo que te dijo el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/5.1-production-p10-p50-p90/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="5.1-production-p10-p50-p90" />
+
+Luego escribe tres líneas en `REFLECTION.md`: antes del backtest, ¿en qué método confiabas más? ¿La tabla de cobertura te hizo cambiar de opinión?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+**El backtest, corrido sobre los datos reales.** 100 pozos divididos por pozo: 50 entrenan el modelo ML, 20 calibran las bandas, 30 solo califican. Orígenes cada 6 meses, horizonte de 12 meses, solo se califican meses objetivo produciendo (8,859 puntos para Arps, 9,088 para los demás). La banda afirma 80 %.
+
+| Método | Cobertura cruda | Cobertura calibrada (1–3 / 4–6 / 7–12 meses) | Razón mediana P90/P10, calibrada | Error mediano del P50 | Sesgo mediano del P50 |
+|---|---|---|---|---|---|
+| Arps (bootstrap de residuos) | 54.8 % | 81.0 % (82 / 81 / 81) | 5.46 | 35.6 % | −11.2 % |
+| Línea base estadística | 71.4 % | 79.8 % (80 / 80 / 80) | 4.80 | 33.9 % | +1.4 % |
+| Modelo ML de cuantiles | 78.1 % | 78.9 % (78 / 79 / 79) | 4.38 | 32.5 % | −2.8 % |
+
+- **Las bandas crudas mienten, cada una a su manera.** El bootstrap de Arps solo conoce sus propios residuos, no que el modelo puede estar equivocado: 55 % de cobertura. La calibración la ensancha por horizonte hasta que el 80 % de los puntos de los pozos de calibración cae adentro (conformal dividido), y los pozos de prueba lo confirman.
+- **Aquí Arps sale sesgado hacia abajo.** Son pozos terrestres maduros con bombeo; muchos están casi planos, y una curva de declinación sigue declinando. La línea base simple casi no tiene sesgo. Haz backtest antes de creer.
+- **El riesgo de cierre no está en la banda.** Solo se califican meses produciendo. Un pronóstico para planificación necesita una estimación aparte de cuánto tiempo estará parado el pozo.
+- **Comandos:** `uv run --with pandas --with pyarrow python -I site/scripts/lab51_build_sqlite.py` construye la base; `cd assistant && OMP_NUM_THREADS=2 uv run --with scikit-learn python -m spudship_assistant.forecast --db ../site/public/data/anp-production/production.sqlite --shut-in-effect` imprime la tabla de arriba.
+- **Pregunta de entrevista.** "Tu banda P10–P90 tiene 30 % de ancho. ¿Es buena?" Respuesta esperada: el ancho solo no dice nada; muestra su cobertura en pozos reservados, por horizonte, y compárala con una línea base simple.

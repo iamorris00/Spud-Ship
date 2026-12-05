@@ -1,0 +1,34 @@
+# Lab 6.1 — schema documented in labs/README.md
+id: "6.1"
+slug: reading-temperature
+module: 6
+wave: 3
+discipline: [production, reservoir]
+title:
+  es: Leer la temperatura, escuchar el pozo
+  en: Reading temperature, listening to the well
+builds:
+  es: Un detector de zonas de flujo con DTS que compara cada perfil contra una línea base geotérmica declarada, y un detector de eventos DAS sobre la misma convención de ejes.
+  en: A DTS flow-zone detector that compares every profile with a stated geothermal baseline, and a DAS event detector on the same axis convention.
+craft_focus:
+  es: Depurar con una línea base física. Una señal es una diferencia contra una línea base; primero pregunta cuál línea base.
+  en: Debugging with a physical baseline. A signal is a difference from a baseline; ask which baseline first.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada zona de flujo que reporta la herramienta está respaldada por una desviación de temperatura respecto a una línea base geotérmica declarada, con su intervalo de profundidad y la observación que la refutaría.
+  en: Every flow zone the tool reports is backed by a temperature departure from a stated geothermal baseline, with its depth interval and the observation that would prove it wrong.
+datasets: [forge16b-dts-2024, lab6-1-web-waterfalls]   # ids in data/manifest.yaml; SW-1 comes from synthwell/
+visual_card:
+  component: waterfall-viewer
+  id: reading-temperature
+  title: {es: "Profundidad × tiempo: la temperatura del pozo", en: "Depth × time: the well's temperature"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m6/6-1.mdx
+  es: site/src/content/docs/es/m6/6-1.mdx

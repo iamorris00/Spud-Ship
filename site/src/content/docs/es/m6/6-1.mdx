@@ -1,0 +1,128 @@
+---
+title: "6.1 · Leer la temperatura, escuchar el pozo"
+description: "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS, contra una línea base geotérmica declarada."
+sidebar:
+  order: 1
+---
+
+import WaterfallViewer from '../../../../components/WaterfallViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Intervención e integridad · **Paso del oficio:** Depurar con una línea base física · **Disciplina:** producción, yacimientos · **Tiempo:** 90 min
+
+**Criterio de aceptación:** cada zona de flujo que reporta la herramienta está respaldada por una desviación de temperatura respecto a una línea base geotérmica declarada, con su intervalo de profundidad y la observación que la refutaría.
+
+## 1 · Historia de campo
+
+> "La fibra dice que todo el pozo admitió agua, de arriba abajo. Entonces el tratamiento funcionó, ¿no?"
+>
+> *Historia ilustrativa, compuesta a partir de experiencias de campo comunes.*
+
+Un registro de temperatura nunca muestra una zona de flujo por sí solo. Muestra una temperatura, y una zona de flujo es una **diferencia** entre esa temperatura y lo que marcaría la roca si nada hubiera pasado: la **línea base geotérmica**. Si eliges mal la línea base, cada "zona" se mueve con ella. En este laboratorio construyes un detector de zonas de flujo con DTS y aprendes a hacer una pregunta antes que cualquier otra: *¿una desviación respecto a qué línea base?*
+
+## 2 · Tarjeta visual: profundidad × tiempo
+
+Cada columna es una traza de DTS, un registro de temperatura completo a lo largo de la fibra en un momento. La profundidad crece hacia abajo y el tiempo hacia la derecha. Haz clic en la imagen para ver el perfil en ese momento (a la derecha) y la historia de esa profundidad (abajo).
+
+**Pozo sintético SW-1: desviación respecto a la línea base declarada.** El color es la temperatura observada menos 14.00 °C + 31.00 °C/km × TVD, ajustada con los registros previos a la inyección en 100–1,100 m TVD. Azul es más frío de lo que debería estar la roca.
+
+<WaterfallViewer
+	lang="es"
+	src="/data/lab6-1/sw1_dts_departure.json"
+	initialX={108}
+	initialY={2456}
+	title="SINTÉTICO SW-1, DTS: desviación respecto a la línea base geotérmica"
+	xLabel="Tiempo desde el inicio del registro"
+	yLabel="Profundidad MD desde KB"
+	zLabel="T menos línea base"
+	note="synthwell SW-1, semilla 42 (Spud & Ship synthwell, CC BY 4.0). Línea base: 14.00 °C + 31.00 °C/km × TVD, ajustada en 100-1,100 m TVD con los registros antes de 24 h (n=500, dispersión 0.01 °C). Inyección 24-60 h, warmback 60-168 h; disparos 2,430-2,480 m MD, fuga 2,318 m MD, empalme 1,200-1,202 m MD (DATA_CARD.md). Se muestra uno de cada 2 registros."
+/>
+
+| Lo que ves | Tiempo | Qué es |
+|---|---|---|
+| Blanco en todo el pozo | 0–24 h | El periodo de referencia: sin desviación, por construcción |
+| Azul de arriba abajo | 24–60 h | La inyección de agua fría enfría todo el pozo |
+| El azul se desvanece rápido, salvo cerca de 2,456 m | 60–168 h | Warmback. La roca que solo vio el pozo frío se recupera en horas; los disparos de 2,430–2,480 m MD guardaron frío en la formación y se recuperan despacio |
+| Una línea delgada en 1,200 m en cada columna | siempre | El artefacto del empalme: está antes, durante y después. No es flujo |
+
+**Pozo real: Utah FORGE 16B(78)-32, desde el 2 de abril de 2024 a las 17:57 UTC.** Temperatura en °C (convertida de °F) a lo largo del tramo de bajada de la fibra, 0–3,063 m MD, cada 20 min durante 79 h.
+
+<WaterfallViewer
+	lang="es"
+	src="/data/lab6-1/forge16b_dts.json"
+	initialX={60}
+	initialY={2976}
+	title="Utah FORGE 16B(78)-32, DTS, desde el 2 de abril de 2024 17:57 UTC"
+	xLabel="Tiempo desde 2024-04-02 17:57 UTC"
+	yLabel="Profundidad MD desde KB (fibra)"
+	zLabel="Temperatura"
+	note="Jurick, D., & Guzik, A. (2024). Utah FORGE: Well 16B(78)-32 Distributed Temperature Sensing Data from April and May 2024 [Data set]. Geothermal Data Repository. https://doi.org/10.15121/2407047. CC BY 4.0. Cambios: primeras 79 h del primer archivo HDF5, una de cada 40 trazas de 30 s (20 min) y una de cada 4 profundidades, °F a °C, ft a m, solo el tramo de bajada de la fibra (0-10,050 ft)."
+/>
+
+Casi todo este pozo apenas cambia en 79 horas. Los últimos ~90 m de la fibra no: en 2,976 m MD marca 207.7 °C al inicio, unos 100 °C entre 40 y 60 h, 188.4 °C a las 72 h y 100.7 °C a las 79 h. Algo frío llega al fondo de la fibra, de forma intermitente.
+
+## 3 · Especifícalo
+
+Completa la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.1-reading-temperature/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **Línea base:** ¿qué registros no están perturbados? ¿En qué referencia de profundidad vive el gradiente? SW-1 es vertical hasta 1,400 m MD y luego construye ángulo hasta 30°.
+- **Intervalo tranquilo:** ¿dónde es recto el perfil, lejos de la superficie, del empalme y de los disparos? ¿Qué dispersión del ajuste vas a aceptar?
+- **Ejes:** la matriz es (profundidad, tiempo). ¿En qué parte de tu código podrían cambiarse sin dar error?
+- **Refutación:** para cada zona, ¿qué observación la refutaría?
+
+Pregúntate: si la herramienta reporta una zona, ¿puedo decir en 30 segundos contra qué línea base se midió?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala:** `pip install numpy pandas pyarrow`.
+2. **Genera SW-1** (sintético, con semilla, unos 3.4 MB): `cd synthwell && uv run synthwell generate --seed 42 --out ~/.spudship/data/synthwell`. La clave de respuestas está en su `DATA_CARD.md`.
+3. **Corre el inicial** [`flow_zones.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.1-reading-temperature/starter/flow_zones.py). Arma la matriz, verifica su forma y se detiene en el `TODO(human)`: la línea base es tu decisión.
+4. **Construye el detector:** ajusta la línea base en un intervalo declarado, encuentra las desviaciones por encima de un umbral ligado a la dispersión del ajuste, agrúpalas en zonas con tope, base y pico, y para cada zona ejecuta su refutación: ¿el perfil previo a la inyección ya muestra la misma desviación ahí?
+5. **Córrelo en el pozo real.** `site/scripts/lab6_1_fetch_forge16b_dts.py` baja 126.5 MB del archivo de 5.17 GB de FORGE por rangos HTTP. Aquí no tienes el survey de 16B, así que trabaja en MD y ajusta solo en un tramo recto.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú eliges la línea base y lees cada zona contra el waterfall |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la línea base (el `TODO(human)`) y luego deja que el agente construya las zonas alrededor |
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="6.1" />
+
+## 6 · Critica al agente
+
+Lee la sesión de abajo. Es una reconstrucción de una falla común: a un agente se le piden las zonas de flujo a las 108 h, reporta una sola zona de 202 a 3,000 m MD y recomienda dar el tratamiento por exitoso. Hay **3 errores plantados**: uno **CODE**, uno **ENG** y uno **AI**. Encuéntralos antes de abrir las pistas.
+
+<CritiqueViewer lang="es" lab="6.1" headingLevel={3} />
+
+Los números son corridas reales sobre SW-1. Con la línea base declarada (previa a la inyección, TVD, 100–1,100 m) el gradiente es **31.00 °C/km** y a las 108 h hay **una zona, 2,390–2,508 m MD, pico −3.68 °C en 2,456 m MD**. Sigue ahí a las 120 h (2,410–2,502 m, −2.16 °C) y se achica hacia las 144 h, como debe pasar con una zona que admitió agua.
+
+## 7 · Entrégalo
+
+Este detector es el primer diagnóstico del **Asistente Digital de Pozo**: lee un registro de temperatura contra la roca. La solución de referencia es `assistant/src/spudship_assistant/dts.py`: `fit_baseline` rechaza un intervalo que no es tranquilo, `find_zones` no reporta nada fuera del rango que declaras, cada zona lleva su línea base y su refutación, y `check_waterfall` falla con una matriz transpuesta. Sube el tuyo y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste, como el perfil previo a la inyección sobre tu zona, no algo que te dijo el agente.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este laboratorio estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.1-reading-temperature/agent-log). Se grabó con un agente de referencia; el laboratorio se puede hacer con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="6.1" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué línea base elegiste primero, y qué te hizo cambiarla (o mantenerla)?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **El pozo real, con una línea base declarada.** Con los primeros 30 min de FORGE 16B, una recta sobre 7,000–9,000 ft MD da **37.9 °C/km de MD** (dispersión 0.26 °C). Sobre 1,000–9,000 ft da 61.5 °C/km con 4.46 °C de dispersión, y `fit_baseline` la rechaza: ese tramo no es una recta. Sobre 1,000–3,000 ft da 71.2 °C/km (dispersión 0.47 °C), un ajuste limpio que la herramienta acepta; extrapolado al fondo, convierte 2,134–3,063 m en una sola "zona" con un pico de −135.0 °C a las 60 h. Un ajuste puede ser tranquilo y aun así ser la línea base equivocada para las profundidades donde lo aplicas. Por eso la segunda refutación es "reajustar en otro intervalo tranquilo".
+- **Lo que dice la línea base correcta.** Con 7,000–9,000 ft, a las 60 h el fondo de la fibra, 2,972–3,063 m MD (9,751–10,048 ft), queda hasta 98.2 °C por debajo de la recta, y los primeros 30 min no lo muestran. Esa zona pasa su refutación. Pero a las 79 h hasta el intervalo de la línea base marca en promedio 2.67 °C por debajo de su propia recta: toda la fibra se enfrió o derivó, así que las desviaciones pequeñas (unos −2 °C) no son zonas. Aquí los gradientes son por km de MD; 16B es desviado y, sin su survey, no son gradientes geotérmicos en TVD.
+- **La fuga que nadie encuentra.** SW-1 tiene una fuga en la tubería a 2,318 m MD. A las 60 h marca 51.02 °C contra 51.98 y 52.29 °C diez metros arriba y abajo: una caída local de alrededor de 1 °C dentro de un pozo que ya está 30 °C más frío que la roca. Un detector de desviaciones respecto a la línea base no la ve; hace falta la forma del perfil de inyección, no la recta de la roca. Saber qué no puede ver tu método también es parte de la línea base.
+- **DAS, mismos ejes.** Una matriz de energía DAS es otro waterfall profundidad × tiempo. `detect_das_events` marca las celdas muy por encima de la mediana de su propio canal (k × MAD) que abarcan varios canales vecinos en un mismo instante, y llama primero a `check_waterfall`, así que una matriz transpuesta falla en lugar de convertir una profundidad en un tiempo. La serie DAS de Utah FORGE no se pudo verificar para este laboratorio (su página de OEDI no cargó la lista de archivos), así que el detector solo se probó con datos sintéticos.
+- **Pregunta de entrevista.** "Tu interpretación de DTS muestra una zona fría. ¿Qué revisas antes de decirle al ingeniero de completamiento que admitió fluido?" Respuesta esperada: la línea base contra la que se midió (qué registros, qué intervalo, MD o TVD), si la traza previa al evento muestra la misma desviación, y si la zona sobrevive a una línea base reajustada en otro lugar.

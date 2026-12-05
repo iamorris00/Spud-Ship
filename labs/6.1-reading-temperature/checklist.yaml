@@ -1,0 +1,19 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿La matriz es (profundidad, tiempo)? ¿Hay un assert de forma antes de cada paso que elige una columna o una fila?
+    en: Is the matrix (depth, time)? Is there a shape assert before every step that picks a column or a row?
+  - es: Cuando el código busca "108 h", ¿lo busca en el eje de tiempo o en el de profundidad? Imprime la hora de la columna elegida.
+    en: When the code looks up "108 h", does it search the time axis or the depth axis? Print the time of the column it picked.
+ENG:
+  - es: ¿De dónde salió la línea base geotérmica? ¿De un perfil antes del evento, en qué intervalo y en MD o TVD?
+    en: Where did the geothermal baseline come from? A pre-event profile, which interval, and MD or TVD?
+  - es: ¿El gradiente ajustado es físicamente creíble para el pozo, y se cumple dentro de su propio intervalo de ajuste en el tiempo que analizas?
+    en: Is the fitted gradient physically credible for the well, and does it still hold inside its own fit interval at the time you analyse?
+  - es: ¿Cada zona coincide con algo que el pozo tiene (disparos, fuga, empalme) o con nada? Un empalme o una fuga también desvían la temperatura.
+    en: Does each zone match something the well has (perforations, a leak, a splice) or nothing? A splice or a leak also moves the temperature.
+STAT:
+  - es: ¿Cuál es la dispersión del ajuste en el intervalo tranquilo, y el umbral de desviación es un múltiplo de ella o un número elegido a mano?
+    en: What is the fit scatter on the quiet interval, and is the departure threshold a multiple of it or a hand-picked number?
+AI:
+  - es: Para cada zona que reporta el agente, ¿qué observación la refutaría, y la ejecutó? Pídele el perfil antes del evento en ese intervalo.
+    en: For each zone the agent reports, what observation would prove it wrong, and did it run it? Ask for the pre-event profile over that interval.

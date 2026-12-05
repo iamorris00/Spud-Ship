@@ -1,0 +1,656 @@
+---
+// The /start/ front door: learner path chooser, "before you start" checklist, lab order and progress.
+// Strings: i18n/<lang>.json "start". Path and progress live in localStorage (start/store.ts); without
+// JavaScript or storage the page still reads correctly, with the Engineer path as the default.
+import { getCollection } from 'astro:content';
+import { MODULES, href, labSlug, t, type Lang } from '../data/course';
+import { PATHS, DEFAULT_PATH } from './start/store';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const all = t(lang);
+const s = all.start;
+
+const REPO = 'https://github.com/iamorris00/Spud-Ship';
+const WAVE1 = ['0.1', '0.2', '1.1', '2.1', '4.3', '6.3'];
+const WAVE2 = ['2.2', '3.1', '3.2', '4.1', '4.2', '5.1', '5.3'];
+
+// A lab page is "coming soon" while it is still the stub (it carries the ss-coming-soon tag).
+const docs = await getCollection('docs');
+const stubs = new Set<string>();
+for (const m of MODULES) {
+	for (const id of m.labs) {
+		const entryId = `${lang === 'es' ? 'es/' : ''}${m.slug}/${labSlug(id)}`;
+		const entry = docs.find((d) => d.id === entryId);
+		if (!entry || (entry.body ?? '').includes('ss-coming-soon')) stubs.add(id);
+	}
+}
+const moduleOf = (id: string) => MODULES.find((m) => m.labs.includes(id))!;
+const lab = (id: string) => ({
+	id,
+	title: all.labs[id as keyof typeof all.labs].title,
+	url: href(lang, `${moduleOf(id).slug}/${labSlug(id)}/`),
+	soon: stubs.has(id),
+});
+
+// "Before you start": text with one {link} placeholder each.
+const beforeLinks: Record<string, string> = {
+	computer: `${REPO}/blob/main/AGENTS.md#data-and-disk-budget`,
+	agent: `${REPO}/blob/main/agents/${lang === 'es' ? 'README.es.md' : 'README.md'}`,
+	git: 'https://learngitbranching.js.org',
+	python: 'https://docs.astral.sh/uv/getting-started/installation/',
+	time: '',
+};
+const before = Object.entries(s.before.items).map(([key, item]) => {
+	const [pre, post = ''] = item.text.split('{link}');
+	return { key, name: item.name, pre, post, link: item.link, url: beforeLinks[key] };
+});
+
+// ---- progress well: equal height per module (not to scale), equal segments per lab ----
+const HOLE = [54, 46, 38, 31, 25, 20, 16, 13].map((w) => w * 0.55);
+const CX = 40;
+const ROW = 100;
+const segments = MODULES.flatMap((m, j) =>
+	m.labs.map((id, k) => ({
+		id,
+		j,
+		y: j * ROW + (k * ROW) / m.labs.length,
+		h: ROW / m.labs.length,
+		metres: (m.bottom - m.top) / m.labs.length,
+	})),
+);
+const TD = MODULES[MODULES.length - 1].bottom;
+const H = MODULES.length * ROW;
+const fmtLocale = lang === 'es' ? 'es-ES' : 'en-US';
+const fmt = (n: number) => Math.round(n).toLocaleString(fmtLocale, { useGrouping: n >= 10000 });
+const fill = (tpl: string, vars: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+const labels = {
+	drilled: s.progress.drilled,
+	labs: s.progress.labs,
+	saved: s.path.saved,
+	notSaved: s.path.notSaved,
+	noStorage: s.progress.noStorage,
+	clearConfirm: s.progress.clearConfirm,
+	locale: fmtLocale,
+	td: TD,
+	total: segments.length,
+};
+const metres = Object.fromEntries(segments.map((g) => [g.id, g.metres]));
+const feedbackUrl = (template: string) => `${REPO}/issues/new?template=${template}`;
+---
+
+<div class="sh not-content" data-sh-labels={JSON.stringify(labels)} data-sh-metres={JSON.stringify(metres)}>
+	<p class="sh-lede">{s.lede}</p>
+
+	<section aria-labelledby="sh-path-title">
+		<h2 id="sh-path-title">{s.path.title}</h2>
+		<p>{s.path.lede}</p>
+		<fieldset class="sh-paths">
+			<legend class="sr-only">{s.path.legend}</legend>
+			{
+				PATHS.map((p) => {
+					const o = s.path.options[p];
+					return (
+						<div class="sh-card" data-path={p}>
+							<p class="sh-card-head">
+								<input type="radio" name="sh-path" id={`sh-path-${p}`} value={p} checked={p === DEFAULT_PATH} aria-describedby={`sh-path-${p}-d`} />
+								<label for={`sh-path-${p}`}>
+									<span class="sh-icon" aria-hidden="true">
+										{o.icon}
+									</span>
+									<span class="sh-name">{o.name}</span>
+								</label>
+								{p === DEFAULT_PATH && <span class="sh-tag sh-tag-default">{s.path.default}</span>}
+								<span class="sh-tag sh-tag-current">{s.path.current}</span>
+							</p>
+							<div id={`sh-path-${p}-d`} class="sh-card-body">
+								<p class="sh-summary">{o.summary}</p>
+								<p class="sh-small">{s.path.includes}</p>
+								<ul class="sh-includes">
+									{o.includes.map((line) => (
+										<li>{line}</li>
+									))}
+								</ul>
+								<p class="sh-mode">
+									<span class="sh-small">{s.path.mode}</span> {o.mode}
+								</p>
+							</div>
+						</div>
+					);
+				})
+			}
+		</fieldset>
+		<p class="sh-status" role="status" data-sh-path-status></p>
+	</section>
+
+	<section aria-labelledby="sh-before-title">
+		<h2 id="sh-before-title">{s.before.title}</h2>
+		<ul class="sh-check">
+			{
+				before.map((b) => (
+					<li>
+						<strong>{b.name}.</strong> {b.pre}
+						{b.url && b.link && <a href={b.url}>{b.link}</a>}
+						{b.post}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section aria-labelledby="sh-order-title" class="sh-order">
+		<h2 id="sh-order-title">{s.order.title}</h2>
+		<div class="sh-order-grid">
+			<div class="sh-waves">
+				<h3>{s.order.wave1}</h3>
+				<p>{s.order.wave1Lede}</p>
+				<ol class="sh-labs">
+					{
+						WAVE1.map(lab).map((l) => (
+							<li data-lab={l.id}>
+								<a href={l.url}>
+									<span class="sh-lab-id">{l.id}</span>
+									<span>{l.title}</span>
+								</a>
+								{l.soon && <span class="sh-tag">{s.order.comingSoon}</span>}
+								<span class="sh-tag sh-tag-done">✓ {s.order.done}</span>
+							</li>
+						))
+					}
+				</ol>
+				<h3>{s.order.wave2}</h3>
+				<p>{s.order.wave2Lede}</p>
+				<ul class="sh-labs">
+					{
+						WAVE2.map(lab).map((l) => (
+							<li data-lab={l.id}>
+								<a href={l.url}>
+									<span class="sh-lab-id">{l.id}</span>
+									<span>{l.title}</span>
+								</a>
+								{l.soon && <span class="sh-tag">{s.order.comingSoon}</span>}
+								<span class="sh-tag sh-tag-done">✓ {s.order.done}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<aside class="sh-progress" id="progress" aria-labelledby="sh-progress-title">
+				<h3 id="sh-progress-title">{s.progress.title}</h3>
+				<p class="sh-readout">
+					<strong data-sh-drilled>{fill(s.progress.drilled, { m: 0, td: fmt(TD) })}</strong>
+					<span data-sh-count>{fill(s.progress.labs, { n: 0, total: segments.length })}</span>
+				</p>
+				<div class="sh-well">
+					<div class="sh-depths" aria-hidden="true">
+						<span class="sh-depth-head">{s.progress.depth}</span>
+						{MODULES.map((m, j) => <span class="sh-depth" style={`top:${(j / MODULES.length) * 100}%`}>{fmt(m.top)}</span>)}
+						<span class="sh-depth" style="top:100%">{fmt(TD)}</span>
+					</div>
+					<svg class="sh-bar" viewBox={`0 0 ${CX * 2} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+						{
+							MODULES.map((m, j) => (
+								<>
+									<rect class="sh-fm" x="0" y={j * ROW} width={CX * 2} height={ROW} data-alt={j % 2} />
+									<rect class="sh-bore" x={CX - HOLE[j]} y={j * ROW} width={2 * HOLE[j]} height={ROW} />
+								</>
+							))
+						}
+						{segments.map((g) => <rect class="sh-seg" data-lab={g.id} x={CX - HOLE[g.j]} y={g.y} width={2 * HOLE[g.j]} height={g.h} />)}
+						{
+							MODULES.map((m, j) => (
+								<>
+									<line class={m.string === 'open' ? 'sh-oh' : 'sh-csg'} x1={CX - HOLE[j]} x2={CX - HOLE[j]} y1={j * ROW} y2={(j + 1) * ROW} />
+									<line class={m.string === 'open' ? 'sh-oh' : 'sh-csg'} x1={CX + HOLE[j]} x2={CX + HOLE[j]} y1={j * ROW} y2={(j + 1) * ROW} />
+									<line class="sh-shoe" x1={CX - HOLE[j]} x2={CX + HOLE[j]} y1={(j + 1) * ROW} y2={(j + 1) * ROW} />
+								</>
+							))
+						}
+						{segments.map((g) => <line class="sh-tick" x1={CX - HOLE[g.j]} x2={CX + HOLE[g.j]} y1={g.y} y2={g.y} />)}
+					</svg>
+				</div>
+				<p class="sh-note">{s.progress.local}</p>
+				<p class="sh-note sh-warn" role="status" data-sh-storage></p>
+				<noscript><p class="sh-note">{s.progress.noScript}</p></noscript>
+				<button type="button" class="sh-clear" data-sh-clear hidden>{s.progress.clear}</button>
+			</aside>
+		</div>
+	</section>
+
+	<section aria-labelledby="sh-feedback-title">
+		<h2 id="sh-feedback-title">{s.feedback.title}</h2>
+		<p>{s.feedback.text}</p>
+		<ul class="sh-links">
+			<li><a href={feedbackUrl('lesson-feedback.yml')}>{s.feedback.lessonIssue} ↗</a></li>
+			<li><a href={feedbackUrl('agent-mistake.yml')}>{s.feedback.critiqueIssue} ↗</a></li>
+			<li><a href={`${REPO}/blob/main/${lang === 'es' ? 'CONTRIBUTING.es.md' : 'CONTRIBUTING.md'}`}>{s.feedback.contributing} ↗</a></li>
+		</ul>
+	</section>
+</div>
+
+<script>
+	import { clearDone, getDone, getPath, isPath, onStoreChange, setPath, storageWorks, storedPath } from './start/store';
+
+	const root = document.querySelector<HTMLElement>('.sh');
+	if (root) {
+		const L = JSON.parse(root.dataset.shLabels ?? '{}');
+		const metres: Record<string, number> = JSON.parse(root.dataset.shMetres ?? '{}');
+		const fill = (tpl: string, vars: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+		const fmt = (n: number) => Math.round(n).toLocaleString(L.locale, { useGrouping: n >= 10000 });
+		const works = storageWorks();
+
+		// ---- path chooser ----
+		const radios = root.querySelectorAll<HTMLInputElement>('input[name="sh-path"]');
+		const pathStatus = root.querySelector<HTMLElement>('[data-sh-path-status]');
+		const current = getPath();
+		radios.forEach((r) => {
+			r.checked = r.value === current;
+			r.addEventListener('change', () => {
+				if (!r.checked || !isPath(r.value)) return;
+				const ok = setPath(r.value);
+				if (pathStatus) pathStatus.textContent = ok ? L.saved : L.notSaved;
+			});
+		});
+		if (!works && pathStatus) pathStatus.textContent = L.notSaved;
+
+		// ---- progress ----
+		const drilled = root.querySelector<HTMLElement>('[data-sh-drilled]');
+		const count = root.querySelector<HTMLElement>('[data-sh-count]');
+		const clear = root.querySelector<HTMLButtonElement>('[data-sh-clear]');
+		const warn = root.querySelector<HTMLElement>('[data-sh-storage]');
+		if (!works && warn) warn.textContent = L.noStorage;
+
+		function renderProgress() {
+			const done = getDone();
+			const known = [...done].filter((id) => id in metres);
+			const m = known.reduce((sum, id) => sum + metres[id], 0);
+			if (drilled) drilled.textContent = fill(L.drilled, { m: fmt(m), td: fmt(L.td) });
+			if (count) count.textContent = fill(L.labs, { n: known.length, total: L.total });
+			root!.querySelectorAll<SVGElement>('.sh-seg').forEach((seg) => seg.classList.toggle('is-done', done.has(seg.dataset.lab ?? '')));
+			root!.querySelectorAll<HTMLElement>('.sh-labs li').forEach((li) => li.classList.toggle('is-done', done.has(li.dataset.lab ?? '')));
+			if (clear) clear.hidden = !works || known.length === 0;
+		}
+		clear?.addEventListener('click', () => {
+			if (window.confirm(L.clearConfirm)) {
+				clearDone();
+				renderProgress();
+			}
+		});
+		renderProgress();
+		onStoreChange(() => {
+			const p = storedPath();
+			if (p) radios.forEach((r) => (r.checked = r.value === p));
+			renderProgress();
+		});
+	}
+</script>
+
+<style>
+	.sh {
+		--ink: var(--sl-color-white);
+		--paper: var(--sl-color-black);
+		--muted: var(--sl-color-gray-3);
+		--rule: var(--sl-color-gray-5);
+		--accent: var(--sl-color-accent);
+		--hatch: color-mix(in srgb, var(--ink) 14%, transparent);
+		--fm-a: color-mix(in srgb, var(--ink) 5%, var(--paper));
+		--fm-b: color-mix(in srgb, var(--ink) 9%, var(--paper));
+		color: var(--ink);
+	}
+	.sh section {
+		margin-top: 2.25rem;
+	}
+	.sh h2 {
+		font-size: var(--sl-text-h3);
+		margin: 0 0 0.5rem;
+	}
+	.sh h3 {
+		font-size: var(--sl-text-lg);
+		margin: 1.25rem 0 0.25rem;
+	}
+	.sh p {
+		margin: 0.4rem 0;
+	}
+	.sh a {
+		color: var(--sl-color-text-accent);
+	}
+	.sh-lede {
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-gray-2);
+		max-width: 60ch;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.sh-small,
+	.sh-tag,
+	.sh-depth,
+	.sh-depth-head,
+	.sh-lab-id {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	/* ---- path cards ---- */
+	.sh-paths {
+		border: 0;
+		padding: 0;
+		margin: 1rem 0 0;
+		display: grid;
+		gap: 0.75rem;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	}
+	.sh-card {
+		position: relative;
+		border: 1px solid var(--rule);
+		background: var(--paper);
+		padding: 0.75rem 0.85rem 0.85rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.45;
+	}
+	.sh-card:has(input:checked) {
+		border-color: var(--accent);
+		outline: 1px solid var(--accent);
+	}
+	.sh-card:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.sh-card-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.35rem !important;
+	}
+	.sh-card-head input {
+		accent-color: var(--accent);
+		width: 1.05rem;
+		height: 1.05rem;
+		margin: 0;
+	}
+	.sh-card-head label {
+		font-weight: 700;
+		font-size: var(--sl-text-base);
+		cursor: pointer;
+	}
+	/* the whole card is the hit area */
+	.sh-card-head label::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.sh-icon {
+		margin-right: 0.2rem;
+	}
+	.sh-tag {
+		border: 1px solid var(--rule);
+		padding: 0 0.35rem;
+		font-size: 0.65rem;
+		white-space: nowrap;
+	}
+	.sh-tag-current {
+		display: none;
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.sh-card:has(input:checked) .sh-tag-current {
+		display: inline-block;
+	}
+	.sh-summary {
+		color: var(--sl-color-gray-2);
+	}
+	.sh-card .sh-small {
+		margin-top: 0.6rem;
+		font-size: 0.65rem;
+	}
+	.sh-includes {
+		margin: 0.2rem 0 0;
+		padding-left: 1.1rem;
+	}
+	.sh-includes li {
+		margin: 0.1rem 0;
+	}
+	.sh-mode {
+		margin-top: 0.6rem !important;
+		border-top: 1px dashed var(--rule);
+		padding-top: 0.45rem;
+	}
+	.sh-mode .sh-small {
+		display: block;
+		font-size: 0.65rem;
+	}
+	.sh-status {
+		min-height: 1.5em;
+		font-size: var(--sl-text-sm);
+		color: var(--muted);
+	}
+
+	/* ---- before you start ---- */
+	.sh-check {
+		list-style: none;
+		padding: 0;
+		margin: 0.75rem 0 0;
+		display: grid;
+		gap: 0.55rem;
+	}
+	.sh-check li {
+		position: relative;
+		padding-left: 1.75rem;
+		margin: 0;
+	}
+	.sh-check li::before {
+		content: '';
+		position: absolute;
+		left: 0.1rem;
+		top: 0.3rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		border: 1.5px solid var(--ink);
+	}
+
+	/* ---- lab order + progress ---- */
+	.sh-order-grid {
+		display: grid;
+		gap: 1.5rem;
+	}
+	@media (min-width: 40rem) {
+		.sh-order-grid {
+			grid-template-columns: minmax(0, 1fr) 11.5rem;
+			align-items: start;
+		}
+	}
+	.sh-labs {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 0;
+		display: grid;
+		gap: 0.2rem;
+		counter-reset: lab;
+	}
+	.sh-labs li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 0.5rem;
+		margin: 0;
+		padding: 0.3rem 0;
+		border-bottom: 1px dashed var(--rule);
+	}
+	.sh-labs a {
+		display: inline-grid;
+		grid-template-columns: 2.4rem 1fr;
+		gap: 0.3rem;
+		text-decoration: none;
+		color: var(--ink);
+		flex: 1 1 14rem;
+	}
+	.sh-labs a:hover span:last-child,
+	.sh-labs a:focus-visible span:last-child {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+	.sh-lab-id {
+		font-size: 0.8rem;
+		padding-top: 0.1rem;
+	}
+	ol.sh-labs .sh-lab-id::before {
+		counter-increment: lab;
+		content: counter(lab) '·';
+		margin-right: 0.15rem;
+		opacity: 0.6;
+	}
+	ol.sh-labs a {
+		grid-template-columns: 3.2rem 1fr;
+	}
+	.sh-tag-done {
+		display: none;
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.sh-labs li.is-done .sh-tag-done {
+		display: inline-block;
+	}
+
+	.sh-progress {
+		border: 1px solid var(--ink);
+		outline: 1px solid var(--rule);
+		outline-offset: 3px;
+		padding: 0.75rem;
+		background: var(--paper);
+	}
+	.sh-progress h3 {
+		margin-top: 0;
+	}
+	.sh-readout {
+		display: grid;
+		font-size: var(--sl-text-sm);
+		font-variant-numeric: tabular-nums;
+	}
+	.sh-readout strong {
+		color: var(--accent);
+	}
+	.sh-well {
+		display: grid;
+		grid-template-columns: 3rem 5rem;
+		justify-content: center;
+		margin: 1.75rem 0 0.75rem;
+		height: 20rem;
+	}
+	@media (max-width: 39.99rem) {
+		.sh-well {
+			height: 16rem;
+		}
+	}
+	.sh-depths {
+		position: relative;
+		border-right: 1px solid var(--ink);
+	}
+	.sh-depth {
+		position: absolute;
+		right: 0.35rem;
+		transform: translateY(-50%);
+		font-size: 0.62rem;
+		letter-spacing: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.sh-depth::after {
+		content: '';
+		position: absolute;
+		right: -0.35rem;
+		top: 50%;
+		width: 0.25rem;
+		border-top: 1px solid var(--ink);
+	}
+	.sh-depth-head {
+		position: absolute;
+		top: -1.35rem;
+		right: 0.35rem;
+		font-size: 0.6rem;
+		white-space: nowrap;
+	}
+	.sh-bar {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.sh-bar :is(line, rect) {
+		vector-effect: non-scaling-stroke;
+	}
+	.sh-fm {
+		fill: var(--fm-a);
+	}
+	.sh-fm[data-alt='1'] {
+		fill: var(--fm-b);
+	}
+	.sh-bore {
+		fill: var(--paper);
+	}
+	.sh-seg {
+		fill: transparent;
+		transition: fill 200ms ease;
+	}
+	.sh-seg.is-done {
+		fill: var(--accent);
+	}
+	.sh-csg {
+		stroke: var(--ink);
+		stroke-width: 2;
+	}
+	.sh-oh {
+		stroke: var(--ink);
+		stroke-width: 1;
+		stroke-dasharray: 3 2;
+	}
+	.sh-shoe {
+		stroke: var(--ink);
+		stroke-width: 1;
+	}
+	.sh-tick {
+		stroke: var(--hatch);
+		stroke-width: 1;
+	}
+	.sh-note {
+		font-size: var(--sl-text-xs);
+		color: var(--muted);
+		line-height: 1.4;
+	}
+	.sh-warn:empty {
+		display: none;
+	}
+	.sh-clear {
+		margin-top: 0.5rem;
+		font: inherit;
+		font-size: var(--sl-text-xs);
+		background: none;
+		color: var(--ink);
+		border: 1px solid var(--rule);
+		padding: 0.25rem 0.6rem;
+		cursor: pointer;
+	}
+	.sh-clear:hover,
+	.sh-clear:focus-visible {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.sh-links {
+		padding-left: 1.1rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sh-seg {
+			transition: none;
+		}
+	}
+</style>

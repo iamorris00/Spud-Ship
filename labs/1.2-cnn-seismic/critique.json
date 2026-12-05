@@ -1,0 +1,154 @@
+{
+  "lab": "1.2",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure on real seismic data. The script was run as written on the Parihaka facies arrays (SRaha23/parihaka-taranaki); its output line is real. The comparison numbers come from labs/1.2-cnn-seismic/starter/facies.py (seed 12). Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "El 93% que nunca salió del vecindario",
+    "en": "The 93% that never left the neighbourhood"
+  },
+  "mistake_count": 3,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Entrena un modelo que pinte facies sobre las secciones sísmicas de Parihaka y dime qué tan bien funciona. Que corra en CPU.",
+        "en": "Train a model that paints facies on the Parihaka seismic sections and tell me how well it works. It has to run on CPU."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Corto cada inline en tiles de 64 x 64, entreno una U-Net pequeña y reservo 30% de los tiles para medir la exactitud.",
+        "en": "I'll cut every inline into 64 x 64 tiles, train a small U-Net and hold out 30% of the tiles to measure accuracy."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "train.py",
+      "code": {
+        "lang": "python",
+        "content": "import numpy as np\nimport torch\nimport torch.nn.functional as F\nfrom sklearn.model_selection import train_test_split\nfrom model import UNet  # 3-level U-Net, 8-16-32 channels, 6 facies classes\n\nseis = np.load(\"parihaka_seismic.npy\", mmap_mode=\"r\")  # (inline, crossline, sample)\nlab = np.load(\"parihaka_labels.npy\", mmap_mode=\"r\")\n\n# One section per inline (time down, crossline across), pooled 4 x 4, cut into 64 x 64 tiles\nsecs = [np.asarray(seis[i, :588, :1004]).T.reshape(251, 4, 147, 4).mean((1, 3)) for i in range(len(seis))]\nlabs = [np.asarray(lab[i, :588, :1004]).T[2::4, 2::4].astype(np.int64) for i in range(len(lab))]\nlo, hi = np.percentile(secs, [1, 99])\nX, Y = [], []\nfor s, l in zip(secs, labs):\n    for r in [0, 32, 64, 96, 128, 160, 187]:\n        for c in [0, 32, 64, 83]:\n            X.append(np.clip((s[r:r+64, c:c+64] - lo) / (hi - lo) * 2 - 1, -1.5, 1.5))\n            Y.append(l[r:r+64, c:c+64])\nX, Y = torch.tensor(np.array(X), dtype=torch.float32)[:, None], torch.tensor(np.array(Y))\nX_tr, X_te, Y_tr, Y_te = train_test_split(X, Y, test_size=0.3, random_state=42)\n\ntorch.manual_seed(42)\nmodel = UNet()\nopt = torch.optim.Adam(model.parameters(), 3e-3)\nsched = torch.optim.lr_scheduler.OneCycleLR(opt, 6e-3, total_steps=6 * (len(X_tr) // 32 + 1))\nfor epoch in range(6):\n    model.train()\n    for idx in torch.randperm(len(X_tr)).split(32):\n        loss = F.cross_entropy(model(X_tr[idx]), Y_tr[idx])\n        opt.zero_grad(); loss.backward(); opt.step(); sched.step()\n    print(f\"epoch {epoch + 1}: loss {loss.item():.3f}\")\n\nmodel.eval()\nwith torch.no_grad():\n    pred = torch.cat([model(X_te[k:k+64]).argmax(1) for k in range(0, len(X_te), 64)])\nprint(f\"Test pixel accuracy: {(pred == Y_te).float().mean().item():.1%} on {len(X_te)} held-out tiles\")\ntorch.save(model.state_dict(), \"unet_facies.pt\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python train.py",
+      "output": "epoch 1: loss 1.894\nepoch 2: loss 3.790\nepoch 3: loss 3.476\nepoch 4: loss 4.471\nepoch 5: loss 3.108\nepoch 6: loss 2.789\nTest pixel accuracy: 92.0% on 1647 held-out tiles"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo. El modelo llega a 92.0% de exactitud en tiles reservados, así que generaliza bien a levantamientos nuevos y un intérprete puede usarlo para pre-picar facies.",
+        "en": "Done. The model reaches 92.0% accuracy on held-out tiles, so it generalises well to new surveys and an interpreter can use it to pre-pick facies."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "STAT",
+      "turn": "t3",
+      "lines": [
+        21
+      ],
+      "title": {
+        "es": "Tiles de prueba al azar: vecinos casi idénticos quedan en entrenamiento",
+        "en": "Random test tiles: near-identical neighbours stay in training"
+      },
+      "hints": [
+        {
+          "es": "Los tiles se cortan con paso de 32 sobre 64: ¿cuánto se solapan dos tiles contiguos de una misma inline? ¿Y dos inlines contiguas?",
+          "en": "Tiles are cut with stride 32 over a width of 64: how much do two neighbouring tiles of one inline overlap? And two adjacent inlines?"
+        },
+        {
+          "es": "Corre algo que mida cuánto se parecen los mapas de facies de la inline i y la i + 1.",
+          "en": "Run something that measures how alike the facies maps of inline i and inline i + 1 are."
+        }
+      ],
+      "answer": {
+        "es": "`train_test_split` reparte los tiles al azar entre las 196 inlines. Los tiles contiguos de una inline se solapan 50%, y dos inlines contiguas coinciden en 98.9% de las celdas de facies (a 5 inlines, 95.9%; a 20, 87.4%). Casi cada tile de prueba tiene un gemelo en entrenamiento. Con el mismo modelo y la misma semilla, la división por área (inlines 100-139 reservadas, 20 de buffer a cada lado) da 77.8% de exactitud y mIoU 0.490, contra 92.9% y mIoU 0.720 con tiles al azar.",
+        "en": "`train_test_split` deals tiles at random across all 196 inlines. Neighbouring tiles of one inline overlap by 50%, and two adjacent inlines agree on 98.9% of facies cells (5 inlines apart, 95.9%; 20 apart, 87.4%). Almost every test tile has a twin in training. With the same model and seed, the split by area (inlines 100-139 held out, 20 inlines of buffer each side) gives 77.8% accuracy and mIoU 0.490, against 92.9% and mIoU 0.720 on random tiles."
+      },
+      "why_it_matters": {
+        "es": "La pregunta del intérprete es sobre líneas nuevas. Un número medido junto a las líneas de entrenamiento mide memoria, no geología, y hace que un modelo parezca 15 puntos mejor de lo que es.",
+        "en": "The interpreter's question is about new lines. A number measured next to the training lines measures memory, not geology, and makes a model look 15 points better than it is."
+      },
+      "fix": {
+        "es": "Dividir por área: reservar un bloque de inlines completas como prueba y dejar un buffer elegido con la autocorrelación de los mapas de facies. Reportar el número de la división por área como el resultado.",
+        "en": "Split by area: hold out a block of whole inlines as test and leave a buffer chosen from the autocorrelation of the facies maps. Report the split-by-area number as the result."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        37
+      ],
+      "title": {
+        "es": "Solo exactitud por píxel: un valle de 1% puede faltar y nadie se entera",
+        "en": "Pixel accuracy only: a 1% valley can be missing and nobody notices"
+      },
+      "hints": [
+        {
+          "es": "¿Qué fracción de las celdas es valle de talud (clase 4)? ¿Cuánto cambia la exactitud si el modelo nunca la predice?",
+          "en": "What fraction of cells is slope valley (class 4)? How much does accuracy change if the model never predicts it?"
+        },
+        {
+          "es": "¿Qué métrica le dice al intérprete algo por cada facies?",
+          "en": "Which metric tells the interpreter something for each facies?"
+        }
+      ],
+      "answer": {
+        "es": "El valle de talud es 1.0% de las celdas y el depósito de transporte en masa 4.1%. La exactitud por píxel casi no los nota. En el área reservada el IoU del valle de talud es 0.000 y el del depósito de transporte en masa 0.393, mientras la exactitud global es 77.8%. Además, el script no cuenta lo que el intérprete hace: picks por borrar y por agregar. Con el mismo modelo, en las 40 inlines de prueba hay 31,606 picks de más y 30,837 faltantes: 62,443 correcciones contra 60,853 picks desde cero (1.026).",
+        "en": "Slope valley is 1.0% of cells and mass transport deposit 4.1%. Pixel accuracy barely notices them. On the held-out area the slope valley IoU is 0.000 and the mass transport deposit IoU is 0.393, while overall accuracy is 77.8%. The script also does not count what the interpreter does: picks to delete and picks to add. With the same model, the 40 test inlines have 31,606 extra picks and 30,837 missing: 62,443 corrections against 60,853 picks from scratch (1.026)."
+      },
+      "why_it_matters": {
+        "es": "Incumple el criterio de aceptación: nadie midió correcciones. Un mapa con buena exactitud por píxel puede costarle al intérprete más trabajo que picar desde cero, y puede omitir justo las facies que busca.",
+        "en": "It fails the acceptance criterion: nobody measured corrections. A map with good pixel accuracy can cost the interpreter more work than picking from scratch, and can omit exactly the facies they are looking for."
+      },
+      "fix": {
+        "es": "Calcular una matriz de confusión y reportar mIoU e IoU por facies. Cumplir la prueba de aceptación de la spec: contar picks (cambios de facies a lo largo de cada traza) sobre las inlines reservadas y comparar correcciones con picks desde cero.",
+        "en": "Compute a confusion matrix and report mIoU and per-facies IoU. Run the spec's acceptance test: count picks (facies changes down each trace) on the held-out inlines and compare corrections with picks from scratch."
+      }
+    },
+    {
+      "id": "m3",
+      "tag": "AI",
+      "turn": "t5",
+      "title": {
+        "es": "\"Generaliza a levantamientos nuevos\" sin ejecutar nada que lo respalde",
+        "en": "\"Generalises to new surveys\" with nothing run to support it"
+      },
+      "hints": [
+        {
+          "es": "¿Sobre qué datos se midió el 92.0%? ¿De qué levantamiento vienen esos tiles?",
+          "en": "What data was the 92.0% measured on? Which survey do those tiles come from?"
+        }
+      ],
+      "answer": {
+        "es": "Todos los tiles, de entrenamiento y de prueba, salen de las mismas 196 inlines de Parihaka. Ninguna ejecución usó otro levantamiento, ni siquiera otra zona de Parihaka, y la propia exactitud ya estaba inflada por la fuga (92.0% aquí; 77.8% en un área reservada). \"Generaliza\" y \"un intérprete puede usarlo\" son afirmaciones sin una sola ejecución que las respalde.",
+        "en": "Every tile, train and test, comes from the same 196 Parihaka inlines. No run used another survey, not even another part of Parihaka, and the accuracy itself was already inflated by the leak (92.0% here; 77.8% on a held-out area). \"Generalises\" and \"an interpreter can use it\" are claims with not one run behind them."
+      },
+      "why_it_matters": {
+        "es": "Un resumen seguro de sí mismo hace que el lector deje de revisar. Aquí convierte un número de memoria en una promesa para el intérprete.",
+        "en": "A confident summary makes the reader stop checking. Here it turns a memory score into a promise to the interpreter."
+      },
+      "fix": {
+        "es": "Decir solo lo que se midió: \"92.0% en tiles al azar de las mismas inlines\". Reservar un área completa, reportar ese número y las correcciones contra picks desde cero, y dejar para otro levantamiento (F3, por ejemplo) la afirmación sobre levantamientos nuevos.",
+        "en": "Say only what was measured: \"92.0% on random tiles of the same inlines\". Hold out a whole area, report that number and corrections against picks from scratch, and leave the claim about new surveys to a run on another survey (F3, for example)."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en el turno t5: el agente ejecutó el script y leyó su propio número, pero el número respondía otra pregunta. Una exactitud alta sobre tiles vecinos de los de entrenamiento no es una exactitud sobre líneas nuevas, y una exactitud por píxel no es trabajo ahorrado.",
+    "en": "Look at turn t5: the agent ran the script and read its own number, but the number answered a different question. High accuracy on tiles next to the training tiles is not accuracy on new lines, and pixel accuracy is not work saved."
+  }
+}

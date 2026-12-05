@@ -23,7 +23,7 @@ sidebar:
 | Lab | Lo que construyes | Estado |
 |---|---|---|
 | [1.1 Tu plan de pozo es una especificación](1-1/) | La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación). | Listo |
-| [1.2 Una CNN ve geología](1-2/) | Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador. | Ola 3 |
+| [1.2 Una CNN ve geología](1-2/) | Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador. | Listo |
 
 ## Criterio de aceptación de ingeniería
 

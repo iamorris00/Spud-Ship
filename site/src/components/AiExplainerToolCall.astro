@@ -1,0 +1,50 @@
+---
+// Astro wrapper for components/ai-explainers/tool-call. Strings: i18n `ai.toolCall` (+ `ai.common`, and the
+// stage titles of the `agent-loop` pipeline card). Without JavaScript the steps are a numbered list.
+import '../../../components/ai-explainers/shared/base.css';
+import '../../../components/ai-explainers/tool-call/src/tool-call.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const all = t(lang);
+const s = all.ai.toolCall;
+const c = all.ai.common;
+const loop = all.cards.agentLoop;
+const labels = {
+	...s,
+	prev: c.prev,
+	next: c.next,
+	play: c.play,
+	pause: c.pause,
+	stepOf: c.stepOf,
+	loopTitle: loop.title,
+	loopStages: Object.fromEntries(Object.entries(loop.stages).map(([k, v]) => [k, v.title])),
+};
+const config = JSON.stringify({ labels });
+---
+
+<figure class="aix-figure not-content" lang={lang}>
+	<div class="aix-mount aix-tc-mount" data-aix-config={config}>
+		<ol class="aix-fallback">
+			{Object.values(s.steps).map((step) => <li>{step.caption}</li>)}
+		</ol>
+	</div>
+</figure>
+
+<script>
+	import { createToolCall } from '../../../components/ai-explainers/tool-call/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.aix-tc-mount')) {
+		const cfg = el.dataset.aixConfig;
+		if (!cfg) continue;
+		try {
+			createToolCall(el, JSON.parse(cfg));
+		} catch (err) {
+			console.error(err);
+		}
+	}
+</script>

@@ -1,0 +1,34 @@
+# Lab 5.2 — schema documented in labs/README.md
+id: "5.2"
+slug: catch-the-well-event
+module: 5
+wave: 3
+discipline: [production]
+title:
+  es: Atrapa el evento del pozo
+  en: Catch the well event
+builds:
+  es: Un detector multivariado de eventos sobre instancias reales del conjunto Petrobras 3W, que usa solo el pasado y se evalúa por evento (anticipación y falsas alarmas por día).
+  en: A multivariate event detector on real Petrobras 3W instances that uses only the past and is scored per event (lead time and false alarms per day).
+craft_focus:
+  es: Vigilar un modelo que corre sin supervisión; qué sabe el detector en el minuto t y nada más.
+  en: Monitoring a model that runs unattended; what the detector knows at minute t and nothing more.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: En instancias reales el detector levanta el evento antes de la etiqueta del operador, con una tasa de falsas alarmas que un ingeniero de producción aceptaría, y nunca usa datos del futuro.
+  en: On real instances the detector raises the event before the operator's label, with a false-alarm rate a production engineer would accept, and it never uses data from the future.
+datasets: [petrobras-3w-hf]        # ids in data/manifest.yaml
+visual_card:
+  component: timeseries-chart
+  id: catch-the-well-event
+  title: {es: "Trazas de sensores con el evento iluminado: una instancia real de 3W", en: "Sensor traces with the event lighting up: one real 3W instance"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m5/5-2.mdx
+  es: site/src/content/docs/es/m5/5-2.mdx

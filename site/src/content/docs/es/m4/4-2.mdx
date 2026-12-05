@@ -1,0 +1,114 @@
+---
+title: "4.2 · Predice un registro faltante"
+description: "Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad."
+sidebar:
+  order: 2
+---
+
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Completación y evaluación de formaciones · **Paso del oficio:** Probar y validar · **Disciplina:** petrofísica · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** en pozos que el modelo nunca vio, el error es menor que la diferencia que cambiaría la decisión petrofísica y ninguna predicción sale de los límites físicos; en un pozo fuera del dominio de entrenamiento, la herramienta se niega.
+
+## 1 · Historia de campo
+
+> "Teníamos porosidad para todo el campo menos el pozo geotérmico. Sin registro de densidad. Alguien dijo: tenemos un modelo para eso, entrenado con cien pozos. Dio una curva suave. También estaba mal, de una forma que nadie podía ver."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Predecir un registro que no se corrió es trabajo normal. El peligro no es el modelo, son las tres preguntas que nadie hace: qué tan equivocado está en un pozo que no ha visto, si puede salirse de los límites físicos y si alguna vez se pensó para esta roca. En este lab construyes el modelo y después construyes la parte que dice "no".
+
+## 2 · Tarjeta visual: predicho contra medido, con banda
+
+<LogTrackViewer lang="es" src="/data/missing-log/heldout_rhob_logs.json" height={620} />
+
+Pozo 25/4-5 de FORCE 2020, que el modelo nunca vio. El visor dibuja una pista por curva, así que la banda aparece como dos curvas extra: **RHOB_P10** y **RHOB_P90** quedan a cada lado de **RHOB_P50**, junto a la **RHOB** medida. Léela así:
+
+- La densidad medida debería caer entre las pistas P10 y P90 cerca del 80% de las veces. En este pozo lo hace el 82.8% (error absoluto medio de 0.074 g/cm³).
+- Donde la banda es ancha, el modelo te dice que no sabe. Una banda ancha es información, no un defecto.
+- En los 74 pozos, retenidos por pliegues, la banda contiene la medición el **79.8%** de las veces (pliegues de 77.1% a 81.1%).
+
+## 3 · Escribe la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/spec.md). El criterio de aceptación va primero. Después, para estos datos:
+
+- **Decisión y tolerancia:** la decisión es la porosidad. La porosidad de densidad es (2.65 − ρ) / (2.65 − 1.0), así que 0.05 g/cm³ de error de densidad mueve la porosidad 0.03. Escribe tu tolerancia *antes* de ver un puntaje. Este lab usa 0.05 g/cm³ para densidad y 4 µs/ft para sónico.
+- **Validación:** por pozo. Todas las muestras de un pozo quedan del mismo lado de la división.
+- **Límites:** densidad de 1.0 a 3.2 g/cm³, sónico de 40 a 240 µs/ft. Recorta cada predicción e informa cuántas recortaste.
+- **Dominio:** ¿qué rango y unidad de cada entrada vio el modelo? ¿Qué hará la herramienta cuando un pozo quede fuera?
+
+Pregúntate: ¿cuál es el error *más pequeño* que me haría cambiar una decisión, y mi modelo lo supera?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Descarga los datos:** `uv run python data/fetch.py force2020-las --yes` (170 MB, en un caché fuera del repositorio).
+2. **Instala:** `pip install lasio pandas numpy scikit-learn`.
+3. **Mira primero.** Corre [`predict_density.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/starter/predict_density.py). Carga los 74 pozos que tienen GR, RHOB, NPHI, RDEP y DTC (tras nulos, límites y quedarse con una de cada 5 muestras: 163,597 filas) y deja dos `TODO(human)`: la división por pozo y tu tolerancia.
+4. **Construye:** modelos P10, P50 y P90 (gradiente boosting cuantílico), una calibración con pozos retenidos del entrenamiento para que la banda signifique lo que dice, y un registro de dominio guardado con el modelo.
+5. **Agrega la verificación de aplicabilidad:** para cada entrada guarda la unidad y el rango P0.5 a P99.5; rechaza cuando falta una curva o está en otra unidad, o cuando la mayor parte del pozo queda fuera del rango; advierte cuando una minoría queda fuera o cuando la resistividad está en el techo de la herramienta.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y lees las razones del rechazo |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la división y la tolerancia antes de que el agente entrene nada |
+
+La solución de referencia es `assistant/src/spudship_assistant/missing_log.py` y `applicability.py`. Corre sus pruebas con `cd assistant && uv run --with scikit-learn pytest -q tests/test_missing_log.py tests/test_applicability.py`.
+
+## 5 · Lista de verificación petrolera
+
+<LabChecklist lang="es" lab="4.2" />
+
+## 6 · Critica al agente
+
+Lee la sesión ["El sónico que se validó contra sí mismo"](../../critiques/4-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/critique.json)). Es una reconstrucción de una falla común. Hay **3 errores sembrados**: uno **STAT**, uno **ENG** y uno **AI**. Encuéntralos antes de abrir las pistas.
+
+<CritiqueViewer lang="es" lab="4.2" headingLevel={3} />
+
+Los números son reales. El script se corrió con los 118 archivos LAS de FORCE 2020: reporta 9.2 µs/ft en un pozo con el que entrenó, escribe predicciones de 13.9 a 227.5 µs/ft, y 731 de las 962,137 quedan fuera de 40 a 240.
+
+## 7 · Entrégalo
+
+Esta es la capacidad del **Asistente Digital de Pozo** para rellenar un registro faltante y su primer modelo con dominio de entrenamiento registrado. Súbelo y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___, y sé dónde no funciona porque ___."
+
+La segunda frase debe nombrar un número de pozos que el modelo nunca vio. La tercera, un rechazo que viste con tus propios ojos.
+
+**Lo que dice la corrida real.** Densidad en pozos retenidos: error absoluto medio de **0.077 g/cm³**, RMSE 0.111, R² 0.77, contra 0.195 si siempre se predice la media de entrenamiento y 0.097 con regresión lineal. Solo el 45.8% de las muestras está dentro de 0.05 g/cm³, y solo 7 de los 74 pozos tienen un error medio menor. Con 0.05 g/cm³ (0.03 de porosidad) el criterio **no se cumple**. El modelo lo cumple solo si tu decisión tolera unos 0.08 g/cm³ (alrededor de 5 unidades de porosidad); el ancho medio de la banda es 0.24 g/cm³. El sónico es parecido: MAE de 7.3 µs/ft contra una tolerancia de 4 µs/ft, cobertura de 78.4%. El uso honesto de este modelo es rellenar un hueco para tamizaje y control de calidad, no para trazar un corte de pago neto. Las predicciones no salieron de los límites en los pozos verificados (0 recortadas); un modelo lineal simple de sónico sobre los mismos pozos retenidos puso 196 predicciones fuera de 40 a 240 µs/ft, hasta 5.5.
+
+**El rechazo.** El modelo se ajustó con los 74 pozos y se apuntó a Utah FORGE 16A(78)-32 (granito, sin densidad medida). Se negó. Razones reales, tal como salieron:
+
+| Razón | Qué encontró la herramienta |
+|---|---|
+| Unidad distinta (rechazo) | El neutrón TNPH está en %, el modelo se entrenó en v/v; no hay conversión automática |
+| Fuera de rango (rechazo) | El 97% de las muestras de sónico queda fuera del rango de entrenamiento de 56.6 a 173 µs/ft (mediana del pozo 52.6) |
+| Alguna entrada fuera (rechazo) | 100% de las muestras tal como se publican; 97% aun después de convertir el neutrón a v/v |
+| Saturación (advertencia) | El 1.9% de las muestras de resistividad está en el techo de 1950 ohm.m de la herramienta |
+
+El rayos gamma *no* fue una razón: la mediana de FORGE, 134.6 gAPI, está dentro del rango de entrenamiento de 9.7 a 207.5. Revisa lo que dice la herramienta; no supongas lo que dirá.
+
+En los propios 74 pozos de FORCE, retenidos por pliegues, la verificación dio ok en 66, advertencia en 7 y rechazo en 1. El pozo rechazado (25/8-5 S, mediana de neutrón 0.73) no se predijo peor que los demás (MAE 0.074): la verificación es cautelosa, no un predictor perfecto del error.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.2-missing-log/agent-log). Se registró con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="4.2" />
+
+Después escribe tres líneas en `REFLECTION.md`: ¿dónde difirió más el error en un pozo retenido de lo que esperabas, y qué habrías entregado si solo hubieras validado con los pozos de entrenamiento?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Modelos cuantílicos.** Tres modelos de gradiente boosting minimizan la pérdida pinball en 0.1, 0.5 y 0.9. Pueden cruzarse, así que los cuantiles se ordenan antes de usarlos.
+- **Ensanche conforme (CQR).** El veinte por ciento de los pozos de entrenamiento se aparta del ajuste cuantílico. La distancia a la que sus valores reales caen fuera de [P10, P90] fija una corrección que se suma a ambos lados, para que la banda apunte a 80% de cobertura en muestras nuevas. Las filas de un pozo no son independientes; por eso el conjunto de calibración son pozos completos, y por eso la cobertura por pozo aún va de 53% a 96% en densidad.
+- **Por qué la verificación no es un modelo.** El dominio se guarda como datos (un rango P0.5 a P99.5 y una unidad por entrada), no dentro del ajuste, para poder auditarlo y versionarlo. Los percentiles, no el mínimo y el máximo, evitan que una lectura mala lo ensanche.
+- **Lo que la verificación no ve.** Entradas dentro del rango aún pueden ser una combinación que el modelo nunca vio. La regla de "alguna entrada fuera" atrapa solo una parte. Un puntaje de novedad aprendido es el siguiente paso y un buen ejercicio.
+- **Pregunta de entrevista.** "Tu modelo acierta a 0.077 g/cm³ en pozos nuevos. ¿Lo entregas?" Respuesta esperada: comparado con qué decisión, en qué pozos, con qué banda, y qué hace en un pozo que no se parece a los de entrenamiento.

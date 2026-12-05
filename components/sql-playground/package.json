@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/sql-playground",
+  "version": "0.1.0",
+  "description": "SQL in the browser on a small SQLite file (sql.js): editor, Run, preset queries, results table, row count, errors. Also the forecast-fan slider data for lab 5.1. Vanilla TypeScript.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/sql-playground.css"
+  },
+  "scripts": {
+    "test": "node --test test/playground.test.ts"
+  }
+}

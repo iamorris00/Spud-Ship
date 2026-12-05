@@ -1,0 +1,30 @@
+---
+title: "¿Fundamentado o no? Contrastar una afirmación con la evidencia"
+description: Relaciona cada afirmación del resumen de un agente con la frase del reporte diario de perforación que la dice. Las afirmaciones sin frase se vuelven rojas.
+sidebar:
+  label: "5 · ¿Fundamentado o no?"
+  order: 5
+---
+
+import AiExplainerGrounding from '../../../../components/AiExplainerGrounding.astro';
+
+**Unos 3 minutos · Se usa en los labs [3.3](../../m3/3-3/), [6.3](../../m6/6-3/), [7.1](../../m7/7-1/)**
+
+Un modelo de lenguaje escribe texto fluido y seguro tenga o no los hechos delante. Así que la pregunta para cada afirmación no es «¿suena bien?» sino **«¿dónde dice eso?»**. Una afirmación está **fundamentada** cuando puedes señalar la frase de la evidencia que la dice.
+
+Abajo, un agente resumió el reporte de un día de perforación. Revisa cada afirmación contra el reporte.
+
+<AiExplainerGrounding lang="es" />
+
+## Prueba esto
+
+1. Ya hay una afirmación elegida. Pulsa la frase del reporte que dice lo mismo.
+2. Para una afirmación que no encuentras, pulsa **Ninguna frase la respalda**. Si aciertas, la afirmación se vuelve roja con la etiqueta **AI**.
+3. Cuidado con los casi aciertos: una frase que comparte palabras con la afirmación pero dice otra cosa (otro número, o ningún evento).
+
+## Qué significa para tu trabajo
+
+- **Es la fila AI de la lista de comprobación del curso:** «¿El agente fundamenta sus afirmaciones en evidencia real?». Los fallos típicos son un «verificado» sin nada ejecutado, un evento inventado y una cita que no dice eso.
+- **Compartir palabras no es respaldo.** El influjo inventado tomó «gas» y «circuló» de una frase real.
+- **Que la herramienta haga esta comprobación, no el mismo modelo.** En el lab 3.3 cada evento extraído debe coincidir con una frase del reporte antes de llegar a la tabla; en el lab 7.1 cada respuesta debe citar la sección que lo dice.
+- El reporte y el resumen son **ilustrativos**, escritos para enseñar.

@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Un modelo extrae el evento "22:00-22:30, recuperar un inserto PDC perdido, 4,920 pies" del reporte del 10 nov 2020. El renglón de 20:00 a 22:30 dice "Perform precautionary wash to bottom to flush possible cutter off bottom" y "No indication of any cutters on bottom". ¿Qué haces?
+    en: A model extracts the event "22:00-22:30, fish a lost PDC cutter, 4,920 ft" from the 10 Nov 2020 report. The 20:00 to 22:30 row says "Perform precautionary wash to bottom to flush possible cutter off bottom" and "No indication of any cutters on bottom". What do you do?
+  options:
+    - {es: "Lo aceptas: la palabra 'cutter' sí está en el reporte", en: "Accept it: the word 'cutter' is in the report"}
+    - {es: "Lo rechazas: ni la hora 22:00, ni la profundidad 4,920, ni la operación están en el texto", en: "Reject it: neither the 22:00 time, the 4,920 depth nor the operation is in the text"}
+    - {es: "Le preguntas al modelo si está seguro", en: "Ask the model whether it is sure"}
+  answer: 1
+  why:
+    es: "El reporte dice lo contrario (no hubo cortadores en el fondo). El verificador lo rechaza por tres razones, todas comprobables con código: la hora no es la de ningún renglón, 4,920 no está en la línea citada y tampoco en el renglón. Preguntarle al modelo no es una verificación."
+    en: "The report says the opposite (no cutters on bottom). The checker rejects it for three reasons, all checkable with code: the time is not any row's, 4,920 is not on the cited line, and it is not in the row either. Asking the model is not a check."
+- id: q2
+  q:
+    es: El reporte escribe "Trip in hole to 4,885'" y el agente guarda depth_md = 4885 con unidad "m". ¿Qué está mal?
+    en: The report writes "Trip in hole to 4,885'" and the agent stores depth_md = 4885 with unit "m". What is wrong?
+  options:
+    - {es: "Nada: 4,885 es 4,885", en: "Nothing: 4,885 is 4,885"}
+    - {es: "El apóstrofo significa pies; 4,885 m serían unos 16,027 pies, más que los 10,987 pies del pozo", en: "The apostrophe means feet; 4,885 m would be about 16,027 ft, deeper than the well's 10,987 ft"}
+    - {es: "Falta la coma de los miles", en: "The thousands comma is missing"}
+  answer: 1
+  why:
+    es: "El número está en la fuente pero la unidad no. El verificador compara número y unidad, y rechaza 4,885 m porque la línea lo escribe en pies. Un número que aparece en el texto no demuestra que su unidad sea correcta; aquí además no cabe en el pozo."
+    en: "The number is in the source but the unit is not. The checker compares number and unit, and rejects 4,885 m because the line writes it in feet. A number that appears in the text does not prove its unit is right; here it does not even fit in the well."
+- id: q3
+  q:
+    es: El verificador acepta los 605 eventos del baseline de reglas sobre los 74 reportes. ¿Qué demuestra?
+    en: The checker accepts all 605 events from the rule-based baseline over the 74 reports. What does that show?
+  options:
+    - {es: "Que cada evento es correcto", en: "That every event is correct"}
+    - {es: "Que cada cita, hora y profundidad está escrita en el reporte; no que el evento signifique lo mismo", en: "That every quote, time and depth is written in the report; not that the event means the same"}
+    - {es: "Que el modelo no alucina", en: "That the model does not hallucinate"}
+  answer: 1
+  why:
+    es: "El baseline copia texto, así que pasa por construcción. El verificador demuestra presencia en la fuente, no significado. Para eso hace falta el conjunto de referencia hecho a mano (17 eventos) y revisión humana."
+    en: "The baseline copies text, so it passes by construction. The checker proves presence in the source, not meaning. For meaning you need the hand-made gold set (17 events) and human review."

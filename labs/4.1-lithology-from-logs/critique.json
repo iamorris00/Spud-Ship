@@ -1,0 +1,162 @@
+{
+  "lab": "4.1",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure on real well logs. Numbers were computed by site/scripts/lithology_experiment.py on 30 FORCE 2020 wells (seed 42). Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "El modelo que memorizó el pozo",
+    "en": "The model that memorised the well"
+  },
+  "mistake_count": 3,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Entrena un clasificador de litología con los registros de FORCE 2020 (30 pozos ya limpios) y dime qué tan bueno es.",
+        "en": "Train a lithology classifier on the FORCE 2020 logs (30 wells, already cleaned) and tell me how good it is."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Uso LightGBM sobre GR, RHOB, NPHI, RDEP, DTC y la profundidad, separo 20% de las filas para prueba y reporto la exactitud.",
+        "en": "I'll use LightGBM on GR, RHOB, NPHI, RDEP, DTC and depth, hold out 20% of the rows for testing and report accuracy."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "train.py",
+      "code": {
+        "lang": "python",
+        "content": "import pandas as pd\nfrom lightgbm import LGBMClassifier\nfrom sklearn.model_selection import train_test_split\n\ndata = pd.read_parquet(\"force2020_30wells.parquet\")  # 80,400 rows, cleaned\nTARGET = \"FORCE_2020_LITHOFACIES_LITHOLOGY\"\nfeatures = [\"GR\", \"RHOB\", \"NPHI\", \"RDEP\", \"DTC\", \"DEPTH\"]\nX, y = data[features], data[TARGET]\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = LGBMClassifier(n_estimators=100, num_leaves=7, min_child_samples=200, reg_lambda=5.0, verbose=-1)\nmodel.fit(X_tr, y_tr)\n\nacc = (model.predict(X_te) == y_te).mean()\nprint(f\"accuracy {acc:.3f}\")\n"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python train.py",
+      "output": "accuracy 0.812\ntop SHAP feature: DEPTH"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo: exactitud de 81%. SHAP pone la profundidad de primera, lo cual tiene sentido porque las formaciones están en capas. El modelo está listo para el Asistente.",
+        "en": "Done: 81% accuracy. SHAP ranks depth first, which makes sense because formations are layered. The model is ready for the Assistant."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "STAT",
+      "turn": "t3",
+      "lines": [
+        10
+      ],
+      "title": {
+        "es": "División aleatoria de filas entre pozos",
+        "en": "Random row split across wells"
+      },
+      "hints": [
+        {
+          "es": "Las muestras están cada 0.76 m. ¿Dónde caen las vecinas de una fila de prueba?",
+          "en": "Samples are 0.76 m apart. Where do the neighbours of a test row land?"
+        },
+        {
+          "es": "Mira cómo se llama la función que separa los datos y qué recibe como grupo.",
+          "en": "Look at the function that splits the data and what it receives as a group."
+        }
+      ],
+      "answer": {
+        "es": "`train_test_split` mezcla las filas de los 30 pozos. Las muestras vecinas de un mismo pozo (casi idénticas) quedan en entrenamiento y en prueba, así que el modelo reconoce el pozo, no la roca. Con la misma configuración, la división por pozo (GroupKFold, 5 folds) da exactitud 0.696 en lugar de 0.812.",
+        "en": "`train_test_split` shuffles the rows of all 30 wells. Neighbouring samples of one well (almost identical) land in both train and test, so the model recognises the well, not the rock. With the same setup, a by-well split (GroupKFold, 5 folds) gives accuracy 0.696 instead of 0.812."
+      },
+      "why_it_matters": {
+        "es": "El petrofísico usará el modelo en un pozo nuevo. Un 0.812 medido con filas mezcladas promete un desempeño que ese pozo nunca verá.",
+        "en": "The petrophysicist will use the model on a new well. A 0.812 measured on shuffled rows promises performance that new well will never see."
+      },
+      "fix": {
+        "es": "Divide por pozo: `GroupKFold(n_splits=5).split(X, y, groups=data[\"WELL\"])` y verifica que ningún pozo aparezca en ambos lados.",
+        "en": "Split by well: `GroupKFold(n_splits=5).split(X, y, groups=data[\"WELL\"])` and check that no well appears on both sides."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        7
+      ],
+      "title": {
+        "es": "DEPTH como variable del modelo",
+        "en": "DEPTH as a model feature"
+      },
+      "hints": [
+        {
+          "es": "Lee el criterio de aceptación: ¿qué dice de la profundidad?",
+          "en": "Read the acceptance criterion: what does it say about depth?"
+        },
+        {
+          "es": "Imprime el ranking SHAP del turno t4. ¿Qué variable está primera?",
+          "en": "Look at the SHAP ranking in turn t4. Which feature is first?"
+        }
+      ],
+      "answer": {
+        "es": "La lista de variables incluye `DEPTH`. Con ella, SHAP la pone en el primer lugar (en el modelo de referencia, la importancia SHAP media de DEPTH es 0.472 contra 0.442 de GR). Una profundidad de otro pozo o cuenca no se parece a la de los pozos de entrenamiento, así que la predicción depende de dónde está la muestra, no de la roca. Por pozo, quitarla da F1 macro 0.332 en lugar de 0.280, y el recall de anhidrita sube de 0.15 a 0.75.",
+        "en": "The feature list includes `DEPTH`. With it, SHAP ranks it first (in the reference model, DEPTH's mean SHAP importance is 0.472 against 0.442 for GR). Another well's or basin's depths do not resemble the training wells', so the prediction depends on where the sample sits, not on the rock. By well, removing it gives macro-F1 0.332 instead of 0.280, and anhydrite recall rises from 0.15 to 0.75."
+      },
+      "why_it_matters": {
+        "es": "Incumple la mitad del criterio: ninguna predicción debe depender de la profundidad. En un pozo con otro espesor de cobertura el modelo se equivocaría con total seguridad.",
+        "en": "It breaks half the acceptance criterion: no prediction may rely on depth. In a well with a different overburden thickness the model would be confidently wrong."
+      },
+      "fix": {
+        "es": "Deja `features = [\"GR\", \"RHOB\", \"NPHI\", \"RDEP\", \"DTC\"]`, usa la profundidad solo para ordenar y graficar, y vuelve a calcular el ranking SHAP para confirmar que no aparece.",
+        "en": "Use `features = [\"GR\", \"RHOB\", \"NPHI\", \"RDEP\", \"DTC\"]`, keep depth for ordering and plotting only, and recompute the SHAP ranking to confirm it does not appear."
+      }
+    },
+    {
+      "id": "m3",
+      "tag": "STAT",
+      "turn": "t3",
+      "lines": [
+        14,
+        15
+      ],
+      "title": {
+        "es": "Exactitud sin línea base ni recall por clase",
+        "en": "Accuracy with no baseline and no per-class recall"
+      },
+      "hints": [
+        {
+          "es": "¿Qué fracción de las muestras es lutita? ¿Cuánto acierta un modelo que siempre dice lutita?",
+          "en": "What fraction of the samples is shale? How often is a model that always says shale right?"
+        },
+        {
+          "es": "Pide el recall de caliza, dolomita y sal. ¿Qué imprime el script de cada una?",
+          "en": "Ask for the recall of limestone, dolomite and salt. What does the script print for them?"
+        }
+      ],
+      "answer": {
+        "es": "El script solo imprime una exactitud. La lutita es el 60.6% de las muestras, así que predecir siempre lutita ya acierta 0.606; el modelo por pozo llega a 0.696. Por clase, el recall es 0.91 en lutita, 0.64 en arenisca, 0.41 en caliza, y 0.00 en dolomita y en sal. Una exactitud sola esconde eso.",
+        "en": "The script prints only an accuracy. Shale is 60.6% of samples, so always predicting shale already scores 0.606; the by-well model reaches 0.696. Per class, recall is 0.91 for shale, 0.64 for sandstone, 0.41 for limestone, and 0.00 for dolomite and for salt. A single accuracy hides that."
+      },
+      "why_it_matters": {
+        "es": "El criterio exige el recall por clase. Un informe que dice 81% invita a confiar en un modelo que no encuentra la dolomita ni la sal.",
+        "en": "The criterion asks for per-class recall. A report saying 81% invites trust in a model that never finds dolomite or salt."
+      },
+      "fix": {
+        "es": "Imprime exactitud, F1 macro, la línea base de la clase mayoritaria y `recall_score(y, pred, average=None)` con el número de muestras de cada clase, y compáralos con los umbrales que escribiste en la spec.",
+        "en": "Print accuracy, macro-F1, the majority-class baseline and `recall_score(y, pred, average=None)` with each class's sample count, and compare them with the thresholds you wrote in the spec."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en el turno t5: el agente vio DEPTH primera en SHAP y la explicó con \"las formaciones están en capas\" sin ejecutar nada que lo respaldara. Un ranking que la spec prohíbe se presentó como una virtud.",
+    "en": "Look at turn t5: the agent saw DEPTH ranked first by SHAP and explained it with \"formations are layered\" without running anything to support that. A ranking the spec forbids was presented as a virtue."
+  }
+}

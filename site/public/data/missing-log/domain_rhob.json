@@ -1,0 +1,45 @@
+{
+ "model_id": "rhob-force2020",
+ "target": "RHOB",
+ "description": "FORCE 2020: Norwegian North Sea wells, sedimentary (shale, sandstone, marl, chalk, limestone), wireline GR, RHOB, NPHI, RDEP, DTC; depth MD in m",
+ "n_wells": 74,
+ "n_samples": 163597,
+ "features": {
+  "GR": {
+   "name": "GR",
+   "unit": "api",
+   "lo": 9.702517185233999,
+   "hi": 207.48903808879976,
+   "minimum": 0.0,
+   "maximum": 1005.1478882,
+   "log10": false
+  },
+  "NPHI": {
+   "name": "NPHI",
+   "unit": "v/v",
+   "lo": 0.037754918592,
+   "hi": 0.7483781159039945,
+   "minimum": -0.021500001,
+   "maximum": 0.9986771941,
+   "log10": false
+  },
+  "RDEP": {
+   "name": "RDEP",
+   "unit": "ohm.m",
+   "lo": -0.4384107570076278,
+   "hi": 3.1141830671602633,
+   "minimum": -1.0137921721951602,
+   "maximum": 3.3009983183721174,
+   "log10": true
+  },
+  "DTC": {
+   "name": "DTC",
+   "unit": "us/ft",
+   "lo": 56.6177682499,
+   "hi": 172.94872527959998,
+   "minimum": 40.924468994,
+   "maximum": 239.72113037,
+   "log10": false
+  }
+ }
+}

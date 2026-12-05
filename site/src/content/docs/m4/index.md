@@ -22,8 +22,8 @@ sidebar:
 
 | Lab | What you build | Status |
 |---|---|---|
-| [4.1 Lithology from logs, and why it said shale](4-1/) | Trees → random forest → gradient boosting on FORCE 2020, with SHAP per depth. | Wave 2 |
-| [4.2 Predict a missing log](4-2/) | Regression for sonic/density with honest validation, error bars and an applicability check. | Wave 2 |
+| [4.1 Lithology from logs, and why it said shale](4-1/) | Trees → random forest → gradient boosting on FORCE 2020, with SHAP per depth. | Ready |
+| [4.2 Predict a missing log](4-2/) | Regression for sonic/density with honest validation, error bars and an applicability check. | Ready |
 | [4.3 Test the agent's tool](4-3/) | Tests for physical bounds, by-well splits and units, run in CI; then a reviewer agent that did not see the build. | Ready |
 
 ## Engineering acceptance criterion

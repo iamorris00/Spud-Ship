@@ -1,0 +1,112 @@
+---
+title: "1.2 · A CNN sees geology"
+description: "Facies segmentation on 2D seismic sections with a tiny U-Net trained on a CPU, and a browser viewer."
+sidebar:
+  order: 2
+---
+
+import WaterfallViewer from '../../../components/WaterfallViewer.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Pre-spud · **Craft step:** Spec (holding the agent to it) · **Discipline:** geology and geophysics · **Time:** 90–120 min
+
+**Acceptance criterion:** an interpreter corrects fewer picks than they would make from scratch, on lines from an area the model never saw.
+
+## 1 · Field story
+
+> "I interpret 40 seismic lines a week. Could a model pre-pick the facies so I only correct?"
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A model can, but only if it is honest about the lines it has not seen. A facies map is useful to an interpreter when correcting it is cheaper than drawing it. The easy way to build a model that looks good is to test it on lines right next to the ones it trained on. In this lab you train a small CNN on real facies labels, twice, and measure the difference.
+
+## 2 · Visual card: kernels sliding over seismic
+
+A CNN looks at seismic through small windows. A **kernel** is a 3 × 3 grid of numbers. Slide it over the section: at each position, multiply the nine amplitudes under it by the nine numbers and add them up. One kernel responds to flat, continuous reflectors; another to a dipping edge; another to chaotic, low-coherence texture. Every layer has many kernels, and each layer reads the output of the one before, so deeper layers see bigger neighbourhoods: reflector patterns, then packages of reflectors, then something an interpreter would call a mass transport deposit. A **U-Net** shrinks the picture to see context, grows it back, and passes the fine detail across, so it paints a class on every cell.
+
+Below is one inline from the **held-out area** (inline 120 of the 196 in the file, one the model never trained on; the nearest training inline is 20 away). Same grid in all three panels: crossline across, time down. Click any panel for profiles.
+
+<WaterfallViewer lang="en" src="/data/parihaka/seismic.json" height={300} />
+
+<WaterfallViewer lang="en" src="/data/parihaka/facies_true.json" height={300} />
+
+<WaterfallViewer lang="en" src="/data/parihaka/facies_pred.json" height={300} />
+
+| Panel | What it tells you | What to watch |
+|---|---|---|
+| **Seismic** (scaled amplitude) | What the model sees: only this, no labels | Reflector continuity changes at facies boundaries |
+| **Interpreted facies** (class 0–5) | What a human interpreter picked | Large, smooth packages |
+| **Predicted facies** (class 0–5) | What the U-Net painted on a line it never saw | 84.5% of cells match here, but the boundaries are ragged: every ragged edge is a pick to delete or move |
+
+Colours are class numbers (0 basement/other, 1 slope mudstone A, 2 mass transport deposit, 3 slope mudstone B, 4 slope valley, 5 submarine canyon system), not a physical quantity. Parihaka 3D, New Zealand; labels from the SEAM AI / SEG 2020 challenge; CC BY 4.0. The sections are averaged over 4 × 4 blocks to keep the files small.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Axes:** the array is `(inline, crossline, sample)`. Which axis is time, and what do you do before drawing a section?
+- **Split:** by area, never random. Which inlines are test, which are the buffer, which are train? Where does the buffer come from?
+- **Metrics:** mIoU, pixel accuracy and IoU per facies. Slope valley is 1.0% of cells.
+- **Acceptance test:** what is a "pick", how do you count corrections, and what counts as "from scratch"?
+
+Ask yourself: if the agent reports 93% accuracy, how will I know in 30 seconds whether that is for lines the model has seen?
+
+## 4 · Build it with your agent
+
+1. **Install:** `pip install numpy torch --index-url https://download.pytorch.org/whl/cpu`. The CPU build is enough.
+2. **Fetch the data** (582 MB): `python data/fetch.py parihaka-hf-seismic` and `python data/fetch.py parihaka-hf-labels`. Both check their sha256.
+3. **Look before you train:** `python facies.py --autocorr` in [`starter/`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/starter/facies.py). Two adjacent inlines agree on 98.9% of facies cells. Five apart: 95.9%. Twenty apart: 87.4%.
+4. **Train twice:** `python facies.py --split both` (about 4 and 7 minutes on a laptop CPU). Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/starter/README.md), then give them to your agent with your spec.
+
+| Split | Test pixel accuracy | Test mIoU | Slope valley IoU |
+|---|---|---|---|
+| (a) Random tiles, 70/30 | 92.9% | 0.720 | 0.084 |
+| (b) Blocked: inlines 100–139 held out, 20-inline buffer | 77.8% | 0.490 | 0.000 |
+
+The same network and the same seed. The 15-point drop is the cost of the leak.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and review |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** choose the buffer yourself (the `TODO(human)` in `split_tiles`) from the `--autocorr` numbers before the agent trains anything |
+
+## 5 · Oilfield checklist
+
+Check your build with the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/checklist.yaml):
+
+<LabChecklist lang="en" lab="1.2-cnn-seismic" />
+
+## 6 · Critique the agent
+
+Read the session "The 93% that never left the neighbourhood" ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.2-cnn-seismic/critique.json)). It is a reconstruction of a common failure: an agent trains a facies model from a one-line prompt. There are **3 planted mistakes**: **STAT**, **ENG** and **AI**. Find them before opening the hints: click the line you think is wrong.
+
+<CritiqueViewer lang="en" lab="1.2" headingLevel={3} />
+
+## 7 · Ship it
+
+This segmenter is not part of the Digital Well Assistant yet: seismic stays a standalone lab until the synthetic well has matching data. Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as the split, the number of inlines in the test area, or the corrections-over-scratch ratio, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/1.2-cnn-seismic/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="1.2-cnn-seismic" />
+
+Then write three lines in `REFLECTION.md`: which number did you almost report, and what made you check how the test lines related to the training lines?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Receptive field.** Three levels of 3 × 3 convolutions with two pooling steps give each output cell a view of about 40 × 40 pooled cells (counted layer by layer), roughly 160 × 160 original samples. A facies that needs more context than that is invisible to this network.
+- **The reference does not pass yet.** On the 40 test inlines the model draws 61,753 picks against 60,853 true ones, and 62,443 of the interpreter's actions are corrections (31,606 picks to delete, 30,837 to add): 1.026 times the work of starting from scratch. Per-cell accuracy is 83.9%, but a cell-wise classifier makes ragged boundaries. Try post-processing (a median filter along the traces), more context or more epochs, and re-run the acceptance test. Do not tune on the test inlines.
+- **Why a buffer.** Facies maps 20 inlines apart still agree on 87.4% of cells. The buffer is about the geology's lateral continuity, not about the model.
+- **Interview question.** "Your segmentation model scores 93% on held-out tiles. What do you check before telling the interpreter it saves time?" Expected answer: how the held-out tiles relate to the training tiles in space, the per-facies scores, and a count in the interpreter's units.

@@ -1,0 +1,206 @@
+/* Retrieval map. Jurisdictions: colour and shape (circle, square, triangle) so colour is never the only cue. */
+.aix-ret {
+	--aix-ret-j0: #1d5fb0;
+	--aix-ret-j1: #7a5bb5;
+	--aix-ret-j2: #1d7a6e;
+	--aix-ret-j3: #8a8f96;
+	display: grid;
+	gap: 0.75rem;
+}
+:root[data-theme='dark'] .aix-ret {
+	--aix-ret-j0: #6fa8ff;
+	--aix-ret-j1: #b39ae6;
+	--aix-ret-j2: #5cc9b8;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .aix-ret {
+		--aix-ret-j0: #6fa8ff;
+		--aix-ret-j1: #b39ae6;
+		--aix-ret-j2: #5cc9b8;
+	}
+}
+.aix-ret-ill {
+	font-family: var(--aix-mono);
+	font-size: 0.68rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	border: 1px solid var(--aix-muted);
+	color: var(--aix-muted);
+	padding: 0.05rem 0.35rem;
+}
+.aix-ret-questions {
+	display: grid;
+	gap: 0.4rem;
+}
+.aix-ret-qlist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+.aix-ret-q {
+	font-family: inherit;
+	font-size: 0.82rem;
+}
+.aix-ret-form {
+	display: grid;
+	gap: 0.25rem;
+	margin-top: 0.3rem;
+}
+.aix-ret-inrow {
+	display: flex;
+	gap: 0.4rem;
+}
+.aix-ret-input {
+	flex: 1;
+	min-width: 0;
+	font: inherit;
+	color: var(--aix-ink);
+	background: var(--aix-paper);
+	border: 1px solid var(--aix-ink);
+	padding: 0.4rem 0.6rem;
+	min-height: 2.25rem;
+}
+
+.aix-ret-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.9rem;
+}
+.aix-ret-mapcol {
+	max-width: 36rem;
+	width: 100%;
+	justify-self: center;
+}
+.aix-ret-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.aix-ret-frame {
+	fill: none;
+	stroke: var(--aix-line);
+}
+.aix-ret-pt > :not(title) {
+	fill: var(--aix-muted);
+	fill-opacity: 0.55;
+	stroke: var(--aix-paper);
+	stroke-width: 0.8;
+	transition: fill-opacity 0.3s ease;
+}
+.aix-ret-j0 > :not(title) {
+	fill: var(--aix-ret-j0);
+	fill-opacity: 0.8;
+}
+.aix-ret-j1 > :not(title) {
+	fill: var(--aix-ret-j1);
+	fill-opacity: 0.8;
+}
+.aix-ret-j2 > :not(title) {
+	fill: var(--aix-ret-j2);
+	fill-opacity: 0.8;
+}
+.aix-ret-hit > :not(title) {
+	fill-opacity: 1;
+	stroke: var(--aix-ink);
+	stroke-width: 1.6;
+}
+.aix-ret-hit:not([class*='aix-ret-j']) > :not(title) {
+	fill: var(--aix-accent);
+}
+.aix-ret-wrong > :not(title) {
+	stroke: var(--aix-bad);
+	stroke-width: 2.6;
+}
+.aix-ret-off > :not(title) {
+	fill-opacity: 0.12;
+}
+.aix-ret-line {
+	stroke: var(--aix-accent);
+	stroke-width: 1.5;
+}
+.aix-ret-line-wrong {
+	stroke: var(--aix-bad);
+	stroke-dasharray: 4 3;
+}
+.aix-ret-rank {
+	font-family: var(--aix-mono);
+	font-size: 12px;
+	font-weight: 700;
+	fill: var(--aix-ink);
+}
+.aix-ret-qmark rect {
+	fill: var(--aix-ink);
+}
+.aix-ret-qlabel {
+	font-family: var(--aix-mono);
+	font-size: 11px;
+	fill: var(--aix-ink);
+}
+.aix-ret-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 1rem;
+	font-family: var(--aix-mono);
+	font-size: 0.74rem;
+	margin-top: 0.35rem !important;
+}
+.aix-ret-key::before {
+	content: '';
+	display: inline-block;
+	width: 0.7rem;
+	height: 0.7rem;
+	margin-right: 0.35rem;
+	vertical-align: -0.05rem;
+}
+.aix-ret-key0::before {
+	background: var(--aix-ret-j0);
+	border-radius: 50%;
+}
+.aix-ret-key1::before {
+	background: var(--aix-ret-j1);
+}
+.aix-ret-key2::before {
+	background: var(--aix-ret-j2);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.aix-ret-results {
+	margin: 0.35rem 0 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.5rem;
+}
+.aix-ret-item {
+	margin: 0;
+	border: 1px solid color-mix(in srgb, var(--aix-accent) 55%, transparent);
+	padding: 0.45rem 0.6rem;
+	display: grid;
+	gap: 0.25rem;
+}
+.aix-ret-item-wrong {
+	border-color: var(--aix-bad);
+	background: var(--aix-bad-bg);
+}
+.aix-ret-item-head {
+	font-size: 0.76rem;
+}
+.aix-ret-bar {
+	display: inline-block;
+	width: 3.5rem;
+	height: 0.5rem;
+	border: 1px solid var(--aix-ink);
+	vertical-align: 0.05rem;
+}
+.aix-ret-bar-fill {
+	display: block;
+	height: 100%;
+	background: var(--aix-ink);
+}
+.aix-ret-warn {
+	color: var(--aix-bad);
+	font-size: 0.82rem;
+}
+.aix-ret-notes {
+	display: grid;
+	gap: 0.35rem;
+}

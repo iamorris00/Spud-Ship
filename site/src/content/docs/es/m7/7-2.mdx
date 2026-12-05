@@ -1,0 +1,104 @@
+---
+title: "7.2 · Retira tu herramienta"
+description: Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja.
+sidebar:
+  order: 2
+---
+
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
+
+**Etapa del pozo:** Taponamiento y abandono · **Paso del oficio:** Entregar · **Disciplina:** todas · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** alguien que nunca te conoció puede volver a correr, auditar o apagar la herramienta solo con los documentos, y cada número del informe se rastrea hasta un archivo, un commit y un comando.
+
+## 1 · Historia de campo
+
+> "El ingeniero que hizo la herramienta se fue a otro trabajo. Ocho meses después salió un informe con una profundidad que nadie podía explicar. No sabíamos qué versión lo generó, qué archivo leyó, ni si era seguro apagar la cosa."
+>
+> *Historia ilustrativa, un compuesto de experiencias comunes de campo.*
+
+Los pozos terminan con un plan: tapones de cemento, prueba de barreras, un registro de lo que quedó en el hueco. Las herramientas deberían terminar igual. En este lab haces que el Asistente produzca un informe donde cada número se puede rastrear, escribes con honestidad con qué se probó, y escribes el plan para apagarlo.
+
+## 2 · Tarjeta visual: el ciclo de vida de una herramienta
+
+<PipelineDiagram lang="es" card="tool-lifecycle" />
+
+Es el arco de todo el curso: spec, construir, probar, desplegar, monitorear, entregar, dar de baja. La mayoría de las herramientas llegan a las primeras cuatro y se abandonan. Las últimas tres permiten que un extraño tome el control, o la detenga sin riesgo.
+
+## 3 · Especifícalo
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.2-retire-your-tool/spec.md). El criterio de aceptación va primero. Luego decide:
+
+- **Secciones:** encabezado del pozo, profundidad (unidad de origen, referencia, MD o TVD), curvas, hallazgos de QC, gráficas, procedencia.
+- **Procedencia:** sha256 de la entrada, versión, commit de git (y si el árbol estaba limpio), comando, hora UTC, umbrales de QC.
+- **Falla:** si el QC falla, o falta una librería de gráficas, ¿qué dice el informe? "Nada" no es una respuesta.
+- **Profundidad:** el informe nunca escribe TVD si el archivo no lo dice.
+
+Pregúntate: elige cualquier número del informe. ¿Puedo llegar de él a un archivo, un commit y un comando?
+
+## 4 · Constrúyelo con tu agente
+
+La solución de referencia es [`report.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/report.py) en el Asistente. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.2-retire-your-tool/starter/README.md) y pídele a tu agente lo mismo, a partir de tu spec. Córrelo:
+
+```bash
+cd assistant
+uv run --with matplotlib --with markdown python -m spudship_assistant.report ../data/samples/kgs/1032645681.las --out out --html
+```
+
+En el pozo de Kansas (Prouse L 1-35) el informe lista **6 hallazgos: 0 error, 3 warning, 3 info**, sha256 de la entrada `940b3134…5737`. En Utah FORGE 16A(78)-32 corrida 8 lista **16 hallazgos, todos warning**, sha256 `65d81e34…c25e`, referencia de profundidad KB, MD. El encabezado de Kansas no declara referencia de profundidad ni MD o TVD, y el informe dice exactamente eso. Las dos salidas reales están en [`starter/examples/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/7.2-retire-your-tool/starter/examples).
+
+Luego escribe los tres documentos a partir de las plantillas de `starter/` (`MODEL_CARD.es.md`, `HANDOVER.es.md`, `DECOMMISSION_PLAN.es.md`):
+
+| Documento | Pregunta que responde |
+|---|---|
+| **Model card** | ¿Con qué se probó, y dónde no debo confiar en ella? |
+| **Entrega (handover)** | ¿Cómo la instalo, la corro y la audito sin llamarte? |
+| **Plan de baja** | ¿Quién todavía la usa, y cómo la apago y demuestro que nada la llama? |
+
+Compara tu model card con el ejemplo lleno y honesto del QC del Asistente, [`MODEL_CARD_qc.es.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.2-retire-your-tool/starter/examples/MODEL_CARD_qc.es.md). El QC es basado en reglas, así que dice que no hay modelo entrenado, y mide un límite: con el umbral de picos de 30 sigmas, picos de una muestra agregados a la curva GR de Prouse en cinco profundidades se reportaron 0 de 5 veces con +100 gAPI, 2 de 5 con +200, 4 de 5 con +400 y 5 de 5 con +800 ([`spike_probe.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/7.2-retire-your-tool/starter/examples/spike_probe.py)).
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente redacta los documentos, tú llenas las partes `TODO(human)` |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la tabla "con qué se probó" y el inventario de quién la llama |
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="7.2-retire-your-tool" />
+
+## 6 · Critica al agente
+
+<CritiqueViewer lang="es" lab="7.2" headingLevel={3} />
+
+La sesión es una reconstrucción de fallas comunes. Hay **3 errores plantados**: uno **CODE**, uno **ENG**, uno **AI**. Los números son reales: Prouse L 1 tiene 6 hallazgos de QC, y las pruebas del QC usan 5 archivos (2 pozos reales, 3 sintéticos) y ningún pozo del Mar del Norte.
+
+## 7 · Entrégalo
+
+Sube a tu repositorio el código del informe, los tres documentos y un informe real, y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar un comando que ejecutaste, por ejemplo el colega que volvió a correr el informe desde un clon limpio y obtuvo el mismo sha256.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/7.2-retire-your-tool/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="7.2-retire-your-tool" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué afirmación de tus propios documentos no pudiste rastrear hasta un archivo, un commit y un comando, y qué hiciste al respecto?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Seguridad de datos.** Un informe puede filtrar: nombres de pozo, coordenadas, operador. Antes de que salga de la empresa, revisa sus campos. No pegues registros confidenciales en herramientas de consumo; usa un modelo local o anonimiza primero (lab 0.2).
+- **Árbol limpio.** La procedencia marca los cambios sin commit en el código del Asistente. Sin esa marca, un hash de commit da una confianza falsa.
+- **Tiempo reproducible.** La marca de tiempo es lo único que cambia entre corridas. Todo lo demás, con el mismo archivo y commit, debería ser idéntico byte a byte; compara dos corridas con diff para confirmarlo.
+- **Dar de baja como un P&A.** Congela (etiqueta), archiva (informes, cards, lista de hashes), corta accesos, verifica con una prueba que falla si alguien llama la herramienta, deja una ventana de reversa.
+- **Pregunta de entrevista.** "Una herramienta que hiciste todavía la llama algo que olvidaste. ¿Cómo lo encuentras antes de apagarla?" Respuesta esperada: buscar en configuraciones, programadores y logs; anunciar una fecha; apagar en un periodo tranquilo; vigilar fallas.

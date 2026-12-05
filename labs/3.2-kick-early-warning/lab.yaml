@@ -1,0 +1,37 @@
+# Lab 3.2 — schema documented in labs/README.md
+id: "3.2"
+slug: kick-early-warning
+module: 3
+wave: 2
+discipline: [drilling]
+title:
+  es: Alerta temprana de influjo y pega de tubería
+  en: Kick and stuck-pipe early warning
+builds:
+  es: Un detector de influjo en capas (umbral, estadística móvil, ML simple) evaluado en falsas alarmas por turno y minutos de anticipación, pozo por pozo.
+  en: A layered kick detector (threshold, rolling statistics, simple ML) evaluated in false alarms per tour and minutes of lead time, well by well.
+craft_focus:
+  es: Hacer crecer una herramienta por capas, con una verificación después de cada una, en vez de un solo prompt grande.
+  en: Growing a tool in layers, with a check after each one, instead of one big prompt.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: La alarma de influjo da como máximo 0.5 falsas alarmas por turno de 12 h (una cada dos turnos, con 95 % de confianza en los pozos de validación) y suena al menos 3 minutos antes de que la cuadrilla detecte el influjo por su cuenta, en cada influjo de los pozos de prueba. La exactitud se reporta solo después.
+  en: The kick alarm raises at most 0.5 false alarms per 12 h tour (one every other tour, with 95 % confidence on the validation wells) and sounds at least 3 minutes before the crew would detect the kick on its own, on every kick in the test wells. Accuracy is reported only after that.
+# Synthetic data: synthwell seeds 7 11 13 17 (train), 23 29 31 37 (validation), 42 43 44 (test), generated
+# locally with `synthwell generate` (no download, so no manifest id). No open, real, labelled kick data exists.
+datasets: []
+synthetic_data: {generator: synthwell, seeds: [7, 11, 13, 17, 23, 29, 31, 37, 42, 43, 44], licence: CC BY 4.0}
+visual_card:
+  component: timeseries-chart
+  id: kick-early-warning
+  title: {es: "Volumen de tanques, balance de flujo, peso en el gancho y cuatro alarmas", en: "Pit volume, flow balance, hookload and four alarms"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m3/3-2.mdx
+  es: site/src/content/docs/es/m3/3-2.mdx

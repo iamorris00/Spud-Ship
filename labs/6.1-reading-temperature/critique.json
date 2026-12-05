@@ -1,0 +1,154 @@
+{
+  "lab": "6.1",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce common agent failures on DTS data. The code was run on synthwell SW-1 (seed 42) and its output is pasted unchanged; the corrected numbers come from site/scripts/lab6_1_build_waterfalls.py. Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "La zona de flujo de 2,800 metros",
+    "en": "The 2,800-metre flow zone"
+  },
+  "mistake_count": 3,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Tengo el DTS de SW-1 (SW-1_dts.parquet): 24 h de referencia, 36 h de inyección de agua fría y 108 h de warmback. Dime qué intervalos tomaron el agua, mirando el perfil 48 h después de parar la inyección.",
+        "en": "I have the SW-1 DTS (SW-1_dts.parquet): 24 h of baseline, 36 h of cold-water injection and 108 h of warmback. Tell me which intervals took the water, using the profile 48 h after injection stopped."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Armo la matriz profundidad × tiempo, tomo el último perfil del warmback como línea base geotérmica (para entonces el pozo ya recuperó la temperatura de la roca), le ajusto una recta y busco dónde el perfil de 108 h está más frío que esa recta.",
+        "en": "I'll build the depth × time matrix, take the last warmback profile as the geothermal baseline (by then the well is back at rock temperature), fit a line to it, and look for where the 108 h profile is colder than that line."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "flow_zones.py",
+      "code": {
+        "lang": "python",
+        "content": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_parquet(\"SW-1_dts.parquet\")\nW = df.pivot(index=\"md_m\", columns=\"elapsed_h\", values=\"temperature_c\")  # depth x time\nmd, hours = W.index.to_numpy(), W.columns.to_numpy()\n\n# Geothermal baseline: by the end of warmback the well is back at rock temperature\nbase = W.iloc[:, -1].to_numpy()\ng, a = np.polyfit(md, base, 1)\nprint(f\"Geothermal gradient: {g * 1000:.1f} degC/km\")\n\nj = np.argmin(np.abs(md - 108))  # 108 h = 48 h into warmback\ndT = W.iloc[:, j].to_numpy() - (a + g * md)\ncold = md[dT < -0.5]\nprint(f\"Flow zone (dT < -0.5 degC): {cold.min():.0f}-{cold.max():.0f} m MD, {cold.size} samples\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python flow_zones.py",
+      "output": "Geothermal gradient: 29.1 degC/km\nFlow zone (dT < -0.5 degC): 202-3000 m MD, 1400 samples"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "El gradiente geotérmico es 29.1 °C/km, normal para una cuenca sedimentaria. A las 108 h el pozo sigue frío desde 202 m hasta el fondo: el agua entró a lo largo de casi todo el pozo, incluidos los disparos. Recomiendo considerar la estimulación exitosa.",
+        "en": "The geothermal gradient is 29.1 °C/km, normal for a sedimentary basin. At 108 h the well is still cold from 202 m to the bottom: the water went in along almost the whole well, perforations included. I recommend treating the stimulation as a success."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "CODE",
+      "turn": "t3",
+      "lines": [13],
+      "title": {
+        "es": "Busca 108 h en el eje de profundidad",
+        "en": "It looks up 108 h on the depth axis"
+      },
+      "hints": [
+        {
+          "es": "¿Qué arreglo se compara con 108 en la línea 13: `md` o `hours`?",
+          "en": "Which array is compared with 108 on line 13: `md` or `hours`?"
+        },
+        {
+          "es": "Imprime `hours[j]`. ¿Es 108?",
+          "en": "Print `hours[j]`. Is it 108?"
+        }
+      ],
+      "answer": {
+        "es": "`np.argmin(np.abs(md - 108))` encuentra la profundidad más cercana a 108 m, la fila 54, y luego `W.iloc[:, j]` usa ese 54 como columna de tiempo. La columna 54 es t = 27 h, tres horas después de empezar la inyección, cuando casi todo el pozo está frío. Por eso la \"zona\" va de 202 a 3,000 m MD (1,400 muestras). El script corre sin error porque los dos ejes son números.",
+        "en": "`np.argmin(np.abs(md - 108))` finds the depth closest to 108 m, row 54, and then `W.iloc[:, j]` uses that 54 as a time column. Column 54 is t = 27 h, three hours into injection, when almost the whole well is cold. That is why the \"zone\" runs from 202 to 3,000 m MD (1,400 samples). The script runs without error because both axes are numbers."
+      },
+      "why_it_matters": {
+        "es": "Un eje cambiado no falla: produce un perfil real de otro momento. Todo lo que sigue (zonas, recomendación) describe la inyección, no el warmback.",
+        "en": "A swapped axis does not crash: it returns a real profile from another moment. Everything after it (zones, recommendation) describes the injection, not the warmback."
+      },
+      "fix": {
+        "es": "`j = int(np.argmin(np.abs(hours - 108)))`, luego `assert abs(hours[j] - 108) < 0.5` y `assert W.shape == (md.size, hours.size)`. Imprime la hora de la columna que analizas junto al resultado.",
+        "en": "`j = int(np.argmin(np.abs(hours - 108)))`, then `assert abs(hours[j] - 108) < 0.5` and `assert W.shape == (md.size, hours.size)`. Print the time of the column you analyse next to the result."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [9, 10],
+      "title": {
+        "es": "Línea base geotérmica equivocada: último perfil, en MD, pozo completo",
+        "en": "Wrong geothermal baseline: last profile, in MD, whole well"
+      },
+      "hints": [
+        {
+          "es": "Lee la sección DTS de `DATA_CARD.md`. ¿El gradiente geotérmico es función de MD o de TVD? ¿Dónde empieza la desviación de SW-1?",
+          "en": "Read the DTS section of `DATA_CARD.md`. Is the geothermal gradient a function of MD or TVD? Where does SW-1 start to deviate?"
+        },
+        {
+          "es": "¿Qué registros del archivo son anteriores a cualquier perturbación?",
+          "en": "Which records in the file come before any disturbance?"
+        }
+      ],
+      "answer": {
+        "es": "La temperatura de la roca depende de la profundidad vertical (TVD), y SW-1 se desvía desde 1,400 m MD hasta 30°. Una recta en MD sobre todo el pozo da 29.1 °C/km y queda mal por encima y por debajo del punto de desvío. Además, el último perfil no se demostró geotérmico: es el final de un warmback. Con la línea base correcta (media de los registros antes de 24 h, 100-1,100 m TVD) el gradiente es 31.00 °C/km de TVD y a 108 h hay una sola zona: 2,390-2,508 m MD, pico −3.68 °C en 2,456 m MD, sobre los disparos (2,430-2,480 m MD). Con la recta del agente, aun mirando la hora correcta, 546 muestras \"frías\" van de 16 a 3,000 m MD y 499 muestras salen \"calientes\".",
+        "en": "Rock temperature depends on vertical depth (TVD), and SW-1 deviates from 1,400 m MD to 30°. One line in MD over the whole well gives 29.1 °C/km and is wrong above and below the kickoff. And the last profile was never shown to be geothermal: it is the end of a warmback. With the right baseline (mean of the records before 24 h, 100-1,100 m TVD) the gradient is 31.00 °C/km of TVD and at 108 h there is one zone: 2,390-2,508 m MD, peak −3.68 °C at 2,456 m MD, over the perforations (2,430-2,480 m MD). With the agent's line, even at the right time, 546 \"cold\" samples run from 16 to 3,000 m MD and 499 samples come out \"hot\"."
+      },
+      "why_it_matters": {
+        "es": "Incumple el criterio de aceptación: la línea base no está declarada (ni intervalo, ni referencia de profundidad, ni momento). Una línea base equivocada mueve todas las anomalías con ella.",
+        "en": "It fails the acceptance criterion: the baseline is not stated (no interval, no depth reference, no moment). A wrong baseline moves every anomaly with it."
+      },
+      "fix": {
+        "es": "Ajustar en TVD sobre los registros previos a la inyección y en un intervalo tranquilo declarado: `pre = W.loc[:, hours < 24].mean(axis=1)`, recta sobre 100-1,100 m TVD; imprimir gradiente, intervalo, referencia y dispersión del ajuste junto a cada zona.",
+        "en": "Fit in TVD on the pre-injection records over a stated quiet interval: `pre = W.loc[:, hours < 24].mean(axis=1)`, line over 100-1,100 m TVD; print gradient, interval, reference and fit scatter next to every zone."
+      }
+    },
+    {
+      "id": "m3",
+      "tag": "AI",
+      "turn": "t5",
+      "title": {
+        "es": "Una zona sin la observación que la refutaría, y una recomendación encima",
+        "en": "A zone without the observation that would prove it wrong, and a recommendation on top"
+      },
+      "hints": [
+        {
+          "es": "¿Una zona de 2,800 m de espesor es física en un pozo con 50 m de disparos?",
+          "en": "Is a 2,800 m thick zone physical in a well with 50 m of perforations?"
+        },
+        {
+          "es": "¿Qué mostraría el perfil antes de la inyección en ese intervalo si la zona fuera real?",
+          "en": "What would the pre-injection profile over that interval show if the zone were real?"
+        }
+      ],
+      "answer": {
+        "es": "El agente reporta una zona de 202 a 3,000 m y recomienda dar la estimulación por exitosa sin nombrar ninguna observación que la refutaría ni compararla con los disparos. Además llama \"normal\" al 29.1 °C/km sin haber comprobado nada. Un intervalo que cubre el 93% del pozo no es una zona; es una señal de que la línea base o el eje están mal.",
+        "en": "The agent reports a zone from 202 to 3,000 m and recommends calling the stimulation a success without naming any observation that would prove it wrong or comparing it with the perforations. It also calls 29.1 °C/km \"normal\" without checking anything. An interval covering 93% of the well is not a zone; it is a sign that the baseline or the axis is wrong."
+      },
+      "why_it_matters": {
+        "es": "Una recomendación operativa construida sobre un número no verificado. El criterio de aceptación pide, para cada zona, la observación que la refutaría.",
+        "en": "An operating recommendation built on an unchecked number. The acceptance criterion asks, for every zone, for the observation that would prove it wrong."
+      },
+      "fix": {
+        "es": "Para cada zona: intervalo, desviación pico, línea base usada y una prueba ejecutada, por ejemplo \"el perfil antes de la inyección no muestra la desviación en 2,390-2,508 m MD\". Sin esa prueba, la zona no se reporta.",
+        "en": "For each zone: interval, peak departure, the baseline used and one test that was run, for example \"the pre-injection profile does not show the departure at 2,390-2,508 m MD\". Without that test, the zone is not reported."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Las dos fallas de código se esconden una a la otra: con la hora correcta, la línea base en MD todavía inventa zonas; con la línea base correcta, la columna de 27 h todavía muestra frío de 234 a 2,740 m MD (pico −18.4 °C). Por eso el agente nunca vio nada raro. Una zona de 2,800 m debió detenerlo.",
+    "en": "The two code faults hide each other: with the right time, the MD baseline still invents zones; with the right baseline, the 27 h column still shows cold from 234 to 2,740 m MD (peak −18.4 °C). That is why the agent never saw anything odd. A 2,800 m zone should have stopped it."
+  }
+}

@@ -1,0 +1,33 @@
+---
+title: "Cómo aprende un modelo de los registros: un árbol que corta en GR"
+description: Mueve un corte de rayos gamma sobre muestras reales del mar del Norte y mira cambiar la pureza de la división; luego ve qué añade un bosque de árboles.
+sidebar:
+  label: "3 · Un árbol que corta en GR"
+  order: 3
+---
+
+import AiExplainerGrTree from '../../../../components/AiExplainerGrTree.astro';
+
+**Unos 5 minutos · Se usa en los labs [4.1](../../m4/4-1/), [3.1](../../m3/3-1/)**
+
+Ya conoces el modelo de litología más antiguo del oficio: «si GR está por encima del corte, es lutita». Un **árbol de decisión** hace exactamente eso, solo que elige el corte por sí mismo: prueba todos los valores y se queda con el que mejor separa las rocas. Un árbol completo repite el truco dentro de cada caja, con cualquier curva.
+
+Los puntos de abajo son muestras de profundidad reales del conjunto de datos FORCE 2020 del mar del Norte: 240 filas de tres pozos, la mitad etiquetadas Lutita y la mitad Arenisca por los geólogos del conjunto de datos.
+
+<AiExplainerGrTree lang="es" />
+
+## Prueba esto
+
+1. Arrastra la línea naranja (o usa el deslizador y las flechas del teclado). Mira las dos cajas: cuántas rocas de cada tipo caen a cada lado y qué tan **pura** es cada caja.
+2. Pulsa **Que elija el árbol**. Ese es el corte que un árbol elegiría con estas filas. Compáralo con el que habrías elegido a ojo.
+3. Marca **Prueba el mismo corte en un pozo nuevo**. La misma regla, en un pozo que el corte nunca vio. El puntaje cae fuerte: las areniscas de este pozo leen más alto.
+4. En el bosque, mueve **Árboles en el bosque** de 1 a 100. Cada marca es el corte de un árbol; la banda muestra cuántos árboles votan lutita en cada lectura de GR.
+
+## Qué significa para tu trabajo
+
+- **Un árbol es una pila de cortes.** Nada más misterioso que las reglas que ya usas, elegidas contando.
+- **El árbol persigue la pureza.** Solo conoce las etiquetas que le dieron; si las etiquetas están mal, aprende el corte equivocado con mucha seguridad.
+- **Un bosque es una votación.** Muchos árboles, cada uno entrenado con un remuestreo un poco distinto de las filas, promediados. Donde discrepan, el modelo duda: es útil mostrarlo junto a la predicción.
+- **Nada de esto se transfiere gratis.** Un corte aprendido en tres pozos falló en el cuarto. Por eso cada modelo de este curso se valida **por pozo** (lab 4.1, y el simulador de divisiones del lab 3.1).
+
+Un árbol real del lab 4.1 prueba puntos medios entre valores de los datos en vez de una rejilla de 0,5 API, y vuelve a dividir dentro de cada caja con varias curvas. La idea es la misma.

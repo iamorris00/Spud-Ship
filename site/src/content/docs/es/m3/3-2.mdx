@@ -1,0 +1,135 @@
+---
+title: "3.2 · Alerta temprana de influjo y pega de tubería"
+description: Una alarma de influjo construida por capas (umbral, estadística móvil, ML simple), evaluada en falsas alarmas por turno y minutos de anticipación.
+sidebar:
+  order: 2
+---
+
+import TimeSeriesChart from '../../../../components/TimeSeriesChart.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Perforación · **Paso del oficio:** Construir · **Disciplina:** perforación · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** la alarma de influjo da como máximo 0.5 falsas alarmas por turno de 12 h (una cada dos turnos, con 95 % de confianza en los pozos de validación) y suena al menos 3 minutos antes de que la cuadrilla detecte el influjo por su cuenta, en cada influjo de los pozos de prueba. La exactitud se reporta solo después.
+
+> **Datos sintéticos.** Todos los pozos de este lab salen del generador `synthwell` del curso. No existen datos abiertos y reales de influjos con etiquetas: las operadoras no publican sus influjos. Un generador nos deja plantar cada influjo, conexión y adición de lodo y anotar exactamente cuándo ocurrió, para que califiques tu alarma contra una respuesta conocida. El precio: los datos son más limpios que los de un taladro real, y todos los influjos son el mismo tipo de evento.
+
+## 1 · Historia de campo
+
+> "La alarma nueva sonó en la primera conexión. Y en la segunda. Al final del turno el encuellador le había puesto un trapo a la bocina. Dos días después tuvimos un influjo de verdad, y el primero en notarlo fue el mud logger."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+La alarma no se equivocaba en la física: en cada conexión el caudal de salida sí era mayor que el de entrada. Se equivocaba en lo que eso significa. Una alarma de influjo que la cuadrilla aprendió a ignorar es peor que no tener ninguna. En este lab construyes un detector de influjo por capas, y calificas cada capa como lo hace el perforador: ¿cada cuánto da falsa alarma, y cuántos minutos me gana?
+
+## 2 · Tarjeta visual: el influjo, las conexiones y cuatro alarmas
+
+Pozo sintético SW-1 (semilla 42), de 14:45 a 19:45 UTC. Arrastra sobre los carriles para hacer zoom; las líneas punteadas son conexiones, una adición de lodo, el inicio del influjo, el momento en que la cuadrilla lo detecta y el cierre del pozo.
+
+<TimeSeriesChart
+	lang="es"
+	src="/data/synthwell-kick/kick_window.es.json"
+	lanes={[
+		{ channels: ['pit_volume'], colors: ['c8'], size: 1.3 },
+		{ channels: ['dq_raw', 'dq60_masked'], colors: ['muted', 'accent'], size: 1.3 },
+		{ channels: ['hookload'], colors: ['c5'] },
+		{ channels: ['alarm_naive'], min: 0, max: 1, colors: ['c3'], size: 0.5 },
+		{ channels: ['alarm_threshold'], min: 0, max: 1, colors: ['c1'], size: 0.5 },
+		{ channels: ['alarm_cusum'], min: 0, max: 1, colors: ['c2'], size: 0.5 },
+		{ channels: ['alarm_ml'], min: 0, max: 1, colors: ['c4'], size: 0.5 },
+	]}
+/>
+
+| Carril | Qué te dice | Lo que debes vigilar |
+|---|---|---|
+| **Volumen de tanque** (m³) | Lodo en el tanque activo | Sube 3 m³ de golpe con una adición de lodo (normal); sube sin parar durante el influjo |
+| **Caudal de salida − entrada** (m³/min) | Gris: crudo. Naranja: media de 60 s con las conexiones enmascaradas | El crudo salta en cada conexión (retorno normal). La línea enmascarada tiene huecos ahí y solo sube con el influjo |
+| **Peso en el gancho** (kN) | Peso colgado del bloque | Cae a ~300 kN con las cuñas puestas en cada conexión. En este pozo no hay pega de tubería plantada |
+| **Carriles de alarma** (0/1) | Cuándo sonaría cada capa | La alarma ingenua suena en cada conexión; las tres capas ajustadas suenan una vez, minutos antes que la cuadrilla |
+
+En esta ventana la alarma ingenua suena 4 veces: las 3 conexiones y el influjo. Las tres capas ajustadas suenan una vez cada una, entre 0.9 y 1.7 minutos después de que empieza el influjo. La cuadrilla reacciona con 1.4 m³ de ganancia en el tanque, 7.0 minutos después del inicio. En los tres pozos de prueba, todas las capas ajustadas suenan con menos de 0.1 m³ de ganancia.
+
+## 3 · Haz la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.2-kick-early-warning/spec.md). El criterio de aceptación va primero: fija tu propio límite de falsas alarmas y tu anticipación, y justifícalos en términos del perforador. Después, para estos datos:
+
+- **Estado del taladro:** ¿cuándo es "caudal de salida menos entrada" un indicador de influjo, y cuándo es solo el pozo devolviendo lodo después de parar las bombas?
+- **División:** por pozo. Entrenamiento 7 11 13 17, validación 23 29 31 37, prueba 42 43 44. ¿Qué grupo elige los umbrales?
+- **Causal:** cada valor puede usar solo muestras pasadas. Una media móvil centrada "ve" el influjo antes de que ocurra.
+- **Qué cuenta como una alarma:** veinte banderas seguidas son una sola sirena. Escribe la regla (aquí: banderas a menos de 5 min entre sí son una alarma).
+- **¿Anticipación frente a qué?** Aquí, frente a la detección de la propia cuadrilla (`detected_utc` en la clave de respuestas de cada pozo).
+
+## 4 · Constrúyelo con tu agente
+
+Haz crecer la herramienta por capas. Después de cada capa, corre la calificación (falsas alarmas por turno, anticipación) en los pozos de validación **antes** de pedir la siguiente.
+
+1. **Genera los pozos** (unos 3.4 MB cada uno, fuera de git):
+
+   ```bash
+   cd synthwell
+   for s in 7 11 13 17 23 29 31 37 42 43 44; do uv run synthwell generate --seed $s --out ~/.spudship/data/synthwell-$s; done
+   ```
+
+2. **Capa 1, umbral.** Corre el [starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.2-kick-early-warning/starter/kick_layer1.py) tal como viene: en los pozos 23 y 29 imprime **78 falsas alarmas en 8.2 turnos (9.55 por turno)**, porque su máscara de conexión está vacía. Escribe la máscara y después ajusta el umbral en validación.
+3. **Capa 2, estadística móvil.** Compara el desbalance de flujo con los últimos 30 minutos del mismo pozo (mediana y dispersión robustas) y acumula la evidencia en el tiempo (CUSUM). Pregunta: ¿gana anticipación sin romper el límite de falsas alarmas?
+4. **Capa 3, ML simple.** Ajusta un modelo de *perforación normal* con los pozos de entrenamiento (aquí, un modelo gaussiano sobre el desbalance de flujo, su tendencia, la tendencia del tanque, la presión de bomba y la ROP; el puntaje es la distancia de Mahalanobis). No hacen falta etiquetas de influjo. Ajusta su umbral en validación.
+5. **Lee los pozos de prueba una sola vez.**
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye cada capa, tú corres la calificación y decides si la siguiente capa vale la pena |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la máscara de conexión (el `TODO(human)` del starter) antes de que el agente ajuste nada |
+
+Nuestros resultados en los **pozos de prueba** (3 pozos, 12.6 turnos, 3 influjos), con umbrales elegidos en validación:
+
+| Capa | Falsas alarmas | Por turno de 12 h | Anticipación frente a la cuadrilla | Influjos | Criterio |
+|---|---|---|---|---|---|
+| Ingenua (sin máscara de conexión) | 117 | 9.25 | 5.5–5.7 min | 3/3 | **No cumple** |
+| 1 · Umbral, 0.015 m³/min | 0 | 0.00 | 5.7–5.8 min | 3/3 | Cumple |
+| 2 · CUSUM (k = 2, h = 10) | 2 | 0.16 | 6.0–6.2 min | 3/3 | Cumple |
+| 3 · Novedad ML (D² > 100) | 0 | 0.00 | 5.3–6.3 min | 3/3 | Cumple |
+
+Solo ahora, la exactitud: la precisión (alarmas verdaderas sobre todas las alarmas) es 0.03 para la alarma ingenua, 1.00 para umbral y ML, y 0.60 para CUSUM. Cuatro pozos nuevos calificados una sola vez después de congelar el ajuste (semillas 101–104, 17.5 turnos) coinciden: umbral 0.06 por turno, CUSUM 0.34, ML 0.00, todos 4/4 influjos con 5.3–6.3 min de anticipación.
+
+Lo que esto dice: la máscara de conexión hizo casi todo el trabajo. La capa estadística gana unas décimas de minuto y cuesta algunas falsas alarmas; la capa de ML aquí no gana nada. Una capa se queda solo si se gana su lugar frente al criterio.
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="3.2-kick-early-warning" />
+
+## 6 · Critica al agente
+
+Un agente construye esta alarma a partir de un prompt corto. Hay **3 errores plantados**: uno **ENG**, uno **STAT** y uno **AI**. Encuéntralos antes de abrir las pistas. Cada número de la sesión es salida real sobre los pozos sintéticos.
+
+<CritiqueViewer lang="es" lab="3.2-kick-early-warning" headingLevel={3} />
+
+## 7 · Entrégalo
+
+Esta alarma es la primera guardia en tiempo real del **Asistente Digital de Pozo**: lee caudal de entrada, de salida y el tanque, sabe cuándo el taladro está en conexión, y reporta en falsas alarmas por turno y minutos de anticipación. La versión de referencia es [`kick.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/kick.py). Sube la tuya y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda oración debe nombrar un número de pozos con los que tu alarma nunca se ajustó, como las falsas alarmas por turno en los pozos de prueba, no un número que citó el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este lab estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/3.2-kick-early-warning/agent-log). Ya tiene una nota honesta: mientras armábamos el lab, leímos los pozos de prueba más de una vez y cambiamos la regla de ajuste entre lecturas. Es una forma leve del error STAT del paso 6, así que generamos cuatro pozos nuevos después de congelar la regla y los calificamos una sola vez. Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="3.2-kick-early-warning" />
+
+Después escribe tres líneas en `REFLECTION.md`: ¿qué capa pondrías en el piso del taladro, y qué evidencia de un pozo real querrías antes de hacerlo?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué una cota superior.** "0 falsas alarmas en 4 turnos" suena perfecto, pero con tan pocos turnos la cota superior al 95 % de la tasa es 3 / 4 = 0.75 por turno (la regla de tres). Nuestra regla de ajuste exige que la cota superior de Poisson en los pozos de validación quede dentro del límite, no solo la tasa observada. Con 16.9 turnos de validación eso permite como máximo 3 falsas alarmas.
+- **CUSUM en una línea.** S = max(0, S + z − k); alarma cuando S > h. Aquí z es el desbalance de flujo de 60 s menos su mediana de los 30 min anteriores (dejando fuera los últimos 5), dividido por una dispersión robusta. k es la holgura por muestra, h la evidencia necesaria. S vuelve a cero en cada conexión.
+- **Por qué el ML no ganó.** El modelo de novedad también ve la tendencia del tanque, la presión de bomba y la ROP. Las adiciones de lodo (el tanque sube sin desbalance de flujo) y los quiebres de perforación también se ven raros, así que su umbral tuvo que subir para contener las falsas alarmas. Con datos reales, con medidores de flujo que derivan y oleaje, el resultado podría invertirse; solo la validación por pozo lo dirá.
+- **Lo que un generador no te enseña.** Aquí todos los influjos son iguales: 4 m dentro de la misma arena de gas, la misma rampa de influjo, nunca durante una conexión. Un influjo que empieza con las bombas apagadas queda escondido por la máscara; un sistema real agrega una regla de flow check (el caudal de salida debe caer a cero pocos minutos después de parar las bombas). Los influjos reales vienen además con ballooning, surgencia y suaveo, y fallas de sensores.
+- **Pega de tubería.** Las mismas capas funcionan con el peso en el gancho y el torque frente a sus valores esperados (modelos de arrastre y torque), con el sobretensionamiento en las conexiones como el "retorno" que hay que enmascarar. `synthwell` no planta ningún evento de pega, así que este lab no lo califica.
+- **Pregunta de entrevista.** "Tu detector de influjos tiene 99 % de exactitud. ¿Lo pondrías en el taladro?" Respuesta esperada: primero preguntar cuántas falsas alarmas por turno da, en pozos con los que nunca se ajustó, y cuántos minutos antes que la cuadrilla suena. Si los influjos son una fracción mínima de las muestras, un 99 % de exactitud puede significar una alarma en cada conexión.

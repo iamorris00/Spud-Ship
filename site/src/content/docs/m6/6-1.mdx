@@ -1,0 +1,108 @@
+---
+title: "6.1 · Reading temperature, listening to the well"
+description: "DTS warmback / flow-zone detection and DAS event detection, against a stated geothermal baseline."
+sidebar:
+  order: 1
+---
+
+import WaterfallViewer from '../../../components/WaterfallViewer.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Intervention & well integrity · **Craft step:** Debug with a physical baseline · **Discipline:** production, reservoir · **Time:** 90 min
+
+**Acceptance criterion:** every flow zone the tool reports is backed by a temperature departure from a stated geothermal baseline, with its depth interval and the observation that would prove it wrong.
+
+## 1 · Field story
+
+> "The fibre says the whole well took water, top to bottom. So the treatment worked, right?"
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A temperature log never shows a flow zone by itself. It shows a temperature, and a flow zone is a **difference** between that temperature and what the rock would read if nothing had happened: the **geothermal baseline**. Pick the wrong baseline and every "zone" moves with it. In this lab you build a DTS flow-zone detector, and you learn to ask one question before any other: *a departure from which baseline?*
+
+## 2 · Visual card: depth × time
+
+Each column is one DTS trace, a full temperature log along the fibre at one moment. Depth runs down, time runs right. Click the image to draw the profile at that time (right) and the history of that depth (below).
+
+**Synthetic well SW-1: departure from the stated baseline.** Colour is the observed temperature minus 14.00 °C + 31.00 °C/km × TVD, fitted on the pre-injection records over 100–1,100 m TVD. Blue is colder than the rock should be.
+
+<WaterfallViewer lang="en" src="/data/lab6-1/sw1_dts_departure.json" initialX={108} initialY={2456} />
+
+| What you see | Time | What it is |
+|---|---|---|
+| White everywhere | 0–24 h | The baseline period: no departure, by construction |
+| Blue from top to bottom | 24–60 h | Cold-water injection cools the whole wellbore |
+| Blue fading fast, except near 2,456 m | 60–168 h | Warmback. The rock that only saw a cold wellbore recovers in hours; the perforations at 2,430–2,480 m MD stored cold in the formation and recover slowly |
+| A thin line at 1,200 m in every column | always | The splice artifact: there before, during and after. Not flow |
+
+**Real well: Utah FORGE 16B(78)-32, from 2 April 2024 17:57 UTC.** Temperature in °C (converted from °F) along the fibre's down leg, 0–3,063 m MD, every 20 min for 79 h.
+
+<WaterfallViewer lang="en" src="/data/lab6-1/forge16b_dts.json" initialX={60} initialY={2976} />
+
+Most of this well barely moves in 79 hours. The bottom ~90 m of the fibre does not: at 2,976 m MD it reads 207.7 °C at the start, about 100 °C at 40–60 h, 188.4 °C at 72 h and 100.7 °C at 79 h. Something cold is reaching the bottom of the fibre, on and off.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.1-reading-temperature/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Baseline:** which records are undisturbed? Which depth reference does the gradient live in? SW-1 is vertical to 1,400 m MD and then builds to 30°.
+- **Quiet interval:** where is the profile a straight line, away from the surface, the splice and the perforations? What fit scatter will you accept?
+- **Axes:** the matrix is (depth, time). Where in your code could the two be swapped without an error?
+- **Falsifier:** for each zone, what observation would prove it wrong?
+
+Ask yourself: if the tool reports a zone, can I name in 30 seconds the baseline it was measured against?
+
+## 4 · Build it with your agent
+
+1. **Install:** `pip install numpy pandas pyarrow`.
+2. **Generate SW-1** (synthetic, seeded, about 3.4 MB): `cd synthwell && uv run synthwell generate --seed 42 --out ~/.spudship/data/synthwell`. The answer key is in its `DATA_CARD.md`.
+3. **Run the starter** [`flow_zones.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.1-reading-temperature/starter/flow_zones.py). It builds the matrix, asserts its shape and stops at the `TODO(human)`: the baseline is your decision.
+4. **Build the detector:** fit the baseline on a stated interval, find departures above a threshold tied to the fit scatter, group them into zones with top, bottom and peak, and for each zone run its falsifier: does the pre-injection profile already show the same departure there?
+5. **Run it on the real well.** `site/scripts/lab6_1_fetch_forge16b_dts.py` fetches 126.5 MB of the 5.17 GB FORGE archive by HTTP range. You have no 16B survey here, so stay in MD and fit only on one straight stretch.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you choose the baseline and read every zone against the waterfall |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the baseline yourself (the `TODO(human)`), then let the agent build the zones around it |
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="6.1" />
+
+## 6 · Critique the agent
+
+Read the session below. It is a reconstruction of a common failure: an agent asked for flow zones at 108 h reports one zone from 202 to 3,000 m MD and recommends calling the treatment a success. There are **3 planted mistakes**: one **CODE**, one **ENG**, one **AI**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="6.1" headingLevel={3} />
+
+The numbers are real runs on SW-1. With the baseline stated (pre-injection, TVD, 100–1,100 m) the gradient is **31.00 °C/km** and at 108 h there is **one zone, 2,390–2,508 m MD, peak −3.68 °C at 2,456 m MD**. It is still there at 120 h (2,410–2,502 m, −2.16 °C) and shrinks by 144 h, as a zone that took water should.
+
+## 7 · Ship it
+
+This detector is the **Digital Well Assistant**'s first diagnostic: it reads a temperature log against the rock. The reference solution is `assistant/src/spudship_assistant/dts.py`: `fit_baseline` refuses an interval that is not quiet, `find_zones` reports nothing outside the range you state, every zone carries its baseline and falsifier, and `check_waterfall` fails on a transposed matrix. Push yours and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as the pre-injection profile over your zone, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.1-reading-temperature/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="6.1" />
+
+Then write three lines in `REFLECTION.md`: which baseline did you pick first, and what made you change it (or keep it)?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **The real well, with a stated baseline.** On the first 30 min of FORGE 16B, a line over 7,000–9,000 ft MD gives **37.9 °C/km of MD** (scatter 0.26 °C). Over 1,000–9,000 ft it gives 61.5 °C/km with 4.46 °C scatter, and `fit_baseline` refuses it: that stretch is not a line. Over 1,000–3,000 ft it gives 71.2 °C/km (scatter 0.47 °C), a clean fit that the tool accepts; extrapolated to the bottom, it turns 2,134–3,063 m into one "zone" with a peak of −135.0 °C at 60 h. A fit can be quiet and still be the wrong baseline for the depths you apply it to. That is why the second falsifier is "refit on a different quiet interval".
+- **What the right baseline says.** With 7,000–9,000 ft, at 60 h the bottom of the fibre, 2,972–3,063 m MD (9,751–10,048 ft), sits up to 98.2 °C below the line, and the first 30 min do not show it. That zone passes its falsifier. But by 79 h even the baseline interval reads 2.67 °C below its own line on average: the whole fibre has cooled or drifted, so small departures (about −2 °C) are not zones. Gradients here are per km of MD; 16B is deviated, and without its survey they are not geothermal gradients in TVD.
+- **The leak nobody finds.** SW-1 has a tubing leak at 2,318 m MD. At 60 h it reads 51.02 °C against 51.98 and 52.29 °C ten metres above and below: a local dip of about 1 °C inside a wellbore that is already 30 °C colder than the rock. A baseline-departure detector does not see it; you need the shape of the injection profile, not the rock line. Knowing what your method cannot see is part of the baseline.
+- **DAS, same axes.** A DAS energy matrix is another depth × time waterfall. `detect_das_events` flags cells far above their own channel's median (k × MAD) that span several adjacent channels in one time step, and it calls `check_waterfall` first, so a transposed matrix fails instead of turning a depth into a time. The Utah FORGE DAS series could not be checked for this lab (its OEDI page did not load its file list), so the detector is tested on synthetic data only.
+- **Interview question.** "Your DTS interpretation shows a cold zone. What do you check before telling the completions engineer it took fluid?" Expected answer: the baseline it was measured against (which records, which interval, MD or TVD), whether the pre-event trace shows the same departure, and whether the zone survives a baseline refitted elsewhere.

@@ -1,0 +1,33 @@
+---
+title: "How a model learns from logs: a tree splitting on GR"
+description: Move a gamma-ray cut-off over real North Sea samples and watch the split purity change; then see what a forest of trees adds.
+sidebar:
+  label: "3 · A tree splitting on GR"
+  order: 3
+---
+
+import AiExplainerGrTree from '../../../components/AiExplainerGrTree.astro';
+
+**About 5 minutes · Used in labs [4.1](../../m4/4-1/), [3.1](../../m3/3-1/)**
+
+You already know the oldest lithology model in the business: "if GR is above the cut-off, call it shale". A **decision tree** does exactly that, except it picks the cut-off itself, by trying every value and keeping the one that sorts the rocks best. A full tree then repeats the trick inside each box, on any curve.
+
+The dots below are real depth samples from the FORCE 2020 North Sea dataset: 240 rows from three wells, half labelled Shale and half Sandstone by the dataset's geologists.
+
+<AiExplainerGrTree lang="en" />
+
+## Try this
+
+1. Drag the orange line (or use the slider and the arrow keys). Watch the two boxes: how many of each rock land on each side, and how **pure** each box is.
+2. Press **Let the tree choose**. That is the cut-off a tree would pick from these rows. Compare it with the one you would have picked by eye.
+3. Tick **Try the same cut-off on a new well**. Same rule, a well the cut-off never saw. The score drops hard: this well's sandstones read hotter.
+4. In the forest, move **Trees in the forest** from 1 to 100. Each tick is one tree's cut-off; the band shows how many trees vote shale at each GR reading.
+
+## What it means for your work
+
+- **A tree is a stack of cut-offs.** Nothing more mysterious than the rules you already use, chosen by counting.
+- **Purity is what the tree chases.** It only knows the labels it was given; if the labels are wrong, it learns the wrong cut-off very confidently.
+- **A forest is a vote.** Many trees, each trained on a slightly different resample of the rows, averaged. Where they disagree, the model is unsure: that is useful to show beside a prediction.
+- **None of it transfers for free.** A cut-off learned on three wells failed on the fourth. That is why every model in this course is validated **by well** (lab 4.1, and the split simulator in lab 3.1).
+
+A real tree in lab 4.1 tests midpoints between data values rather than a 0.5 API grid, and splits again inside each box on several curves. The idea is the same.

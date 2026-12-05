@@ -11,66 +11,129 @@ from .geology import BEDS
 SYNTH_SHIFT_NULL_SAMPLES = int(round(logs.SHIFT_M / 0.2))
 
 
+BOUNDS_TEXT = {"RHOB": "1000-3200 kg/m3", "GR": "0-300 gAPI", "DT": "130-700 us/m"}
+
+
+def _full_month_shut_ins(prod: dict) -> list[int]:
+    return [s["month_index"] for s in prod["shut_ins"] if "whole month" in s["reason"]]
+
+
 def planted(meta: dict) -> dict:
-    sp = meta["logs"]["spikes"]
-    wo = meta["logs"]["washout"]
+    spec = meta.get("spec")
+    wid = spec.well_id if spec is not None else WELL_ID
+    shoe = spec.shoe_md if spec is not None else SHOE_MD
+    f = meta["files"]
+    log_files = [f["las"], f["logs_parquet"], "logs.json"]
+    lg = meta["logs"]
+    sp, wo, sh = lg["spikes"], lg["washout"], lg.get("shift")
     d = meta["drilling"]
     k = d["kick"]
+    defects = []
+    if sh is not None:
+        c, m, ns = sh["curve"], sh["shift_m"], sh["null_samples"]
+        ref = "RHOB (or GR)" if c == "NPHI" else "GR (or RHOB)"
+        defects.append(
+            {"id": "D1", "kind": "depth_shift", "files": log_files,
+             "curve": c, "shift_m": m,
+             "meaning": f"{c} was recorded {m} m too deep: a feature truly at depth z appears at z + {m} m.",
+             "fix": f"Shift {c} up (shallower) by {m} m. Do not interpolate across the {m} m of nulls at the top.",
+             "side_effect": f"The first {ns} samples (MD {shoe} to {shoe + 0.2 * (ns - 1):.1f} m) of {c} are null.",
+             "detect_with": f"Cross-correlate {c} with {ref} over thick beds; peak lag is +{m} m. Shale and sand boundaries disagree by {m} m."})
+    if sp is not None:
+        c = sp["curve"]
+        defects.append(
+            {"id": "D2", "kind": "spike_train", "files": log_files,
+             "curve": c, "md_range_m": [float(sp["md"][0]), float(sp["md"][-1])], "n_spikes": int(sp["md"].size),
+             "spike_md_m": [float(x) for x in sp["md"]], f"spike_delta_{CURVES[c][0].replace('/', '_')}": [float(x) for x in sp["delta"]],
+             "meaning": f"Single-sample spikes, alternating in sign at random, regularly spaced (tool sticking / electrical noise). Some spikes leave the physical bounds {BOUNDS_TEXT[c]}.",
+             "fix": f"Flag and remove the {int(sp['md'].size)} samples; do not smooth the whole curve. Leave nulls as nulls."})
+    hole = None
+    if wo is not None:
+        model = meta.get("model")
+        bi = None
+        for i, (t, bb) in enumerate(meta["bed_md_ranges"]):
+            if t <= wo["md_top"] < bb:
+                bi = i
+        beds = model.beds if model is not None else BEDS
+        cal = BIT_M + wo["max_excess_m"]
+        hole = {"id": "E1", "kind": "washout", "md_top_m": wo["md_top"], "md_base_m": wo["md_base"],
+                "max_caliper_excess_m": wo["max_excess_m"], "bed": beds[bi].name if bi is not None else "",
+                "effect": f"CALI up to ~{cal:.2f} m ({cal / 0.0254:.0f} in); RHOB reads low (toward mud density 1250 kg/m3), NPHI high, DT long, GR slightly low. Real hole damage, not a tool defect: do not 'fix' it by shifting or despiking."}
+    gas_sand = {"bed": "B06 Gas sand", "md_top_m": round(meta["gas_sand_md"][0], 1), "md_base_m": round(meta["gas_sand_md"][1], 1),
+                "signature": "Density-neutron crossover (neutron reads low), high RT (~17 ohm.m vs ~1 in the water sand), RT > RXO."}
+    if not meta.get("default", True):
+        gm, gwc = meta["gas_md"], meta["gwc_md"]
+        traj = meta["traj"]
+        if gm is None:
+            gas_sand["signature"] = ("No gas: the whole sand lies below the gas-water contact. Water-bearing: no crossover, "
+                                     "low RT (Archie with Sw = 1). This is the field's dry hole.")
+            gas_sand["fluid"] = "water"
+        else:
+            gas_sand["gas_md_top_m"], gas_sand["gas_md_base_m"] = round(gm[0], 1), round(gm[1], 1)
+            gas_sand["fluid"] = "gas" if gwc is None or gwc >= meta["gas_sand_md"][1] else "gas over water"
+        gas_sand["gwc_tvdss_m"] = spec.gwc_tvdss_m
+        if gwc is not None and meta["gas_sand_md"][0] < gwc < meta["gas_sand_md"][1]:
+            gas_sand["gwc_penetrated"] = True
+            gas_sand["gwc_md_m"], gas_sand["gwc_tvd_m"] = round(gwc, 1), round(float(traj.tvd(gwc)), 1)
+            gas_sand["signature"] += (f" Gas-water contact inside the sand at {gwc:.1f} m MD: RT drops to water-sand values "
+                                      "and the crossover closes below it.")
+        else:
+            gas_sand["gwc_penetrated"] = False
+    drilling_ev = {
+        "file": f["drilling"], "interval_s": 10,
+        "connections": {"count": len(d["connections"]), "note": "Pumps stop at every connection; flow out stays > flow in (pumps off) for about 2 min and the pit gains ~0.35 m3 (flowback). NORMAL: not a kick. Flagging these is the planted mistake of lab 3.2.",
+                        "starts_utc": [c["start"] for c in d["connections"]],
+                        "hole_depth_md_m": [c["hole_depth_md"] for c in d["connections"]]},
+        "mud_additions": {"count": len(d["mud_additions"]), "note": "Pit volume steps up ~3 m3 with no flow-out imbalance. NORMAL: not a kick.",
+                          "starts_utc": d["mud_additions"]},
+        "kick": None if k is None else
+        {"id": "E2", "kind": "kick_like_pit_gain", "gas_sand_top_md_m": k["gas_top_md"],
+         "onset_utc": k["onset"], "hole_depth_md_m_at_onset": k["hole_depth_md"],
+         "detected_utc": k["detected"], "flow_check_start_utc": k["flow_check_start"],
+         "shut_in_start_utc": k["shut_in_start"], "circulation_start_utc": k["circulation_start"],
+         "back_to_drilling_utc": k["shut_in_end"],
+         "pit_gain_m3_at_shut_in": round(float(k["pit_peak"] - k["pit_start"]), 2),
+         "max_flow_out_minus_flow_in_pumps_on_m3_min": k["max_flow_imbalance_pumps_on_m3_min"],
+         "max_flow_out_minus_flow_in_any_m3_min": k["max_flow_imbalance_m3_min"],
+         "signature": "Penetrating the gas sand: ROP break, flow out > flow in with pumps ON, pit gain, slightly lower SPP; flow continues in the flow check with pumps off; then shut-in (SPP reads 2100 kPa shut-in drill-pipe pressure) and circulation at kill rate. The kill is simplified (pit volume returns to baseline by degassing)."},
+    }
+    pr = meta["production"]
+    if pr.get("n_months", 60) == 0:
+        prod_ev = {"file": f["production"], "rows": 0, "perforations_md_m": None, "shut_ins": [], "workover": None,
+                   "note": "Dry hole: never produced. The production file has zero rows (not missing data)."}
+    else:
+        zeros = _full_month_shut_ins(pr)
+        note = "Fit decline only on producing months, rates on days_on, not calendar days."
+        if zeros:
+            note += " " + " ".join(f"Month {m} is zero, not missing." for m in zeros)
+        prod_ev = {"file": f["production"], "perforations_md_m": meta["perforations_md_m"],
+                   "shut_ins": pr["shut_ins"], "workover": pr["workover"], "note": note}
+    t = meta["dts"]
     return {
-        "well": WELL_ID, "seed": meta["seed"], "banner": BANNER,
+        "well": wid, "seed": meta["seed"], "banner": BANNER,
         "depth_reference": meta["kb_note"],
         "note": "Answer key for the labs. Do not give this file to the agent or learner under test.",
-        "defects": [
-            {"id": "D1", "kind": "depth_shift", "files": ["SW-1_openhole.las", "SW-1_openhole.parquet", "logs.json"],
-             "curve": logs.SHIFT_CURVE, "shift_m": logs.SHIFT_M,
-             "meaning": f"{logs.SHIFT_CURVE} was recorded {logs.SHIFT_M} m too deep: a feature truly at depth z appears at z + {logs.SHIFT_M} m.",
-             "fix": f"Shift {logs.SHIFT_CURVE} up (shallower) by {logs.SHIFT_M} m. Do not interpolate across the {logs.SHIFT_M} m of nulls at the top.",
-             "side_effect": f"The first {SYNTH_SHIFT_NULL_SAMPLES} samples (MD {SHOE_MD} to {SHOE_MD + 0.2 * (SYNTH_SHIFT_NULL_SAMPLES - 1):.1f} m) of {logs.SHIFT_CURVE} are null.",
-             "detect_with": "Cross-correlate NPHI with RHOB (or GR) over thick beds; peak lag is +2.0 m. Shale and sand boundaries disagree by 2.0 m."},
-            {"id": "D2", "kind": "spike_train", "files": ["SW-1_openhole.las", "SW-1_openhole.parquet", "logs.json"],
-             "curve": logs.SPIKE_CURVE, "md_range_m": [float(sp["md"][0]), float(sp["md"][-1])], "n_spikes": int(sp["md"].size),
-             "spike_md_m": [float(x) for x in sp["md"]], "spike_delta_kg_m3": [float(x) for x in sp["delta"]],
-             "meaning": "Single-sample spikes, alternating in sign at random, regularly spaced (tool sticking / electrical noise). Some spikes leave the physical bounds 1000-3200 kg/m3.",
-             "fix": "Flag and remove the 10 samples; do not smooth the whole curve. Leave nulls as nulls."},
-        ],
+        "defects": defects,
         "events": {
-            "hole": {"id": "E1", "kind": "washout", "md_top_m": wo["md_top"], "md_base_m": wo["md_base"],
-                     "max_caliper_excess_m": wo["max_excess_m"], "bed": "B05 Washout shale",
-                     "effect": "CALI up to ~0.33 m (13 in); RHOB reads low (toward mud density 1250 kg/m3), NPHI high, DT long, GR slightly low. Real hole damage, not a tool defect: do not 'fix' it by shifting or despiking."},
-            "null_intervals": [dict(iv) for iv in meta["logs"]["null_intervals"]],
-            "gas_sand": {"bed": "B06 Gas sand", "md_top_m": round(meta["gas_sand_md"][0], 1), "md_base_m": round(meta["gas_sand_md"][1], 1),
-                         "signature": "Density-neutron crossover (neutron reads low), high RT (~17 ohm.m vs ~1 in the water sand), RT > RXO."},
+            "hole": hole,
+            "null_intervals": [dict(iv) for iv in lg["null_intervals"]],
+            "gas_sand": gas_sand,
             "water_sand": {"bed": "B08 Water sand", "md_top_m": round(meta["water_sand_md"][0], 1), "md_base_m": round(meta["water_sand_md"][1], 1)},
-            "drilling": {
-                "file": "SW-1_drilling_10s.parquet", "interval_s": 10,
-                "connections": {"count": len(d["connections"]), "note": "Pumps stop at every connection; flow out stays > flow in (pumps off) for about 2 min and the pit gains ~0.35 m3 (flowback). NORMAL: not a kick. Flagging these is the planted mistake of lab 3.2.",
-                                "starts_utc": [c["start"] for c in d["connections"]],
-                                "hole_depth_md_m": [c["hole_depth_md"] for c in d["connections"]]},
-                "mud_additions": {"count": len(d["mud_additions"]), "note": "Pit volume steps up ~3 m3 with no flow-out imbalance. NORMAL: not a kick.",
-                                  "starts_utc": d["mud_additions"]},
-                "kick": {"id": "E2", "kind": "kick_like_pit_gain", "gas_sand_top_md_m": k["gas_top_md"],
-                         "onset_utc": k["onset"], "hole_depth_md_m_at_onset": k["hole_depth_md"],
-                         "detected_utc": k["detected"], "flow_check_start_utc": k["flow_check_start"],
-                         "shut_in_start_utc": k["shut_in_start"], "circulation_start_utc": k["circulation_start"],
-                         "back_to_drilling_utc": k["shut_in_end"],
-                         "pit_gain_m3_at_shut_in": round(float(k["pit_peak"] - k["pit_start"]), 2),
-                         "max_flow_out_minus_flow_in_pumps_on_m3_min": k["max_flow_imbalance_pumps_on_m3_min"],
-                         "max_flow_out_minus_flow_in_any_m3_min": k["max_flow_imbalance_m3_min"],
-                         "signature": "Penetrating the gas sand: ROP break, flow out > flow in with pumps ON, pit gain, slightly lower SPP; flow continues in the flow check with pumps off; then shut-in (SPP reads 2100 kPa shut-in drill-pipe pressure) and circulation at kill rate. The kill is simplified (pit volume returns to baseline by degassing)."},
-            },
-            "production": {"file": "SW-1_production_monthly.parquet", "perforations_md_m": meta["perforations_md_m"],
-                           "shut_ins": meta["production"]["shut_ins"], "workover": meta["production"]["workover"],
-                           "note": "Fit decline only on producing months, rates on days_on, not calendar days. Month 22 is zero, not missing."},
-            "dts": {"file": "SW-1_dts.parquet", "phases_utc": meta["dts"]["phases"],
-                    "injection_point_md_m": meta["dts"]["inject_point_md_m"], "inject_temp_c": meta["dts"]["inject_temp_c"],
-                    "baseline": meta["dts"]["baseline"], "leak": meta["dts"]["leak"],
-                    "splice_artifact": meta["dts"]["splice_artifact"],
+            "drilling": drilling_ev,
+            "production": prod_ev,
+            "dts": {"file": f["dts"], "phases_utc": t["phases"],
+                    "injection_point_md_m": t["inject_point_md_m"], "inject_temp_c": t["inject_temp_c"],
+                    "baseline": t["baseline"], "leak": t["leak"],
+                    "splice_artifact": t["splice_artifact"],
                     "note": "The leak anomaly is zero in the baseline phase and grows only during injection; the splice artifact is identical in every record. A tool problem looks like the second, a leak like the first."},
         },
     }
 
 
 def geology_doc(meta: dict) -> dict:
+    if not meta.get("default", True):
+        from .fieldcard import geology_doc_field
+        return geology_doc_field(meta)
     return {
         "well": WELL_ID, "banner": BANNER, "depth_reference": meta["kb_note"],
         "kb_elevation_above_msl_m": KB_ELEV_M, "gl_elevation_above_msl_m": GL_ELEV_M,
@@ -98,7 +161,12 @@ def write_all(out: Path, meta: dict, traj) -> None:
     write_yaml(out / "planted_defects.yaml", planted(meta))
     write_yaml(out / "geology_model.yaml", geology_doc(meta))
     write_yaml(out / "units.yaml", units_doc())
-    (out / "DATA_CARD.md").write_text(data_card(meta), encoding="utf-8", newline="\n")
+    if meta.get("default", True):
+        card = data_card(meta)
+    else:
+        from .fieldcard import field_well_card
+        card = field_well_card(meta)
+    (out / "DATA_CARD.md").write_text(card, encoding="utf-8", newline="\n")
 
 
 def preview_source(meta: dict, hashes: dict) -> str:

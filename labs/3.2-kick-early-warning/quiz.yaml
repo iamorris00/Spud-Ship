@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Una alarma sin máscara de conexión detecta el influjo de SW-1 5.5 min antes que la cuadrilla, pero da 39 falsas alarmas en 4.0 turnos. ¿Cumple el criterio de aceptación?
+    en: An alarm with no connection mask catches SW-1's kick 5.5 min before the crew, but raises 39 false alarms in 4.0 tours. Does it meet the acceptance criterion?
+  options:
+    - {es: "Sí: detectó el influjo con más de 3 min de anticipación", en: "Yes: it caught the kick with more than 3 min of lead time"}
+    - {es: "No: 9.77 falsas alarmas por turno supera el límite de 0.5, así que la anticipación no importa", en: "No: 9.77 false alarms per tour is over the 0.5 limit, so the lead time does not matter"}
+    - {es: "Depende de su exactitud", en: "It depends on its accuracy"}
+  answer: 1
+  why:
+    es: El criterio tiene dos partes y la de falsas alarmas va primero. Una alarma por conexión se silencia en el primer turno, y una alarma silenciada no avisa de nada. La exactitud se reporta solo después de cumplir el criterio.
+    en: The criterion has two parts and the false-alarm part comes first. An alarm at every connection gets muted in the first tour, and a muted alarm warns nobody. Accuracy is reported only after the criterion is met.
+- id: q2
+  q:
+    es: Ajustas el umbral en SW-1 (semilla 42) y ves 1 falsa alarma en 4.0 turnos (0.25 por turno). En los otros 14 pozos el mismo umbral da 0.96 por turno. ¿Qué número reportas?
+    en: You tune the threshold on SW-1 (seed 42) and see 1 false alarm in 4.0 tours (0.25 per tour). On the other 14 wells the same threshold gives 0.96 per tour. Which number do you report?
+  options:
+    - {es: "0.25: es el pozo con el influjo documentado", en: "0.25: it is the well with the documented kick"}
+    - {es: "0.96, y vuelves a elegir el umbral en pozos de validación, no en el de prueba", en: "0.96, and you choose the threshold again on validation wells, not on the test well"}
+    - {es: "El promedio de los dos", en: "The average of the two"}
+  answer: 1
+  why:
+    es: El 0.25 salió de elegir el umbral con los mismos datos que lo midieron. Los pozos que el ajuste no vio son la mejor estimación de lo que pasará en el siguiente taladro. Elegido en validación con la cota del 95 %, el umbral pasa a 0.015 m³/min y da 0 falsas alarmas en 12.6 turnos de prueba.
+    en: The 0.25 came from choosing the threshold with the same data that measured it. Wells the tuning never saw are the best estimate of what will happen on the next rig. Chosen on validation with the 95 % bound, the threshold becomes 0.015 m³/min and gives 0 false alarms in 12.6 test tours.
+- id: q3
+  q:
+    es: En los pozos de prueba, la capa de umbral avisa 5.7-5.8 min antes que la cuadrilla, la CUSUM 6.0-6.2 min con 0.16 falsas alarmas por turno, y el modelo ML 5.3-6.3 min. ¿Qué concluyes del ML?
+    en: On the test wells the threshold layer warns 5.7-5.8 min before the crew, CUSUM 6.0-6.2 min with 0.16 false alarms per tour, and the ML model 5.3-6.3 min. What do you conclude about ML?
+  options:
+    - {es: "El ML es mejor porque es más avanzado", en: "ML is better because it is more advanced"}
+    - {es: "En estos datos el ML no gana anticipación; una capa se queda solo si mejora el criterio", en: "On this data ML gains no lead time; a layer stays only if it improves the criterion"}
+    - {es: "Hay que quitar el umbral y la CUSUM", en: "The threshold and CUSUM layers should be removed"}
+  answer: 1
+  why:
+    es: Las tres capas cumplen el criterio en prueba. El modelo ML ve más señales (tanque, presión, ROP), pero las adiciones de lodo y los cambios de ROP también se ven 'raros', así que su umbral tuvo que subir y perdió anticipación. Con solo 3 influjos de prueba, todos del mismo tipo, ninguna diferencia de minutos es concluyente.
+    en: All three layers meet the criterion on test. The ML model sees more signals (pit, pressure, ROP), but mud additions and ROP changes also look 'odd', so its threshold had to rise and it lost lead time. With only 3 test kicks, all of the same kind, no difference of a minute is conclusive.

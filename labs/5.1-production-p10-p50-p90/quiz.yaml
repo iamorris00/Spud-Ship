@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: '`SUM(oil_bbl)` sobre `monthly` da 11,789,687 bbl. Después de `JOIN contracts c ON c.well_id = m.well_id` da 13,285,288 bbl. ¿Qué pasó?'
+    en: '`SUM(oil_bbl)` over `monthly` gives 11,789,687 bbl. After `JOIN contracts c ON c.well_id = m.well_id` it gives 13,285,288 bbl. What happened?'
+  options:
+    - {es: "El join encontró producción que faltaba en `monthly`", en: "The join found production missing from `monthly`"}
+    - {es: "`contracts` tiene una fila por pozo y contrato; los 10 pozos con dos contratos salen dos veces", en: "`contracts` has one row per well and contract; the 10 wells with two contracts appear twice"}
+    - {es: "Es redondeo de los volúmenes mensuales", en: "It is rounding of the monthly volumes"}
+  answer: 1
+  why:
+    es: Un join nunca agrega producción; solo puede repetir o perder filas. El join devuelve 23,209 filas en lugar de 21,361. Unir también por período (`m.period BETWEEN c.first_month AND c.last_month`) devuelve el total correcto.
+    en: A join never adds production; it can only repeat or drop rows. The join returns 23,209 rows instead of 21,361. Joining on the period too (`m.period BETWEEN c.first_month AND c.last_month`) gives the right total back.
+- id: q2
+  q:
+    es: El pozo 7-CAM-123-RN estuvo cerrado de 2025-09 a 2025-12. Un ajuste de Arps con los 36 meses da P50 4.4 bbl/d; solo con los meses produciendo, 6.4 bbl/d. ¿Cuál usas y por qué?
+    en: Well 7-CAM-123-RN was shut in from 2025-09 to 2025-12. An Arps fit on all 36 months gives P50 4.4 bbl/d; on producing months only, 6.4 bbl/d. Which do you use and why?
+  options:
+    - {es: "4.4 bbl/d: es más conservador", en: "4.4 bbl/d: it is more conservative"}
+    - {es: "6.4 bbl/d: un mes cerrado no es declinación del yacimiento; el riesgo de cierre se trata aparte", en: "6.4 bbl/d: a shut-in month is not reservoir decline; shut-in risk is handled separately"}
+    - {es: "El promedio, 5.4 bbl/d", en: "The average, 5.4 bbl/d"}
+  answer: 1
+  why:
+    es: Arps describe cómo baja la tasa del pozo cuando produce. Los ceros de un cierre arrastran la curva hacia abajo (31% en este pozo) y ensanchan la banda. "Conservador" por error no es conservador, es sesgado; el riesgo de cierre se estima y se reporta por separado.
+    en: Arps describes how the well's rate falls while it produces. The zeros of a shut-in drag the curve down (31% on this well) and widen the band. "Conservative" by mistake is not conservative, it is biased; shut-in risk is estimated and reported separately.
+- id: q3
+  q:
+    es: En el backtest sobre 30 pozos reservados, la banda P10–P90 de Arps (bootstrap de residuos) contuvo el valor real 54.8% de las veces. ¿Qué concluyes?
+    en: In the backtest on 30 held-out wells, the Arps P10–P90 band (residual bootstrap) held the actual value 54.8% of the time. What do you conclude?
+  options:
+    - {es: "La banda está bien; ningún modelo es perfecto", en: "The band is fine; no model is perfect"}
+    - {es: "La banda es demasiado angosta: afirma 80% y cubre 55%; hay que calibrarla en otros pozos y volver a medir", en: "The band is too narrow: it claims 80% and covers 55%; calibrate it on other wells and measure again"}
+    - {es: "Hay que usar 36 meses más de historia", en: "Use 36 more months of history"}
+  answer: 1
+  why:
+    es: Una banda P10–P90 promete 80%. Calibrada (conformal, por horizonte) en 20 pozos distintos, la banda de Arps cubrió 81.0% en los 30 pozos de prueba. Más historia no corrige una banda que ignora la incertidumbre del modelo.
+    en: A P10–P90 band promises 80%. Calibrated (conformal, per horizon) on 20 other wells, the Arps band covered 81.0% on the 30 test wells. More history does not fix a band that ignores the model's own uncertainty.

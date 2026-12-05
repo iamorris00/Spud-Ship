@@ -1,0 +1,38 @@
+# Lab 5.3 — schema documented in labs/README.md
+id: "5.3"
+slug: ship-it
+module: 5
+wave: 2
+discipline: [all]
+title:
+  es: "Despáchalo: el Asistente Digital de Pozo"
+  en: "Ship it: the Digital Well Assistant"
+builds:
+  es: Arma el Asistente en una sola aplicación (API HTTP + servidor MCP), empaquétalo en Docker, pruébalo en CI, agrégale un chequeo de deriva y déjalo listo para un nivel gratuito en la nube.
+  en: Assemble the Assistant into one application (HTTP API + MCP server), package it in Docker, test it in CI, add a drift check, and make it ready for a cloud free tier.
+craft_focus:
+  es: Un despliegue que el agente puede repetir y tú puedes auditar.
+  en: Deployment the agent can repeat and you can audit.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cualquiera puede reconstruir y volver a desplegar el Asistente desde el repositorio con un solo comando documentado, ningún secreto está en la imagen ni en el repositorio, y un reporte de deriva se ejecuta con cada pozo nuevo.
+  en: Anyone can rebuild and redeploy the Assistant from the repo with one documented command, no secret is in the image or the repo, and a drift report runs on every new well.
+datasets: [force2020-las, forge16a-tcom-las, kgs-prouse-l1-35]   # ids in data/manifest.yaml
+visual_card:
+  component: pipeline-diagram
+  # No dedicated card file yet (cards live in site/src/data/cards/, outside this lab).
+  # The lesson draws the pipeline as a table; "agent-loop" was not reused because it shows
+  # the agent's loop, not the deployment pipeline.
+  id: ship-pipeline
+  status: table-in-lesson
+  title: {es: "Del commit al Space: el pipeline de despliegue", en: "From commit to Space: the deployment pipeline"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m5/5-3.mdx
+  es: site/src/content/docs/es/m5/5-3.mdx

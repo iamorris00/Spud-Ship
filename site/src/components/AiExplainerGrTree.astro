@@ -1,0 +1,64 @@
+---
+// Astro wrapper for components/ai-explainers/gr-tree. Loads gr_tree.json (real FORCE 2020 rows, built by
+// site/scripts/ai_gr_tree.py) in the browser; prints the dataset's attribution under it at build time.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/ai-explainers/shared/base.css';
+import '../../../components/ai-explainers/gr-tree/src/gr-tree.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public. */
+	src?: string;
+}
+
+const { lang, src = '/data/ai/gr_tree.json' } = Astro.props;
+const s = t(lang).ai.tree;
+const c = t(lang).ai.common;
+const sitePath = src.replace(/^\/+/, '');
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${sitePath}`;
+
+let dataset: { title?: string; source_url?: string; licence?: string; attribution?: string; changes?: string } = {};
+const local = join(process.cwd(), 'public', sitePath);
+if (existsSync(local)) dataset = JSON.parse(readFileSync(local, 'utf8')).dataset ?? {};
+const config = JSON.stringify({ lang, labels: { ...s, invalid: c.invalid } });
+---
+
+<figure class="aix-figure not-content" lang={lang}>
+	<div class="aix-mount aix-tree-mount" data-aix-src={url} data-aix-config={config} data-aix-error={c.error}>
+		<p class="aix-fallback">{c.loading}</p>
+	</div>
+	<figcaption class="aix-caption">
+		{dataset.title && <strong>{dataset.title}</strong>}
+		{dataset.attribution && <span>{c.attribution}: {dataset.attribution}</span>}
+		{dataset.licence && <span>{c.licence}: {dataset.licence}</span>}
+		{dataset.changes && <span>{c.changes}: {dataset.changes}</span>}
+		{
+			dataset.source_url && (
+				<span>
+					{c.source}: <a href={dataset.source_url}>{dataset.source_url}</a>
+				</span>
+			)
+		}
+	</figcaption>
+</figure>
+
+<script>
+	import { createGrTree } from '../../../components/ai-explainers/gr-tree/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.aix-tree-mount')) {
+		const { aixSrc, aixConfig, aixError } = el.dataset;
+		if (!aixSrc || !aixConfig) continue;
+		fetch(aixSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(`${r.status}`);
+				return r.json();
+			})
+			.then((data) => createGrTree(el, data, JSON.parse(aixConfig)))
+			.catch((err) => {
+				console.error(err);
+				el.textContent = aixError ?? 'Error';
+			});
+	}
+</script>

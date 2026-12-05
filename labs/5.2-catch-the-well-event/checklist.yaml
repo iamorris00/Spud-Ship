@@ -1,0 +1,23 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿El puntaje del minuto t cambia si reemplazas todo lo que viene después de t? ¿Hay una prueba que falle si cambia?
+    en: Does the score at minute t change if you replace everything after t? Is there a test that fails if it does?
+  - es: ¿Las columnas de entrada se eligen con la ventana de calibración o con toda la serie (por ejemplo "desviación estándar mayor que cero")?
+    en: Are the input columns picked from the calibration window or from the whole series (for example "standard deviation above zero")?
+ENG:
+  - es: ¿Cada sensor se compara en su propia unidad? Las presiones de 3W vienen en Pa y las temperaturas en °C; ¿el piso de dispersión está escrito por unidad?
+    en: Is each sensor compared in its own unit? 3W pressures are in Pa and temperatures in °C; is the spread floor written per unit?
+  - es: ¿Cuántas falsas alarmas por día da en operación normal, y ese número se calculó solo con tiempo normal?
+    en: How many false alarms per day does it give in normal operation, and was that computed on normal time only?
+  - es: ¿La anticipación se mide contra la etiqueta del operador (primera fila de estado estable), no contra el inicio del transitorio?
+    en: Is lead time measured against the operator's label (first steady-state row), not against the start of the transient?
+STAT:
+  - es: ¿Con qué filas se ajustó el escalador? ¿Incluyen el evento o el futuro?
+    en: Which rows was the scaler fit on? Do they include the event or the future?
+  - es: ¿El umbral se eligió mirando eventos? ¿Cuántos eventos (n) hay detrás de cada cifra?
+    en: Was the threshold chosen by looking at events? How many events (n) are behind each number?
+  - es: ¿Las falsas alarmas se reparten parejo entre pozos o un solo pozo pone la mayoría?
+    en: Are false alarms spread evenly across wells, or does one well produce most of them?
+AI:
+  - es: Cuando el agente dijo "sin datos del futuro" o "0 falsas alarmas", ¿qué ejecutó para comprobarlo? Un detector que nunca suena también tiene 0 falsas alarmas.
+    en: When the agent said "no future data" or "0 false alarms", what did it run to check? A detector that never sounds also has 0 false alarms.

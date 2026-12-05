@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Los `.raw` se leen como PCM de 32 bits little-endian, recortados a las primeras 240 000 muestras, con la media restada?
+    en: Are the `.raw` files read as 32-bit little-endian PCM, cut to the first 240 000 samples, with the mean removed?
+  - es: ¿La etiqueta sale del código del nombre (`_NL_` es no fuga) y los dos archivos de ruido ambiente quedan fuera?
+    en: Does the label come from the code in the name (`_NL_` is no leak), with the two ambient-noise files left out?
+ENG:
+  - es: ¿Qué frecuencia de muestreo usó el código, y de dónde salió? Los archivos no tienen encabezado; la página dice 8 000 Hz.
+    en: Which sample rate did the code use, and where did it come from? The files have no header; the dataset page says 8 000 Hz.
+  - es: ¿Las bandas en Hz que reportas tienen sentido físico para esta tubería (casi toda la energía por debajo de 200 Hz)?
+    en: Do the bands in Hz you report make physical sense for this pipe (almost all the energy below 200 Hz)?
+STAT:
+  - es: ¿Alguna ventana de una misma grabación, o del mismo experimento oído por H1 y H2, cayó a ambos lados de la partición?
+    en: Did windows from one recording, or from the same experiment heard by H1 and H2, land on both sides of the split?
+  - es: ¿Reportas AUC por trazado y por hidrófono dejados fuera, junto al AUC aleatorio? ¿Y el 80% de "siempre fuga" junto a cualquier exactitud?
+    en: Do you report AUC per held-out layout and hydrophone, next to the random-split AUC? And the 80% of "always leak" next to any accuracy?
+  - es: ¿Las mismas variables predicen el trazado o el hidrófono? Si sí, el modelo puede estar aprendiendo el sitio, no la fuga.
+    en: Do the same features predict the layout or the hydrophone? If so, the model may be learning the site, not the leak.
+AI:
+  - es: Cuando el agente dijo "el modelo escucha el silbido de la fuga", ¿qué ejecutó para mostrarlo, y sobre qué datos?
+    en: When the agent said "the model listens for the leak hiss", what did it run to show it, and on which data?

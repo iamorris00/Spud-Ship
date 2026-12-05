@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: En 3W ajustas el escalador (media y dispersión de cada sensor) con la serie completa de cada instancia, y el detector da 0 falsas alarmas y 0 de 18 eventos detectados en los pozos de prueba. ¿Qué pasó?
+    en: On 3W you fit the scaler (mean and spread of each sensor) on each instance's whole series, and the detector gives 0 false alarms and 0 of 18 test-well events detected. What happened?
+  options:
+    - {es: "El detector es muy preciso: no hay falsas alarmas", en: "The detector is very precise: there are no false alarms"}
+    - {es: "El escalador incluyó el evento, así que la media y la dispersión absorbieron la anomalía y nada parece anormal", en: "The scaler included the event, so the mean and spread absorbed the anomaly and nothing looks abnormal"}
+    - {es: "Los eventos de 3W son demasiado pequeños para verse", en: "3W events are too small to see"}
+  answer: 1
+  why:
+    es: Con la serie completa, el puntaje máximo de la instancia de la tarjeta fue 2.0, contra 219.6 con el escalador ajustado solo en la primera hora. Un detector que nunca suena tiene 0 falsas alarmas por construcción; esa cifra solo vale junto a los eventos detectados.
+    en: With the whole series, the card instance's peak score was 2.0, against 219.6 with the scaler fit on the first hour only. A detector that never sounds has 0 false alarms by construction; that number only means something next to the events detected.
+- id: q2
+  q:
+    es: En los pozos de prueba, con el umbral ya fijado en otros pozos, el detector causal da 0.53 falsas alarmas por día (31 en 58.4 días) contra un presupuesto de 0.5, y WELL-00006 aporta 27 de las 31 en 24.6 días. ¿Qué le dices al ingeniero de producción?
+    en: On the test wells, with the threshold already frozen on other wells, the causal detector gives 0.53 false alarms per day (31 in 58.4 days) against a budget of 0.5, and WELL-00006 contributes 27 of the 31 in 24.6 days. What do you tell the production engineer?
+  options:
+    - {es: "0.53 por día es el número; el resto es detalle", en: "0.53 per day is the number; the rest is detail"}
+    - {es: "No cumple el presupuesto (0.53 contra 0.5), y casi todo viene de WELL-00006 (1.10 por día), y ese pozo necesita recalibrar; sin él sería 0.12 por día", en: "It fails the budget (0.53 against 0.5), and almost all of it comes from WELL-00006 (1.10 per day), so that well needs recalibrating; without it the rate would be 0.12 per day"}
+    - {es: "Subir el umbral hasta que WELL-00006 deje de alarmar", en: "Raise the threshold until WELL-00006 stops alarming"}
+  answer: 1
+  why:
+    es: El detector no pasa el presupuesto en los pozos de prueba, y el promedio agrupado esconde que las falsas alarmas se concentran en un pozo (los otros 12 pozos de prueba suman 4 en 33.8 días, 0.12 por día). Subir el umbral hasta callarlo cuesta eventos en todos los demás pozos. Se reporta por pozo y se decide con el operador.
+    en: The detector fails the budget on the test wells, and the pooled average hides that false alarms concentrate on one well (the other 12 test wells add up to 4 in 33.8 days, 0.12 per day). Raising the threshold until it goes quiet costs events on every other well. Report it per well and decide with the operator.
+- id: q3
+  q:
+    es: Las presiones de 3W vienen en Pa y las temperaturas en °C. Un piso de dispersión de 0.5 (pensado para °C) se aplica también a las presiones. ¿Qué pasa?
+    en: 3W pressures are in Pa and temperatures in °C. A spread floor of 0.5 (meant for °C) is applied to the pressures too. What happens?
+  options:
+    - {es: "Nada: el piso solo protege contra dividir entre cero", en: "Nothing: the floor only protects against dividing by zero"}
+    - {es: "Un sensor casi plano en calibración da puntajes enormes con variaciones de unos pocos Pa: 6.14 falsas alarmas por día contra 0.53", en: "A sensor that was nearly flat in calibration gives huge scores for variations of a few Pa: 6.14 false alarms per day against 0.53"}
+    - {es: "El detector se vuelve más sensible y detecta más eventos sin costo", en: "The detector becomes more sensitive and catches more events at no cost"}
+  answer: 1
+  why:
+    es: 0.5 Pa no tiene sentido físico como dispersión mínima de una presión (1 bar son 100,000 Pa). Además detectó menos eventos en los pozos de prueba (9 de 18 contra 11). Subir el umbral a 1000 para callarlo bajó las falsas alarmas a 0.05 por día, pero dejó solo 5 de 18 eventos.
+    en: 0.5 Pa makes no physical sense as the minimum spread of a pressure (1 bar is 100,000 Pa). It also caught fewer test-well events (9 of 18 against 11). Raising the threshold to 1000 to silence it dropped false alarms to 0.05 per day but left only 5 of 18 events.

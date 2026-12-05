@@ -1,0 +1,32 @@
+---
+title: "Tokens y la ventana de contexto: el tanque de lodo del agente"
+description: El agente solo sabe lo que cabe en su ventana de contexto. Llena el tanque y mira qué se resume, se corta o se descarta.
+sidebar:
+  label: "1 · El tanque de lodo del agente"
+  order: 1
+---
+
+import AiExplainerContextPit from '../../../../components/AiExplainerContextPit.astro';
+
+**Unos 4 minutos · Se usa en los labs [0.1](../../m0/0-1/), [0.2](../../m0/0-2/), [2.1](../../m2/2-1/)**
+
+Un agente no lee tu proyecto como lo lees tú. Todo lo que sabe en un momento dado tiene que estar en un solo lugar: su **ventana de contexto**. Piénsala como un tanque de lodo de tamaño fijo. Tu mensaje entra, las órdenes permanentes de AGENTS.md entran, cada archivo que abre y cada resultado de herramienta entran. El tanque no crece.
+
+El modelo lee el texto en pedazos llamados **tokens**: una palabra corta es un token; una palabra larga o un número suelen ser varios. El tanque se mide en tokens, no en páginas.
+
+<AiExplainerContextPit lang="es" />
+
+## Prueba esto
+
+1. Añade **Tu mensaje** y **AGENTS.md**. Sobra espacio.
+2. Añade el **Encabezado LAS** y la **Salida de la herramienta de QC**. Todo bien: son pequeños.
+3. Añade el **Archivo LAS, 2.000 líneas de datos**. El tanque se desborda. Lee la lista «Por la zaranda»: el agente vio el principio y el final del archivo, y un bloque de líneas del medio nunca le llegó. Si el pico que te importa está en ese bloque, el agente no puede saberlo.
+4. Ahora añade también el **LAS del pozo vecino**. Se caen los elementos más antiguos, incluido el encabezado LAS con las unidades. Desde ahí el agente adivina las unidades.
+5. Pulsa **Tu mensaje** en la lista y compara el conteo en español e inglés: el mismo pedido cuesta más tokens en español.
+
+## Qué significa para tu trabajo
+
+- **El agente solo sabe lo que está en el tanque ahora.** Lo que se cayó no lo va a mencionar: no sabe que le falta.
+- **Los archivos grandes son el culpable habitual.** Pide una herramienta que resuma el archivo (lab 2.1) en vez de pegar el archivo entero.
+- **Las órdenes permanentes sobreviven; la conversación no.** Pon las reglas que siempre deben cumplirse (unidades, referencia de profundidad, nulos) en AGENTS.md (lab 0.2), no en un mensaje de hace una hora.
+- **Los conteos son aproximados.** Cada modelo corta el texto en tokens de forma un poco distinta; unos 4 caracteres por token en prosa inglesa es una buena regla práctica, y en español salen más tokens. El tanque es pequeño a propósito: los reales son más grandes, pero los archivos reales también.
