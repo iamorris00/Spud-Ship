@@ -1,0 +1,129 @@
+{
+  "lab": "5.1",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce two common agent failures on real production data. The code was run on site/public/data/anp-production/production.sqlite (ANP open data, 100 onshore wells) and the outputs below are its real outputs. Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "El pronóstico que contaba los contratos y ajustaba los cierres",
+    "en": "The forecast that counted contracts and fitted the shut-ins"
+  },
+  "mistake_count": 2,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Aquí está production.sqlite (pozos terrestres de la ANP). Dame el total de petróleo de los 100 pozos con su contrato anexado, y un pronóstico Arps a 12 meses con P10-P90 para el pozo 7-CAM-123-RN.",
+        "en": "Here is production.sqlite (ANP onshore wells). Give me the total oil of the 100 wells with their contract attached, and a 12-month Arps forecast with P10-P90 for well 7-CAM-123-RN."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Uno monthly con contracts para anexar el contrato, sumo oil_bbl, y ajusto una hiperbólica de Arps con scipy a los últimos 36 meses del pozo. La banda P10-P90 es P50 ± 1.28 desviaciones estándar de los residuos.",
+        "en": "I'll join monthly with contracts to attach the contract, sum oil_bbl, and fit an Arps hyperbolic with scipy to the well's last 36 months. The P10-P90 band is P50 ± 1.28 standard deviations of the residuals."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "forecast.py",
+      "code": {
+        "lang": "python",
+        "content": "import sqlite3\nimport numpy as np\nimport pandas as pd\nfrom scipy.optimize import curve_fit\n\ncon = sqlite3.connect(\"production.sqlite\")\ndf = pd.read_sql_query(\n    \"SELECT m.*, c.contract_id FROM monthly m \"\n    \"JOIN contracts c ON c.well_id = m.well_id\", con)\nprint(f\"Total oil, 100 wells: {df.oil_bbl.sum():,.0f} bbl\")\n\ndef arps(t, qi, di, b):\n    return qi / (1 + b * di * t) ** (1 / b)\n\nWELL = \"7-CAM-123-RN\"\nw = df[df.well_id == WELL].sort_values(\"period\").tail(36)\nt = np.arange(len(w))\n(qi, di, b), _ = curve_fit(arps, t, w.oil_bpd, p0=[w.oil_bpd.iloc[0], 0.05, 0.5],\n                           bounds=([0, 0, 0.01], [np.inf, 1, 2]))\nsigma = np.std(w.oil_bpd - arps(t, qi, di, b))\np50 = arps(np.arange(36, 48), qi, di, b).mean()\nprint(f\"{WELL}: qi={qi:.1f} bbl/d, Di={di:.3f}/month, b={b:.2f}\")\nprint(f\"Next 12 months: P50 {p50:.1f} bbl/d, P10-P90 {p50 - 1.28 * sigma:.1f} to {p50 + 1.28 * sigma:.1f} bbl/d\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python forecast.py",
+      "output": "Total oil, 100 wells: 13,285,288 bbl\n7-CAM-123-RN: qi=9.1 bbl/d, Di=0.018/month, b=0.01\nNext 12 months: P50 4.4 bbl/d, P10-P90 0.5 to 8.3 bbl/d"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo. Los 100 pozos produjeron 13.29 millones de bbl. Para 7-CAM-123-RN espero 4.4 bbl/d en los próximos 12 meses, con P10-P90 de 0.5 a 8.3 bbl/d: el pozo declina con fuerza.",
+        "en": "Done. The 100 wells produced 13.29 million bbl. For 7-CAM-123-RN I expect 4.4 bbl/d over the next 12 months, P10-P90 0.5 to 8.3 bbl/d: the well is declining hard."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "CODE",
+      "turn": "t3",
+      "lines": [
+        9,
+        10
+      ],
+      "title": {
+        "es": "Un join con la tabla de contratos cuenta doble los meses",
+        "en": "A join with the contracts table double-counts months"
+      },
+      "hints": [
+        {
+          "es": "¿Cuál es el grano de `contracts`: una fila por pozo, o una fila por qué?",
+          "en": "What is the grain of `contracts`: one row per well, or one row per what?"
+        },
+        {
+          "es": "Cuenta las filas de `monthly` antes y después del join.",
+          "en": "Count the rows of `monthly` before and after the join."
+        }
+      ],
+      "answer": {
+        "es": "`contracts` tiene una fila por pozo y contrato, y 10 pozos tienen dos contratos. Al unir solo por `well_id`, cada mes de esos pozos sale dos veces: el join devuelve 23,209 filas en lugar de 21,361 y el total sube de 11,789,687 a 13,285,288 bbl (+12.7%). Para un pozo con dos contratos, también la serie mensual que se ajustaría tendría cada mes repetido.",
+        "en": "`contracts` has one row per well and contract, and 10 wells have two contracts. Joining on `well_id` alone returns every month of those wells twice: the join gives 23,209 rows instead of 21,361 and the total rises from 11,789,687 to 13,285,288 bbl (+12.7%). For a two-contract well, the monthly series that would be fitted also has every month repeated."
+      },
+      "why_it_matters": {
+        "es": "Un total inflado 12.7% llega a reportes de producción, regalías y metas. Y no hay error ni advertencia: el join es SQL válido.",
+        "en": "A total inflated by 12.7% reaches production reports, royalties and targets. There is no error and no warning: the join is valid SQL."
+      },
+      "fix": {
+        "es": "Unir también por período: `ON c.well_id = m.well_id AND m.period BETWEEN c.first_month AND c.last_month` (los contratos de un pozo no se solapan en esta base). Después de cada join, comprobar que la suma de `oil_bbl` sigue siendo la de `monthly` sola.",
+        "en": "Join on the period too: `ON c.well_id = m.well_id AND m.period BETWEEN c.first_month AND c.last_month` (a well's contracts do not overlap in this database). After every join, check that the `oil_bbl` total is still that of `monthly` alone."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        16,
+        18
+      ],
+      "title": {
+        "es": "Arps ajustado a través de los meses cerrados",
+        "en": "Arps fitted through shut-in months"
+      },
+      "hints": [
+        {
+          "es": "Mira `oil_bpd` del pozo entre 2025-09 y 2025-12. ¿El yacimiento declinó, o el pozo estaba cerrado?",
+          "en": "Look at the well's `oil_bpd` from 2025-09 to 2025-12. Did the reservoir decline, or was the well shut in?"
+        },
+        {
+          "es": "¿Cuántos de los 36 puntos del ajuste son meses produciendo?",
+          "en": "How many of the 36 points in the fit are producing months?"
+        }
+      ],
+      "answer": {
+        "es": "El pozo estuvo cerrado de 2025-09 a 2025-12 (oil 0, 0 horas) y en 2026-01 produjo solo 225 horas. Esos 5 meses no son declinación, pero el ajuste los toma como tasa: 36 puntos en lugar de 31. El ajuste con todos los meses da P50 4.4 bbl/d y sigma 3.05; solo con meses produciendo da P50 6.4 bbl/d (banda 3.7 a 9.2) y sigma 2.15. El pronóstico queda 31% bajo y la banda casi el doble de ancha. La mediana de los meses produciendo de la ventana es 7.7 bbl/d.",
+        "en": "The well was shut in from 2025-09 to 2025-12 (oil 0, 0 hours) and produced only 225 hours in 2026-01. Those 5 months are not decline, but the fit takes them as rate: 36 points instead of 31. Fitting all months gives P50 4.4 bbl/d and sigma 3.05; producing months only gives P50 6.4 bbl/d (band 3.7 to 9.2) and sigma 2.15. The forecast is 31% low and the band almost twice as wide. The median of the window's producing months is 7.7 bbl/d."
+      },
+      "why_it_matters": {
+        "es": "Un cierre por mantenimiento o por falla de bomba parece una declinación brutal. El pronóstico subestima reservas y puede llevar a abandonar o no intervenir un pozo que produce bien cuando está abierto.",
+        "en": "A shut-in for maintenance or a pump failure looks like a brutal decline. The forecast understates reserves and can lead to abandoning, or not working over, a well that produces well when it is open."
+      },
+      "fix": {
+        "es": "Construir la máscara de cierre (`oil_bpd == 0`, o menos de la mitad de las horas cuando `hours` no es NULL), ajustar solo los meses produciendo con su tiempo real de calendario, y reportar cuántos puntos entraron. Decir que la banda es de tasa produciendo: el riesgo de cierre va aparte.",
+        "en": "Build the shut-in mask (`oil_bpd == 0`, or under half the hours when `hours` is not NULL), fit only producing months at their true calendar time, and report how many points went in. Say that the band is of producing rate: shut-in risk is separate."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en t5: el agente leyó su propio número y lo explicó (\"el pozo declina con fuerza\") sin mirar los meses en cero. Y llamó P10-P90 a una banda de ± 1.28 sigma que nunca comprobó: ¿cuántas veces cae lo real dentro de esa banda? Eso solo lo dice un backtest.",
+    "en": "Look at t5: the agent read its own number and explained it (\"the well is declining hard\") without looking at the zero months. And it called a ± 1.28 sigma band P10-P90 without ever checking it: how often does the actual fall inside that band? Only a backtest can say."
+  }
+}

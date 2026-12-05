@@ -105,12 +105,14 @@ def _shape(t: np.ndarray) -> np.ndarray:
     return np.where(b < 1e-9, -di * tt, hyper)
 
 
-def fit_arps(t: np.ndarray, q: np.ndarray, shut_in: np.ndarray | None = None, exclude_shut_ins: bool = True) -> dict:
+def fit_arps(t: np.ndarray, q: np.ndarray, shut_in: np.ndarray | None = None, exclude_shut_ins: bool = True,
+             shape: np.ndarray | None = None) -> dict:
     """Fit q(t) = qi / (1 + b di t)^(1/b) by grid search over (b, di), qi in closed form.
 
     exclude_shut_ins=True fits log q on the producing months only (the right way). exclude_shut_ins=False is the
     planted mistake of lab 5.1: it keeps every month, shut-in zeros included, and fits q in linear space.
     Returns qi (rate at t = 0), di, b, residual standard deviation and residuals in log space (producing months).
+    `shape` is `_shape(t)` for the fitted points, when the caller already has it (bootstrap refits on the same t).
     """
     t = np.asarray(t, float)
     q = np.asarray(q, float)
@@ -118,7 +120,7 @@ def fit_arps(t: np.ndarray, q: np.ndarray, shut_in: np.ndarray | None = None, ex
         keep = q > 0 if shut_in is None else ~shut_in
         t, q = t[keep], q[keep]
         y = np.log(q)
-        s = _shape(t)
+        s = _shape(t) if shape is None else shape
         logqi = (y - s).mean(axis=2)
         sse = ((y - s - logqi[..., None]) ** 2).sum(axis=2)
         i, j = np.unravel_index(np.argmin(sse), sse.shape)
@@ -156,10 +158,11 @@ def forecast_arps(s: Series, T: int, rng: np.random.Generator, n_boot: int = 30,
     tp, yp = t[prod], np.log(q[prod])
     base = np.log(arps_rate(fit["qi"], fit["di"], fit["b"], tp))
     res = fit["resid"]
+    shape = _shape(tp)
     draws = np.empty((n_boot, HORIZON))
     for k in range(n_boot):
         yb = base + rng.choice(res, size=len(res))
-        f = fit_arps(tp, np.exp(yb))
+        f = fit_arps(tp, np.exp(yb), shape=shape)
         curve = np.log(np.maximum(arps_rate(f["qi"], f["di"], f["b"], th), 1e-9))
         draws[k] = curve + rng.choice(res, size=HORIZON)
     return np.quantile(draws, LEVELS, axis=0)
