@@ -9,22 +9,31 @@ Endpoints
                              ?format=markdown)
 
 Rules the code enforces (and tests/test_api.py checks):
-  - /qc and /drift take .las uploads only, at most MAX_UPLOAD_BYTES (20 MB). The limit is
+  - /qc and /drift take .las uploads only, at most MAX_UPLOAD_BYTES (5 MB). The limit is
     enforced on the bytes actually received, not on the Content-Length header alone.
+  - Work is capped *before* the full parse: a streaming pre-scan counts curves (MAX_CURVES)
+    and data rows (MAX_ROWS, MAX_CELLS) and rejects with 413 in milliseconds. At most
+    MAX_CONCURRENT uploads are analysed at once; the next one gets 503 "busy, retry" at
+    once instead of queueing, so a few looping clients cannot fill the thread pool.
+  - Uploads are closed by default: with no SPUDSHIP_API_KEY and no SPUDSHIP_ALLOW_ANONYMOUS=1,
+    POST /qc, /drift and /mcp answer 401. /health reports the mode: "key", "anonymous" or
+    "locked".
   - The upload goes to a private temporary folder that is removed before the response is sent.
     The client's file name is never used as a path; it is only echoed back, trimmed.
   - /wells/{id}/logs only serves wells in SAMPLE_WELLS. No path is ever built from user input.
   - Every new well gets a drift report (see drift.py) next to its QC findings. No domain
     configured means status "no_domain", never a silent "ok".
-  - Secrets come from the environment at run time only: SPUDSHIP_API_KEY (optional bearer
-    token for the two POST endpoints). Nothing secret is read at import time or baked in
+  - Secrets come from the environment at run time only: SPUDSHIP_API_KEY (bearer token for
+    the upload endpoints and /mcp). Nothing secret is read at import time or baked in
     the image. The key is compared in constant time and never logged or echoed.
 
 Environment (all optional)
   SPUDSHIP_SAMPLES_DIR   folder with the sample LAS files (default: tests/fixtures next to the source)
   SPUDSHIP_DOMAIN_FILE   drift domain JSON built with `spudship-drift build-domain`
                          (default: built at start-up from the DOMAIN_WELLS sample wells)
-  SPUDSHIP_API_KEY       if set, POST /qc and /drift need `Authorization: Bearer <key>`
+  SPUDSHIP_API_KEY       POST /qc, /drift and /mcp need `Authorization: Bearer <key>`. On a
+                         public deployment set it as a secret of the host, never in the image
+  SPUDSHIP_ALLOW_ANONYMOUS  "1" lets uploads in without a key (local use; ignored if a key is set)
   SPUDSHIP_MOUNT_MCP     "1" mounts the read-only MCP server at /mcp (streamable HTTP); its tools
                          read .las files under SPUDSHIP_ALLOWED_ROOT (see mcp_server.py)
   SPUDSHIP_MCP_ALLOWED_HOSTS  extra Host header values the mounted MCP endpoint accepts
@@ -40,7 +49,8 @@ import logging
 import math
 import os
 import tempfile
-from contextlib import asynccontextmanager
+import threading
+from contextlib import asynccontextmanager, contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -57,7 +67,13 @@ from .qc import run_qc
 
 logging.getLogger("lasio").setLevel(logging.WARNING)
 
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024   # 20 MB, the whole request body
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024    # 5 MB, the whole request body
+# Work caps, applied by a streaming pre-scan before lasio parses anything. Real wells sit far
+# below them (Utah FORGE 16A run 8: 14 curves, 11,894 rows; 0.1524 m over 3,000 m is ~20,000).
+MAX_CURVES = 200                      # curves in the ~C section, depth included
+MAX_ROWS = 200_000                    # data lines in the ~A section
+MAX_CELLS = 1_000_000                 # rows x curves
+MAX_CONCURRENT = 2                    # uploads analysed at the same time; more get 503
 MULTIPART_OVERHEAD = 64 * 1024        # boundary lines and headers around the file
 MAX_POINTS_CAP = 20_000               # hard ceiling per curve, whatever the client asks for
 CHUNK = 1 << 20
@@ -149,15 +165,16 @@ class BearerGate:
     Used for the mounted MCP app, which is not a FastAPI route and so cannot use `Depends`.
     """
 
-    def __init__(self, app, key: str | None):
-        self.app, self.key = app, key
+    def __init__(self, app, key: str | None, allow_anonymous: bool = False):
+        self.app, self.key, self.allow_anonymous = app, key, allow_anonymous
 
     async def __call__(self, scope, receive, send):
-        if self.key is None or scope["type"] != "http":
+        if scope["type"] != "http" or (self.key is None and self.allow_anonymous):
             return await self.app(scope, receive, send)
         raw = dict(scope["headers"]).get(b"authorization", b"").decode("latin-1")
         scheme, token = get_authorization_scheme_param(raw)
-        if scheme.lower() == "bearer" and hmac.compare_digest(token.encode(), self.key.encode()):
+        if self.key is not None and scheme.lower() == "bearer" \
+                and hmac.compare_digest(token.encode(), self.key.encode()):
             return await self.app(scope, receive, send)
         body = b'{"detail":"Missing or wrong bearer token"}'
         await send({"type": "http.response.start", "status": 401,
@@ -177,6 +194,40 @@ def _read_upload(file: UploadFile, max_bytes: int, dest: Path) -> int:
                 raise HTTPException(413, f"File larger than {max_bytes} bytes")
             out.write(chunk)
     return size
+
+
+def prescan_las(path: Path) -> tuple[int, int]:
+    """Count curves (~C) and data lines (~A) by streaming the file; stop at the first cap."""
+    curves = rows = 0
+    section = b""
+    with open(path, "rb") as f:
+        for raw in f:
+            line = raw.lstrip()
+            if not line or line[:1] == b"#":
+                continue
+            if line[:1] == b"~":
+                section = line[1:2].upper()
+            elif section == b"C":
+                curves += 1
+                if curves > MAX_CURVES:
+                    break
+            elif section == b"A":
+                rows += 1
+                if rows > MAX_ROWS:
+                    break
+    return curves, rows
+
+
+def check_work_caps(path: Path) -> None:
+    """413 before the expensive parse if the file asks for more work than a real well needs."""
+    curves, rows = prescan_las(path)
+    if curves > MAX_CURVES:
+        raise HTTPException(413, f"Too many curves (more than {MAX_CURVES}); not processed")
+    if rows > MAX_ROWS:
+        raise HTTPException(413, f"Too many data rows (more than {MAX_ROWS}); not processed")
+    if rows * max(curves, 1) > MAX_CELLS:
+        raise HTTPException(413, f"Too many values ({rows} rows x {curves} curves, limit "
+                                 f"{MAX_CELLS}); not processed")
 
 
 def _looks_like_las(path: Path) -> bool:
@@ -199,10 +250,15 @@ def build_app_domain(root: Path | None = None) -> dict | None:
 
 
 def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None = None,
+               allow_anonymous: bool | None = None, max_concurrent: int = MAX_CONCURRENT,
                mount_mcp: bool | None = None, domain: dict | None = None,
                samples: Path | None = None) -> FastAPI:
     """Build the app. Arguments override the environment (tests use them)."""
     key = (api_key if api_key is not None else os.environ.get("SPUDSHIP_API_KEY")) or None
+    anonymous = key is None and (allow_anonymous if allow_anonymous is not None
+                                 else os.environ.get("SPUDSHIP_ALLOW_ANONYMOUS") == "1")
+    auth_mode = "key" if key is not None else "anonymous" if anonymous else "locked"
+    slots = threading.BoundedSemaphore(max_concurrent)
     sdir = Path(samples) if samples else samples_dir()
     dom = domain if domain is not None else build_app_domain(sdir)
     mount = mount_mcp if mount_mcp is not None else os.environ.get("SPUDSHIP_MOUNT_MCP") == "1"
@@ -231,10 +287,15 @@ def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None 
         title="Spud & Ship Digital Well Assistant", version=__version__, lifespan=lifespan,
         description="Read-only LAS QC and drift checks. Depths in metres; nulls are null.")
     app.add_middleware(BodyLimitMiddleware, max_bytes=max_upload_bytes + MULTIPART_OVERHEAD)
+    app.state.slots = slots          # tests hold a slot to check the 503 path
 
     def require_key(request: Request) -> None:
-        if key is None:
+        if anonymous:
             return
+        if key is None:
+            raise HTTPException(401, "Uploads are closed: the server has no SPUDSHIP_API_KEY "
+                                     "(set it as a secret; SPUDSHIP_ALLOW_ANONYMOUS=1 for local use)",
+                                headers={"WWW-Authenticate": "Bearer"})
         scheme, token = get_authorization_scheme_param(request.headers.get("authorization"))
         if scheme.lower() != "bearer" or not hmac.compare_digest(token.encode(), key.encode()):
             raise HTTPException(401, "Missing or wrong bearer token",
@@ -254,11 +315,22 @@ def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None 
                 raise HTTPException(422, "Empty file")
             if not _looks_like_las(dest):
                 raise HTTPException(415, "Not a LAS file (no ~V section found)")
+            check_work_caps(dest)
             try:
                 return read_las(dest), name
             except Exception as exc:                 # lasio raises many kinds; report one
                 logging.getLogger(__name__).info("LAS parse failed: %r", exc)
                 raise HTTPException(422, "Could not parse the LAS file") from exc
+
+    @contextmanager
+    def slot():
+        """Run the expensive part only if a slot is free; otherwise answer 503 at once."""
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "Busy, retry in a few seconds", headers={"Retry-After": "5"})
+        try:
+            yield
+        finally:
+            slots.release()
 
     def drift_of(log: WellLog) -> dict:
         if dom is None:
@@ -269,8 +341,10 @@ def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None 
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok", "version": __version__,
-                "sample_wells": sorted(SAMPLE_WELLS), "auth_required": key is not None,
-                "max_upload_bytes": max_upload_bytes,
+                "sample_wells": sorted(SAMPLE_WELLS), "auth_required": not anonymous,
+                "auth_mode": auth_mode, "max_upload_bytes": max_upload_bytes,
+                "limits": {"max_curves": MAX_CURVES, "max_rows": MAX_ROWS,
+                           "max_values": MAX_CELLS, "concurrent_uploads": max_concurrent},
                 "drift_domain": None if dom is None else {"id": dom["id"], "name": dom["name"]}}
 
     @app.get("/wells")
@@ -315,19 +389,22 @@ def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None 
         }
 
     @app.post("/qc", dependencies=[Depends(require_key)])
-    def qc(file: UploadFile = File(..., description="one .las file, up to 20 MB")) -> dict:
-        log, name = analyse(file)
-        return {"filename": name, "sha256": log.sha256,
-                "depth": {"unit_source": log.depth_unit_source, "reference": log.depth_reference,
-                          "type": log.depth_type, "samples": int(log.depth_m.size)},
-                "findings": [f.to_dict() for f in run_qc(log)],
-                "drift": drift_of(log)}
+    def qc(file: UploadFile = File(..., description="one .las file, up to 5 MB")) -> dict:
+        with slot():
+            log, name = analyse(file)
+            return {"filename": name, "sha256": log.sha256,
+                    "depth": {"unit_source": log.depth_unit_source,
+                              "reference": log.depth_reference,
+                              "type": log.depth_type, "samples": int(log.depth_m.size)},
+                    "findings": [f.to_dict() for f in run_qc(log)],
+                    "drift": drift_of(log)}
 
     @app.post("/drift", dependencies=[Depends(require_key)], response_model=None)
-    def drift(file: UploadFile = File(..., description="one .las file, up to 20 MB"),
+    def drift(file: UploadFile = File(..., description="one .las file, up to 5 MB"),
               format: str = Query("json", pattern="^(json|markdown)$")):
-        log, _ = analyse(file)
-        report = drift_of(log)
+        with slot():
+            log, _ = analyse(file)
+            report = drift_of(log)
         if format == "markdown":
             if report["status"] == "no_domain":
                 raise HTTPException(503, report["detail"])
@@ -335,7 +412,7 @@ def create_app(*, max_upload_bytes: int = MAX_UPLOAD_BYTES, api_key: str | None 
         return report
 
     if mcp_app is not None:
-        app.mount("/mcp", BearerGate(mcp_app, key))
+        app.mount("/mcp", BearerGate(mcp_app, key, anonymous))
     return app
 
 
