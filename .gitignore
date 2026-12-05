@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.env.*
+# downloaded data never goes in git; only data/samples/ (small, licence-checked)
+data/cache/
+*.parquet
+!data/samples/**/*.parquet
+.DS_Store
+Thumbs.db
