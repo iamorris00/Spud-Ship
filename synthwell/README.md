@@ -105,9 +105,40 @@ distance grows with time, then 108 h of warmback (slower near the perforations w
 A small **tubing leak** at 2318 m MD cools the fibre locally by about 1.3 degC during injection and fades slowly in warmback; it is absent
 in the baseline. A **splice artifact** at 1200-1202 m MD adds +1.1 degC to every record. The top few metres follow the daily air temperature.
 
+## The field: SW-1..SW-6
+
+`synthwell field` builds a small synthetic gas field of six wells so labs can split **by well** (hold out whole wells):
+
+```bash
+uv run synthwell field --seed 2026 --wells 6 --out ~/.spudship/data/synthwell/field-2026
+```
+
+Output (about 21 MB, out of git): one folder per well with the same files as `generate` (`SW-n_openhole.las`, Parquet, truth,
+survey, 10 s drilling, monthly production, DTS, `logs.json`, `planted_defects.yaml`, `geology_model.yaml`, `units.yaml`,
+`DATA_CARD.md`, `SHA256SUMS`), plus at the field root `wells.csv` (local-grid x/y in m, KB, GL, shoe, TD MD/TVD, bottom-hole x/y,
+trajectory type, status, gas column, contact), `tops.csv` (each formation top and the gas-water contact per well: MD, TVD from KB,
+TVDSS, crossing x/y), `wells_units.yaml`, `field_model.yaml`, `planted_defects.yaml` (every defect and event per well),
+`DATA_CARD.md` and `SHA256SUMS` over every file. Per-well seeds derive from the field seed, so a well's files do not depend on `--wells`.
+
+**Model.** The twelve SW-1 beds become planar horizons in TVDSS dipping 2 deg toward azimuth 70 deg, with bed thickness changing
+linearly across the field; each well samples them where its own wellbore crosses them, so tops move with dip, thickness, KB and
+trajectory. Gas is in B06 above a flat contact at 2240 m TVDSS. SW-1 (J, 30 deg) and SW-2 (vertical, up-dip) are gas to base;
+SW-3 (J, 45 deg) and SW-6 (J, 20 deg) cross the contact inside B06; SW-4 (S-shaped) is in a separate compartment with its contact
+22 m deeper; SW-5 (high angle, 50 deg) is down-dip of the contact: a dry hole with an empty production file. Porosity and gas Sw
+differ by well; spud dates, production starts and DTS tests are staggered; a facility outage shuts in every producer in 2029-06.
+Defects vary by well (depth shifts on NPHI or RT, spike trains on RHOB or GR, washouts, null intervals, kicks, DTS leaks and
+splices); SW-6 is the clean control well with no log defects. The field `DATA_CARD.md` lists all of them.
+The standalone `synthwell generate` is unchanged: seed 42 still gives the same bytes.
+
+**Hugging Face.** `uv run python hf/build_hf.py [--src <field dir>]` writes the Parquet configs `logs`, `survey`, `drilling_10s`,
+`production_monthly`, `dts`, `tops`, `wells` (one table each, `well_id` column, unit and description in every field's metadata)
+and the dataset card `README.md` to `$SPUDSHIP_DATA_DIR/hf/synthwell-field/` (about 14 MB). `uv run python hf/publish.py <namespace/repo> --dry-run`
+lists the upload; without `--dry-run` it needs `uv run --with huggingface-hub` and a prior `hf auth login` (the token is never passed or printed).
+
 ## Tests
 
-`uv run pytest -q` runs 8 tests on a fresh seed-42 generation (`SYNTHWELL_TEST_SEED` picks another seed):
+`uv run pytest -q` runs the field tests in `tests/test_field.py` (seed 2026: determinism, spatially coherent tops, contacts, logs
+consistent with tops, physical bounds per well except planted defects, kicks only where documented) and 8 tests on a fresh seed-42 generation (`SYNTHWELL_TEST_SEED` picks another seed):
 determinism and checksums; file contract (LAS read back with lasio, units, depth reference, nulls, logs.json contract);
 survey (TVD <= MD, monotonic, minimum curvature recomputed independently); Archie consistency in clean beds;
 physical bounds except the documented spikes, and nulls exactly where documented; depth shift, gas crossover and washout;
