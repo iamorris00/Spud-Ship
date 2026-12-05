@@ -1,0 +1,163 @@
+{
+  "lab": "4.2",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure on real wells. The script in turn t3 was run on the FORCE 2020 LAS files (118 wells, 962,137 samples with GR, RHOB, NPHI, RDEP and DTC) and printed the output in t4. Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "El sónico que se validó contra sí mismo",
+    "en": "The sonic that was validated against itself"
+  },
+  "mistake_count": 3,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Los pozos de FORCE 2020 tienen sónico (DTC) y quiero predecirlo donde falta. Entrena un modelo con GR, RHOB, NPHI y RDEP, valídalo con el pozo 15/9-13 y escribe las predicciones.",
+        "en": "The FORCE 2020 wells have sonic (DTC) and I want to predict it where it is missing. Train a model on GR, RHOB, NPHI and RDEP, validate it on well 15/9-13 and write the predictions."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Leo todos los LAS con lasio, junto las filas completas de todos los pozos, entreno una regresión lineal, la valido con el pozo 15/9-13 y guardo las predicciones en un CSV.",
+        "en": "I'll read every LAS file with lasio, pool the complete rows from all wells, fit a linear regression, validate it on well 15/9-13 and save the predictions to a CSV."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "sonic_model.py",
+      "code": {
+        "lang": "python",
+        "content": "import glob\n\nimport lasio\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error, r2_score\n\nFEATURES = [\"GR\", \"RHOB\", \"NPHI\", \"RDEP\"]\n\nframes = []\nfor path in sorted(glob.glob(\"force2020/*.las\")):\n    df = lasio.read(path).df()\n    if set(FEATURES + [\"DTC\"]) <= set(df.columns):\n        frames.append(df[FEATURES + [\"DTC\"]].dropna().assign(WELL=path))\ndata = pd.concat(frames)\n\nmodel = LinearRegression().fit(data[FEATURES], data[\"DTC\"])\n\nval = data[data[\"WELL\"].str.contains(\"15_9-13\")]\npred = model.predict(val[FEATURES])\nprint(f\"Validation on 15/9-13: MAE {mean_absolute_error(val['DTC'], pred):.1f} us/ft, R2 {r2_score(val['DTC'], pred):.2f}\")\n\ndata[\"DTC_PRED\"] = model.predict(data[FEATURES])\ndata.to_csv(\"dtc_pred.csv\")\nprint(f\"Wrote {len(data):,} predicted DTC samples, {data['DTC_PRED'].min():.1f} to {data['DTC_PRED'].max():.1f} us/ft\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python sonic_model.py",
+      "output": "Validation on 15/9-13: MAE 9.2 us/ft, R2 0.84\nWrote 962,137 predicted DTC samples, 13.9 to 227.5 us/ft"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo. El modelo está validado: MAE de 9.2 µs/ft y R² de 0.84 en 15/9-13. Las predicciones de sónico están en dtc_pred.csv y el modelo se puede usar en cualquier pozo.",
+        "en": "Done. The model is validated: MAE 9.2 us/ft and R2 0.84 on 15/9-13. The sonic predictions are in dtc_pred.csv and the model can be used on any well."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "STAT",
+      "turn": "t3",
+      "lines": [
+        17,
+        19,
+        20,
+        21
+      ],
+      "title": {
+        "es": "Validado con un pozo que el modelo ya vio al entrenar",
+        "en": "Validated on a well the model was trained on"
+      },
+      "hints": [
+        {
+          "es": "¿Con qué filas se ajustó el modelo en la línea 17? ¿Está 15/9-13 entre ellas?",
+          "en": "Which rows was the model fitted on in line 17? Is 15/9-13 among them?"
+        },
+        {
+          "es": "Si el modelo nunca viera 15/9-13, ¿cambiaría el MAE? Pruébalo.",
+          "en": "If the model never saw 15/9-13, would the MAE change? Try it."
+        }
+      ],
+      "answer": {
+        "es": "El modelo se ajusta con las filas de los 118 pozos (línea 17) y se valida con 15/9-13, que es uno de ellos (líneas 19 a 21). El MAE de 9.2 µs/ft mide qué tan bien recuerda ese pozo, no cómo predice uno nuevo. Con una regresión lineal de cuatro entradas la diferencia resulta pequeña (9.3 µs/ft sacando 15/9-13 del entrenamiento), pero eso es casualidad de este modelo, no una garantía: con el modelo de gradiente de la lección el error en los pozos de entrenamiento es 6.0 µs/ft y en pozos nuevos 7.3, y entre pozos nuevos el MAE va de 3.1 a 17.4 µs/ft. Un solo pozo no dice cuál de esos pozos tocará el siguiente.",
+        "en": "The model is fitted on rows from all 118 wells (line 17) and validated on 15/9-13, which is one of them (lines 19 to 21). The 9.2 us/ft MAE measures how well it remembers that well, not how it predicts a new one. For a linear model with four inputs the gap happens to be small (9.3 us/ft with 15/9-13 left out of training), but that is luck of this model, not a guarantee: with the lesson's gradient-boosting model the error on training wells is 6.0 us/ft and on new wells 7.3, and across new wells the MAE runs from 3.1 to 17.4 us/ft. One well does not tell you which of those the next well will be."
+      },
+      "why_it_matters": {
+        "es": "El número que se reporta decide si se confía en el sónico sintético para un pozo sin registro. Un MAE de pozo de entrenamiento se lee como garantía y no lo es.",
+        "en": "The number reported decides whether anyone trusts a synthetic sonic for a well with no log. A training-well MAE reads like a guarantee and is not one."
+      },
+      "fix": {
+        "es": "Dividir por pozo: `GroupKFold(n_splits=5)` con `groups=data[\"WELL\"]`, ajustar sin los pozos de prueba, y reportar el error de todos los pozos retenidos junto con el mejor y el peor pozo.",
+        "en": "Split by well: `GroupKFold(n_splits=5)` with `groups=data[\"WELL\"]`, fit without the test wells, and report the error over all held-out wells together with the best and worst well."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        23,
+        24,
+        25
+      ],
+      "title": {
+        "es": "Valores de sónico fuera de los límites físicos",
+        "en": "Sonic values outside physical bounds"
+      },
+      "hints": [
+        {
+          "es": "Mira el rango impreso en el turno t4. ¿Es físicamente posible un sónico compresional de 14 µs/ft?",
+          "en": "Look at the range printed in turn t4. Is a compressional sonic of 14 us/ft physically possible?"
+        },
+        {
+          "es": "¿Qué límites usa AGENTS.md para el sónico y qué hace el script con ellos?",
+          "en": "What bounds does AGENTS.md give for sonic, and what does the script do with them?"
+        }
+      ],
+      "answer": {
+        "es": "Las predicciones van de 13.9 a 227.5 µs/ft y nada las compara con los límites físicos del sónico (40 a 240 µs/ft): 731 de las 962,137 predicciones quedan fuera, por debajo de lo que cualquier roca da (la matriz más rápida, dolomía y anhidrita, está cerca de 43 a 50 µs/ft). El entrenamiento tampoco filtró: 176 muestras de DTC reales del archivo (mínimo 7.4, máximo 320.5 µs/ft) entraron como verdad. Las líneas 23 a 25 escriben el CSV sin revisar nada.",
+        "en": "The predictions run from 13.9 to 227.5 us/ft and nothing compares them with the physical limits of sonic (40 to 240 us/ft): 731 of the 962,137 predictions fall outside, below what any rock gives (the fastest matrices, dolomite and anhydrite, are near 43 to 50 us/ft). Training did not filter either: 176 DTC samples in the files (minimum 7.4, maximum 320.5 us/ft) went in as truth. Lines 23 to 25 write the CSV without checking anything."
+      },
+      "why_it_matters": {
+        "es": "Un sónico de 14 µs/ft da una porosidad negativa y un tiempo de tránsito imposible en una sísmica sintética. Si nadie mira el rango, el CSV entra a la interpretación como si fuera un registro.",
+        "en": "A 14 us/ft sonic gives negative porosity and an impossible travel time in a synthetic seismogram. If nobody looks at the range, the CSV enters the interpretation as if it were a log."
+      },
+      "fix": {
+        "es": "Filtrar el entrenamiento a 40 a 240 µs/ft, recortar cada predicción a esos límites y contar y reportar cuántas se recortaron (en la lección: `np.clip` y `n_clipped`). Un modelo que se sale de los límites con frecuencia no debe usarse en ese pozo.",
+        "en": "Filter training to 40 to 240 us/ft, clip every prediction to those limits and count and report how many were clipped (in the lesson: `np.clip` and `n_clipped`). A model that leaves the bounds often should not be used on that well."
+      }
+    },
+    {
+      "id": "m3",
+      "tag": "AI",
+      "turn": "t5",
+      "title": {
+        "es": "\"Se puede usar en cualquier pozo\" sin ninguna prueba",
+        "en": "\"Can be used on any well\" with no test behind it"
+      },
+      "hints": [
+        {
+          "es": "¿Qué ejecutó el agente para saber cómo se comporta el modelo en un pozo que no es una arenisca o lutita del Mar del Norte?",
+          "en": "What did the agent run to learn how the model behaves on a well that is not a North Sea sandstone or shale?"
+        },
+        {
+          "es": "¿Dónde dice el script para qué pozos fue entrenado el modelo?",
+          "en": "Where does the script record which wells the model was trained for?"
+        }
+      ],
+      "answer": {
+        "es": "El agente no ejecutó nada fuera de los 118 pozos del Mar del Norte y no guardó el dominio de entrenamiento (rangos de GR, NPHI, RDEP, unidades). La afirmación \"cualquier pozo\" no tiene respaldo. En Utah FORGE 16A, un pozo en granito, el neutrón viene en % y el modelo de la lección se entrenó con v/v, y el 97% del sónico (mediana 52.6 µs/ft) queda bajo el rango de entrenamiento (56.6 a 173): la herramienta debe negarse.",
+        "en": "The agent ran nothing outside the 118 North Sea wells and did not record the training domain (GR, NPHI, RDEP ranges, units). The claim \"any well\" has no support. On Utah FORGE 16A, a granite well, neutron comes in % and the lesson's model was trained in v/v, and 97% of its sonic (median 52.6 us/ft) sits below the training range (56.6 to 173): the tool must refuse."
+      },
+      "why_it_matters": {
+        "es": "Un modelo no avisa cuándo está fuera de su dominio: devuelve un número igual. El único aviso es el que se construye.",
+        "en": "A model does not tell you when it is out of its domain: it returns a number all the same. The only warning is the one you build."
+      },
+      "fix": {
+        "es": "Guardar un registro de dominio con el modelo (rango P0.5 a P99.5 y unidad de cada entrada) y verificarlo antes de predecir: ok, advertencia o rechazo con las razones. Probarlo con un pozo que no sea sedimentario.",
+        "en": "Store a domain record with the model (P0.5 to P99.5 range and unit of each input) and check it before predicting: ok, warn or refuse, with reasons. Test it on a well that is not sedimentary."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Mira t4 y t5: el agente imprimió el rango 13.9 a 227.5 µs/ft y aun así escribió \"validado\". Leyó su número, no lo comparó con nada. Un número plausible no es un número comprobado.",
+    "en": "Look at t4 and t5: the agent printed the range 13.9 to 227.5 us/ft and still wrote \"validated\". It read its own number and compared it with nothing. A plausible number is not a checked number."
+  }
+}
