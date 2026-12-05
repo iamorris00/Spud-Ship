@@ -1,0 +1,114 @@
+---
+title: "4.2 · Predict a missing log"
+description: Regression for sonic/density with honest validation, error bars and an applicability check.
+sidebar:
+  order: 2
+---
+
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Completion & formation evaluation · **Craft step:** Test & validate · **Discipline:** petrophysics · **Time:** 90–120 min
+
+**Acceptance criterion:** on wells the model never saw, the error is smaller than the difference that would change the petrophysical decision, and no prediction leaves physical bounds; on a well outside the training domain the tool refuses.
+
+## 1 · Field story
+
+> "We had porosity for the whole field except the geothermal well. No density log. Someone said: we have a model for that, trained on a hundred wells. It gave a smooth curve. It was also wrong in a way nobody could see."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+Predicting a log that was not run is a normal job. The danger is not the model; it is the three questions nobody asks: how wrong is it on a well it has not seen, can it leave physical limits, and was it ever meant for this rock? In this lab you build the model, and then you build the part that says "no".
+
+## 2 · Visual card: predicted against measured, with a band
+
+<LogTrackViewer lang="en" src="/data/missing-log/heldout_rhob_logs.json" height={620} />
+
+Well 25/4-5 of FORCE 2020, which the model never saw. The viewer draws one track per curve, so the band is shown as two extra curves: **RHOB_P10** and **RHOB_P90** sit either side of **RHOB_P50**, next to the measured **RHOB**. Read it like this:
+
+- The measured density should fall between the P10 and P90 tracks about 80% of the time. On this well it does 82.8% of the time (mean absolute error 0.074 g/cm³).
+- Where the band is wide, the model is telling you it does not know. A wide band is information, not a defect.
+- Over all 74 wells, held out five at a time, the band holds the measurement **79.8%** of the time (folds 77.1% to 81.1%).
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Decision and tolerance:** the decision is porosity. Density porosity is (2.65 − ρ) / (2.65 − 1.0), so 0.05 g/cm³ of density error moves porosity by 0.03. Write your tolerance down *before* you see a score. This lab uses 0.05 g/cm³ for density and 4 µs/ft for sonic.
+- **Validation:** by well. Every sample of a well sits on one side of the split.
+- **Bounds:** density 1.0 to 3.2 g/cm³, sonic 40 to 240 µs/ft. Clip every prediction and report how many were clipped.
+- **Domain:** what range and unit of each input did the model see? What will the tool do when a well is outside it?
+
+Ask yourself: what is the *smallest* error that would make me change a decision, and does my model beat it?
+
+## 4 · Build it with your agent
+
+1. **Fetch the data:** `uv run python data/fetch.py force2020-las --yes` (170 MB, cached outside the repository).
+2. **Install:** `pip install lasio pandas numpy scikit-learn`.
+3. **Look first.** Run [`predict_density.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/starter/predict_density.py). It loads the 74 wells that have GR, RHOB, NPHI, RDEP and DTC (after nulls, bounds, and keeping every 5th sample: 163,597 rows) and leaves two `TODO(human)`: the by-well split and your tolerance.
+4. **Build:** P10, P50 and P90 models (quantile gradient boosting), a calibration on wells held out from training so the band means what it says, and a domain record saved with the model.
+5. **Add the applicability check:** for each input store the unit and the P0.5 to P99.5 range; refuse when a curve is missing or in another unit, or when most of a well lies outside the range; warn when a minority does or when resistivity sits at its tool ceiling.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and read the refusal reasons |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the split and the tolerance yourself before the agent trains anything |
+
+The reference solution is `assistant/src/spudship_assistant/missing_log.py` and `applicability.py`. Run its tests with `cd assistant && uv run --with scikit-learn pytest -q tests/test_missing_log.py tests/test_applicability.py`.
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="4.2" />
+
+## 6 · Critique the agent
+
+Read the session ["The sonic that was validated against itself"](../../critiques/4-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.2-missing-log/critique.json)). It is a reconstruction of a common failure. There are **3 planted mistakes**: one **STAT**, one **ENG** and one **AI**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="4.2" headingLevel={3} />
+
+The numbers are real. The script was run on the 118 FORCE 2020 LAS files: it reports 9.2 µs/ft on a well it trained on, writes predictions from 13.9 to 227.5 µs/ft, and 731 of the 962,137 are outside 40 to 240.
+
+## 7 · Ship it
+
+This is the **Digital Well Assistant**'s ability to fill a missing log, and its first model with a recorded training domain. Push it and write one paragraph:
+
+> "I built ___. I know it works because ___, and I know where it does not work because ___."
+
+The second sentence must name a number from wells the model never saw. The third must name a refusal you saw with your own eyes.
+
+**What the real run says.** Density on held-out wells: mean absolute error **0.077 g/cm³**, RMSE 0.111, R² 0.77, against 0.195 for always predicting the training mean and 0.097 for linear regression. Only 45.8% of samples are within 0.05 g/cm³, and only 7 of the 74 wells have a mean error under it. At 0.05 g/cm³ (0.03 porosity) the criterion is **not met**. The model passes it only if your decision tolerates about 0.08 g/cm³ (roughly 5 porosity units); the mean band width is 0.24 g/cm³. Sonic is similar: MAE 7.3 µs/ft against a 4 µs/ft tolerance, coverage 78.4%. So the honest use of this model is filling a gap for screening and QC, not drawing a net-pay cut-off. Predictions never left the bounds in the checked wells (0 clipped); a plain linear sonic model run on the same held-out wells put 196 predictions outside 40 to 240 µs/ft, as low as 5.5.
+
+**The refusal.** The model was fitted to all 74 wells, then pointed at Utah FORGE 16A(78)-32 (granite, no measured density). It refused. Real reasons, as published:
+
+| Reason | What the tool found |
+|---|---|
+| Unit mismatch (refuse) | TNPH neutron is in %, the model was trained in v/v; no automatic conversion |
+| Outside range (refuse) | 97% of the sonic samples are outside the training range 56.6 to 173 µs/ft (well median 52.6) |
+| Any input outside (refuse) | 100% of samples as published; 97% even after converting neutron to v/v |
+| Saturated (warn) | 1.9% of resistivity samples sit at the 1950 ohm.m tool ceiling |
+
+Gamma ray was *not* a reason: FORGE's median of 134.6 gAPI is inside the training range of 9.7 to 207.5. Check what the tool says; do not assume what it will say.
+
+On the 74 FORCE wells themselves, held out five at a time, the check said ok for 66, warn for 7 and refuse for 1. The well it refused (25/8-5 S, neutron median 0.73) was not predicted worse than the others (MAE 0.074), so the check is cautious rather than a perfect predictor of error.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.2-missing-log/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="4.2" />
+
+Then write three lines in `REFLECTION.md`: where did the error on a held-out well differ most from your expectation, and what would you have shipped if you had only validated on the training wells?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Quantile models.** Three gradient-boosted models minimise the pinball loss at 0.1, 0.5 and 0.9. They can cross, so the quantiles are sorted before use.
+- **Conformal widening (CQR).** Twenty percent of the training wells are held out from the quantile fit. The distance by which their true values fall outside [P10, P90] sets a correction added to both sides, so the band targets 80% coverage on new samples. Rows from one well are not independent, which is why the calibration set is whole wells, and why per-well coverage still ranges from 53% to 96% for density.
+- **Why the check is not a model.** The domain is stored as data (a P0.5 to P99.5 range and a unit per input), not inside the fit, so it can be audited and versioned. Percentiles, not min and max, keep one bad reading from widening it.
+- **What the check cannot see.** Inputs inside the range can still be a combination the model never saw. The "any input outside" rule catches only part of that. A learned novelty score is the next step and a good exercise.
+- **Interview question.** "Your model is right to 0.077 g/cm³ on new wells. Can you ship it?" Expected answer: compared with what decision, on which wells, with what band, and what does it do on a well that is not like the training wells.
