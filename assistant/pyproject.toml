@@ -25,7 +25,21 @@ api = [
     "uvicorn>=0.30",           # BSD-3-Clause
     "python-multipart>=0.0.9", # Apache-2.0: file upload parsing
 ]
-dev = ["pytest>=8", "pyyaml>=6", "httpx>=0.27", {include-group = "api"}]
+# `labs` is what the lab reference modules need (waves 2 and 3). Not in the Docker image.
+labs = [
+    "pandas>=2.2",             # BSD-3-Clause
+    "pyarrow>=16",             # Apache-2.0
+    "scikit-learn>=1.5",       # BSD-3-Clause
+    "scipy>=1.13",             # BSD-3-Clause
+    "lightgbm>=4.5",           # MIT
+    "shap>=0.46",              # MIT
+    "rank-bm25>=0.2.2",        # Apache-2.0
+    "pypdf>=5",                # BSD-3-Clause
+    "matplotlib>=3.9",         # PSF-based (matplotlib licence)
+    "markdown>=3.6",           # BSD-3-Clause
+    "huggingface-hub>=0.24",   # Apache-2.0
+]
+dev = ["pytest>=8", "pyyaml>=6", "httpx>=0.27", {include-group = "api"}, {include-group = "labs"}]
 
 [build-system]
 requires = ["hatchling"]
