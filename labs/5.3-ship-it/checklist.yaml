@@ -4,8 +4,10 @@ CODE:
     en: Do `docker inspect` and `docker history --no-trunc` of your image show any token, key or password? Is there a `.env` inside the image?
   - es: ¿El contenedor corre como un usuario que no es root y declara un HEALTHCHECK?
     en: Does the container run as a non-root user and declare a HEALTHCHECK?
-  - es: ¿Un archivo de más de 20 MB, un archivo que no es LAS y un LAS roto reciben 413, 415 y 422, sin traza de error en la respuesta?
-    en: Do a file over 20 MB, a non-LAS file and a broken LAS get 413, 415 and 422, with no stack trace in the response?
+  - es: ¿Un archivo de más de 5 MB o con más de 200 curvas, un archivo que no es LAS y un LAS roto reciben 413, 415 y 422 en segundos, sin traza de error en la respuesta?
+    en: Do a file over 5 MB or with more than 200 curves, a non-LAS file and a broken LAS get 413, 415 and 422 within seconds, with no stack trace in the response?
+  - es: Sin clave configurada, ¿las cargas reciben 401? ¿La clave vive como secreto del Space y no en un archivo?
+    en: With no key configured, do uploads get 401? Does the key live as a Space secret and not in a file?
   - es: ¿El comando de despliegue usa las dependencias fijadas (`uv.lock`) y falla si las pruebas fallan?
     en: Does the deploy command use the locked dependencies (`uv.lock`) and stop if the tests fail?
 ENG:

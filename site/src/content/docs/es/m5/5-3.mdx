@@ -31,7 +31,7 @@ El pipeline de despliegue, etapa por etapa. Cada etapa tiene una cosa que puede 
 | **2 · Pruebas (CI)** | `uv run pytest` en cada push que toca `assistant/` | Pruebas que pasan sin probar la API ni el chequeo de deriva | El log del workflow: cantidad de pruebas, todo en verde |
 | **3 · Build** | `docker build` desde una carpeta preparada solo con lo que la imagen necesita | `COPY . .`, `ENV HF_TOKEN=...`, correr como root | `docker history --no-trunc` no muestra ningún secreto |
 | **4 · Auditoría** | `audit_image.py` lee el entorno, el historial y los archivos de la imagen | Un secreto que está en la imagen pero no en el Dockerfile | `PASSED: ... (0 problem(s))` |
-| **5 · Despliegue** | Subir la carpeta preparada a un Space de Hugging Face (SDK Docker, CPU gratis) | Que el token de la subida termine en otro lugar | El token se lee de tu terminal al momento de subir, de ningún otro lado |
+| **5 · Despliegue** | Subir la carpeta preparada (solo archivos rastreados por git) a un Space de Hugging Face (SDK Docker, CPU gratis) | Un `.env` sin rastrear en la subida; un endpoint abierto sin autenticación | La revisión de la carpeta pasa; la clave de la API es un secreto del Space; `/health` dice `"auth_mode": "key"` |
 | **6 · Operación** | Cada pozo subido recibe hallazgos de QC **y** un reporte de deriva | "ok" cuando no se pudo comparar nada | `/health` muestra el id del dominio de deriva; un pozo ajeno vuelve como `alert` o `unassessed` |
 
 Las etapas se encienden en orden; una etapa en rojo detiene la línea. Las fallas peligrosas son las silenciosas: la etapa 3 construye bien con un token adentro, y la etapa 6 responde bien con un pozo de otra cuenca.
@@ -40,7 +40,8 @@ Las etapas se encienden en orden; una etapa en rojo detiene la línea. Las falla
 
 Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.3-ship-it/spec.md). El criterio de aceptación va primero. Después decide:
 
-- **Endpoints y límites:** qué entra, qué sale, qué tan grande puede ser una carga (la referencia: 20 MB, solo `.las`, nada se guarda).
+- **Endpoints y límites:** qué entra, qué sale, qué tan grande puede ser una carga (la referencia: 5 MB, solo `.las`, como máximo 200 curvas y 200,000 filas, dos cargas a la vez, nada se guarda).
+- **Quién puede subir:** la referencia rechaza las cargas (401) hasta que se define `SPUDSHIP_API_KEY`; `SPUDSHIP_ALLOW_ANONYMOUS=1` es solo para tu laptop.
 - **Secretos:** cuáles existen, dónde vive cada uno en tiempo de ejecución y cómo vas a demostrar que ninguno está en la imagen.
 - **Dominio de deriva:** qué pozos son "el dominio de entrenamiento", qué curvas comparas y qué pasa cuando las unidades no coinciden.
 - **Umbrales:** límites de PSI y KS por curva, y qué hace el servicio con `alert` y con `unassessed`.
@@ -49,7 +50,7 @@ Pregúntate: si un colega te pregunta "¿mi token está en esa imagen?", ¿qué 
 
 ## 4 · Constrúyelo con tu agente
 
-1. **Corre la referencia** (`assistant/`): `uv sync`, `uv run pytest -q`, luego `uv run spudship-api` y abre `http://localhost:7860/docs`. Sube `tests/fixtures/synth_b_units.las` a `/qc`: 4 hallazgos de QC y un reporte de deriva con estado `alert` (NPHI está en % en ese archivo y en V/V en el dominio, así que no se compara).
+1. **Corre la referencia** (`assistant/`): `uv sync`, `uv run pytest -q`, luego `SPUDSHIP_ALLOW_ANONYMOUS=1 uv run spudship-api` (solo local: sin clave ni esta opción, las cargas responden 401) y abre `http://localhost:7860/docs`. Sube `tests/fixtures/synth_b_units.las` a `/qc`: 4 hallazgos de QC y un reporte de deriva con estado `alert` (NPHI está en % en ese archivo y en V/V en el dominio, así que no se compara).
 2. **Construye la imagen:** `docker build -t spudship-assistant assistant`, luego `docker run --rm -p 7860:7860 spudship-assistant`. La imagen de referencia pesa 332 MB, corre como uid 1000 y reporta `healthy`.
 3. **Audítala:** `python labs/5.3-ship-it/starter/audit_image.py spudship-assistant`.
 4. **Construye un dominio de deriva real** con pozos FORCE 2020 usando [`lab5_3_drift_numbers.py`](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/lab5_3_drift_numbers.py) y sírvelo con `SPUDSHIP_DOMAIN_FILE`.
@@ -60,7 +61,7 @@ Pregúntate: si un colega te pregunta "¿mi token está en esa imagen?", ¿qué 
    HF_TOKEN=... bash labs/5.3-ship-it/starter/deploy_space.sh TU_USUARIO/spud-ship-assistant --push
    ```
 
-   El script crea el Space si hace falta (`hf repos create ... --type space --sdk docker`), sube la carpeta preparada (Dockerfile, `pyproject.toml`, `uv.lock`, `src/`, pozos de muestra y un README cuyo encabezado dice `sdk: docker` y `app_port: 7860`), y el Space construye la imagen por su cuenta. Si usas `SPUDSHIP_API_KEY`, configúrala en **Settings → Variables and secrets** del Space, nunca en un archivo.
+   El script crea el Space si hace falta (`hf repos create ... --type space --sdk docker`), sube la carpeta preparada (Dockerfile, `pyproject.toml`, `uv.lock`, `src/`, pozos de muestra y un README cuyo encabezado dice `sdk: docker` y `app_port: 7860`), y el Space construye la imagen por su cuenta. Después configura `SPUDSHIP_API_KEY` como **secreto** en **Settings → Variables and secrets** del Space, nunca en un archivo: mientras no lo hagas, `/health` dice `"auth_mode": "locked"` y toda carga recibe 401. El script prepara solo archivos rastreados por git en una carpeta vacía y revisa esa carpeta en busca de archivos secretos y cadenas con forma de token antes de construir o subir nada.
 
 | Ruta | Modo |
 |---|---|

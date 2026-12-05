@@ -14,7 +14,7 @@ API, a drift check, a Docker image, CI and a one-command deploy.
 cd assistant
 uv sync                                   # base + dev (dev includes the `api` group)
 uv run pytest -q                          # API, drift and deploy-hygiene tests included
-uv run spudship-api                       # http://localhost:7860/docs
+SPUDSHIP_ALLOW_ANONYMOUS=1 uv run spudship-api   # local only; http://localhost:7860/docs
 ```
 
 In a second terminal:
@@ -29,7 +29,7 @@ curl -s -F file=@tests/fixtures/synth_b_units.las "localhost:7860/drift?format=m
 
 ```bash
 docker build -t spudship-assistant assistant
-docker run --rm -p 7860:7860 spudship-assistant
+docker run --rm -p 7860:7860 -e SPUDSHIP_ALLOW_ANONYMOUS=1 spudship-assistant   # local only
 python labs/5.3-ship-it/starter/audit_image.py spudship-assistant
 ```
 
@@ -60,7 +60,14 @@ bash labs/5.3-ship-it/starter/deploy_space.sh YOUR_USER/spud-ship-assistant     
 HF_TOKEN=... bash labs/5.3-ship-it/starter/deploy_space.sh YOUR_USER/spud-ship-assistant --push
 ```
 
-The token is used by the upload only. It never goes into the image.
+The token is used by the upload only. It never goes into the image. The script refuses a
+non-empty `STAGE_DIR`, stages only git-tracked files, and scans the folder
+(`audit_image.py --dir`) before building and again before uploading.
+
+The Space starts with uploads **closed** (401, `/health` says `"auth_mode": "locked"`). Open
+**Settings → Variables and secrets** on the Space, add a *secret* named `SPUDSHIP_API_KEY`
+with a long random value, and call the API with `Authorization: Bearer <key>`. Never set
+`SPUDSHIP_ALLOW_ANONYMOUS` on a public Space.
 
 ## Data
 
