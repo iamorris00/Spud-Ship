@@ -11,11 +11,12 @@ The log track viewer is one of the course's six visual components. It appears in
 
 ## How to read it
 
-- **Depth increases downward.** The depth column header gives the type (MD or TVD), the unit and the reference (KB, RT, GL, MSL).
-- **Every curve carries its unit and scale** in the track header: value at the left edge, value at the right edge, linear or log.
-- **RT is on a log scale.** Resistivity spans several orders of magnitude.
-- **RHOB and NPHI share a track.** NPHI is reversed (0.45 on the left, −0.15 on the right), as in a field presentation.
-- **Nulls are gaps.** A null (or -999.25) is never drawn or bridged with a line. Look for the gaps near 1300 m and 1550 m.
+- **Depth increases downward.** The header states type, unit and reference: here **MD in metres from KB**. The well is highly deviated (65° below about 1830 m), so MD is not TVD.
+- **Every curve carries its unit and scale** in the track header. If a file has no unit, the viewer writes "no unit"; it never assumes one.
+- **Resistivity is on a log scale.** The viewer decides from the unit (ohm.m), not the curve name: TBIT20 and TBIT90 are not called RT.
+- **Look at the resistivity ceiling.** In granite, TBIT20 and TBIT90 stick at 1950 ohm.m: that is the tool's limit, not the rock. A model trained on those values learns the sensor's ceiling. You will meet this in lab 2.1.
+- **Above 1557 m the readings are inside casing** (9⅝ in shoe). They are not formation.
+- **Nulls are gaps.** This interval has no nulls; the lab 0.1 file has 1,703. Either way they are never drawn or bridged with a line.
 - **Point readout:** hover over the tracks, or focus the viewer with the keyboard and use ↑ ↓ (Shift for 10-sample steps, Home and End for the ends).
 
-The data in this demo are **synthetic**. A real well's file will follow the same JSON contract.
+Real data: **Utah FORGE 16A(78)-32**, a geothermal well in granite (CC BY 4.0). Full attribution below the viewer.

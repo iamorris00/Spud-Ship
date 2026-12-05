@@ -11,11 +11,12 @@ El visor de registros es uno de los seis componentes visuales del curso. Aparece
 
 ## Cómo leerlo
 
-- **La profundidad crece hacia abajo.** El encabezado de la columna de profundidad dice el tipo (MD o TVD), la unidad y la referencia (KB, RT, GL, MSL).
-- **Cada curva lleva su unidad y su escala** en el encabezado de la pista: valor en el borde izquierdo, valor en el borde derecho, lineal o log.
-- **RT va en escala logarítmica.** La resistividad abarca varios órdenes de magnitud.
-- **RHOB y NPHI comparten pista.** NPHI va invertida (0.45 a la izquierda, −0.15 a la derecha), como en una presentación de campo.
-- **Los nulos son huecos.** Un valor nulo (o -999.25) nunca se dibuja ni se une con una línea. Busca los huecos cerca de 1300 m y 1550 m.
+- **La profundidad crece hacia abajo.** El encabezado dice el tipo, la unidad y la referencia: aquí **MD en metros desde KB**. El pozo es muy desviado (65° debajo de unos 1830 m), así que MD no es TVD.
+- **Cada curva lleva su unidad y su escala** en el encabezado de la pista. Si un archivo no trae unidad, el visor escribe "sin unidad"; nunca la supone.
+- **La resistividad va en escala logarítmica.** El visor lo decide por la unidad (ohm.m), no por el nombre de la curva: TBIT20 y TBIT90 no se llaman RT.
+- **Mira el techo de la resistividad.** En granito, TBIT20 y TBIT90 se pegan en 1950 ohm.m: es el límite de la herramienta, no la roca. Un modelo que aprenda de esos valores aprende el techo del sensor. Lo verás en el lab 2.1.
+- **Arriba de 1557 m las lecturas son dentro del revestimiento** (zapata de 9⅝ in). No son formación.
+- **Los nulos son huecos.** Este intervalo no tiene nulos; el archivo del lab 0.1 tiene 1,703. En ningún caso se dibujan ni se unen con una línea.
 - **Lectura puntual:** pasa el cursor sobre las pistas, o enfoca el visor con el teclado y usa ↑ ↓ (Mayús para saltos de 10 muestras, Inicio y Fin para los extremos).
 
-Los datos de esta demostración son **sintéticos**. El archivo real de un pozo seguirá el mismo contrato JSON.
+Datos reales: pozo **Utah FORGE 16A(78)-32**, pozo geotérmico en granito (CC BY 4.0). Atribución completa debajo del visor.
