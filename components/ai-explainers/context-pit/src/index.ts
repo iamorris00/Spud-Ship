@@ -57,6 +57,7 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 	const byId = new Map(all.map((it) => [it.id, it]));
 	let order: ItemId[] = [];
 	let previewId: ItemId | null = null;
+	let entering: ItemId | null = null;
 	let fit: FitResult = fitContext([], cap);
 	const n = (v: number) => num(v, lang);
 
@@ -150,6 +151,7 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 		} else {
 			order = [...order, id];
 			previewId = id;
+			entering = id;
 		}
 		render(true);
 	}
@@ -160,7 +162,7 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 		const fitById = new Map(fit.items.map((f) => [f.id, f]));
 
 		counterVal.textContent = fill(L.counter, { used: n(fit.used), cap: n(cap) });
-		gaugeFill.style.width = `${Math.min(100, (fit.used / cap) * 100)}%`;
+		gaugeFill.style.transform = `scaleX(${Math.min(1, fit.used / cap).toFixed(4)})`;
 		root.classList.toggle('aix-pit-full', fit.overflowed);
 
 		// layers, bottom = first added
@@ -171,6 +173,7 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 			const layer = el('div', `aix-pit-layer aix-pit-${f.status}`);
 			layer.style.setProperty('--aix-layer', `var(--aix-pit-c${idx})`);
 			layer.style.height = `${(f.tokens / cap) * 100}%`;
+			if (f.id === entering) layer.classList.add('aix-pit-enter');
 			if (f.tokens / cap > 0.07) layer.append(el('span', 'aix-pit-layer-label', L.names[f.id]));
 			layers.append(layer);
 		}
@@ -232,6 +235,7 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 			}
 		}
 
+		entering = null;
 		if (announce) {
 			const changed = lost.length;
 			live.textContent = changed

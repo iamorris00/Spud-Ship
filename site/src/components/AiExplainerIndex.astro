@@ -60,8 +60,7 @@ const labTitle = (id: string) => (all.labs as Record<string, { title: string }>)
 	}
 	.aix-card {
 		margin: 0;
-		border: 1px solid var(--sl-color-gray-5);
-		border-left: 4px solid var(--sl-color-accent);
+		border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-gray-5));
 		padding: 0.9rem 1rem;
 		display: grid;
 		gap: 0.4rem;

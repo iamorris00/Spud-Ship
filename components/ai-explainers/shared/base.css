@@ -114,8 +114,8 @@
 }
 .aix-callout {
 	padding: 0.6rem 0.75rem;
-	border: 1px solid var(--aix-line);
-	border-left: 4px solid var(--aix-accent);
+	border: 1px solid color-mix(in srgb, var(--aix-accent) 55%, transparent);
+	background: color-mix(in srgb, var(--aix-accent) 7%, transparent);
 }
 .aix-callout[hidden],
 .aix [hidden] {

@@ -39,7 +39,6 @@
 	width: 100%;
 	font-family: inherit;
 	font-size: 0.86rem;
-	border-left-width: 4px;
 }
 .aix-gc-grounded .aix-gc-claim-btn {
 	border-color: var(--aix-ok);
@@ -83,7 +82,7 @@
 	font-size: 0.8rem;
 	font-style: italic;
 	padding: 0.3rem 0.5rem;
-	border-left: 3px solid var(--aix-accent);
+	border: 1px solid color-mix(in srgb, var(--aix-accent) 55%, transparent);
 	background: var(--aix-soft);
 }
 .aix-gc-sentence {
@@ -111,7 +110,6 @@
 .aix-gc-evidence {
 	background: color-mix(in srgb, var(--aix-ok-bg) 70%, transparent);
 	border-color: var(--aix-ok);
-	box-shadow: inset 4px 0 0 var(--aix-ok);
 }
 .aix-gc-current {
 	outline: 2px solid var(--aix-ok);

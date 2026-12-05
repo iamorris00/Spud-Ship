@@ -45,9 +45,11 @@
 }
 .aix-pit-gauge-fill {
 	height: 100%;
-	width: 0;
+	width: 100%;
 	background: var(--aix-ink);
-	transition: width 0.4s ease;
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.4s ease;
 }
 .aix-pit-full .aix-pit-gauge-fill {
 	background: var(--aix-bad);
@@ -93,8 +95,17 @@
 	position: relative;
 	background: var(--aix-layer);
 	border-top: 1px solid var(--aix-paper);
-	transition: height 0.45s ease;
 	min-height: 2px;
+	transform-origin: bottom center;
+}
+/* the layer just poured in grows up from the bottom (transform only; off with reduced motion) */
+.aix-pit-enter {
+	animation: aix-pit-pour 0.45s ease;
+}
+@keyframes aix-pit-pour {
+	from {
+		transform: scaleY(0);
+	}
 }
 .aix-pit-truncated {
 	background: repeating-linear-gradient(135deg, var(--aix-layer) 0 7px, color-mix(in srgb, var(--aix-layer) 55%, var(--aix-paper)) 7px 11px);

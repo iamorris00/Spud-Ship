@@ -172,14 +172,13 @@
 }
 .aix-ret-item {
 	margin: 0;
-	border: 1px solid var(--aix-line);
-	border-left: 4px solid var(--aix-accent);
+	border: 1px solid color-mix(in srgb, var(--aix-accent) 55%, transparent);
 	padding: 0.45rem 0.6rem;
 	display: grid;
 	gap: 0.25rem;
 }
 .aix-ret-item-wrong {
-	border-left-color: var(--aix-bad);
+	border-color: var(--aix-bad);
 	background: var(--aix-bad-bg);
 }
 .aix-ret-item-head {

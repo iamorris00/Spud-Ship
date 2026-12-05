@@ -256,7 +256,7 @@ export function createGrTree(root: HTMLElement, data: unknown, opts: GrTreeOptio
 		rootNode.textContent = fill(L.question, { cut: p1(cut) });
 		setBox(leftLeaf, sp.left);
 		setBox(rightLeaf, sp.right);
-		scoreFill.style.width = `${acc * 100}%`;
+		scoreFill.style.transform = `scaleX(${acc.toFixed(4)})`;
 		scoreVal.textContent = pct(acc, lang);
 		callout.hidden = !newWell;
 		callout.textContent = fill(L.newWellCallout, { acc: pct(accuracy(d.new, cut, lv), lang) });

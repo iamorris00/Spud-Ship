@@ -124,10 +124,11 @@
 }
 .aix-tc-block {
 	padding: 0.35rem 0.45rem;
-	border-left: 3px solid var(--aix-line);
+	border: 1px solid var(--aix-line);
 }
 .aix-tc-new {
-	border-left-color: var(--aix-accent) !important;
+	border-color: var(--aix-accent) !important;
+	background: color-mix(in srgb, var(--aix-accent) 8%, transparent);
 	animation: aix-tc-in 0.4s ease;
 }
 @keyframes aix-tc-in {
@@ -140,7 +141,6 @@
 	max-width: 92%;
 	padding: 0.4rem 0.6rem;
 	border: 1px solid var(--aix-line);
-	border-left: 3px solid var(--aix-line);
 	align-self: flex-start;
 	overflow-wrap: anywhere;
 }
@@ -156,10 +156,10 @@
 	border-style: dashed;
 }
 .aix-tc-flagged {
-	border-color: var(--aix-bad);
-	border-left-color: var(--aix-bad) !important;
-	background: var(--aix-bad-bg);
+	border-color: var(--aix-bad) !important;
+	background: var(--aix-bad-bg) !important;
 }
 .aix-tc-verdict {
-	border-left-color: var(--aix-bad);
+	border-color: var(--aix-bad);
+	background: var(--aix-bad-bg);
 }
