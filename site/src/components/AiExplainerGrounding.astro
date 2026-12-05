@@ -1,0 +1,38 @@
+---
+// Astro wrapper for components/ai-explainers/grounding-check. Strings: i18n `ai.grounding`.
+// Without JavaScript the claims and the report are shown as two plain lists.
+import '../../../components/ai-explainers/shared/base.css';
+import '../../../components/ai-explainers/grounding-check/src/grounding-check.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang).ai.grounding;
+const config = JSON.stringify({ labels: s });
+---
+
+<figure class="aix-figure not-content" lang={lang}>
+	<div class="aix-mount aix-gc-mount" data-aix-config={config}>
+		<p class="aix-fallback"><strong>{s.claimsTitle}</strong></p>
+		<ul class="aix-fallback">{Object.values(s.claims).map((c) => <li>{c.text}</li>)}</ul>
+		<p class="aix-fallback"><strong>{s.sourceTitle}</strong></p>
+		<ol class="aix-fallback">{Object.values(s.sentences).map((x) => <li>{x}</li>)}</ol>
+	</div>
+</figure>
+
+<script>
+	import { createGroundingCheck } from '../../../components/ai-explainers/grounding-check/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.aix-gc-mount')) {
+		const cfg = el.dataset.aixConfig;
+		if (!cfg) continue;
+		try {
+			createGroundingCheck(el, JSON.parse(cfg));
+		} catch (err) {
+			console.error(err);
+		}
+	}
+</script>
