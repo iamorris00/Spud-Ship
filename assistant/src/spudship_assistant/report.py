@@ -137,8 +137,8 @@ def build_report(log: WellLog, command: str, png: Path | None = None) -> str:
            f"- MD or TVD: {log.depth_type}"
            + (" (not stated in the header; do not call it TVD)" if log.depth_type == "unknown"
               else ""),
-           f"- Range: {float(np.nanmin(d))!r} to {float(np.nanmax(d))!r} {unit}, "
-           f"{d.size} samples, median step {float(np.nanmedian(step))!r} {unit}"
+           f"- Range: {round(float(np.nanmin(d)), 3)} to {round(float(np.nanmax(d)), 3)} "
+           f"{unit}, {d.size} samples, median step {round(float(np.nanmedian(step)), 4)} {unit}"
            if step.size else f"- Range: {d.size} sample(s)"]
 
     md += ["", "## 3. Curves", "", "| curve | unit | description | valid samples |",
