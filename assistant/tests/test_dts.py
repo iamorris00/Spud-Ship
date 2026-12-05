@@ -67,8 +67,10 @@ def test_pre_event_trace_kills_a_geology_zone():
 
 
 def test_splice_step_is_a_zone_too_so_it_needs_its_falsifier():
-    T = profile(cold=None, splice=(1200, 1202))
+    T = profile(cold=None, splice=(1200, 1202))          # 2 samples: thinner than MIN_THICKNESS_M
     fit = fit_baseline(Z, T, (200, 1100), "TVD")
+    assert find_zones(Z, T, fit, "TVD", (200, 2900)) == []
+    T = profile(cold=None, splice=(1200, 1210))          # a wider fibre artifact passes the threshold
     zones = find_zones(Z, T, fit, "TVD", (200, 2900))
     assert len(zones) == 1 and zones[0].peak_departure_c == pytest.approx(1.1, abs=0.4)
     ((_, keep),) = confirm_zones(zones, Z, T, fit)
