@@ -228,3 +228,15 @@ datasets:
     hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "Assistant (MD to TVD)"
     notes: "Built from forge16a-survey-xlsx. 422 stations, depth from RKB in US survey ft (RKB 5444 usft above MSL per report header)."
+
+  - id: "petrobras-3w-hf"
+    title: "Petrobras 3W v2.0.0 real instances, HF mirror (Parquet; lab 5.2 uses classes 0, 1, 2, 5, 6, 8)"
+    source_page: "https://github.com/petrobras/3W"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Petróleo Brasileiro S.A. (Petrobras). 3W Dataset v2.0.0, https://github.com/petrobras/3W (data files CC BY 4.0, code Apache-2.0; checked in the upstream README, section Licenses). Read from the byte-identical mirror Yahya2491/3w-pipeline at upstream commit d57c058. Changes: none to the Parquet files; lab 5.2 resamples to 1 minute."
+    size_bytes: 271000000
+    tier: "runtime"
+    hf_repo: "Yahya2491/3w-pipeline"
+    used_in: "5.2"
+    notes: "Not downloaded by fetch.py: site/scripts/lab5_2_prepare.py fetches only data/{0,1,2,5,6,8}/WELL-*.parquet (651 real instances, 259 MB) with huggingface_hub into $SPUDSHIP_DATA_DIR/petrobras-3w-hf. Full mirror is 1.87 GB. Columns are Portuguese abbreviations; pressures in Pa, temperatures in degC, timestamp is the index."
