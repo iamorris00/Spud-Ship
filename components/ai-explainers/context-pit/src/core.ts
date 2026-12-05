@@ -89,30 +89,39 @@ export function fitContext(items: PitItem[], capacity = CAPACITY): FitResult {
 			}
 		});
 	}
+	// the newest file (the one just read) is cut in the middle, down to MIN_FILE_SHARE at most
+	let cutAt = -1;
 	if (used() > capacity) {
-		let big = -1;
-		items.forEach((it, i) => {
-			if (it.role === 'file' && !it.pinned && (big < 0 || out[i].original > out[big].original)) big = i;
-		});
-		if (big >= 0) {
-			const f = out[big];
-			const need = used() - capacity;
-			const floor = Math.ceil(f.original * MIN_FILE_SHARE);
-			const tokens = Math.max(floor, f.tokens - need);
-			const total = items[big].lines ?? 1;
-			const keptLines = Math.max(2, Math.min(total, Math.floor((total * tokens) / f.original)));
-			const head = Math.ceil(keptLines / 2);
-			const tail = keptLines - head;
-			f.tokens = tokens;
+		for (let i = items.length - 1; i >= 0; i--) {
+			if (items[i].role === 'file' && !items[i].pinned) {
+				cutAt = i;
+				break;
+			}
+		}
+		if (cutAt >= 0) {
+			const f = out[cutAt];
+			f.tokens = Math.max(Math.ceil(f.original * MIN_FILE_SHARE), f.tokens - (used() - capacity));
 			f.status = 'truncated';
-			f.cut = { total, head, tailFrom: total - tail + 1 };
 		}
 	}
-	for (let i = 0; i < out.length && used() > capacity; i++) {
-		if (!items[i].pinned) {
-			out[i].status = 'dropped';
-			out[i].tokens = 0;
-			delete out[i].cut;
+	// still over: drop the oldest unpinned items (the file being cut goes last)
+	const dropOrder = items.map((_, i) => i).filter((i) => !items[i].pinned && i !== cutAt);
+	if (cutAt >= 0) dropOrder.push(cutAt);
+	for (const i of dropOrder) {
+		if (used() <= capacity) break;
+		out[i].status = 'dropped';
+		out[i].tokens = 0;
+	}
+	// a cut file takes back any room the drops freed
+	if (cutAt >= 0 && out[cutAt].status === 'truncated') {
+		const f = out[cutAt];
+		f.tokens = Math.min(f.original, f.tokens + Math.max(0, capacity - used()));
+		if (f.tokens === f.original) f.status = 'kept';
+		else {
+			const total = items[cutAt].lines ?? 1;
+			const keptLines = Math.max(2, Math.min(total - 1, Math.floor((total * f.tokens) / f.original)));
+			const head = Math.ceil(keptLines / 2);
+			f.cut = { total, head, tailFrom: total - (keptLines - head) + 1 };
 		}
 	}
 	const u = used();

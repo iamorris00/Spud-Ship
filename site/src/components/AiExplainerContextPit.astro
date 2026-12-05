@@ -1,0 +1,71 @@
+---
+// Astro wrapper for components/ai-explainers/context-pit ("the agent's mud pit"). Strings: i18n `ai.context`.
+// Without JavaScript the page shows the policy and the approximate-count note.
+import '../../../components/ai-explainers/shared/base.css';
+import '../../../components/ai-explainers/context-pit/src/context-pit.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const other: Lang = lang === 'en' ? 'es' : 'en';
+const s = t(lang).ai.context;
+const { items, ...rest } = s;
+const labels = {
+	...rest,
+	names: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v.name])),
+};
+const result = t(lang).ai.toolCall.steps.result.agent;
+const content = {
+	message: items.message.text,
+	agents: items.agents.text,
+	chatTurns: items.chat.turns,
+	// the same las_qc result the tool-call explainer shows, without its "[tool result]" tag line
+	qcOutput: result.slice(result.indexOf('\n') + 1),
+};
+const otherMessage = { text: t(other).ai.context.items.message.text, lang: other };
+const config = JSON.stringify({ lang, labels, content, otherMessage });
+---
+
+<figure class="aix-figure not-content" lang={lang}>
+	<div class="aix-mount aix-pit-mount" data-aix-config={config}>
+		<p class="aix-fallback">{s.policy}</p>
+		<p class="aix-fallback">{s.rate}</p>
+	</div>
+</figure>
+
+<script>
+	import { createContextPit } from '../../../components/ai-explainers/context-pit/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.aix-pit-mount')) {
+		const cfg = el.dataset.aixConfig;
+		if (!cfg) continue;
+		try {
+			createContextPit(el, JSON.parse(cfg));
+		} catch (err) {
+			console.error(err);
+		}
+	}
+</script>
+
+<style is:global>
+	.aix-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+	}
+	.aix-fallback {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.aix-caption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+</style>

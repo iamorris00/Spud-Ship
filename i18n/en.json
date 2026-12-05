@@ -520,7 +520,7 @@
       "summarized": "{item}: ≈ {from} → ≈ {to} tokens. Only a summary is left; the details are gone.",
       "truncated": "{item}: the agent saw lines 1–{head} and {tailFrom}–{total}. Lines {gapFrom}–{gapTo} never reached it.",
       "dropped": "{item}: dropped. The agent carries on as if it was never there.",
-      "policy": "A typical policy, step by step: your message and AGENTS.md always stay; the older chat is summarized first; then the biggest file is cut in the middle; then the oldest items are dropped. Each tool does this a little differently, and most do it without telling you.",
+      "policy": "A typical policy, step by step: your message and AGENTS.md always stay; the older chat is summarized first; then the newest file is cut in the middle; then the oldest items are dropped. Each tool does this a little differently, and most do it without telling you.",
       "liveOk": "{used} of {cap} tokens. Everything fits.",
       "liveOver": "{used} of {cap} tokens. The pit overflowed: {n} items summarized, cut or dropped.",
       "reset": "Empty the pit",

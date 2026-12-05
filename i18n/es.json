@@ -520,7 +520,7 @@
       "summarized": "{item}: ≈ {from} → ≈ {to} tokens. Solo queda un resumen; los detalles se perdieron.",
       "truncated": "{item}: el agente vio las líneas 1–{head} y {tailFrom}–{total}. Las líneas {gapFrom}–{gapTo} nunca le llegaron.",
       "dropped": "{item}: descartado. El agente sigue como si nunca hubiera estado.",
-      "policy": "Una política típica, paso a paso: tu mensaje y AGENTS.md siempre se quedan; primero se resume la conversación antigua; luego se corta por el medio el archivo más grande; después se descartan los elementos más antiguos. Cada herramienta lo hace un poco distinto, y casi todas sin avisarte.",
+      "policy": "Una política típica, paso a paso: tu mensaje y AGENTS.md siempre se quedan; primero se resume la conversación antigua; luego se corta por el medio el archivo más reciente; después se descartan los elementos más antiguos. Cada herramienta lo hace un poco distinto, y casi todas sin avisarte.",
       "liveOk": "{used} de {cap} tokens. Todo cabe.",
       "liveOver": "{used} de {cap} tokens. El tanque se desbordó: {n} elementos resumidos, cortados o descartados.",
       "reset": "Vaciar el tanque",
