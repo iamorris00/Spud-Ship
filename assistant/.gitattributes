@@ -1,0 +1,3 @@
+# Test fixtures are kept byte-for-byte (tests check their sha256 and regenerate the
+# synthetic ones byte for byte), so git must not touch their line endings.
+tests/fixtures/*.las -text
