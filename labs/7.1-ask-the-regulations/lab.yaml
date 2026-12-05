@@ -1,0 +1,34 @@
+# Lab 7.1 — schema documented in labs/README.md
+id: "7.1"
+slug: ask-the-regulations
+module: 7
+wave: 3
+discipline: [decommissioning, regulatory]
+title:
+  es: Pregunta a la regulación, y verifica la respuesta
+  en: Ask the regulations, and check the answer
+builds:
+  es: Búsqueda multilingüe sobre normas de P&A (EE. UU., Noruega, Colombia; Brasil pendiente) con citas, evaluada contra un conjunto dorado de preguntas.
+  en: Multilingual search over P&A rules (US, Norway, Colombia; Brazil pending) with citations, evaluated against a golden Q&A set.
+craft_focus:
+  es: Evaluar una herramienta con LLM, fundamentación y revisión de citas.
+  en: Evaluating an LLM tool, groundedness and citation checks.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada respuesta cita la cláusula en la que se apoya, y ninguna pregunta del conjunto dorado se responde con la norma de otra jurisdicción.
+  en: Every answer cites the clause it rests on, and no question in the golden set is answered from the wrong jurisdiction.
+datasets: []        # the corpus is committed in corpus/ (sources and licences in corpus/SOURCE.md)
+visual_card:
+  component: pipeline-diagram
+  id: rag
+  title: {es: "Pregunta a la regulación, y verifica la respuesta", en: "Ask the regulations, and check the answer"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m7/7-1.mdx
+  es: site/src/content/docs/es/m7/7-1.mdx
