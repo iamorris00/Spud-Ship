@@ -1,6 +1,7 @@
 """Audit a built Docker image for secrets and unsafe defaults. Stdlib only.
 
-    python audit_image.py IMAGE [--docker docker]
+    python audit_image.py IMAGE [--docker docker]     # a built image
+    python audit_image.py --dir STAGED_FOLDER         # a folder, before it is uploaded
 
 Exit code 0 = every check passed; 1 = at least one failed (each failure is printed).
 
@@ -20,6 +21,7 @@ import re
 import subprocess
 import sys
 import tarfile
+from pathlib import Path
 
 # TODO(human): decide which environment variables the image is allowed to carry.
 # Everything not listed here that looks like a secret is a failure. The rule you choose is
@@ -42,11 +44,36 @@ def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, check=True, capture_output=True, **kw)
 
 
+def scan_dir(root: str | Path) -> list[str]:
+    """Secret files and token-shaped strings in a folder (e.g. the staged Space folder)."""
+    root, failures = Path(root), []
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rel = path.relative_to(root).as_posix()
+        if SECRET_FILES.search(rel):
+            failures.append(f"file: {rel} looks like a secret file")
+        data = path.read_bytes()             # every file: a staged folder is small
+        if b"\x00" not in data[:1024] and TOKEN_SHAPES.search(data.decode("utf-8", "ignore")):
+            failures.append(f"file: token-shaped string in {rel}")
+    return failures
+
+
+def report(target: str, failures: list[str]) -> int:
+    for f in failures:
+        print("FAIL", f)
+    print(f"{'FAILED' if failures else 'PASSED'}: {target} ({len(failures)} problem(s))")
+    return 1 if failures else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("image")
+    ap.add_argument("image", nargs="?")
     ap.add_argument("--docker", default="docker")
+    ap.add_argument("--dir", help="scan this folder instead of an image (before an upload)")
     args = ap.parse_args()
+    if args.dir:
+        return report(args.dir, scan_dir(args.dir))
+    if not args.image:
+        ap.error("give an IMAGE or --dir PATH")
     d, failures = args.docker.split(), []
 
     info = json.loads(run([*d, "inspect", args.image]).stdout)[0]
@@ -93,10 +120,7 @@ def main() -> int:
     finally:
         run([*d, "rm", cid])
 
-    for f in failures:
-        print("FAIL", f)
-    print(f"{'FAILED' if failures else 'PASSED'}: {args.image} ({len(failures)} problem(s))")
-    return 1 if failures else 0
+    return report(args.image, failures)
 
 
 if __name__ == "__main__":
