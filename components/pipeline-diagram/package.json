@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/pipeline-diagram",
+  "version": "0.1.0",
+  "description": "Clickable pipeline diagram: stages on a loop or a line that light up on click, keyboard or Play (vanilla TypeScript, SVG, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/pipeline-diagram.css"
+  },
+  "scripts": {
+    "test": "node --test test/contract.test.ts"
+  }
+}

@@ -1,0 +1,23 @@
+---
+title: Diagrama de flujo
+description: Componente visual del curso. Etapas en un ciclo o en una línea que se iluminan al hacer clic o al pulsar Reproducir.
+---
+
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
+
+El diagrama de flujo es uno de los seis componentes visuales del curso. Aparece en los labs 0.1, 2.1, 3.3, 5.3, 7.1 y 7.2. Cada etapa dice qué pasa en ella, qué vigilar, y muestra un ejemplo corto.
+
+## Ciclo: el ciclo del agente (lab 0.1)
+
+<PipelineDiagram lang="es" card="agent-loop" />
+
+## Línea: del PDF a eventos estructurados (adelanto del lab 3.3)
+
+<PipelineDiagram lang="es" card="ddr-pipeline" />
+
+## Cómo se usa
+
+- **Haz clic en una etapa**, o llega al diagrama con Tab y pulsa Enter. La etapa se ilumina, las demás se atenúan y el panel muestra qué pasa, qué vigilar y un ejemplo.
+- **Las flechas del teclado** pasan de una etapa a otra. En un ciclo dan la vuelta; en una línea se detienen en los extremos. Inicio y Fin van a la primera y a la última etapa. Esc borra la selección.
+- **Reproducir** recorre las etapas una vez, con una barra que marca el tiempo en cada una. **Pausa** se queda en la etapa actual; Reproducir continúa. Hacer clic en una etapa detiene la reproducción.
+- Si tu sistema pide reducir el movimiento, las etapas cambian al instante, sin animación.

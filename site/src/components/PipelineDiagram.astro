@@ -1,0 +1,109 @@
+---
+// Astro wrapper for components/pipeline-diagram. Resolves a card (site/src/data/cards) to its strings in
+// /i18n/<lang>.json at build time. The page ships a plain list of the stages (readable without JavaScript);
+// the script swaps it for the interactive diagram.
+import '../../../components/pipeline-diagram/src/pipeline-diagram.css';
+import { t, type Lang } from '../data/course';
+import { resolveCard, type CardId } from '../data/cards';
+
+interface Props {
+	lang: Lang;
+	card: CardId;
+	/** Show the card's caption under the diagram (default true). */
+	caption?: boolean;
+}
+
+const { lang, card, caption = true } = Astro.props;
+const p = t(lang).pipeline;
+const { spec, title, caption: captionText } = resolveCard(card, lang);
+const labels = {
+	play: p.play,
+	pause: p.pause,
+	whatHappens: p.whatHappens,
+	watch: p.watch,
+	example: p.example,
+	hint: p.hint,
+	stageOf: p.stageOf,
+	stages: p.stages,
+};
+---
+
+<figure class="pd-figure not-content" lang={lang} data-card={spec.id}>
+	<div class="pd-mount" data-pd-spec={JSON.stringify(spec)} data-pd-labels={JSON.stringify(labels)} data-pd-title={title}>
+		<p class="pd-fallback-title">{title}</p>
+		<ol class="pd-fallback">
+			{
+				spec.stages.map((s) => (
+					<li>
+						<strong>{s.title}</strong>
+						<span>{s.body}</span>
+						{s.watch && (
+							<span>
+								{p.watch}: {s.watch}
+							</span>
+						)}
+						{s.example && (
+							<pre><code>{s.example}</code></pre>
+						)}
+					</li>
+				))
+			}
+		</ol>
+	</div>
+	{caption && captionText && <figcaption class="pd-caption">{captionText}</figcaption>}
+</figure>
+
+<script>
+	import { createPipelineDiagram, type PipelineSpec } from '../../../components/pipeline-diagram/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.pd-mount')) {
+		const { pdSpec, pdLabels, pdTitle } = el.dataset;
+		if (!pdSpec) continue;
+		try {
+			createPipelineDiagram(el, JSON.parse(pdSpec) as PipelineSpec, {
+				labels: pdLabels ? JSON.parse(pdLabels) : undefined,
+				title: pdTitle,
+			});
+		} catch (err) {
+			// keep the static list if anything goes wrong
+			console.error(err);
+		}
+	}
+</script>
+
+<style>
+	.pd-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+	}
+	.pd-caption {
+		margin: 0.75rem 4px 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		border-left: 3px solid var(--sl-color-accent);
+		padding-left: 0.6rem;
+	}
+	/* no-JS fallback: the stages as a numbered list */
+	.pd-fallback-title {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		margin: 0 0 0.5rem;
+	}
+	.pd-fallback {
+		margin: 0;
+		padding-left: 1.5rem;
+		display: grid;
+		gap: 0.6rem;
+	}
+	.pd-fallback li {
+		display: grid;
+		gap: 0.1rem;
+	}
+	.pd-fallback pre {
+		margin: 0;
+		overflow-x: auto;
+		font-size: var(--sl-text-xs);
+	}
+</style>

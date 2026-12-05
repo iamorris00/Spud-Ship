@@ -1,0 +1,469 @@
+/* Clickable pipeline diagram. Theme with the --pd-* variables; falls back to Starlight's palette when present.
+   Look: an engineering drawing. Ink lines on paper, a faint construction grid, one accent colour. */
+.pd {
+	--pd-ink: var(--sl-color-white, #15181b);
+	--pd-muted: var(--sl-color-gray-3, #5b6168);
+	--pd-body: var(--sl-color-gray-2, #353a40);
+	--pd-rule: var(--sl-color-gray-5, #c9ccd1);
+	--pd-paper: var(--sl-color-black, #fbfaf6);
+	--pd-accent: var(--sl-color-accent, #b8460b);
+	--pd-accent-soft: color-mix(in srgb, var(--pd-accent) 16%, var(--pd-paper));
+	--pd-grid: color-mix(in srgb, var(--pd-ink) 12%, transparent);
+	--pd-code-bg: color-mix(in srgb, var(--pd-ink) 6%, var(--pd-paper));
+	--pd-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	--pd-dim: 0.38;
+
+	container: pd / inline-size;
+	position: relative;
+	color: var(--pd-ink);
+	background: var(--pd-paper);
+	border: 1px solid var(--pd-ink);
+	outline: 1px solid var(--pd-rule);
+	outline-offset: 3px;
+	margin: 4px;
+	line-height: 1.4;
+	min-width: 0;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .pd {
+		--pd-ink: #e8e6e1;
+		--pd-muted: #9aa0a6;
+		--pd-body: #c9ccd1;
+		--pd-rule: #3a4046;
+		--pd-paper: #121518;
+		--pd-accent: #f07a32;
+	}
+}
+
+.pd button {
+	font: inherit;
+	color: inherit;
+}
+.pd :focus-visible {
+	outline: 2px solid var(--pd-accent);
+	outline-offset: 2px;
+}
+
+.pd-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- bar: title block strip ---------- */
+.pd-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.75rem;
+	padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+	border-bottom: 1px solid var(--pd-ink);
+	font-family: var(--pd-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.pd-figtitle {
+	font-weight: 700;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.pd-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-left: auto;
+}
+.pd-counter {
+	color: var(--pd-muted);
+	font-variant-numeric: tabular-nums;
+}
+.pd-play {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 2rem;
+	padding: 0.25rem 0.7rem;
+	border: 1px solid var(--pd-ink);
+	background: var(--pd-paper);
+	cursor: pointer;
+	font-family: var(--pd-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.pd-play:hover {
+	border-color: var(--pd-accent);
+	color: var(--pd-accent);
+}
+.pd-play[aria-pressed='true'] {
+	background: var(--pd-ink);
+	color: var(--pd-paper);
+}
+.pd-icon {
+	width: 0.75rem;
+	height: 0.75rem;
+	fill: currentColor;
+}
+.pd-icon-pause,
+.pd-play[aria-pressed='true'] .pd-icon-play {
+	display: none;
+}
+.pd-play[aria-pressed='true'] .pd-icon-pause {
+	display: inline;
+}
+
+/* ---------- body: diagram + panel ---------- */
+.pd-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+.pd-canvas {
+	position: relative;
+	min-width: 0;
+	background-image:
+		radial-gradient(circle, var(--pd-grid) 1px, transparent 1.2px);
+	background-size: 1rem 1rem;
+	background-position: 0.5rem 0.5rem;
+}
+
+/* ---------- stage boxes ---------- */
+.pd-node {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.1rem;
+	margin: 0;
+	padding: 0.4rem 0.55rem 0.5rem;
+	border: 1px solid var(--pd-ink);
+	border-radius: 0;
+	background: var(--pd-paper);
+	text-align: left;
+	cursor: pointer;
+	overflow: hidden;
+	box-shadow: 3px 3px 0 var(--pd-grid);
+}
+.pd-node-num {
+	font-family: var(--pd-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.06em;
+	color: var(--pd-muted);
+	line-height: 1;
+}
+.pd-node-title {
+	font-weight: 700;
+	line-height: 1.2;
+	hyphens: auto;
+	overflow-wrap: break-word;
+	max-width: 100%;
+}
+.pd-node-bar {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	height: 3px;
+	width: 100%;
+	background: var(--pd-accent);
+	transform: scaleX(0);
+	transform-origin: left;
+}
+.pd-node:hover {
+	border-color: var(--pd-accent);
+}
+.pd-node.is-on {
+	border: 2px solid var(--pd-accent);
+	padding: calc(0.4rem - 1px) calc(0.55rem - 1px) calc(0.5rem - 1px);
+	background: var(--pd-accent-soft);
+	box-shadow: 3px 3px 0 color-mix(in srgb, var(--pd-accent) 35%, transparent);
+}
+.pd-node.is-on .pd-node-num {
+	color: var(--pd-accent);
+	font-weight: 700;
+}
+/* dimmed boxes stay opaque (no lines showing through); only their ink fades */
+.pd.has-selection .pd-node:not(.is-on) {
+	color: var(--pd-muted);
+	border-color: var(--pd-rule);
+	box-shadow: none;
+}
+.pd.has-selection .pd-node:not(.is-on) .pd-node-num {
+	color: var(--pd-rule);
+}
+.pd.has-selection .pd-node:not(.is-on):hover {
+	color: var(--pd-ink);
+	border-color: var(--pd-accent);
+}
+
+/* ---------- edges ---------- */
+.pd-edges {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.pd-guide {
+	fill: none;
+	stroke: var(--pd-rule);
+	stroke-width: 1;
+	stroke-dasharray: 2 4;
+	vector-effect: non-scaling-stroke;
+}
+.pd-centre {
+	stroke: var(--pd-muted);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+.pd-edge-line {
+	fill: none;
+	stroke: var(--pd-ink);
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+}
+.pd-edge-head {
+	fill: var(--pd-ink);
+}
+.pd-edge.is-return .pd-edge-line {
+	stroke-dasharray: 6 4;
+}
+.pd-edge.is-on .pd-edge-line,
+.pd-link.is-on .pd-edge-line {
+	stroke: var(--pd-accent);
+	stroke-width: 2.5;
+}
+.pd-edge.is-on .pd-edge-head,
+.pd-link.is-on .pd-edge-head {
+	fill: var(--pd-accent);
+}
+.pd.has-selection .pd-edge:not(.is-on),
+.pd.has-selection .pd-link:not(.is-on),
+.pd.has-selection .pd-edge-label:not(.is-on) {
+	opacity: var(--pd-dim);
+}
+.pd-edge-label {
+	font-family: var(--pd-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--pd-muted);
+	background: var(--pd-paper);
+	padding: 0 0.2rem;
+	white-space: nowrap;
+}
+.pd-edge-label.is-on {
+	color: var(--pd-accent);
+}
+
+/* ---------- loop layout: a square drawing, stages on a circle ---------- */
+.pd--loop .pd-canvas {
+	container-type: inline-size;
+	aspect-ratio: 1;
+	width: 100%;
+	max-width: 26rem;
+	justify-self: center;
+}
+.pd--loop .pd-node {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	width: 31%;
+	font-size: clamp(0.8rem, 4.4cqi, 1.05rem);
+	z-index: 1;
+}
+.pd--loop .pd-edge-label {
+	position: absolute;
+	transform: translate(-50%, -50%);
+}
+
+/* ---------- linear layout: left → right, top → bottom when narrow ---------- */
+.pd--linear .pd-canvas {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	padding: 1rem 0.75rem;
+}
+.pd--linear .pd-node {
+	width: 100%;
+	font-size: 0.95rem;
+}
+.pd-link {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.15rem;
+	min-height: 1.6rem;
+}
+.pd-link-svg {
+	width: 1.5rem;
+	height: 0.75rem;
+	transform: rotate(90deg);
+	overflow: visible;
+}
+.pd-link.is-empty {
+	min-height: 0.75rem;
+}
+@container pd (min-width: 36rem) {
+	.pd--linear .pd-canvas {
+		flex-direction: row;
+		align-items: stretch;
+		padding: 1.25rem 0.75rem;
+	}
+	.pd--linear .pd-node {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+		font-size: 0.85rem;
+	}
+	.pd-link {
+		flex: none;
+		min-width: 1.6rem;
+		min-height: 0;
+	}
+	.pd-link-svg {
+		transform: none;
+	}
+}
+
+/* ---------- detail panel ---------- */
+.pd-panel {
+	display: grid;
+	border-top: 1px solid var(--pd-ink);
+	padding: 0.75rem 0.9rem 0.9rem;
+	min-width: 0;
+}
+/* every pane in the same cell: the panel is as tall as the tallest pane and never jumps */
+.pd-pane {
+	grid-area: 1 / 1;
+	visibility: hidden;
+	min-width: 0;
+	margin: 0;
+}
+.pd-pane.is-shown {
+	visibility: visible;
+}
+.pd-hint {
+	align-self: start;
+	color: var(--pd-muted);
+	font-size: 0.9rem;
+}
+.pd-pane-head {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	margin: 0 0 0.5rem;
+}
+.pd-pane-num {
+	font-family: var(--pd-mono);
+	font-size: 0.7rem;
+	color: var(--pd-accent);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+.pd-pane-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+.pd-pane-list {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0;
+}
+.pd-row {
+	margin: 0;
+	min-width: 0;
+}
+.pd-row dt {
+	font-family: var(--pd-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--pd-muted);
+	font-weight: 600;
+	margin: 0;
+}
+.pd-row dd {
+	margin: 0.1rem 0 0;
+	font-size: 0.92rem;
+	color: var(--pd-body);
+	min-width: 0;
+}
+.pd-row-watch {
+	border-left: 3px solid var(--pd-accent);
+	padding-left: 0.6rem;
+}
+.pd-row-watch dd {
+	color: var(--pd-ink);
+	font-weight: 600;
+}
+.pd-example {
+	margin: 0.2rem 0 0;
+	padding: 0.45rem 0.6rem;
+	background: var(--pd-code-bg);
+	border: 1px solid var(--pd-rule);
+	border-radius: 0;
+	overflow-x: auto;
+	font-family: var(--pd-mono);
+	font-size: 0.78rem;
+	line-height: 1.45;
+	max-width: 100%;
+}
+.pd-example code {
+	font-family: inherit;
+	font-size: inherit;
+	background: none;
+	padding: 0;
+	border: 0;
+	/* keep the snippet's spacing, but wrap rather than hide the end of a line (that is where the point usually is) */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* wide: loop beside its panel */
+@container pd (min-width: 34rem) {
+	.pd--loop .pd-body {
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	}
+	.pd--loop .pd-canvas {
+		align-self: center;
+		margin: 0.5rem 0;
+	}
+	.pd--loop .pd-panel {
+		border-top: 0;
+		border-left: 1px solid var(--pd-ink);
+		padding: 1rem 1.1rem;
+	}
+}
+
+/* ---------- motion: only when the user has not asked for less ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.pd-node,
+	.pd-edge,
+	.pd-link,
+	.pd-edge-label,
+	.pd-edge-line,
+	.pd-edge-head {
+		transition:
+			opacity 180ms ease,
+			stroke 180ms ease,
+			fill 180ms ease,
+			border-color 180ms ease,
+			background-color 180ms ease,
+			color 180ms ease;
+	}
+	.pd.is-playing .pd-node.is-on .pd-node-bar,
+	.pd.is-paused .pd-node.is-on .pd-node-bar {
+		animation: pd-dwell var(--pd-dwell, 3800ms) linear forwards;
+	}
+	.pd.is-paused .pd-node.is-on .pd-node-bar {
+		animation-play-state: paused;
+	}
+}
+@keyframes pd-dwell {
+	to {
+		transform: scaleX(1);
+	}
+}
