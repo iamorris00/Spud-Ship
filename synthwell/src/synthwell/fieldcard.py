@@ -285,7 +285,7 @@ Full table with TVD from KB and crossing coordinates: `tops.csv`. The gas-water 
 
 ## Planted defects and events, per well
 
-{chr(10).join(parts)}
+{(chr(10) * 2).join(parts)}
 
 Normal behaviour that is NOT a defect, in every well: connection flowback and mud additions in the drilling data (see each `planted_defects.yaml`).
 Production histories end {"2032-08"}; a facility outage shuts every producing well in for the whole of {"2029-06"} (zero production, not missing).
