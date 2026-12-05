@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/timeseries-chart",
+  "version": "0.1.0",
+  "description": "Stacked time-series lanes on one time axis: off-bottom bands, events, forecast fan, crosshair, brush zoom (vanilla TypeScript, canvas, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/timeseries-chart.css"
+  },
+  "scripts": {
+    "test": "node --test test/contract.test.ts"
+  }
+}

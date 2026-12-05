@@ -1,0 +1,40 @@
+---
+title: Gráfico de series de tiempo
+description: Componente visual del curso. Canales de perforación sobre un mismo eje de tiempo, bandas fuera de fondo, eventos, zoom y nulos que quedan como huecos.
+---
+
+import TimeSeriesChart from '../../../../components/TimeSeriesChart.astro';
+
+El gráfico de series de tiempo es uno de los seis componentes visuales del curso. Aparece en los labs 2.2, 3.2, 5.1 y 5.2, y es la vista temporal del Asistente Digital del Pozo. Cada canal tiene su propio carril y todos los carriles comparten un mismo eje de tiempo, así que puede ver cómo cambian juntos el WOB, las RPM, el torque y la ROP.
+
+<TimeSeriesChart
+	lang="es"
+	src="/data/forge-16a78-32/drilling_window.json"
+	lanes={[
+		{ channels: ['hole_depth', 'bit_depth'], invert: true, colors: ['ink', 'accent'], size: 1.6 },
+		{ channels: ['rop'], colors: ['c4'] },
+		{ channels: ['wob'], colors: ['c1'] },
+		{ channels: ['rpm'], colors: ['c2'] },
+		{ channels: ['torque'], colors: ['c3'] },
+		{ channels: ['hookload'], colors: ['c5'] },
+		{ channels: ['pump_pressure'], colors: ['c6'] },
+		{ channels: ['flow_in'], colors: ['c7'] },
+		{ channels: ['pit_volume'], colors: ['c8'] },
+	]}
+/>
+
+Son 7 h 45 min de datos reales de perforación cada 10 segundos: 24 de noviembre de 2020, de 13:00 a 20:45 según el reloj del taladro, en el hoyo de 8¾ in a través de granito, de 6.192 a 6.360 ft MD. En orden se ve: dos paradas perforadas (dos conexiones, con las cuñas puestas), unos 80 minutos circulando fuera de fondo, las bombas apagadas, seis paradas sacadas del hoyo y otra vez circulación a unos 5.800 ft.
+
+## Cómo leerlo
+
+- **El tiempo avanza de izquierda a derecha.** Todos los carriles comparten el mismo eje de tiempo. Pase el puntero sobre el gráfico, o enfóquelo y use ← → para mover el cursor (Mayús mueve 5 minutos). La barra superior muestra la hora del reloj, si la broca está en fondo y el valor de cada canal en ese momento.
+- **Las bandas grises indican que la broca está fuera de fondo**, según la señal On Bottom del propio taladro (una señal faltante cuenta como fuera de fondo). El archivo no trae un canal de profundidad de la broca, así que, como contraste, la reconstruimos a partir de la posición del bloque y la señal de cuñas, y consideramos la broca en fondo cuando su profundidad ≥ profundidad del hoyo − 0,5 ft. Esa regla coincide con la señal en el 99,7 % de las filas de esta ventana.
+- **El carril superior muestra la profundidad, creciendo hacia abajo.** Muestra la profundidad del hoyo (Total Depth) y la profundidad reconstruida de la broca, en ft MD. El archivo de perforación no declara la referencia de profundidad. Cuando la línea naranja de la broca se separa de la línea del hoyo, la broca se levantó del fondo.
+- **La ROP promedio depende de qué filas promedie.** Promediada sobre todas las filas de la ventana, la ROP es **14,4 ft/h**. Promediada solo mientras la broca está en fondo (On Bottom = 1, 60,4 % de las filas), es **23,8 ft/h**. Fuera de fondo el canal de ROP marca 0, así que incluir esas filas recorta el promedio en cerca de un 40 %. Ese es el error sembrado del lab 2.2. Antes de promediar un canal de perforación, pregúntese si tiene sentido en todos los estados del taladro.
+- **Contraste con la profundidad.** El hoyo avanzó 168 ft en 4,7 horas en fondo, unos 36 ft/h. Eso es más rápido que el promedio en fondo del propio canal de ROP. Aquí los canales de ROP y de profundidad del taladro no coinciden; anótelo como una pregunta en vez de elegir uno.
+- **Una unidad que falta se rotula, nunca se adivina.** La fuente no declara la unidad de Pit Volume Active (probablemente bbl), así que su carril dice "unidad no declarada".
+- **Los nulos son huecos.** A las 14:07:30 hay una fila nula en todos los canales. Arrastre sobre ese momento para ampliarlo y verá un hueco, no una línea que lo cruce.
+- **Las líneas discontinuas marcan las cuñas puestas** (60 s o más). Úselas para encontrar las dos conexiones y las seis paradas del viaje.
+- **Zoom:** arrastre sobre los carriles, o pulse + y −. Doble clic, la tecla 0 o Restablecer zoom para volver.
+
+Datos reales: **Utah FORGE 16A(78)-32**, un pozo geotérmico (CC BY 4.0). La atribución completa está debajo del gráfico. La ventana la genera `site/scripts/build_drilling_sample.py`, que documenta la elección de la ventana, la reconstrucción de la profundidad de la broca y los promedios de arriba.

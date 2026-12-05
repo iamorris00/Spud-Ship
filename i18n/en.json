@@ -100,5 +100,32 @@
     "attribution": "Attribution",
     "outOfRange": "off scale",
     "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+  },
+  "timeseries": {
+    "title": "Time-series chart",
+    "time": "Time",
+    "clock": "rig clock",
+    "elapsed": "elapsed",
+    "start": "Window start {start}, rig clock (no time zone stated)",
+    "noValue": "no value",
+    "unitNotStated": "unit not stated",
+    "onBottom": "On bottom",
+    "offBottom": "Off bottom",
+    "unknown": "Unknown",
+    "offBottomBand": "Bit off bottom",
+    "reset": "Reset zoom",
+    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: 5 min), + − zoom, 0 resets.",
+    "ariaLabel": "Drilling channels over time, one lane per channel. Use the left and right arrow keys to move the time cursor.",
+    "offScale": "off scale",
+    "forecast": "Forecast",
+    "p10p90": "P10–P90",
+    "p50": "P50",
+    "timeNotIncreasing": "Time is not increasing; the file cannot be shown",
+    "loading": "Loading drilling data…",
+    "error": "Could not load the drilling data.",
+    "source": "Source",
+    "licence": "Licence",
+    "attribution": "Attribution",
+    "events": { "slips_set": "Slips set" }
   }
 }

@@ -1,0 +1,40 @@
+---
+title: Time-series chart
+description: Course visual component. Drilling channels on one time axis, off-bottom bands, events, zoom, and nulls that stay as gaps.
+---
+
+import TimeSeriesChart from '../../../components/TimeSeriesChart.astro';
+
+The time-series chart is one of the course's six visual components. It appears in labs 2.2, 3.2, 5.1 and 5.2, and it is the time view of the Digital Well Assistant. Every channel gets its own lane, and all lanes share one time axis, so you can see WOB, RPM, torque and ROP change together.
+
+<TimeSeriesChart
+	lang="en"
+	src="/data/forge-16a78-32/drilling_window.json"
+	lanes={[
+		{ channels: ['hole_depth', 'bit_depth'], invert: true, colors: ['ink', 'accent'], size: 1.6 },
+		{ channels: ['rop'], colors: ['c4'] },
+		{ channels: ['wob'], colors: ['c1'] },
+		{ channels: ['rpm'], colors: ['c2'] },
+		{ channels: ['torque'], colors: ['c3'] },
+		{ channels: ['hookload'], colors: ['c5'] },
+		{ channels: ['pump_pressure'], colors: ['c6'] },
+		{ channels: ['flow_in'], colors: ['c7'] },
+		{ channels: ['pit_volume'], colors: ['c8'] },
+	]}
+/>
+
+This is 7 h 45 min of real 10-second drilling data: 24 November 2020, 13:00 to 20:45 on the rig clock, in the 8¾ in hole through granite at 6,192 to 6,360 ft MD. In order, you see two stands drilled (two connections, with the slips set), about 80 minutes circulating off bottom, the pumps switched off, six stands pulled out of the hole, and circulation again at about 5,800 ft.
+
+## How to read it
+
+- **Time runs left to right.** Every lane shares the same time axis. Hover over the chart, or focus it and use ← → to move the cursor (Shift moves 5 minutes). The bar at the top shows the clock time, whether the bit is on bottom, and every channel's value at that moment.
+- **Grey bands mean the bit is off bottom**, according to the rig's own On Bottom flag (a missing flag counts as off bottom). The file has no bit-depth channel, so as a cross-check we reconstruct bit depth from block position and the slips flag and call the bit on bottom when bit depth ≥ hole depth − 0.5 ft. That rule agrees with the flag on 99.7% of rows in this window.
+- **The top lane shows depth, increasing downward.** It shows hole depth (Total Depth) and the reconstructed bit depth, in ft MD. The drilling file does not state the depth reference. When the orange bit-depth line leaves the hole-depth line, the bit has been lifted off bottom.
+- **Average ROP depends on which rows you average.** Averaged over every row in the window, ROP is **14.4 ft/h**. Averaged only while the bit is on bottom (On Bottom = 1, 60.4% of rows), it is **23.8 ft/h**. Off bottom, the ROP channel reads 0, so including those rows cuts the average by about 40%. That is the planted mistake in lab 2.2. Before you average a drilling channel, ask whether it means anything in every rig state.
+- **Cross-check against depth.** The hole deepened 168 ft in 4.7 on-bottom hours, about 36 ft/h. That is faster than the ROP channel's own on-bottom average. The rig's ROP and depth channels do not agree here; write that down as a question rather than picking one.
+- **A missing unit is labelled, never guessed.** The source does not state a unit for Pit Volume Active (bbl is likely), so its lane says "unit not stated".
+- **Nulls are gaps.** At 14:07:30 one row is null in every channel. Drag across that moment to zoom in, and you will see a gap, not a bridging line.
+- **Dashed lines mark the slips being set** (60 s or longer). Use them to find the two connections and the six stands of the trip.
+- **Zoom:** drag across the lanes, or press + and −. Double-click, press 0 or use Reset zoom to go back.
+
+Real data: **Utah FORGE 16A(78)-32**, a geothermal well (CC BY 4.0). Full attribution is below the chart. The window is built by `site/scripts/build_drilling_sample.py`, which documents the window choice, the bit-depth reconstruction and the averages above.
