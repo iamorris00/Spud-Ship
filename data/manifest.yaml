@@ -228,3 +228,45 @@ datasets:
     hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "Assistant (MD to TVD)"
     notes: "Built from forge16a-survey-xlsx. 422 stations, depth from RKB in US survey ft (RKB 5444 usft above MSL per report header)."
+
+  # Lab 3.1 (Predict ROP): drilling data from three more FORGE wells, so the model can be tested on wells it never saw.
+  - id: "forge56-32-drilling-10s-csv"
+    title: "Utah FORGE 56-32 rig time data at 10 s intervals (Pason export, CSV)"
+    url: "https://gdr.openei.org/files/1295/56-32%2010sec%20data%2027029986.csv"
+    filename: "56-32_10sec_data_27029986.csv"
+    source_page: "https://gdr.openei.org/submissions/1295"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Utah FORGE: Well 56-32 Drilling Data and Logs [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://gdr.openei.org/submissions/1295. Licensed CC BY 4.0."
+    size_bytes: 24415711
+    tier: "runtime"
+    used_in: "3.1"
+    notes: "No unit row; units from the companion _standard.csv of the same submission (ft, klbs, RPM, ft/hr)."
+
+  - id: "forge58-32-pason-per-foot-csv"
+    title: "Utah FORGE 58-32 processed Pason log, one row per foot of hole (CSV)"
+    url: "https://gdr.openei.org/files/1113/Well_58-32_processed_pason_log.csv"
+    filename: "Well_58-32_processed_pason_log.csv"
+    source_page: "https://gdr.openei.org/submissions/1113"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Utah FORGE: Drilling Data for Student Competition [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://gdr.openei.org/submissions/1113. Licensed CC BY 4.0."
+    size_bytes: 1298918
+    tier: "runtime"
+    used_in: "3.1"
+    notes: "Already depth-based (about 1 ft step), units in the header. Surface torque is a hydraulic gauge reading in psi, not ft-lbf."
+
+  - id: "forge16b-drilling-las"
+    title: "Utah FORGE 16B(78)-32 Pason drilling data LAS (member of 16B_Pason.zip)"
+    url: "https://gdr.openei.org/files/1516/16B_Pason.zip"
+    member:
+      - "Drilling_template.las"
+    filename: "16B_Drilling_template.las"
+    source_page: "https://gdr.openei.org/submissions/1516"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Utah FORGE: Well 16B(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://gdr.openei.org/submissions/1516. Licensed CC BY 4.0."
+    size_bytes: 121225504
+    tier: "runtime"
+    used_in: "3.1"
+    notes: "Read with HTTP Range: about 10 MB travels, 121 MB on disk. The ZIP is 135,676,899 bytes; its 1.8 GB '10 Second Data.csv' member is not used."
