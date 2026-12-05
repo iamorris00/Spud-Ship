@@ -10,7 +10,7 @@
 | Usuario / User | Un petrofísico que revisa un pozo antes de una reunión. | A petrophysicist checking a well before a meeting. |
 | Entrada / Input | Un archivo LAS 2.0 (`starter/data/`). | One LAS 2.0 file (`starter/data/`). |
 | Referencia de profundidad / Depth reference | La que declare el encabezado (KB, GL…). Si no la declara, mostrar "desconocida", nunca inventarla. | Whatever the header declares (KB, GL…). If it declares none, show "unknown"; never invent one. |
-| Unidades / Units | Las del encabezado `~Curve`, visibles en cada pista. | Those in the `~Curve` header, visible on every track. |
+| Unidades / Units | Las del encabezado `~Curve`, visibles en cada pista. Si el encabezado no trae unidad (el GR del archivo de ejemplo no la trae), mostrar "sin unidad", nunca suponerla. | Those in the `~Curve` header, visible on every track. If the header has no unit (the sample file's GR has none), show "no unit"; never assume one. |
 | Nulos / Nulls | El valor de `NULL` del encabezado (p. ej. -999.25) se convierte en vacío: hueco en la curva. | The header `NULL` value (e.g. -999.25) becomes empty: a gap in the curve. |
 | Límites físicos / Physical limits | GR ≥ 0 gAPI; resistividad > 0 (escala logarítmica). | GR ≥ 0 gAPI; resistivity > 0 (log scale). |
 | Fuera de alcance / Out of scope | Editar datos, interpretar, exportar. La herramienta **solo lee**. | Editing data, interpretation, export. The tool **only reads**. |

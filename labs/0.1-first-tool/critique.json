@@ -55,8 +55,8 @@
       "id": "t6",
       "role": "agent",
       "text": {
-        "es": "Listo. viewer.py generó well.json con las curvas DEPT, GR, ILD y RHOB. Abre index.html en el navegador para ver las pistas.",
-        "en": "Done. viewer.py wrote well.json with curves DEPT, GR, ILD and RHOB. Open index.html in the browser to see the tracks."
+        "es": "Listo. viewer.py generó well.json con las curvas DEPT, GR, CN y CD. Abre index.html en el navegador para ver las pistas.",
+        "en": "Done. viewer.py wrote well.json with curves DEPT, GR, CN and CD. Open index.html in the browser to see the tracks."
       }
     }
   ],

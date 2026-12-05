@@ -17,7 +17,7 @@ modes: {field: copilot, engineer: tutor, data_scientist: tutor}
 acceptance_criterion:
   es: Cada curva se muestra con su unidad y su referencia de profundidad, y los valores nulos nunca se dibujan.
   en: Every curve is shown with its unit and depth reference, and nulls are never drawn.
-datasets: [kgs-sample-las]          # ids in data/manifest.yaml
+datasets: [kgs-prouse-l1-35]        # ids in data/manifest.yaml
 visual_card:
   component: pipeline-diagram
   id: agent-loop
