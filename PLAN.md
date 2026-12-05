@@ -4,7 +4,7 @@ Ticked as steps land. Decisions log at the bottom.
 
 ## Step 1: Foundations
 - [x] Repo, PROGRAM.md, AGENTS.md, licences
-- [x] Astro Starlight site, Spanish default + English, deployable static build
+- [x] Astro Starlight site, English default + Spanish mirror, deployable static build
 - [x] Wellbore homepage (the course map as a well schematic)
 - [x] `scripts/check_labs.py` lab-anatomy check
 
@@ -36,5 +36,5 @@ Ticked as steps land. Decisions log at the bottom.
 - 2026-12-05: Hosting on Cloudflare Pages or GitHub Pages, no domain yet. Data on Hugging Face (approved). Reference Assistant is public. Module 6 uses synthetic or Volve data. Agent Logs recorded with Claude Code, labelled as the reference agent.
 - 2026-12-05: Wave 1 lab 4.3 tests ingestion and QC only (no model exists until wave 2); 6.3 reviews the Assistant as it stands.
 - 2026-12-05: KGS LAS files may be committed (free use and redistribution with citation), per PROGRAM.md; confirm in the wave-1 licence pass.
-- 2026-12-05: Site URLs are /m0/0-1/ (ES) and /en/m0/0-1/ (EN). Astro pinned to 7.3.8 until Node ≥ 22.23.4.
+- 2026-12-05: Site URLs are /m0/0-1/ (EN) and /es/m0/0-1/ (ES). Astro pinned to 7.3.8 until Node ≥ 22.23.4.
 - 2026-12-05: English first, Spanish mirror (owner decision); site root is EN, Spanish under /es/.
