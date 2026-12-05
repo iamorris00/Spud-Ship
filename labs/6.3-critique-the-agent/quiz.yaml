@@ -1,0 +1,38 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Un informe marca una zona de baja resistividad a 1,524-1,562 m MD en un pozo con la zapata a 1,557.5 m MD. ¿Qué observación refutaría "zona de fracturas"?
+    en: A report flags a low-resistivity zone at 1,524-1,562 m MD in a well with the casing shoe at 1,557.5 m MD. Which observation would prove "fracture zone" wrong?
+  options:
+    - {es: El GR es alto en la zona, en: GR is high in the zone}
+    - {es: "Casi toda la zona está arriba de la zapata: la herramienta lee el revestidor", en: "Almost all of the zone is above the shoe: the tool is reading the casing"}
+    - {es: La resistividad profunda también es baja, en: Deep resistivity is also low}
+  answer: 1
+  why:
+    es: Arriba de la zapata la herramienta está dentro de acero; una resistividad de 0.3-0.6 ohm.m allí es el revestidor. 219 de las 252 muestras de la zona están marcadas cased_hole.
+    en: Above the shoe the tool is inside steel; a resistivity of 0.3-0.6 ohm.m there is the casing. 219 of the zone's 252 samples are flagged cased_hole.
+- id: q2
+  q:
+    es: Tienes seis errores en una revisión. ¿Cuál va primero?
+    en: You have six errors in a review. Which goes first?
+  options:
+    - {es: El que más líneas de código toca, en: The one that touches the most lines of code}
+    - {es: El que apareció primero en la transcripción, en: The one that appeared first in the transcript}
+    - {es: El que cambiaría una decisión operativa si nadie lo corrige, en: The one that would change an operational decision if nobody fixes it}
+    - {es: El más fácil de corregir, en: The easiest to fix}
+  answer: 2
+  why:
+    es: La severidad se mide por la decisión que cambia (dónde estimular, dónde sentar una empacadura), no por el tamaño del cambio en el código.
+    en: Severity is measured by the decision it changes (where to stimulate, where to set a packer), not by the size of the code change.
+- id: q3
+  q:
+    es: ¿Por qué el agente revisor no debe ver la transcripción de la construcción?
+    en: Why should the reviewer agent not see the build transcript?
+  options:
+    - {es: Para ahorrar tokens, en: To save tokens}
+    - {es: "Para que no herede las suposiciones del constructor y juzgue el resultado por sí solo", en: "So it does not inherit the builder's assumptions and judges the result on its own"}
+    - {es: Porque la transcripción tiene datos confidenciales, en: Because the transcript holds confidential data}
+  answer: 1
+  why:
+    es: Un revisor que lee "pasaron 12 pruebas" y el razonamiento del constructor tiende a aceptarlos. Uno que solo ve la spec, el código, los datos y el informe tiene que comprobar cada afirmación.
+    en: A reviewer that reads "12 tests passed" and the builder's reasoning tends to accept them. One that sees only the spec, the code, the data and the report has to check every claim.

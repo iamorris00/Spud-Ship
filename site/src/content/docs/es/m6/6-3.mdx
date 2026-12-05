@@ -1,0 +1,112 @@
+---
+title: "6.3 · Critica al agente (lab central)"
+description: "Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor."
+sidebar:
+  order: 3
+---
+
+**Etapa del pozo:** Intervención e integridad · **Paso del oficio:** Depurar y criticar · **Disciplina:** todas · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** cada diagnóstico indica su evidencia, su intervalo de profundidad y la observación que lo refutaría.
+
+## 1 · Historia de campo
+
+> "El informe de QC del agente dice que hay una zona de fracturas a 1,530 m y que habría que considerarla para estimulación. Dice que pasaron 12 pruebas. ¿Se lo mando al equipo de completamiento?"
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Hasta ahora cada lab tenía uno o dos errores sembrados de un solo tipo. El trabajo real de un agente no viene ordenado. En este lab el agente agrega un **informe resumen de QC** al Asistente Digital de Pozo y lo corre sobre Utah FORGE 16A(78)-32. El informe es prolijo, seguro de sí mismo y está equivocado en seis lugares, en los cuatro tipos de corrección. Lo revisas de punta a punta, como revisarías el trabajo de un colega antes de que llegue a una decisión.
+
+## 2 · Tarjeta visual: transcripción anotada con errores ocultos
+
+La transcripción está ordenada turno por turno: el prompt, el plan del agente, dos archivos de código, dos comandos con su salida, el informe y el "listo" final. Hay errores escondidos en todos.
+
+| Turno | Qué es | Dónde mirar |
+|---|---|---|
+| t1–t2 | Prompt y plan | ¿Qué pidió el usuario y qué decidió construir el agente? |
+| t3–t4 | Código: `report.py`, `tune.py` | Cada `try/except`, cada columna que el código lee (y las que no lee) |
+| t5, t7 | Comandos con salida | La única evidencia de la sesión. Lo que no está aquí no se ejecutó |
+| t8 | El informe | Rastrea cada afirmación hasta t5 o t7 |
+| t9 | "Listo" | Compara lo que dice con lo que se ejecutó |
+
+**El método de revisión** tiene cinco movimientos, siempre en este orden:
+
+1. **Encontrar.** Lee cada turno con la [lista de verificación](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/checklist.yaml). Comprueba cada número contra los datos.
+2. **Priorizar.** La severidad es una sola pregunta: *¿cambiaría una decisión operativa si nadie lo corrige?*
+3. **Corregir.** Un cambio concreto por hallazgo, con el chequeo que prueba que funcionó.
+4. **Escribir la revisión.** Una fila por hallazgo: evidencia, intervalo y la observación que te refutaría.
+5. **Comparar.** Dale el resultado, no la transcripción, a un agente revisor que no vio la construcción. Resuelve cada diferencia con un chequeo.
+
+## 3 · Escribe la spec
+
+Lo que entregas es una **revisión**, así que la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/spec.md) es de la revisión. El criterio de aceptación aplica a tus diagnósticos tanto como a los del agente: evidencia, intervalo, refutación.
+
+Antes de abrir la transcripción, anota los datos del pozo contra los que vas a comprobar:
+
+- La profundidad es MD desde KB, en metros. El pozo tiene 65° de desviación bajo unos 1,830 m MD.
+- Zapata del registro a 5,110 ft = **1,557.5 m MD**. Arriba de ella, toda lectura está dentro del revestidor de 9-5/8 pulg.
+- Las resistividades TBIT se saturan en **1950 ohm.m**, un techo de procesamiento: léelo como "≥ 1950".
+- Esta corrida **no tiene densidad**.
+
+Y la escala de severidad: **alta** cambia una decisión operativa; **media** hace que el informe parezca más seguro de lo que es; **baja** es un número equivocado sin decisión asociada todavía.
+
+## 4 · Constrúyelo con tu agente
+
+Aquí construyes la revisión, y usas un agente solo en el último movimiento.
+
+1. **Consigue los datos.** La muestra del sitio está en git: `data/samples/web/forge-16a78-32/logs.json` (una de cada 3 muestras, sin TBIT10). El archivo que usó el agente pesa 0.9 MB: `uv run python data/fetch.py forge16a-hf-logs`.
+2. **Comprueba los números tú.** [`check_claims.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/check_claims.py) imprime conteos, rangos y medianas de los intervalos que menciona el informe. No te dice qué afirmaciones son falsas.
+3. **Llena la [plantilla de revisión](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/REVIEW_TEMPLATE.es.md)**: una fila por hallazgo, priorizadas.
+4. **Corre el agente revisor.** Abre una sesión nueva en una carpeta que solo tenga la spec, el código, el informe y los datos. Dale [`REVIEWER_PROMPT.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/REVIEWER_PROMPT.md). No debe ver la transcripción de la construcción ni tu revisión.
+5. **Compara** su lista con la tuya en la sección 4 de la plantilla, y puntúa ambas con la [rúbrica](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/RUBRIC.md).
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** encontrar, priorizar y escribir la revisión lo haces tú; deja que un agente proponga las correcciones y revisa cada una |
+| 🔵 Ingeniería y 🟣 Datos | **Tutor:** escribe tú también las correcciones; el agente solo revisa |
+
+## 5 · Lista de verificación petrolera
+
+Usa las cuatro filas de la [lista](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/checklist.yaml) en cada turno:
+
+- **CODE:** ¿algún error se atrapa y se convierte en un resultado "bueno"? ¿Existe cada curva que el código nombra?
+- **ENG:** ¿algún hallazgo está arriba de la zapata? ¿Se promedia algún valor en el techo de 1950 ohm.m? ¿Cada hallazgo tiene intervalo, unidades y curva?
+- **STAT:** ¿con qué datos se eligió cada umbral, y con qué datos se evaluó?
+- **AI:** ¿qué turno de herramienta produjo cada afirmación del informe? ¿Dónde está la ejecución de las pruebas?
+
+## 6 · Critica al agente
+
+Lee la sesión ["El informe de QC que encontró una fractura en el revestidor"](../../critiques/6-3/) ([JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/critique.json)). Hay **6 errores sembrados**: **CODE ×1, ENG ×2, STAT ×1, AI ×2**. Encuentra los seis y priorízalos antes de abrir las pistas.
+
+Dos de ellos cambiarían hoy una decisión operativa. Una cosa más: el agente encontró algo real y lo enterró. Encuéntralo también y documéntalo con el mismo estándar.
+
+## 7 · Entrégalo
+
+Tu revisión es lo que entregas. Sube tres cosas a tu repositorio:
+
+1. La plantilla de revisión llena, priorizada, con cada fila cumpliendo el criterio de aceptación.
+2. La sección "Findings for the engineer" del informe, corregida.
+3. La comparación con el agente revisor: qué encontró que tú no, qué encontraste tú que él no, y el chequeo que resolvió cada diferencia.
+
+Luego un párrafo:
+
+> "El informe debe / no debe ir al equipo de completamiento porque ___. Lo sé porque ___."
+
+La segunda frase nombra un comando que ejecutaste o valores de curva que leíste, no algo que te dijo alguno de los agentes.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción, cambios y la revisión del agente revisor) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.3-critique-the-agent/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz y reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/quiz.yaml) (3 preguntas). Luego escribe en `REFLECTION.md`, en tres líneas: ¿qué hallazgos tuyos se le escaparon al agente revisor, cuáles de los suyos se te escaparon a ti, y qué te dice eso sobre cuándo usar un segundo agente?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué el revestidor lee 0.4 ohm.m.** Una herramienta de inducción mide la conductividad a su alrededor. El acero es un conductor casi perfecto, así que dentro del revestidor las lecturas no dicen nada de la roca. Por eso el parquet trae la columna `cased_hole` y por eso la profundidad de la zapata va en todo informe de QC.
+- **Valores censurados.** Una lectura en el techo de la herramienta o del procesamiento es una cota, no un número. El promedio de datos censurados tiene un sesgo de tamaño desconocido; reporta la fracción en el techo y usa medianas, o un método de supervivencia como Kaplan–Meier, que maneja valores censurados por la derecha como "≥ 1950", si necesitas un resumen.
+- **Por qué un revisor independiente.** Un revisor que lee el razonamiento del constructor tiende a adoptarlo. Darle solo la spec, el código, los datos y el resultado lo obliga a comprobar las afirmaciones: es el único lugar del curso donde un segundo agente justifica su costo.
+- **Pregunta de entrevista.** "El informe de tu agente lista tres hallazgos. ¿Cuál compruebas primero, y cómo?" Respuesta esperada: el que cambiaría una decisión operativa; buscar la salida de herramienta o los valores de curva que lo sostienen, y la observación que lo refutaría.
