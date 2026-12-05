@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/lab-quiz",
+  "version": "0.1.0",
+  "description": "Lab quiz (step 9) and oilfield checklist (step 5) renderers (vanilla TypeScript, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/lab-quiz.css"
+  },
+  "scripts": {
+    "test": "node --test test/quiz.test.ts"
+  }
+}

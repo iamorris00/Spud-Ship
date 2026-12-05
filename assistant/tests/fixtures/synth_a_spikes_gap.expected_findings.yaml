@@ -1,0 +1,25 @@
+# Planted by make_synthetic.py (synth_a). Depth = 1000 + 0.15 i m, +3.00 m from i = 400.
+file: synth_a_spikes_gap.las
+tolerance_m: 0.05
+expected:
+  - check: depth_gap       # i 399 -> 400: 1059.85 -> 1063.00 m, 20 samples missing
+    curve: DEPT
+    severity: warning
+    top_m: 1059.85
+    base_m: 1063.00
+    count: 20
+  - check: spike           # i 150, GR + 300 gAPI
+    curve: GR
+    top_m: 1022.50
+    base_m: 1022.50
+    count: 1
+  - check: spike           # i 300, RHOB = 1.60 g/cc
+    curve: RHOB
+    top_m: 1045.00
+    base_m: 1045.00
+    count: 1
+  - check: spike           # i 420, RT x 1000 (after the shift: 1000 + 63 + 3)
+    curve: RT
+    top_m: 1066.00
+    base_m: 1066.00
+    count: 1

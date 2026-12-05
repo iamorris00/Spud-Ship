@@ -1,0 +1,100 @@
+---
+// Step 9 quiz. Reads labs/<lab>/quiz.yaml at build time (schema in labs/README.md), checks it, and
+// renders it with components/lab-quiz in the browser. Without JavaScript the questions and answers
+// are still readable.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import '../../../components/lab-quiz/src/lab-quiz.css';
+import { localizeQuiz } from '../../../components/lab-quiz/src/core.ts';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Lab folder ("0.1-first-tool") or id ("0.1"). */
+	lab: string;
+	/** One question at a time (default) or all at once. */
+	mode?: 'one' | 'all';
+}
+
+const { lang, lab, mode = 'one' } = Astro.props;
+const s = t(lang).quiz;
+
+const labsRoot = join(process.cwd(), '..', 'labs');
+const folder = existsSync(join(labsRoot, lab)) ? lab : readdirSync(labsRoot).find((d) => d.startsWith(`${lab}-`));
+if (!folder) throw new Error(`LabQuiz: no labs/${lab} or labs/${lab}-* folder`);
+const file = join(labsRoot, folder, 'quiz.yaml');
+const items = localizeQuiz(parse(readFileSync(file, 'utf8')), lang, `labs/${folder}/quiz.yaml`);
+
+const labels = {
+	modeLabel: s.modeLabel,
+	modeOne: s.modeOne,
+	modeAll: s.modeAll,
+	progress: s.progress,
+	correct: s.correct,
+	incorrect: s.incorrect,
+	answerIs: s.answerIs,
+	yourAnswer: s.yourAnswer,
+	rightAnswer: s.rightAnswer,
+	next: s.next,
+	finish: s.finish,
+	score: s.score,
+	remaining: s.remaining,
+	retry: s.retry,
+};
+---
+
+<div class="lq-mount not-content" data-lq-items={JSON.stringify(items)} data-lq-labels={JSON.stringify(labels)} data-lq-mode={mode}>
+	<noscript>
+		<p class="lq-noscript">{s.noScript}</p>
+		<ol class="lq-fallback">
+			{
+				items.map((item) => (
+					<li>
+						<p>
+							<strong>{item.q}</strong>
+						</p>
+						<ol type="A">
+							{item.options.map((o) => (
+								<li>{o}</li>
+							))}
+						</ol>
+						<details>
+							<summary>{s.showAnswer}</summary>
+							<p>
+								<strong>{item.options[item.answer]}.</strong> {item.why}
+							</p>
+						</details>
+					</li>
+				))
+			}
+		</ol>
+	</noscript>
+</div>
+
+<script>
+	import { createLabQuiz, type QuizItem, type QuizMode } from '../../../components/lab-quiz/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.lq-mount')) {
+		const { lqItems, lqLabels, lqMode } = el.dataset;
+		if (!lqItems) continue;
+		createLabQuiz(el, JSON.parse(lqItems) as QuizItem[], {
+			mode: (lqMode as QuizMode) ?? 'one',
+			labels: lqLabels ? JSON.parse(lqLabels) : undefined,
+		});
+	}
+</script>
+
+<style>
+	.lq-mount {
+		margin: 1.5rem 0;
+	}
+	.lq-noscript {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.lq-fallback > li + li {
+		margin-top: 1rem;
+	}
+</style>

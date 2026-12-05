@@ -131,7 +131,13 @@ def check_critique(lab, crit, rep):
             code = turn.get("code")
             content = code.get("content") if isinstance(code, dict) else None
             if not isinstance(content, str):
-                rep.fail(lab, f"mistake {mid} turn {turn_id} has no code.content")
+                # A mistake in a message turn (e.g. an AI claim with no evidence) points at the
+                # whole turn: it must have bilingual text and must not claim line numbers.
+                text = turn.get("text")
+                if not (isinstance(text, dict) and text.get("en") and text.get("es")):
+                    rep.fail(lab, f"mistake {mid} turn {turn_id} has neither code.content nor bilingual text")
+                elif m.get("lines"):
+                    rep.fail(lab, f"mistake {mid} points at message turn {turn_id}; omit 'lines' (it has no code)")
             else:
                 n_lines = len(content.splitlines())
                 lines = m.get("lines")

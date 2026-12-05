@@ -1,0 +1,344 @@
+// Pure, DOM-free logic for the time-series chart: contract types, gaps, on-bottom bands, scales, ticks.
+// Dependency-free so it runs in the browser, in Node tests and in the Well Assistant.
+
+export interface WellMeta {
+	id: string;
+	name: string;
+	source_url?: string;
+	licence?: string;
+	attribution?: string;
+}
+
+export interface TimeIndex {
+	label?: string;
+	/** Unit of `values`: seconds, minutes or hours. */
+	unit: 's' | 'min' | 'h';
+	/** Strictly increasing. */
+	values: number[];
+	/** Clock time of values[0] (local, no zone), e.g. "2020-11-24T13:00:00". When present, ticks show clock time. */
+	start_local?: string;
+	[extra: string]: unknown;
+}
+
+export interface Channel {
+	id: string;
+	label: string;
+	/** null (or empty) when the source does not state the unit: the chart says so, it never guesses. */
+	unit: string | null;
+	description?: string;
+	values: Array<number | null>;
+	[extra: string]: unknown;
+}
+
+export interface TimeEvent {
+	/** Time in the same unit as time.values. */
+	t: number;
+	/** Machine key; the visible text comes from the chart's `eventLabels[kind]`. */
+	kind: string;
+	/** Optional duration (same unit as time.values). */
+	duration?: number;
+	label?: string;
+}
+
+/** The drilling_window.json contract (components/timeseries-chart/README.md). */
+export interface TimeSeriesJson {
+	well: WellMeta;
+	time: TimeIndex;
+	channels: Channel[];
+	/** 1 = on bottom, 0 = off bottom, null = unknown. Off-bottom runs become shaded bands. */
+	on_bottom?: { values: Array<number | null>; rule?: string; threshold_ft?: number; [extra: string]: unknown };
+	events?: TimeEvent[];
+	[extra: string]: unknown;
+}
+
+/** P10/P50/P90 forecast for one channel (lab 5.1). Times in the same unit as time.values. */
+export interface ForecastFan {
+	channel: string;
+	t: number[];
+	p10: Array<number | null>;
+	p50: Array<number | null>;
+	p90: Array<number | null>;
+}
+
+export interface Band {
+	t0: number;
+	t1: number;
+}
+
+export type Point = [number, number];
+
+/** True when a sample must never be drawn or averaged: null, undefined, NaN or ±Infinity. */
+export function isGap(v: number | null | undefined): boolean {
+	return v === null || v === undefined || typeof v !== 'number' || !Number.isFinite(v);
+}
+
+/** Time must be strictly increasing (nulls are not allowed in the index). */
+export function timeIncreasing(t: number[]): boolean {
+	for (let i = 1; i < t.length; i++) if (!(t[i] > t[i - 1])) return false;
+	return t.length > 0 && t.every((v) => Number.isFinite(v));
+}
+
+/**
+ * Split a series into drawable runs of consecutive real samples. A null/NaN sample ends the run, so the
+ * line is never bridged across it. Indices limited to [i0, i1].
+ */
+export function runs(values: ArrayLike<number | null>, i0 = 0, i1 = values.length - 1): Array<[number, number]> {
+	const out: Array<[number, number]> = [];
+	let start = -1;
+	for (let i = Math.max(0, i0); i <= Math.min(values.length - 1, i1); i++) {
+		if (isGap(values[i])) {
+			if (start >= 0) out.push([start, i - 1]);
+			start = -1;
+		} else if (start < 0) start = i;
+	}
+	if (start >= 0) out.push([start, Math.min(values.length - 1, i1)]);
+	return out;
+}
+
+/** Polyline subpaths in pixel space, one per run. The canvas draws each with moveTo + lineTo only. */
+export function segments(
+	t: number[],
+	values: ArrayLike<number | null>,
+	xOf: (t: number) => number,
+	yOf: (v: number) => number,
+	i0 = 0,
+	i1 = t.length - 1,
+): Point[][] {
+	return runs(values, i0, i1).map(([a, b]) => {
+		const pts: Point[] = [];
+		for (let i = a; i <= b; i++) pts.push([xOf(t[i]), yOf(values[i] as number)]);
+		return pts;
+	});
+}
+
+/**
+ * Fan polygons (P10 to P90), split wherever either bound is missing, so a band never spans a gap.
+ * Each polygon runs along P90 forward and P10 back.
+ */
+export function fanPolygons(fan: ForecastFan, xOf: (t: number) => number, yOf: (v: number) => number): Point[][] {
+	const both = fan.t.map((_, i) => (isGap(fan.p10[i]) || isGap(fan.p90[i]) ? null : 0));
+	return runs(both).map(([a, b]) => {
+		const poly: Point[] = [];
+		for (let i = a; i <= b; i++) poly.push([xOf(fan.t[i]), yOf(fan.p90[i] as number)]);
+		for (let i = b; i >= a; i--) poly.push([xOf(fan.t[i]), yOf(fan.p10[i] as number)]);
+		return poly;
+	});
+}
+
+/**
+ * On-bottom mask: 1 when bit depth >= hole depth - threshold, 0 when above, null when either is missing.
+ * Same rule and default threshold (0.5 ft) as site/scripts/build_drilling_sample.py. Units must match.
+ */
+export function onBottomMask(
+	bitDepth: ArrayLike<number | null>,
+	holeDepth: ArrayLike<number | null>,
+	threshold = 0.5,
+): Array<0 | 1 | null> {
+	const out: Array<0 | 1 | null> = [];
+	for (let i = 0; i < bitDepth.length; i++) {
+		const b = bitDepth[i];
+		const h = holeDepth[i];
+		out.push(isGap(b) || isGap(h) ? null : (b as number) >= (h as number) - threshold ? 1 : 0);
+	}
+	return out;
+}
+
+/**
+ * Off-bottom bands from a mask. A run of 0s at samples i..j shades [t[i], t[j+1]) (up to the next sample,
+ * which is on bottom or unknown), or [t[i], t[j]] at the end of the record. Unknown (null) is never shaded.
+ */
+export function offBottomBands(t: number[], mask: ArrayLike<number | null>): Band[] {
+	const bands: Band[] = [];
+	let start = -1;
+	for (let i = 0; i <= mask.length; i++) {
+		const off = i < mask.length && mask[i] === 0;
+		if (off && start < 0) start = i;
+		if (!off && start >= 0) {
+			bands.push({ t0: t[start], t1: i < t.length ? t[i] : t[i - 1] });
+			start = -1;
+		}
+	}
+	return bands;
+}
+
+/** Arithmetic mean of the real samples, optionally only where `where[i]` is 1. Null when nothing qualifies. */
+export function mean(values: ArrayLike<number | null>, where?: ArrayLike<number | null>): number | null {
+	let s = 0;
+	let n = 0;
+	for (let i = 0; i < values.length; i++) {
+		if (isGap(values[i])) continue;
+		if (where && where[i] !== 1) continue;
+		s += values[i] as number;
+		n++;
+	}
+	return n ? s / n : null;
+}
+
+/** Index of the sample nearest to time `x` (t strictly increasing). */
+export function nearestIndex(t: number[], x: number): number {
+	let lo = 0;
+	let hi = t.length - 1;
+	if (x <= t[lo]) return lo;
+	if (x >= t[hi]) return hi;
+	while (hi - lo > 1) {
+		const mid = (lo + hi) >> 1;
+		if (t[mid] <= x) lo = mid;
+		else hi = mid;
+	}
+	return x - t[lo] <= t[hi] - x ? lo : hi;
+}
+
+/** First index with t >= x (or t.length). */
+export function lowerBound(t: number[], x: number): number {
+	let lo = 0;
+	let hi = t.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if (t[mid] < x) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+}
+
+function quantileSorted(sorted: number[], q: number): number {
+	const pos = (sorted.length - 1) * q;
+	const lo = Math.floor(pos);
+	const hi = Math.ceil(pos);
+	return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+/**
+ * Lane value domain. Uses the full data range unless a few spikes dominate it (beyond 3x the P0.5-P99.5 span),
+ * in which case the domain is the percentile range and `clipped` is true: spikes then run off the lane edge and
+ * the readout marks them "off scale". Spikes are never removed.
+ */
+export function laneDomain(series: Array<ArrayLike<number | null>>, extra: number[] = []): { min: number; max: number; clipped: boolean } {
+	const vals: number[] = [];
+	for (const s of series) for (let i = 0; i < s.length; i++) if (!isGap(s[i])) vals.push(s[i] as number);
+	if (!vals.length) return { min: 0, max: 1, clipped: false };
+	vals.sort((a, b) => a - b);
+	let min = vals[0];
+	let max = vals[vals.length - 1];
+	const lo = quantileSorted(vals, 0.005);
+	const hi = quantileSorted(vals, 0.995);
+	const span = hi - lo;
+	let clipped = false;
+	if (span > 0 && (max - hi > 3 * span || lo - min > 3 * span)) {
+		min = lo;
+		max = hi;
+		clipped = true;
+	}
+	for (const e of extra) if (Number.isFinite(e)) (min = Math.min(min, e)), (max = Math.max(max, e));
+	if (max === min) {
+		const pad = Math.abs(max) * 0.05 || 1;
+		return { min: min - pad, max: max + pad, clipped };
+	}
+	const pad = (max - min) * 0.06;
+	// padding never invents a sign the data does not have (an all-positive channel does not get a negative axis)
+	const lo2 = min >= 0 ? Math.max(0, min - pad) : min - pad;
+	const hi2 = max <= 0 ? Math.min(0, max + pad) : max + pad;
+	return { min: lo2, max: hi2, clipped };
+}
+
+/** About `count` round tick values between a and b. */
+export function niceTicks(a: number, b: number, count = 5): number[] {
+	const lo = Math.min(a, b);
+	const hi = Math.max(a, b);
+	if (!(hi > lo)) return [lo];
+	const raw = (hi - lo) / Math.max(1, count);
+	const mag = 10 ** Math.floor(Math.log10(raw));
+	const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+	const out: number[] = [];
+	for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Number(v.toPrecision(12)));
+	return out;
+}
+
+const SECONDS: Record<TimeIndex['unit'], number> = { s: 1, min: 60, h: 3600 };
+
+/** Round time ticks (in the data's unit) for a span, aligned to the clock when a start time is known. */
+export function timeTicks(t0: number, t1: number, unit: TimeIndex['unit'], maxTicks: number, startLocal?: string): number[] {
+	const k = SECONDS[unit];
+	const span = (t1 - t0) * k;
+	const steps = [10, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+	const step = steps.find((s) => span / s <= maxTicks) ?? 86400;
+	// offset so that ticks fall on round clock times
+	const origin = startLocal ? clockSeconds(startLocal) : 0;
+	const first = Math.ceil((t0 * k + origin) / step) * step - origin;
+	const out: number[] = [];
+	for (let s = first; s <= t1 * k + 1e-9; s += step) out.push(s / k);
+	return out;
+}
+
+/** Seconds since local midnight for "YYYY-MM-DDTHH:MM:SS". */
+export function clockSeconds(startLocal: string): number {
+	const m = /T?(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(startLocal.slice(10));
+	if (!m) return 0;
+	return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0);
+}
+
+const pad2 = (n: number) => String(Math.floor(n)).padStart(2, '0');
+
+/** "HH:MM" (or "HH:MM:SS" with seconds) clock text, or "+h:mm" elapsed text when no start time is known. */
+export function formatTime(t: number, unit: TimeIndex['unit'], startLocal?: string, seconds = false): string {
+	const s = Math.round(t * SECONDS[unit]);
+	if (startLocal) {
+		const c = (((clockSeconds(startLocal) + s) % 86400) + 86400) % 86400;
+		return `${pad2(c / 3600)}:${pad2((c % 3600) / 60)}${seconds ? `:${pad2(c % 60)}` : ''}`;
+	}
+	const sign = s < 0 ? '-' : '+';
+	const a = Math.abs(s);
+	return `${sign}${Math.floor(a / 3600)}:${pad2((a % 3600) / 60)}${seconds ? `:${pad2(a % 60)}` : ''}`;
+}
+
+/** Elapsed text "h:mm:ss" from the window start. */
+export function formatElapsed(t: number, unit: TimeIndex['unit']): string {
+	const s = Math.round(t * SECONDS[unit]);
+	return `${Math.floor(s / 3600)}:${pad2((s % 3600) / 60)}:${pad2(s % 60)}`;
+}
+
+const formatters = new Map<string, Intl.NumberFormat>();
+function nf(locale: string, digits: number, fixed: boolean): Intl.NumberFormat {
+	const key = `${locale}|${digits}|${fixed}`;
+	let f = formatters.get(key);
+	if (!f) {
+		f = new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: fixed ? digits : 0 });
+		formatters.set(key, f);
+	}
+	return f;
+}
+
+/** Readout number: 2 decimals below 10, 1 decimal below 10,000, none above. Locale-aware grouping. */
+export function formatValue(v: number, locale = 'en'): string {
+	const a = Math.abs(v);
+	return nf(locale, a >= 10000 ? 0 : a >= 10 ? 1 : 2, true).format(v);
+}
+
+/** Fixed decimals with locale grouping. */
+export function formatFixed(v: number, digits: number, locale = 'en'): string {
+	return nf(locale, digits, true).format(v);
+}
+
+/** Decimals the data actually carries (0-3), from up to `sample` real values. The readout shows no more than that. */
+export function dataDecimals(values: ArrayLike<number | null>, sample = 500): number {
+	let d = 0;
+	let n = 0;
+	for (let i = 0; i < values.length && n < sample; i++) {
+		const v = values[i];
+		if (isGap(v)) continue;
+		n++;
+		const str = String(v);
+		const dot = str.indexOf('.');
+		if (dot >= 0 && !str.includes('e')) d = Math.max(d, str.length - dot - 1);
+	}
+	return Math.min(d, 3);
+}
+
+/** Axis tick number: no trailing zeros ("0", "40", "2,000", "0.25"). */
+export function formatTick(v: number, locale = 'en'): string {
+	return nf(locale, 3, false).format(v);
+}
+
+/** Visible unit: the unit, or the "unit not stated" label. Never blank, never guessed. */
+export function unitLabel(unit: string | null | undefined, notStated: string): string {
+	return unit && unit.trim() ? unit : notStated;
+}

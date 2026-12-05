@@ -1,0 +1,314 @@
+/* Waterfall / image viewer. Theme with the --wfv-* variables; falls back to Starlight's palette when present. */
+.wfv {
+	--wfv-ink: var(--sl-color-white, #15181b);
+	--wfv-muted: var(--sl-color-gray-3, #5b6168);
+	--wfv-line: var(--sl-color-gray-5, #c9ccd1);
+	--wfv-grid: var(--sl-color-gray-5, #c9ccd1);
+	--wfv-paper: var(--sl-color-black, #fbfaf6);
+	--wfv-accent: var(--sl-color-accent, #b8460b);
+	--wfv-hatch: var(--sl-color-gray-5, #c9ccd1);
+	--wfv-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	--wfv-axis: 3.25rem;
+	--wfv-side: 6.5rem;
+
+	position: relative;
+	border: 1px solid var(--wfv-ink);
+	background: var(--wfv-paper);
+	color: var(--wfv-ink);
+	font-family: var(--wfv-mono);
+	font-size: 0.75rem;
+	line-height: 1.3;
+	padding: 0.6rem 0.75rem 0.75rem 0.4rem;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .wfv {
+		--wfv-ink: #e8e6e1;
+		--wfv-muted: #9aa0a6;
+		--wfv-line: #3a4046;
+		--wfv-grid: #3a4046;
+		--wfv-paper: #121518;
+		--wfv-hatch: #3a4046;
+	}
+}
+
+.wfv-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.3rem 0.6rem;
+	padding-left: 0.35rem;
+	margin-bottom: 0.5rem;
+}
+.wfv-title {
+	font-weight: 700;
+	font-size: 0.8rem;
+}
+.wfv-badge {
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	border: 1px solid var(--wfv-accent);
+	color: var(--wfv-accent);
+	padding: 0 0.35rem;
+}
+
+/* colour bar */
+.wfv-scale {
+	margin: 0 0 0.6rem var(--wfv-axis);
+	max-width: 26rem;
+}
+.wfv-scale-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.2rem 0.75rem;
+	margin-bottom: 0.2rem;
+}
+.wfv-scale-title {
+	font-weight: 700;
+}
+.wfv-gap-key {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	color: var(--wfv-muted);
+}
+.wfv-gap-swatch,
+.wfv-image {
+	background-color: var(--wfv-paper);
+	background-image: repeating-linear-gradient(45deg, var(--wfv-hatch) 0 1px, transparent 1px 6px);
+}
+.wfv-gap-swatch {
+	display: inline-block;
+	width: 1.1rem;
+	height: 0.75rem;
+	border: 1px solid var(--wfv-ink);
+}
+.wfv-scale-bar {
+	height: 0.7rem;
+	border: 1px solid var(--wfv-ink);
+}
+.wfv-scale-ticks {
+	position: relative;
+	height: 1rem;
+}
+.wfv-scale-tick {
+	position: absolute;
+	top: 0.1rem;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+.wfv-scale-tick::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: -0.25rem;
+	height: 0.2rem;
+	border-left: 1px solid var(--wfv-ink);
+}
+
+/* plot grid: y axis | image | vertical profile */
+.wfv-grid {
+	display: grid;
+	grid-template-columns: var(--wfv-axis) minmax(0, 1fr) var(--wfv-side);
+	column-gap: 0;
+}
+.wfv-ytitle {
+	grid-column: 1 / 3;
+	padding: 0 0 0.4rem 0.35rem;
+	font-weight: 700;
+}
+.wfv-vtitle {
+	padding: 0 0 0.4rem 0.6rem;
+	color: var(--wfv-muted);
+	align-self: end;
+}
+.wfv-yaxis,
+.wfv-xaxis {
+	overflow: visible;
+}
+.wfv-axis {
+	display: block;
+	overflow: visible;
+}
+.wfv-tick {
+	stroke: var(--wfv-ink);
+	stroke-width: 1;
+}
+.wfv-tick-label {
+	fill: var(--wfv-ink);
+	font-family: var(--wfv-mono);
+	font-size: 11px;
+}
+.wfv-image {
+	position: relative;
+	height: var(--wfv-height);
+	border: 1px solid var(--wfv-ink);
+	box-sizing: content-box;
+	cursor: crosshair;
+	touch-action: pan-y;
+	overflow: hidden;
+}
+.wfv-image:focus-visible {
+	outline: 2px solid var(--wfv-accent);
+	outline-offset: 2px;
+}
+.wfv-canvas {
+	display: block;
+	width: 100%;
+}
+.wfv-vprof {
+	height: var(--wfv-height);
+	margin: 1px 0 0 0.6rem;
+}
+.wfv-hprof {
+	height: var(--wfv-profile);
+	margin-top: 0.4rem;
+}
+.wfv-zticks-v {
+	display: flex;
+	justify-content: space-between;
+	margin-left: 0.6rem;
+	padding-top: 0.25rem;
+	color: var(--wfv-muted);
+}
+.wfv-zticks-h {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: flex-end;
+	padding: 0.4rem 0.45rem 0 0;
+	height: var(--wfv-profile);
+	color: var(--wfv-muted);
+}
+.wfv-xtitle {
+	text-align: center;
+	font-weight: 700;
+	padding-top: 0.1rem;
+}
+
+/* cursor and slice lines (positioned in % of the image) */
+.wfv-line {
+	position: absolute;
+	pointer-events: none;
+}
+.wfv-hline {
+	left: 0;
+	right: 0;
+	height: 0;
+	border-top: 1px dashed var(--wfv-paper);
+}
+.wfv-vline {
+	top: 0;
+	bottom: 0;
+	width: 0;
+	border-left: 1px dashed var(--wfv-paper);
+}
+.wfv-line.is-sel {
+	border-style: solid;
+	border-color: var(--wfv-accent);
+	box-shadow: 0 0 0 1px var(--wfv-paper);
+}
+
+.wfv-readout {
+	position: absolute;
+	z-index: 2;
+	min-width: 10rem;
+	max-width: calc(100% - 1rem);
+	padding: 0.35rem 0.5rem;
+	background: var(--wfv-paper);
+	border: 1px solid var(--wfv-ink);
+	box-shadow: 3px 3px 0 var(--wfv-line);
+	pointer-events: none;
+}
+.wfv-readout-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.6rem;
+}
+.wfv-readout-key {
+	color: var(--wfv-muted);
+}
+.wfv-readout-row.is-z .wfv-readout-val {
+	font-weight: 700;
+	color: var(--wfv-accent);
+}
+.wfv-readout-row.is-gap .wfv-readout-val {
+	font-style: italic;
+	color: var(--wfv-muted);
+	font-weight: 400;
+}
+
+.wfv-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 1rem;
+	margin: 0.5rem 0 0 var(--wfv-axis);
+}
+.wfv-foot p {
+	margin: 0;
+}
+.wfv-cap::before {
+	content: '';
+	display: inline-block;
+	width: 1rem;
+	margin-right: 0.35rem;
+	vertical-align: middle;
+	border-top: 2px solid var(--wfv-ink);
+}
+.wfv-hint {
+	color: var(--wfv-muted);
+}
+.wfv-clear {
+	font: inherit;
+	color: var(--wfv-ink);
+	background: transparent;
+	border: 1px solid var(--wfv-ink);
+	padding: 0.15rem 0.5rem;
+	cursor: pointer;
+}
+.wfv-clear:hover {
+	border-color: var(--wfv-accent);
+	color: var(--wfv-accent);
+}
+.wfv-clear:focus-visible {
+	outline: 2px solid var(--wfv-accent);
+	outline-offset: 2px;
+}
+.wfv-error {
+	border: 1px solid var(--wfv-accent, #b8460b);
+	padding: 1rem;
+}
+.wfv-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+	.wfv {
+		--wfv-axis: 2.6rem;
+		--wfv-side: 4.25rem;
+		font-size: 0.68rem;
+		padding-right: 0.5rem;
+	}
+	.wfv-vprof,
+	.wfv-zticks-v,
+	.wfv-vtitle {
+		margin-left: 0.35rem;
+		padding-left: 0.35rem;
+	}
+	.wfv-zticks-v {
+		flex-direction: column;
+		margin-left: 0.35rem;
+		padding-left: 0;
+	}
+	.wfv-zticks-v span:last-child {
+		text-align: right;
+	}
+}

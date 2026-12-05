@@ -6,14 +6,58 @@ sidebar:
   order: 0
 ---
 
-**Well stage:** Intervention & integrity · Debug and critique
+**Well stage:** Intervention & integrity
 
-**Craft step:** Debug & critique · Diagnose failures in the agent's logic
+**Craft step:** Debug & critique the agent: diagnose failures in the agent's logic
 
-## Labs in this module
+**Discipline:** Production logging, well integrity, diagnostics
 
-- [6.1 Reading temperature, listening to the well](6-1/): DTS warmback / flow-zone detection and DAS event detection.
-- [6.2 Leak or no leak?](6-2/): An acoustic leak classifier on stand-in data, with spectrograms.
-- [6.3 Critique the agent (core lab)](6-3/): A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's.
+## Field story
 
-<span class="ss-coming-soon">Coming soon</span>
+> "There's a temperature anomaly at 2,300 m. Is it a leak, crossflow, or a bad tool? The agent says leak. Is it right?"
+>
+> *Illustrative quote, not a real interview.*
+
+## What you will build
+
+| Lab | What you build | Status |
+|---|---|---|
+| [6.1 Reading temperature, listening to the well](6-1/) | DTS warmback / flow-zone detection and DAS event detection. | Wave 3 |
+| [6.2 Leak or no leak?](6-2/) | An acoustic leak classifier on stand-in data, with spectrograms. | Wave 3 |
+| [6.3 Critique the agent (core lab)](6-3/) | A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's. | Ready |
+
+## Engineering acceptance criterion
+
+Every diagnosis states its evidence, its depth interval and the observation that would prove it wrong.
+
+*You set the actual numbers in each lab's spec and justify them.*
+
+## Planted mistakes
+
+Each lab's critique step hides these. Find them; each is tagged by kind of correctness (CODE, ENG, STAT, AI).
+
+- **6.1** `ENG` Wrong geothermal baseline
+- **6.1** `CODE` Depth and time axes swapped in one step
+- **6.2** `STAT` The classifier separates recording devices, not leaks
+- **6.3** `CODE` Planted in the diagnostic's code
+- **6.3** `ENG` Planted in the diagnostic's physics
+- **6.3** `STAT` Planted in the diagnostic's validation
+- **6.3** `AI` Planted in the agent's claims
+
+## Datasets
+
+| Dataset | Licence | Use |
+|---|---|---|
+| [Utah FORGE 16B(78)-32 DTS](https://gdr.openei.org/submissions/1617) | CC BY 4.0 | Temperature interpretation |
+| [Utah FORGE DAS series](https://data.openei.org/submissions/7503) | CC BY 4.0 (verify per item) | DAS waterfalls and events |
+| Water-network leak acoustics ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY (verify) | Leak classifier stand-in |
+
+## Visual cards
+
+- **6.1** Depth x time waterfall (temperature and DAS)
+- **6.2** Sound, spectrogram, class
+- **6.3** Annotated transcript with hidden errors
+
+## Under the hood
+
+Cement bond basics (CBL/VDL bond index); causal uplift of a workover (synthetic control, DoWhy). *Optional, for the data-scientist path.*

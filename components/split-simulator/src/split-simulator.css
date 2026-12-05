@@ -1,0 +1,240 @@
+/* Split simulator. Theme with the --spl-* variables; falls back to Starlight's palette when present. */
+.spl {
+	--spl-ink: var(--sl-color-white, #15181b);
+	--spl-muted: var(--sl-color-gray-3, #5b6168);
+	--spl-line: var(--sl-color-gray-5, #c9ccd1);
+	--spl-paper: var(--sl-color-black, #fbfaf6);
+	--spl-accent: var(--sl-color-accent, #b8460b);
+	--spl-acc: #1d5fb0;
+	--spl-f1: #1d7a3e;
+	--spl-base: #7a7f87;
+	--spl-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	/* lithology palette by class id (most common first in split_results.json; names from the current file) */
+	--spl-c0: #7d8c7a; /* Shale */
+	--spl-c1: #e3c04a; /* Sandstone */
+	--spl-c2: #b9a56a; /* Sandstone/Shale */
+	--spl-c3: #4f86c6; /* Limestone */
+	--spl-c4: #8fc1b5; /* Marl */
+	--spl-c5: #e58fb0; /* Halite */
+	--spl-c6: #d8e6f0; /* Chalk */
+	--spl-c7: #9b6fc4; /* Tuff */
+	--spl-c8: #555555; /* Coal */
+	--spl-c9: #c2417e; /* Anhydrite */
+	--spl-c10: #6c4aa8; /* Dolomite */
+	--spl-c11: #b0413e; /* Basement */
+
+	position: relative;
+	border: 1px solid var(--spl-ink);
+	background: var(--spl-paper);
+	color: var(--spl-ink);
+	font-family: var(--spl-mono);
+	font-size: 0.8rem;
+	line-height: 1.4;
+	padding: 0.75rem;
+}
+:root[data-theme='dark'] .spl {
+	--spl-acc: #6fa8ff;
+	--spl-f1: #5cc97f;
+	--spl-base: #9aa0a8;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .spl {
+		--spl-acc: #6fa8ff;
+		--spl-f1: #5cc97f;
+		--spl-base: #9aa0a8;
+	}
+}
+
+.spl-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	align-items: center;
+	margin-bottom: 0.75rem;
+}
+.spl-toggle {
+	display: inline-flex;
+	border: 1px solid var(--spl-ink);
+}
+.spl-btn {
+	font: inherit;
+	color: var(--spl-ink);
+	background: transparent;
+	border: 0;
+	padding: 0.45rem 0.8rem;
+	min-height: 2.25rem;
+	cursor: pointer;
+}
+.spl-btn + .spl-btn {
+	border-left: 1px solid var(--spl-ink);
+}
+.spl-btn[aria-pressed='true'] {
+	background: var(--spl-ink);
+	color: var(--spl-paper);
+}
+.spl-btn:focus-visible,
+.spl-depth input:focus-visible {
+	outline: 3px solid var(--spl-accent);
+	outline-offset: 2px;
+}
+.spl-depth {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-height: 2.25rem;
+	cursor: pointer;
+}
+.spl-depth input {
+	width: 1.1rem;
+	height: 1.1rem;
+	accent-color: var(--spl-accent);
+}
+
+.spl-svg {
+	display: block;
+	width: 100%;
+	max-width: 44rem;
+	height: auto;
+	margin: 0 auto;
+}
+.spl-lith {
+	stroke: none;
+}
+.spl-held {
+	stroke: var(--spl-ink);
+	stroke-width: 0.6;
+}
+.spl-mark {
+	fill: transparent;
+	stroke: var(--spl-line);
+	stroke-width: 0.5;
+	transform-box: fill-box;
+	transform-origin: left center;
+	transition: fill 0.35s ease, transform 0.35s ease;
+}
+.spl-mark.spl-test {
+	fill: var(--spl-accent);
+	stroke: var(--spl-accent);
+	transform: translateX(1.5px) scaleX(1.25);
+}
+.spl-wlabel {
+	font-size: 6px;
+	fill: var(--spl-muted);
+}
+.spl-c0 { fill: var(--spl-c0); }
+.spl-c1 { fill: var(--spl-c1); }
+.spl-c2 { fill: var(--spl-c2); }
+.spl-c3 { fill: var(--spl-c3); }
+.spl-c4 { fill: var(--spl-c4); }
+.spl-c5 { fill: var(--spl-c5); }
+.spl-c6 { fill: var(--spl-c6); }
+.spl-c7 { fill: var(--spl-c7); }
+.spl-c8 { fill: var(--spl-c8); }
+.spl-c9 { fill: var(--spl-c9); }
+.spl-c10 { fill: var(--spl-c10); }
+.spl-c11 { fill: var(--spl-c11); }
+
+.spl-legend {
+	display: flex;
+	gap: 1.25rem;
+	justify-content: center;
+	margin: 0.4rem 0 0.9rem;
+	color: var(--spl-muted);
+}
+.spl-key::before {
+	content: '';
+	display: inline-block;
+	width: 0.7rem;
+	height: 0.7rem;
+	margin-right: 0.35rem;
+	vertical-align: -0.1rem;
+	border: 1px solid var(--spl-accent);
+}
+.spl-key-test::before {
+	background: var(--spl-accent);
+}
+.spl-lith-legend {
+	flex-wrap: wrap;
+	gap: 0.3rem 0.9rem;
+	font-size: 0.7rem;
+	margin-top: -0.5rem;
+}
+.spl-chip::before {
+	content: '';
+	display: inline-block;
+	width: 0.65rem;
+	height: 0.65rem;
+	margin-right: 0.3rem;
+	vertical-align: -0.05rem;
+	background: var(--spl-chip);
+}
+
+.spl-bars {
+	display: grid;
+	gap: 0.45rem;
+}
+.spl-bar {
+	display: grid;
+	grid-template-columns: minmax(5.5rem, 11rem) 1fr 3.6rem;
+	gap: 0.6rem;
+	align-items: center;
+}
+.spl-bar-name {
+	overflow-wrap: anywhere;
+}
+.spl-track {
+	height: 1rem;
+	border: 1px solid var(--spl-line);
+}
+.spl-fill {
+	height: 100%;
+	width: 0;
+	transition: width 0.45s ease;
+}
+.spl-acc { background: var(--spl-acc); }
+.spl-f1 { background: var(--spl-f1); }
+.spl-base { background: var(--spl-base); }
+.spl-bar-val {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.spl-summary {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.spl-callout {
+	margin: 0.9rem 0 0;
+	padding: 0.6rem 0.75rem;
+	border-left: 4px solid var(--spl-accent);
+	border-top: 1px solid var(--spl-line);
+	border-right: 1px solid var(--spl-line);
+	border-bottom: 1px solid var(--spl-line);
+}
+.spl-callout[hidden] {
+	display: none;
+}
+.spl-callout-depth {
+	margin-top: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+	.spl-bar {
+		grid-template-columns: 1fr 3.6rem;
+	}
+	.spl-bar-name {
+		grid-column: 1 / -1;
+	}
+	.spl-track {
+		grid-column: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.spl-mark,
+	.spl-fill {
+		transition: none !important;
+	}
+}

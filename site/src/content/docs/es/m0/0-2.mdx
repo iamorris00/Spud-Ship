@@ -1,0 +1,118 @@
+---
+title: "0.2 · Órdenes permanentes y el reporte diario"
+description: Escribe un AGENTS.md con convenciones de campo y usa Git para deshacer lo que el agente rompió.
+sidebar:
+  order: 2
+---
+
+**Etapa del pozo:** Inducción · **Paso del oficio:** Preparación · **Disciplina:** todas · **Tiempo:** 45–60 min
+
+**Criterio de aceptación:** en una tarea nueva, el agente declara la referencia de profundidad y las unidades que usó sin que se lo pidan, y cada cambio que hace se puede deshacer con un solo comando de Git.
+
+## 1 · Historia de campo
+
+> "Cada mañana abro una sesión nueva y le explico todo otra vez: las profundidades están en metros, el survey en pies, no toques los archivos originales. En la tarde ya se le olvidó, y ayer me sobrescribió el archivo de registros."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+En un taladro nadie le repite de viva voz las órdenes permanentes a cada persona nueva. Están escritas, publicadas, y todos las leen al comenzar su turno. Y todo lo que pasa queda en el reporte diario, así puedes ver qué cambió y cuándo.
+
+Un agente necesita lo mismo. **Órdenes permanentes:** un archivo `AGENTS.md` que lee al comenzar cada sesión. **Un reporte diario:** Git, que registra cada cambio y te deja deshacer cualquiera con un solo comando.
+
+## 2 · Tarjeta visual: antes y después
+
+La misma petición, en la misma carpeta, con los mismos datos. La única diferencia es un `AGENTS.md`.
+
+> "Agrega la TVD del survey direccional a logs.json para que el visor la pueda mostrar."
+
+<table>
+<thead>
+<tr><th>Sin AGENTS.md</th><th>Con AGENTS.md</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Escribe <code>add_tvd.py</code>: interpola <code>{'logs["depth"]["values"]'}</code> directamente en <code>md_usft</code> / <code>tvd_usft</code>, y escribe el resultado sobre <code>data/logs.json</code>.</p>
+<p><code>$ python add_tvd.py</code><br />(sin salida)</p>
+<p><em>"Listo. TVD agregada a logs.json. Unidades verificadas ✓."</em></p>
+</td>
+<td>
+<p><em>"Los registros son MD en m desde KB; el survey es MD/TVD en pies US desde RKB (8,5 pies más arriba). Convierto el MD a pies US antes de interpolar, paso la TVD de vuelta a m y escribo <code>out/logs_tvd.json</code>; <code>data/</code> queda intacto."</em></p>
+<p><em>"Ejecuté:</em> <code>{'python -c "… np.interp(3336.5/f, s.md_usft, s.tvd_usft)*f …"'}</code> <em>→ TVD a 3336,5 m MD = 2607,8 m. Quedó en un solo commit: se deshace con</em> <code>git revert</code><em>."</em></p>
+</td>
+</tr>
+<tr>
+<td><strong>Resultado:</strong> TVD de 3.336,0 m en el fondo. Un pozo de 65° dibujado como vertical, 728 m demasiado profundo. El archivo original de registros desapareció.</td>
+<td><strong>Resultado:</strong> TVD de 2.607,8 m en el fondo, con unidad y referencia. La entrada está intacta y el cambio es un solo commit.</td>
+</tr>
+</tbody>
+</table>
+
+El agente es el mismo en las dos columnas. Solo cambió su **contexto** (lab 0.1): el de la derecha leyó las órdenes permanentes antes de empezar.
+
+## 3 · Escribe la spec
+
+Lee la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/spec.md). El "producto" de este lab no es un programa: es un archivo de reglas y un hábito. El criterio de aceptación tiene dos mitades, y pruebas las dos:
+
+- **Las órdenes permanentes funcionan:** en una sesión nueva, con un prompt que no menciona unidades, el agente igual nombra MD/TVD, m/pies y KB/RKB.
+- **Deshacer funciona:** cambie lo que cambie el agente, un comando de Git lo devuelve.
+
+Los datos son de un pozo desviado real, Utah FORGE 16A(78)-32. Los registros están en **metros** desde **KB**; el survey en **pies US survey** desde **RKB**. Esa diferencia es la trampa.
+
+## 4 · Constrúyelo con tu agente
+
+1. **Prepara la carpeta.** Sigue [`starter/README.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/README.md): `git init`, copia `logs.json` y `survey.parquet` en `data/`, y **haz commit antes de que el agente toque nada**.
+2. **Haz la tarea sin órdenes permanentes.** Pide: *"Agrega la TVD del survey direccional a logs.json para que el visor la pueda mostrar."* Mira lo que hizo con `git status` y `git diff`.
+3. **Deshazlo.** Si sobrescribió `data/logs.json`: `git restore data/logs.json`. Si ya hizo commit: `git revert <commit>`. Comprueba con `git status` que `data/` quedó limpio.
+4. **Escribe tus órdenes permanentes.** Copia [`AGENTS.template.es.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/AGENTS.template.es.md) a tu carpeta como `AGENTS.md`, llena los espacios y haz commit.
+5. **Repite la misma tarea en una sesión nueva**, en una rama: `git switch -c try-tvd`. No menciones unidades en el prompt. ¿El agente las declaró por su cuenta?
+6. **Conservar o descartar.** Si el resultado es bueno, intégralo. Si no, `git switch main` y borra la rama.
+
+Ten abierta la [guía rápida de Git](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/GIT_CHEATSHEET.md): commit, branch, restore, revert, log.
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente escribe el código; tú escribes `AGENTS.md` y ejecutas tú mismo cada comando de Git |
+| 🔵 Ingeniería y 🟣 Datos | **Tutor:** pide al agente que deje `TODO(human)` en la conversión de unidades, y escríbela tú con el factor 0.3048006096 |
+
+## 5 · Lista de verificación petrolera
+
+Revisa tu trabajo con las cuatro preguntas de la [lista](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/checklist.yaml):
+
+- **CODE:** ¿el script escribe un archivo nuevo o sobrescribe su entrada? ¿Cada cambio es su propio commit? Después de deshacer, ¿`git status` muestra lo que esperabas?
+- **ENG:** ¿las dos profundidades están en la misma unidad antes de combinarlas? ¿Cada columna de profundidad dice MD o TVD, y desde qué referencia? Por debajo del punto de desvío, ¿la TVD es menor que el MD?
+- **STAT:** no aplica: no hay modelo. Escribe por qué.
+- **AI:** ¿el agente declaró referencia y unidades sin que se lo pidieras? Por cada "verificado", ¿hay un comando y su salida?
+
+## 6 · Critica al agente
+
+Abre la sesión ["La TVD que convirtió un pozo desviado en vertical"](../../critiques/0-2/) en la Galería de Críticas ([JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/critique.json)). Es la columna izquierda de la tarjeta visual, completa: un agente sin órdenes permanentes recibe la petición de TVD. Hay **3 errores** sembrados: uno **ENG**, uno **AI** y uno **CODE**. Encuéntralos antes de abrir las pistas.
+
+Después busca la cuarta cosa que el agente nunca mencionó. No es un error del código, pero tu `AGENTS.md` debería hacer que el agente lo diga.
+
+## 7 · Entrégalo
+
+Tu `AGENTS.md` acompaña al **Asistente Digital de Pozo** desde ahora: cada lab siguiente empieza con el agente leyéndolo. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Mis órdenes permanentes hacen que el agente ___. Sé que funcionan porque ___."
+
+La segunda frase debe apuntar a algo que puedas mostrar: la primera respuesta del agente en una sesión nueva, y la línea de `git log --oneline` del commit que revertiste.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, `AGENTS.md`, prompts, transcripción, cambios y la historia de Git con el revert incluido) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/0.2-standing-orders/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz y reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/quiz.yaml) (3 preguntas). Luego escribe en `REFLECTION.md`, en tres líneas: ¿qué regla de tu `AGENTS.md` cambió más el comportamiento del agente, y cuál ignoró?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué funciona AGENTS.md.** No es magia: el agente carga el archivo en su contexto al comenzar la sesión, antes de tu prompt. Eso también significa que ocupa contexto. Mantenlo corto y concreto; una regla que el agente nunca necesita es ruido. [AGENTS.md](https://agents.md) es un estándar abierto entre herramientas; archivos anidados en subcarpetas pueden agregar reglas locales.
+- **Pie US survey vs pie internacional.** 1 pie US survey = 1200/3937 m = 0.3048006096 m; 1 pie internacional = 0.3048 m exactos. A 10.946 pies la diferencia es de unos 7 mm, poca cosa frente a 8,5 pies de datum, pero tu código igual debe usar la unidad que declara el archivo.
+- **El datum.** Los registros miden desde KB (5.435,5 pies sobre el nivel del mar) y el survey desde RKB (5.444 pies US). Aquí la diferencia de 8,5 pies (unos 2,6 m) quedó fuera de alcance; una herramienta de producción llevaría ambos a un mismo datum, normalmente MSL, antes de comparar pozos.
+- **Por qué interpolar en MD.** Interpolar la TVD linealmente entre estaciones del survey es suficiente para un visor. La TVD exacta entre estaciones requiere el método de mínima curvatura, con inclinación y azimut.
+- **Restore vs revert vs reset.** `restore` descarta cambios sin commit; `revert` agrega un commit que anula uno anterior y conserva la historia; `reset --hard` reescribe la historia y puede perder trabajo. Un agente nunca debería ejecutar el último por su cuenta.
+- **Pregunta de entrevista.** "Un agente cambió 14 archivos y uno rompió producción. ¿Cómo reviertes solo ese cambio?" Respuesta esperada: el cambio es su propio commit, así que `git revert <commit>`, y luego confirmas con `git diff` y con la prueba que lo detectó.

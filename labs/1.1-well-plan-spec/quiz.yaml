@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: ¿Qué debe poder hacer alguien ajeno con tu spec, sin preguntarte nada?
+    en: What must a stranger be able to do with your spec, without asking you anything?
+  options:
+    - {es: Entender la arquitectura del código, en: Understand the code architecture}
+    - {es: Decidir si la herramienta pasó o falló, en: Decide whether the tool passed or failed}
+    - {es: Elegir el modelo de IA más barato, en: Pick the cheapest AI model}
+  answer: 1
+  why:
+    es: Una spec con pruebas de aceptación en términos del usuario permite juzgar el resultado sin leer el código ni confiar en lo que diga el agente.
+    en: A spec with acceptance tests in the user's terms lets anyone judge the result without reading the code or trusting what the agent says.
+- id: q2
+  q:
+    es: 'Pides un QC sin escribir ninguna prueba de aceptación y el agente responde "QC funciona: 0 errores". ¿Qué falló primero?'
+    en: 'You ask for a QC with no acceptance test and the agent answers "QC works: 0 errors found". What failed first?'
+  options:
+    - {es: "El agente eligió su propio criterio de éxito porque la spec no tenía uno", en: "The agent chose its own success criterion because the spec had none"}
+    - {es: El LAS estaba corrupto, en: The LAS file was corrupt}
+    - {es: Faltaba una GPU, en: A GPU was missing}
+  answer: 0
+  why:
+    es: Sin criterio escrito, el agente llena el vacío con uno que puede cumplir. Un QC sobre FORGE 16A que no reporta el techo de 1,950 ohm.m de TBIT10 ni la falta de densidad no está bien, aunque "pase".
+    en: With no written criterion the agent fills the gap with one it can meet. A QC on FORGE 16A that reports neither the 1,950 ohm.m ceiling on TBIT10 nor the missing density is wrong, even if it "passes".
+- id: q3
+  q:
+    es: ¿Cuál de estas es una prueba de aceptación bien escrita para la capacidad de visualización?
+    en: Which of these is a well-written acceptance test for the visualization capability?
+  options:
+    - {es: "El gráfico se ve profesional", en: "The plot looks professional"}
+    - {es: "Al abrir el LAS de FORGE 16A, la profundidad crece hacia abajo, cada pista muestra su unidad, la resistividad está en escala log y TBIT10 muestra una línea en 1,950 ohm.m", en: "Opening the FORGE 16A LAS, depth increases downward, every track shows its unit, resistivity is on a log scale and TBIT10 shows a line at 1,950 ohm.m"}
+    - {es: "La exactitud del gráfico supera el 90 %", en: "Plot accuracy is above 90%"}
+  answer: 1
+  why:
+    es: Nombra el archivo, la acción y un resultado que cualquiera puede verificar mirando la pantalla. Las otras dos no se pueden verificar o no tienen sentido sin un modelo.
+    en: It names the file, the action and a result anyone can verify by looking at the screen. The other two cannot be verified, or make no sense without a model.

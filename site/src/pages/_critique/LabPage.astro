@@ -1,0 +1,66 @@
+---
+// One lab's critique on its own page: /critiques/<lab-slug>/ and /es/critiques/<lab-slug>/.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import CritiqueViewer from '../../components/CritiqueViewer.astro';
+import { t, type Lang } from '../../data/course';
+import { critiqueHref, fill, findCritique, labTitle, lessonHref } from './data';
+
+interface Props {
+	lang: Lang;
+	id: string;
+}
+const { lang, id } = Astro.props;
+const entry = findCritique(id)!;
+const p = t(lang).critique.page;
+const lesson = labTitle(lang, id);
+---
+
+<StarlightPage
+	frontmatter={{
+		title: entry.critique.title[lang],
+		description: fill(p.description, { id }),
+		tableOfContents: false,
+	}}
+>
+	<div class="cvp-head not-content">
+		<p class="cvp-eyebrow">{fill(p.eyebrow, { id })}</p>
+		<nav class="cvp-nav">
+			<a href={critiqueHref(lang)}>← {p.back}</a>
+			{lesson && <a href={lessonHref(lang, id)}>{fill(p.lesson, { title: lesson })} →</a>}
+		</nav>
+	</div>
+	<CritiqueViewer lang={lang} lab={id} showTitle={false} />
+</StarlightPage>
+
+<style is:global>
+	/* This page is a two-column exercise: give it more width than a reading page. */
+	:root {
+		--sl-content-width: 72rem;
+	}
+</style>
+
+<style>
+	.cvp-head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+	.cvp-eyebrow {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+		margin: 0;
+	}
+	.cvp-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.25rem;
+		font-size: var(--sl-text-sm);
+	}
+	.cvp-nav a {
+		color: var(--sl-color-text-accent);
+		overflow-wrap: anywhere;
+	}
+</style>

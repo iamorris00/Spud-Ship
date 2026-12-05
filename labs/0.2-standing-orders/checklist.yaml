@@ -1,0 +1,23 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿El script escribe en un archivo nuevo, o sobrescribe su propia entrada?
+    en: Does the script write to a new file, or overwrite its own input?
+  - es: ¿Cada cambio del agente está en su propio commit, con un mensaje que dice qué cambió?
+    en: Is each agent change in its own commit, with a message that says what changed?
+  - es: Después de `git revert` o `git restore`, ¿`git status` y `git diff` muestran lo que esperabas?
+    en: After `git revert` or `git restore`, do `git status` and `git diff` show what you expected?
+ENG:
+  - es: ¿Las dos profundidades que se combinan están en la misma unidad? ¿Dónde está la conversión y su factor?
+    en: Are the two depths being combined in the same unit? Where is the conversion, and its factor?
+  - es: ¿Cada columna de profundidad dice si es MD o TVD y desde qué referencia (KB, RKB, GL, MSL)?
+    en: Does every depth column say whether it is MD or TVD, and from which reference (KB, RKB, GL, MSL)?
+  - es: En un pozo desviado, ¿la TVD es menor que el MD por debajo del punto de desvío? Si TVD ≈ MD en todo el pozo, algo está mal.
+    en: In a deviated well, is TVD less than MD below the kick-off point? If TVD ≈ MD all the way down, something is wrong.
+STAT:
+  - es: No aplica en este lab (no hay modelo). Escribe por qué.
+    en: Not applicable in this lab (there is no model). Write down why.
+AI:
+  - es: ¿El agente declaró la referencia de profundidad y las unidades sin que se lo pidieras?
+    en: Did the agent state the depth reference and units without being asked?
+  - es: Por cada "verificado" o "✓", ¿hay en la transcripción un comando y su salida que lo respalden?
+    en: For every "verified" or "✓", is there a command and its output in the transcript that back it up?

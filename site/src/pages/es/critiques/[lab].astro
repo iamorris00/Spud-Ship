@@ -1,0 +1,10 @@
+---
+import LabPage from '../../_critique/LabPage.astro';
+import { CRITIQUES } from '../../_critique/data';
+
+export function getStaticPaths() {
+	return CRITIQUES.map((e) => ({ params: { lab: e.slug }, props: { id: e.id } }));
+}
+---
+
+<LabPage lang="es" id={Astro.props.id} />

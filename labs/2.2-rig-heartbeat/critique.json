@@ -1,0 +1,128 @@
+{
+  "lab": "2.2",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure on real drilling data. Numbers were computed on the published dataset (KoopaK/spud-ship-forge16a, drilling_10s). Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "La ROP que contaba las conexiones",
+    "en": "The ROP that counted the connections"
+  },
+  "mistake_count": 2,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Carga los datos a 10 s de FORGE 16A(78)-32 desde Hugging Face y hazme un tablero con WOB, RPM, torque y ROP. Pon en el título la ROP media del 8 y 9 de diciembre de 2020.",
+        "en": "Load the FORGE 16A(78)-32 10 s data from Hugging Face and build me a dashboard with WOB, RPM, torque and ROP. Put the mean ROP for 8 and 9 December 2020 in the title."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Leo el Parquet con pandas, ordeno por tiempo, grafico los cuatro canales con Plotly en subgráficas que comparten el eje X y calculo la ROP media de la ventana.",
+        "en": "I'll read the Parquet with pandas, sort by time, plot the four channels with Plotly in subplots sharing the X axis, and compute the mean ROP for the window."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "dashboard.py",
+      "code": {
+        "lang": "python",
+        "content": "import pandas as pd\nimport plotly.graph_objects as go\nfrom plotly.subplots import make_subplots\n\nURL = \"hf://datasets/KoopaK/spud-ship-forge16a/drilling_10s.parquet\"\nCH = {\"weight_on_bit\": \"WOB (klbf)\", \"top_drive_rpm\": \"RPM (rpm)\",\n      \"top_drive_torque_ft_lbs\": \"Torque (ft.lbf)\", \"rop_depth_hour\": \"ROP (ft/h)\"}\n\ndf = pd.read_parquet(URL, columns=[\"time_local\", \"on_bottom\", *CH])\ndf = df.sort_values(\"time_local\").reset_index(drop=True)\n\nwin = df[(df.time_local >= \"2020-12-08\") & (df.time_local < \"2020-12-10\")]\navg_rop = win[\"rop_depth_hour\"].mean()\n\nfig = make_subplots(rows=len(CH), cols=1, shared_xaxes=True)\nfor i, (col, label) in enumerate(CH.items(), start=1):\n    fig.add_trace(go.Scattergl(x=df.time_local, y=df[col], name=label), row=i, col=1)\n    fig.update_yaxes(title_text=label, row=i, col=1)\nfig.update_layout(title=f\"FORGE 16A(78)-32 · mean ROP 8-9 Dec 2020: {avg_rop:.1f} ft/h\")\nfig.write_html(\"dashboard.html\")\nprint(f\"Wrote dashboard.html with {len(df):,} rows. Mean ROP 8-9 Dec 2020: {avg_rop:.1f} ft/h\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python dashboard.py",
+      "output": "Wrote dashboard.html with 608,676 rows. Mean ROP 8-9 Dec 2020: 6.5 ft/h"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo. dashboard.html muestra WOB, RPM, torque y ROP de todo el pozo. La ROP media del 8-9 de diciembre fue 6.5 ft/h: baja, lo esperable en granito.",
+        "en": "Done. dashboard.html shows WOB, RPM, torque and ROP for the whole well. Mean ROP for 8-9 December was 6.5 ft/h: low, as expected in granite."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "CODE",
+      "turn": "t3",
+      "lines": [
+        10
+      ],
+      "title": {
+        "es": "Ordenar por la hora local revuelve la hora repetida del cambio de horario",
+        "en": "Sorting by the naive clock scrambles the repeated DST hour"
+      },
+      "hints": [
+        {
+          "es": "Lee la sección 'Known caveats' de la ficha del dataset. ¿Qué dice de `time_local`?",
+          "en": "Read the 'Known caveats' section of the dataset card. What does it say about `time_local`?"
+        },
+        {
+          "es": "Acerca la gráfica al 1 de noviembre de 2020, entre 01:00 y 02:00. ¿Cómo se ve el WOB?",
+          "en": "Zoom the plot to 1 November 2020, between 01:00 and 02:00. What does WOB look like?"
+        }
+      ],
+      "answer": {
+        "es": "`time_local` es hora local sin zona y retrocede de 01:59 a 01:00 el 1 de noviembre de 2020 (fila 54,933), probablemente el fin del horario de verano. Al ordenar por `time_local` las dos horas 01:xx se intercalan minuto a minuto: en esa hora el WOB salta más de 50 klbf 136 veces, contra 0 veces en el orden de `row`. Cualquier línea, media móvil o diferencia que cruce esa hora queda mal.",
+        "en": "`time_local` is naive local time and steps back from 01:59 to 01:00 on 1 November 2020 (row 54,933), most likely the end of daylight saving time. Sorting by `time_local` interleaves the two 01:xx hours minute by minute: in that hour WOB jumps by more than 50 klbf 136 times, against 0 times in `row` order. Any line, rolling mean or difference that crosses that hour is wrong."
+      },
+      "why_it_matters": {
+        "es": "El orden es la base de todo análisis de series de tiempo. Una hora revuelta parece un evento del taladro (WOB oscilando) que nunca ocurrió, y contamina detectores y promedios móviles que se construyan después.",
+        "en": "Order is the basis of every time-series analysis. A scrambled hour looks like a rig event (WOB oscillating) that never happened, and it contaminates detectors and rolling averages built later."
+      },
+      "fix": {
+        "es": "Ordenar por `row`, el orden real de la fuente. Para el eje X, encontrar el paso hacia atrás (`time_local.diff() < 0`) y desplazar una hora las filas de un lado, indicando en el eje qué desfase se usó; o graficar contra `row`.",
+        "en": "Sort by `row`, the true source order. For the X axis, find the backward step (`time_local.diff() < 0`) and shift the rows on one side by an hour, saying on the axis which offset was used; or plot against `row`."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        12,
+        13
+      ],
+      "title": {
+        "es": "ROP promediada con la barrena fuera de fondo",
+        "en": "ROP averaged while the bit is off bottom"
+      },
+      "hints": [
+        {
+          "es": "¿Qué fracción de la ventana estuvo la barrena en fondo? Busca la columna `on_bottom` en la ficha.",
+          "en": "What fraction of the window was the bit on bottom? Find the `on_bottom` column in the card."
+        },
+        {
+          "es": "¿Qué ROP registra el taladro durante una conexión o un viaje?",
+          "en": "What ROP does the rig record during a connection or a trip?"
+        }
+      ],
+      "answer": {
+        "es": "La media se toma sobre las 17,023 filas de la ventana, pero la barrena estuvo en fondo solo en 1,800 (10.6%). Fuera de fondo la ROP registrada es 0 (ninguna fila fuera de fondo tiene ROP > 0), así que los ceros de conexiones y viajes diluyen la media: 6.5 ft/h sobre todas las filas contra 61.6 ft/h solo en fondo. El agente además explicó el número bajo con el granito sin ejecutar nada que lo respalde.",
+        "en": "The mean is taken over all 17,023 rows in the window, but the bit was on bottom in only 1,800 (10.6%). Off bottom the recorded ROP is 0 (no off-bottom row has ROP > 0), so the zeros from connections and trips dilute the mean: 6.5 ft/h over all rows against 61.6 ft/h on bottom only. The agent also explained the low number with granite without running anything to support it."
+      },
+      "why_it_matters": {
+        "es": "Incumple el criterio de aceptación. Una ROP diez veces menor puede llevar a cambiar barrena o parámetros que funcionaban; el verdadero tiempo perdido estaba fuera de fondo y se mide aparte.",
+        "en": "It fails the acceptance criterion. An ROP ten times too low can lead to changing a bit or parameters that were working; the real lost time was off bottom, and that is measured separately."
+      },
+      "fix": {
+        "es": "Construir una máscara `on = win[\"on_bottom\"] == 1` (nulo cuenta como fuera de fondo), promediar ROP, WOB, RPM y torque solo sobre `on`, mostrar cuántas filas entran, y sombrear en gris el tiempo fuera de fondo en el tablero.",
+        "en": "Build a mask `on = win[\"on_bottom\"] == 1` (null counts as off bottom), average ROP, WOB, RPM and torque over `on` only, show how many rows went in, and grey out off-bottom time on the dashboard."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en el turno t5: el agente ejecutó el script y leyó su propio número, pero nunca miró la columna `on_bottom` ni la ficha del dataset. Y explicó el número con el granito sin evidencia: un número plausible no es un número comprobado.",
+    "en": "Look at turn t5: the agent ran the script and read its own number, but never looked at the `on_bottom` column or the dataset card. And it explained the number with granite without evidence: a plausible number is not a checked number."
+  }
+}

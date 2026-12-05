@@ -1,0 +1,313 @@
+/* Time-series chart. Theme with the --tsc-* variables; falls back to Starlight's palette when present. */
+.tsc {
+	--tsc-ink: var(--sl-color-white, #15181b);
+	--tsc-muted: var(--sl-color-gray-3, #5b6168);
+	--tsc-line: var(--sl-color-gray-5, #c9ccd1);
+	--tsc-grid: var(--sl-color-gray-6, #e6e3da);
+	--tsc-paper: var(--sl-color-black, #fbfaf6);
+	--tsc-accent: var(--sl-color-accent, #b8460b);
+	--tsc-band: rgba(91, 97, 104, 0.16); /* bit off bottom */
+	--tsc-event: var(--tsc-muted);
+	--tsc-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	/* channel palette (light); dark values below */
+	--tsc-c1: #1d7a3e;
+	--tsc-c2: #1d5fb0;
+	--tsc-c3: #6b3fa0;
+	--tsc-c4: #b42318;
+	--tsc-c5: #4a5058;
+	--tsc-c6: #8a5a00;
+	--tsc-c7: #0f766e;
+	--tsc-c8: #8e2f7b;
+
+	position: relative;
+	border: 1px solid var(--tsc-ink);
+	background: var(--tsc-paper);
+	color: var(--tsc-ink);
+	font-family: var(--tsc-mono);
+	font-size: 0.75rem;
+	line-height: 1.3;
+	max-width: 100%;
+	min-width: 0;
+}
+
+:root[data-theme='dark'] .tsc {
+	--tsc-band: rgba(200, 205, 212, 0.13);
+	--tsc-c1: #5cc97f;
+	--tsc-c2: #6fa8ff;
+	--tsc-c3: #b48cf0;
+	--tsc-c4: #ff7b7b;
+	--tsc-c5: #b8bcc2;
+	--tsc-c6: #e3b04b;
+	--tsc-c7: #4fd1c5;
+	--tsc-c8: #e58fd0;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .tsc {
+		--tsc-ink: #e8e6e1;
+		--tsc-muted: #9aa0a6;
+		--tsc-line: #3a4046;
+		--tsc-grid: #23282d;
+		--tsc-paper: #121518;
+		--tsc-accent: #f07a32;
+		--tsc-band: rgba(200, 205, 212, 0.13);
+		--tsc-c1: #5cc97f;
+		--tsc-c2: #6fa8ff;
+		--tsc-c3: #b48cf0;
+		--tsc-c4: #ff7b7b;
+		--tsc-c5: #b8bcc2;
+		--tsc-c6: #e3b04b;
+		--tsc-c7: #4fd1c5;
+		--tsc-c8: #e58fd0;
+	}
+}
+
+.tsc:focus-visible {
+	outline: 2px solid var(--tsc-accent);
+	outline-offset: 2px;
+}
+
+/* toolbar: time readout, rig state, active event, legend, reset */
+.tsc-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	min-height: 2.1rem;
+	padding: 0.35rem 0.5rem;
+	border-bottom: 1px solid var(--tsc-ink);
+}
+.tsc-time {
+	font-weight: 700;
+	color: var(--tsc-accent);
+	font-variant-numeric: tabular-nums;
+}
+.tsc-state:empty,
+.tsc-event:empty,
+.tsc-time:empty {
+	display: none;
+}
+.tsc-state {
+	padding: 0 0.35rem;
+	border: 1px solid var(--tsc-line);
+}
+.tsc-state.is-off {
+	background: var(--tsc-band);
+}
+.tsc-event {
+	color: var(--tsc-muted);
+	font-style: italic;
+}
+.tsc-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 0.75rem;
+	color: var(--tsc-muted);
+	margin-left: auto;
+}
+.tsc-key {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+.tsc-key-swatch {
+	display: inline-block;
+	width: 1rem;
+	height: 0.7rem;
+	border: 1px solid var(--tsc-line);
+}
+.tsc-key-band .tsc-key-swatch {
+	background: var(--tsc-band);
+}
+.tsc-key-fan .tsc-key-swatch {
+	background: color-mix(in srgb, var(--tsc-ink) 20%, transparent);
+	border-style: dashed;
+}
+.tsc-reset {
+	font: inherit;
+	color: var(--tsc-ink);
+	background: var(--tsc-paper);
+	border: 1px solid var(--tsc-ink);
+	padding: 0.1rem 0.5rem;
+	cursor: pointer;
+}
+.tsc-reset:hover:not(:disabled) {
+	border-color: var(--tsc-accent);
+	color: var(--tsc-accent);
+}
+.tsc-reset:focus-visible {
+	outline: 2px solid var(--tsc-accent);
+	outline-offset: 1px;
+}
+.tsc-reset:disabled {
+	color: var(--tsc-muted);
+	border-color: var(--tsc-line);
+	cursor: default;
+}
+
+/* lanes: one per channel group, all sharing the time axis */
+.tsc-lanes {
+	position: relative;
+	cursor: crosshair;
+	touch-action: pan-y; /* vertical swipes scroll the page; horizontal drags brush-zoom */
+	user-select: none;
+}
+.tsc-lane + .tsc-lane {
+	border-top: 1px solid var(--tsc-line);
+}
+.tsc-lane-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.1rem 0.9rem;
+	padding: 0.2rem 0.5rem 0.1rem;
+}
+.tsc-chip {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.35rem;
+	min-width: 0;
+}
+.tsc-swatch {
+	display: inline-block;
+	width: 0.8rem;
+	height: 0;
+	border-top: 2px solid var(--tsc-color);
+	align-self: center;
+}
+.tsc-name {
+	font-weight: 700;
+	color: var(--tsc-color);
+}
+.tsc-unit {
+	color: var(--tsc-muted);
+}
+.tsc-unit.is-missing {
+	font-style: italic;
+}
+.tsc-value {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.tsc-value.is-null,
+.tsc-value.is-off {
+	color: var(--tsc-muted);
+	font-weight: 400;
+	font-style: italic;
+}
+.tsc-scale {
+	margin-left: auto;
+	color: var(--tsc-muted);
+	font-size: 0.68rem;
+	font-variant-numeric: tabular-nums;
+}
+.tsc-canvas {
+	display: block;
+	width: 100%;
+	height: calc(var(--tsc-lane-h, 56px) * var(--tsc-size, 1));
+}
+
+.tsc-cross {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	border-left: 1px solid var(--tsc-accent);
+	pointer-events: none;
+	z-index: 1;
+}
+.tsc-brush {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: color-mix(in srgb, var(--tsc-accent) 18%, transparent);
+	border-left: 1px solid var(--tsc-accent);
+	border-right: 1px solid var(--tsc-accent);
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* time axis */
+.tsc-axis {
+	position: relative;
+	height: 1.5rem;
+	border-top: 1px solid var(--tsc-ink);
+	overflow: hidden;
+}
+.tsc-tick {
+	position: absolute;
+	top: 0.2rem;
+	transform: translateX(-50%);
+	color: var(--tsc-ink);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.tsc-tick.is-first {
+	transform: none;
+}
+.tsc-tick.is-last {
+	transform: translateX(-100%);
+}
+.tsc-event-mark {
+	position: absolute;
+	top: 0;
+	width: 0;
+	height: 0;
+	margin-left: -4px;
+	border-left: 4px solid transparent;
+	border-right: 4px solid transparent;
+	border-top: 5px solid var(--tsc-event);
+}
+
+.tsc-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.15rem 1rem;
+	padding: 0.3rem 0.5rem 0.4rem;
+	border-top: 1px solid var(--tsc-line);
+	color: var(--tsc-muted);
+	font-size: 0.68rem;
+}
+.tsc-start:empty {
+	display: none;
+}
+
+.tsc-error {
+	border: 1px solid var(--tsc-ink, currentColor);
+	padding: 1rem;
+}
+.tsc-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* phones: shorter lanes, smaller type; the chart never forces the page to scroll sideways */
+@media (max-width: 30rem) {
+	.tsc {
+		font-size: 0.68rem;
+	}
+	.tsc-canvas {
+		height: calc(var(--tsc-lane-h, 56px) * var(--tsc-size, 1) * 0.7);
+	}
+	.tsc-lane-head {
+		padding: 0.15rem 0.35rem 0;
+		gap: 0 0.6rem;
+	}
+	.tsc-bar {
+		padding: 0.3rem 0.35rem;
+	}
+	.tsc-legend {
+		margin-left: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tsc * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

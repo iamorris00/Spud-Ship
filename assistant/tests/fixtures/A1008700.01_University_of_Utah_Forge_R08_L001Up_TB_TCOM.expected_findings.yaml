@@ -1,0 +1,82 @@
+# Hand-checked defects in Utah FORGE 16A(78)-32 ThruBit combo LAS, run 8 (see SOURCE.md).
+# Counted with awk on the raw ~Ascii section (independent of the QC code); ft x 0.3048.
+# Header: LMF=KB, DEPT "DEPTH (BOREHOLE)" = MD, unit F, STEP 0.5 ft, 11,894 rows.
+file: A1008700.01_University_of_Utah_Forge_R08_L001Up_TB_TCOM.las
+tolerance_m: 0.2
+expected:
+  # Array induction clipped at 1950 ohm.m (tool/processing limit), samples == 1950.0000
+  - check: saturation      # 9,286 of 11,894 samples = 78 %, 5020.0-10947.0 ft
+    curve: TBIT10
+    top_m: 1530.096
+    base_m: 3336.646
+    count_between: [9200, 9400]
+  - check: saturation      # 139 samples, 5718.0-10825.5 ft
+    curve: TBIT20
+    top_m: 1742.846
+    base_m: 3299.612
+    count: 139
+  - check: saturation      # 279 samples, 5000.5-10565.0 ft
+    curve: TBIT30
+    top_m: 1524.152
+    base_m: 3220.212
+    count: 279
+  - check: saturation      # 201 samples, 5002.0-10742.0 ft
+    curve: TBIT60
+    top_m: 1524.610
+    base_m: 3274.162
+    count: 201
+  - check: saturation      # 226 samples, 5012.5-10931.0 ft
+    curve: TBIT90
+    top_m: 1527.810
+    base_m: 3331.769
+    count: 226
+  # Conductivity floor 0.5 mmho/m (= 2000 ohm.m), same depths as TBIT90 at 1950
+  - check: flatline        # 5791.0 ft, 10 samples
+    curve: ATCO90
+    top_m: 1765.097
+    count: 10
+  - check: flatline        # 5809.5 ft, 15 samples
+    curve: ATCO90
+    top_m: 1770.736
+    count: 15
+  - check: flatline        # 5866.5 ft, 14 samples
+    curve: ATCO90
+    top_m: 1788.109
+    count: 14
+  # Bottom of the log: sensors above the deepest point repeat their last reading down to
+  # 10947 ft. The padded length grows with the sensor's height on the tool string.
+  - check: flatline        # GR_TMG = 105.9615 from 10835.5 to 10946.5 ft
+    curve: GR_TMG
+    top_m: 3302.660
+    base_m: 3336.493
+    count: 223
+  - check: flatline        # TNPH = 4.6784 from 10847.5 to 10947.0 ft
+    curve: TNPH
+    top_m: 3306.318
+    base_m: 3336.646
+    count: 200
+  - check: flatline
+    curve: TNPH_DOL
+    top_m: 3306.318
+    count: 199
+  - check: flatline
+    curve: TNPH_LIM
+    top_m: 3306.318
+    count: 199
+  - check: flatline
+    curve: TNPH_SAN
+    top_m: 3306.318
+    count: 199
+  - check: flatline        # DTCO_MH = 50.7169 from 10910.5 to 10947.0 ft
+    curve: DTCO_MH
+    top_m: 3325.520
+    base_m: 3336.646
+    count: 74
+  - check: flatline        # TBIT30 = 65.3055 from 10937.5 to 10947.0 ft
+    curve: TBIT30
+    top_m: 3333.750
+    count: 20
+  - check: flatline        # TBIT60 = 167.1481 from 10937.5 to 10947.0 ft
+    curve: TBIT60
+    top_m: 3333.750
+    count: 20

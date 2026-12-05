@@ -1,0 +1,19 @@
+# Copy to .github/workflows/qc-tests.yml in YOUR repository (not this course repo).
+# Runs the QC tests on every push and pull request, on every branch.
+# Needs pytest in your dev dependencies:  uv add --dev pytest
+name: QC tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install
+        run: uv sync
+      - name: Run tests
+        run: uv run pytest -q

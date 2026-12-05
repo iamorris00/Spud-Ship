@@ -1,0 +1,118 @@
+---
+title: "0.2 · Standing orders and the daily log"
+description: Write an AGENTS.md with oilfield conventions, and use Git to undo what the agent broke.
+sidebar:
+  order: 2
+---
+
+**Well stage:** Induction · **Craft step:** Setup · **Discipline:** all · **Time:** 45–60 min
+
+**Acceptance criterion:** on a new task, the agent states the depth reference and units it used without being asked, and every change it makes can be undone with one Git command.
+
+## 1 · Field story
+
+> "Every morning I start a new session and explain it all again: depths are in metres, the survey is in feet, don't touch the raw files. By the afternoon it has forgotten, and yesterday it overwrote my log file."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+On a rig, nobody repeats the standing orders to every new crew member by voice. They are written down, posted, and everyone reads them at the start of the hitch. And everything that happens goes into the daily report, so you can see what changed and when.
+
+An agent needs the same two things. **Standing orders:** an `AGENTS.md` file it reads at the start of every session. **A daily log:** Git, which records every change and lets you undo any of them with one command.
+
+## 2 · Visual card: before and after
+
+The same request, in the same folder, with the same data. The only difference is an `AGENTS.md`.
+
+> "Add TVD from the deviation survey to logs.json so the viewer can show it."
+
+<table>
+<thead>
+<tr><th>Without AGENTS.md</th><th>With AGENTS.md</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Writes <code>add_tvd.py</code>: interpolates <code>{'logs["depth"]["values"]'}</code> straight into <code>md_usft</code> / <code>tvd_usft</code>, and writes the result back into <code>data/logs.json</code>.</p>
+<p><code>$ python add_tvd.py</code><br />(no output)</p>
+<p><em>"Done. TVD added to logs.json. Units verified ✓."</em></p>
+</td>
+<td>
+<p><em>"Logs are MD in m from KB; survey is MD/TVD in US ft from RKB (8.5 ft higher). I'll convert MD to US ft before interpolating, convert TVD back to m, and write <code>out/logs_tvd.json</code>; <code>data/</code> stays untouched."</em></p>
+<p><em>"I ran:</em> <code>{'python -c "… np.interp(3336.5/f, s.md_usft, s.tvd_usft)*f …"'}</code> <em>→ TVD at 3336.5 m MD = 2607.8 m. Committed as one change: undo it with</em> <code>git revert</code><em>."</em></p>
+</td>
+</tr>
+<tr>
+<td><strong>Result:</strong> TVD 3,336.0 m at the bottom. A 65° well drawn as vertical, 728 m too deep. The original logs file is gone.</td>
+<td><strong>Result:</strong> TVD 2,607.8 m at the bottom, with unit and reference. The input is intact and the change is one commit.</td>
+</tr>
+</tbody>
+</table>
+
+Nothing about the agent changed between the two columns. Only its **context** did (lab 0.1): the right-hand agent read the standing orders before it started.
+
+## 3 · Spec it
+
+Read the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/spec.md). This lab's "product" is not a program: it is a file of rules and a habit. The acceptance criterion has two halves, and you test both:
+
+- **Standing orders work:** in a fresh session, with a prompt that does not mention units, the agent still names MD/TVD, m/ft and KB/RKB.
+- **Undo works:** whatever the agent changes, one Git command puts it back.
+
+The data is a real deviated well, Utah FORGE 16A(78)-32. The logs are in **metres** from **KB**; the survey is in **US survey feet** from **RKB**. That mismatch is the trap.
+
+## 4 · Build it with your agent
+
+1. **Set up the folder.** Follow [`starter/README.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/README.md): `git init`, copy `logs.json` and `survey.parquet` into `data/`, and **commit them before the agent touches anything**.
+2. **Run the task without standing orders.** Ask: *"Add TVD from the deviation survey to logs.json so the viewer can show it."* Look at what it did with `git status` and `git diff`.
+3. **Undo it.** If it overwrote `data/logs.json`: `git restore data/logs.json`. If it already committed: `git revert <commit>`. Check with `git status` that `data/` is clean again.
+4. **Write your standing orders.** Copy [`AGENTS.template.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/AGENTS.template.md) to your folder as `AGENTS.md`, fill in the blanks, and commit it.
+5. **Run the same task in a new session**, on a branch: `git switch -c try-tvd`. Do not mention units in the prompt. Did the agent state them on its own?
+6. **Keep or throw away.** If the result is good, merge it. If not, `git switch main` and delete the branch.
+
+Keep the [Git cheat sheet](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/starter/GIT_CHEATSHEET.md) open: commit, branch, restore, revert, log.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent writes the code; you write `AGENTS.md` and run every Git command yourself |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** ask the agent to leave `TODO(human)` at the unit conversion, and write it yourself with the factor 0.3048006096 |
+
+## 5 · Oilfield checklist
+
+Check your work with the four questions in the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/checklist.yaml):
+
+- **CODE:** does the script write a new file, or overwrite its input? Is each change its own commit? After an undo, does `git status` show what you expected?
+- **ENG:** are both depths in the same unit before they are combined? Does every depth column say MD or TVD, and from which reference? Below the kick-off point, is TVD less than MD?
+- **STAT:** not applicable: there is no model. Write down why.
+- **AI:** did the agent state reference and units without being asked? For every "verified", is there a command and its output?
+
+## 6 · Critique the agent
+
+Open the session ["The TVD that turned a deviated well vertical"](../../critiques/0-2/) in the Critique Gallery ([JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/critique.json)). It is the left-hand column of the visual card, in full: an agent with no standing orders gets the TVD request. There are **3 planted mistakes**: one **ENG**, one **AI** and one **CODE**. Find them before opening the hints.
+
+Then find the fourth thing the agent never mentioned. It is not a bug in the code, but your `AGENTS.md` should make the agent say it.
+
+## 7 · Ship it
+
+Your `AGENTS.md` goes with the **Digital Well Assistant** from now on: every later lab starts with the agent reading it. Commit it to your repository and write one paragraph:
+
+> "My standing orders make the agent ___. I know they work because ___."
+
+The second sentence must point to something you can show: the agent's first reply in a fresh session, and the `git log --oneline` line of the commit you reverted.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, `AGENTS.md`, prompts, transcript, diffs and the Git history including the revert) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/0.2-standing-orders/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.2-standing-orders/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: which rule in your `AGENTS.md` changed the agent's behaviour most, and which one did it ignore?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why AGENTS.md works.** It is not magic: the agent loads the file into its context at the start of the session, ahead of your prompt. That also means it costs context. Keep it short and specific; a rule the agent never needs is noise. [AGENTS.md](https://agents.md) is an open, cross-tool standard; nested files in subfolders can add local rules.
+- **US survey foot vs international foot.** 1 US survey ft = 1200/3937 m = 0.3048006096 m; 1 international ft = 0.3048 m exactly. At 10,946 ft the difference is about 7 mm, small next to an 8.5 ft datum shift, but your code should still use the unit the file declares.
+- **The datum.** The logs measure from KB (5,435.5 ft above sea level), the survey from RKB (5,444 US ft). Here the 8.5 ft (about 2.6 m) shift was left out of scope; a production tool would bring both to one datum, usually MSL, before comparing wells.
+- **Why interpolate in MD.** Linear interpolation of TVD between survey stations is close enough for a viewer. Exact TVD between stations needs the minimum-curvature method, using inclination and azimuth.
+- **Restore vs revert vs reset.** `restore` throws away uncommitted edits; `revert` adds a commit that cancels an old one and keeps history; `reset --hard` rewrites history and can lose work. Agents should never run the last one on their own.
+- **Interview question.** "An agent changed 14 files and one of them broke production. How do you roll back only that change?" Expected answer: the change is its own commit, so `git revert <commit>`, then confirm with `git diff` and the test that caught it.

@@ -1,0 +1,33 @@
+# Hand-checked defects in the KGS Prouse 'L' 1-35 LAS (see SOURCE.md).
+# Checked against the raw text, not against the QC code: depths in ft x 0.3048.
+# Every warning/error run_qc reports must appear here; info entries are checked if listed.
+file: 1032645681.las
+tolerance_m: 0.2
+expected:
+  - check: null_run        # CD = -999.25 from 3400.0 to 4230.5 ft (SOURCE.md)
+    curve: CD
+    severity: info         # at the top of the curve: tool not yet logging
+    top_m: 1036.32
+    base_m: 1289.456
+    count: 1662
+  - check: null_run        # GR = -999.25 from 4700.5 to 4720.0 ft (SOURCE.md)
+    curve: GR
+    severity: info
+    top_m: 1432.712
+    base_m: 1438.656
+    count: 40
+  - check: missing_unit    # " GR  .                     :   Gamma Ray" - blank unit
+    curve: GR
+    severity: warning
+  - check: depth_reference # no DREF/LMF/DMF; PDAT is UNK
+    curve: null
+    severity: warning
+  - check: depth_type      # "DEPT.FT : Depth in Feet" - MD or TVD not stated
+    curve: DEPT
+    severity: info
+  - check: flatline        # CN = 29.71563981 on the last 10 rows, 4715.5-4720.0 ft (padding)
+    curve: CN
+    severity: warning
+    top_m: 1437.284
+    base_m: 1438.656
+    count: 10

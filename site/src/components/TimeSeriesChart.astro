@@ -1,0 +1,116 @@
+---
+// Astro wrapper for components/timeseries-chart. Loads a drilling_window.json (contract in the component README)
+// in the browser and prints the well's source, licence and attribution under the chart at build time.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/timeseries-chart/src/timeseries-chart.css';
+import type { LaneSpec } from '../../../components/timeseries-chart/src/index.ts';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public, e.g. /data/forge-16a78-32/drilling_window.json */
+	src: string;
+	/** Channel grouping and scales; default is one lane per channel. */
+	lanes?: LaneSpec[];
+	/** Lane plot height in CSS px (phones get 70 %). */
+	laneHeight?: number;
+}
+
+const { lang, src, lanes, laneHeight = 56 } = Astro.props;
+const s = t(lang).timeseries;
+// `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
+const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
+const sitePath = src.replace(/^\/+/, '');
+const url = isAbsolute ? src : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${sitePath}`;
+
+let well: { name?: string; source_url?: string; licence?: string; attribution?: string } = {};
+const local = join(process.cwd(), 'public', sitePath);
+if (!isAbsolute && existsSync(local)) well = JSON.parse(readFileSync(local, 'utf8')).well ?? {};
+
+const labels = {
+	time: s.time,
+	clock: s.clock,
+	elapsed: s.elapsed,
+	start: s.start,
+	noValue: s.noValue,
+	unitNotStated: s.unitNotStated,
+	onBottom: s.onBottom,
+	offBottom: s.offBottom,
+	unknown: s.unknown,
+	offBottomBand: s.offBottomBand,
+	reset: s.reset,
+	hint: s.hint,
+	ariaLabel: s.ariaLabel,
+	offScale: s.offScale,
+	forecast: s.forecast,
+	p10p90: s.p10p90,
+	p50: s.p50,
+	timeNotIncreasing: s.timeNotIncreasing,
+};
+const config = { labels, eventLabels: s.events, lanes, laneHeight, locale: lang };
+---
+
+<figure class="tsc-figure not-content">
+	<div class="tsc-mount" data-tsc-src={url} data-tsc-config={JSON.stringify(config)} data-tsc-error={s.error}>
+		<p class="tsc-status">{s.loading}</p>
+	</div>
+	<figcaption class="tsc-caption">
+		{well.name && <strong>{well.name}</strong>}
+		{well.attribution && <span>{s.attribution}: {well.attribution}</span>}
+		{well.licence && <span>{s.licence}: {well.licence}</span>}
+		{well.source_url && (
+			<span>
+				{s.source}: <a href={well.source_url}>{well.source_url}</a>
+			</span>
+		)}
+	</figcaption>
+</figure>
+
+<script>
+	import { createTimeSeriesChart, type TimeSeriesJson } from '../../../components/timeseries-chart/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.tsc-mount')) {
+		const { tscSrc, tscConfig, tscError } = el.dataset;
+		if (!tscSrc) continue;
+		fetch(tscSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(`${r.status}`);
+				return r.json() as Promise<TimeSeriesJson>;
+			})
+			.then((data) => {
+				createTimeSeriesChart(el, data, tscConfig ? JSON.parse(tscConfig) : {});
+			})
+			.catch(() => {
+				el.textContent = tscError ?? 'Error';
+			});
+	}
+</script>
+
+<style>
+	.tsc-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.tsc-status {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.tsc-caption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+	.tsc-caption strong {
+		color: var(--sl-color-white);
+	}
+</style>

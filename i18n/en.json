@@ -29,7 +29,10 @@
     "td": "Total depth (TD)",
     "stage": "Well stage",
     "craft": "Craft step",
-    "labCount": { "one": "{n} lab", "other": "{n} labs" },
+    "labCount": {
+      "one": "{n} lab",
+      "other": "{n} labs"
+    },
     "labsLabel": "Labs",
     "holeSize": "Hole",
     "openModule": "Go to module",
@@ -47,42 +50,154 @@
     "logViewerLink": "Log track viewer (demo)"
   },
   "tags": {
-    "CODE": { "name": "Code", "question": "Does the software do what it claims?" },
-    "ENG": { "name": "Engineering", "question": "Does the result respect physics and field practice?" },
-    "STAT": { "name": "Statistics", "question": "Is the model really generalizing?" },
-    "AI": { "name": "AI", "question": "Is the agent grounding its claims in actual evidence?" }
+    "CODE": {
+      "name": "Code",
+      "question": "Does the software do what it claims?"
+    },
+    "ENG": {
+      "name": "Engineering",
+      "question": "Does the result respect physics and field practice?"
+    },
+    "STAT": {
+      "name": "Statistics",
+      "question": "Is the model really generalizing?"
+    },
+    "AI": {
+      "name": "AI",
+      "question": "Is the agent grounding its claims in actual evidence?"
+    }
   },
   "modules": {
-    "0": { "stage": "Induction", "subtitle": "Set up your AI crew", "craft": "Setup", "craftDetail": "Agent, AGENTS.md, Git, first tool" },
-    "1": { "stage": "Pre-spud", "subtitle": "The well plan", "craft": "Spec", "craftDetail": "What to build, constraints, acceptance test" },
-    "2": { "stage": "Spud", "subtitle": "Tool up and make first hole", "craft": "Tool up", "craftDetail": "Skills, MCP, first build on real data" },
-    "3": { "stage": "Drilling", "subtitle": "Build it step by step", "craft": "Build", "craftDetail": "Small steps, a check at every casing point" },
-    "4": { "stage": "Completion & formation evaluation", "subtitle": "Test and validate", "craft": "Test & validate", "craftDetail": "Is what we built right?" },
-    "5": { "stage": "Production", "subtitle": "Deploy and monitor", "craft": "Deploy & monitor", "craftDetail": "Run it for real, watch for drift" },
-    "6": { "stage": "Intervention & integrity", "subtitle": "Debug and critique", "craft": "Debug & critique", "craftDetail": "Diagnose failures in the agent's logic" },
-    "7": { "stage": "P&A", "subtitle": "Handover and retire", "craft": "Handover & retire", "craftDetail": "Document, evaluate, decommission a tool" }
+    "0": {
+      "stage": "Induction",
+      "subtitle": "Set up your AI crew",
+      "craft": "Setup",
+      "craftDetail": "Agent, AGENTS.md, Git, first tool"
+    },
+    "1": {
+      "stage": "Pre-spud",
+      "subtitle": "The well plan",
+      "craft": "Spec",
+      "craftDetail": "What to build, constraints, acceptance test"
+    },
+    "2": {
+      "stage": "Spud",
+      "subtitle": "Tool up and make first hole",
+      "craft": "Tool up",
+      "craftDetail": "Skills, MCP, first build on real data"
+    },
+    "3": {
+      "stage": "Drilling",
+      "subtitle": "Build it step by step",
+      "craft": "Build",
+      "craftDetail": "Small steps, a check at every casing point"
+    },
+    "4": {
+      "stage": "Completion & formation evaluation",
+      "subtitle": "Test and validate",
+      "craft": "Test & validate",
+      "craftDetail": "Is what we built right?"
+    },
+    "5": {
+      "stage": "Production",
+      "subtitle": "Deploy and monitor",
+      "craft": "Deploy & monitor",
+      "craftDetail": "Run it for real, watch for drift"
+    },
+    "6": {
+      "stage": "Intervention & integrity",
+      "subtitle": "Debug and critique",
+      "craft": "Debug & critique",
+      "craftDetail": "Diagnose failures in the agent's logic"
+    },
+    "7": {
+      "stage": "P&A",
+      "subtitle": "Handover and retire",
+      "craft": "Handover & retire",
+      "craftDetail": "Document, evaluate, decommission a tool"
+    }
   },
   "labs": {
-    "0.1": { "title": "First tool in 30 minutes", "builds": "Set up one agent, then vibe code a LAS viewer web page." },
-    "0.2": { "title": "Standing orders and the daily log", "builds": "An AGENTS.md with oilfield conventions (units, depth reference, nulls); commit, branch, revert what the agent broke." },
-    "1.1": { "title": "Your well plan is a spec", "builds": "The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria)." },
-    "1.2": { "title": "A CNN sees geology", "builds": "Facies segmentation on 2D seismic tiles, with a browser viewer." },
-    "2.1": { "title": "Skills and tools: the LAS QC kit", "builds": "Connect a LAS-reading MCP server and write a \"LAS QC\" skill; the tool flags spikes, nulls and depth shifts." },
-    "2.2": { "title": "Read the rig's heartbeat", "builds": "Load 1-second drilling data into a multi-channel drilling dashboard." },
-    "3.1": { "title": "Predict ROP", "builds": "Feature engineering and a gradient boosting ROP model, split by well." },
-    "3.2": { "title": "Kick and stuck-pipe early warning", "builds": "A layered anomaly detector: threshold → statistical → ML." },
-    "3.3": { "title": "Daily drilling reports talk", "builds": "Parse daily drilling report PDFs, extract and summarize events (NLP/LLM)." },
-    "4.1": { "title": "Lithology from logs, and why it said shale", "builds": "Trees → random forest → gradient boosting on FORCE 2020, with SHAP per depth." },
-    "4.2": { "title": "Predict a missing log", "builds": "Regression for sonic/density with honest validation, error bars and an applicability check." },
-    "4.3": { "title": "Test the agent's tool", "builds": "Tests for physical bounds, by-well splits and units, run in CI; then a reviewer agent that did not see the build." },
-    "5.1": { "title": "From the production database to P10/P50/P90", "builds": "SQL on a public production database in the browser; Arps, statistical and ML forecasts, backtested, with intervals." },
-    "5.2": { "title": "Catch the well event", "builds": "Multivariate anomaly detection on the 3W dataset." },
-    "5.3": { "title": "Ship it: the Digital Well Assistant", "builds": "Assemble the pieces into one application: API and MCP server, Docker, CI, experiment tracking and drift monitoring, deployed on a cloud free tier." },
-    "6.1": { "title": "Reading temperature, listening to the well", "builds": "DTS warmback / flow-zone detection and DAS event detection." },
-    "6.2": { "title": "Leak or no leak?", "builds": "An acoustic leak classifier on stand-in data, with spectrograms." },
-    "6.3": { "title": "Critique the agent (core lab)", "builds": "A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's." },
-    "7.1": { "title": "Ask the regulations, and check the answer", "builds": "Multilingual RAG over P&A rules (EN/ES/PT/NO) and the well's own reports, with citations, evaluated against a golden Q&A set." },
-    "7.2": { "title": "Retire your tool", "builds": "A traceable engineering report generated by the Assistant, plus its model card, handover document and decommission plan." }
+    "0.1": {
+      "title": "First tool in 30 minutes",
+      "builds": "Set up one agent, then vibe code a LAS viewer web page."
+    },
+    "0.2": {
+      "title": "Standing orders and the daily log",
+      "builds": "An AGENTS.md with oilfield conventions (units, depth reference, nulls); commit, branch, revert what the agent broke."
+    },
+    "1.1": {
+      "title": "Your well plan is a spec",
+      "builds": "The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria)."
+    },
+    "1.2": {
+      "title": "A CNN sees geology",
+      "builds": "Facies segmentation on 2D seismic tiles, with a browser viewer."
+    },
+    "2.1": {
+      "title": "Skills and tools: the LAS QC kit",
+      "builds": "Connect a LAS-reading MCP server and write a \"LAS QC\" skill; the tool flags spikes, nulls and depth shifts."
+    },
+    "2.2": {
+      "title": "Read the rig's heartbeat",
+      "builds": "Load 1-second drilling data into a multi-channel drilling dashboard."
+    },
+    "3.1": {
+      "title": "Predict ROP",
+      "builds": "Feature engineering and a gradient boosting ROP model, split by well."
+    },
+    "3.2": {
+      "title": "Kick and stuck-pipe early warning",
+      "builds": "A layered anomaly detector: threshold → statistical → ML."
+    },
+    "3.3": {
+      "title": "Daily drilling reports talk",
+      "builds": "Parse daily drilling report PDFs, extract and summarize events (NLP/LLM)."
+    },
+    "4.1": {
+      "title": "Lithology from logs, and why it said shale",
+      "builds": "Trees → random forest → gradient boosting on FORCE 2020, with SHAP per depth."
+    },
+    "4.2": {
+      "title": "Predict a missing log",
+      "builds": "Regression for sonic/density with honest validation, error bars and an applicability check."
+    },
+    "4.3": {
+      "title": "Test the agent's tool",
+      "builds": "Tests for physical bounds, by-well splits and units, run in CI; then a reviewer agent that did not see the build."
+    },
+    "5.1": {
+      "title": "From the production database to P10/P50/P90",
+      "builds": "SQL on a public production database in the browser; Arps, statistical and ML forecasts, backtested, with intervals."
+    },
+    "5.2": {
+      "title": "Catch the well event",
+      "builds": "Multivariate anomaly detection on the 3W dataset."
+    },
+    "5.3": {
+      "title": "Ship it: the Digital Well Assistant",
+      "builds": "Assemble the pieces into one application: API and MCP server, Docker, CI, experiment tracking and drift monitoring, deployed on a cloud free tier."
+    },
+    "6.1": {
+      "title": "Reading temperature, listening to the well",
+      "builds": "DTS warmback / flow-zone detection and DAS event detection."
+    },
+    "6.2": {
+      "title": "Leak or no leak?",
+      "builds": "An acoustic leak classifier on stand-in data, with spectrograms."
+    },
+    "6.3": {
+      "title": "Critique the agent (core lab)",
+      "builds": "A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's."
+    },
+    "7.1": {
+      "title": "Ask the regulations, and check the answer",
+      "builds": "Multilingual RAG over P&A rules (EN/ES/PT/NO) and the well's own reports, with citations, evaluated against a golden Q&A set."
+    },
+    "7.2": {
+      "title": "Retire your tool",
+      "builds": "A traceable engineering report generated by the Assistant, plus its model card, handover document and decommission plan."
+    }
   },
   "logViewer": {
     "title": "Log track viewer",
@@ -100,5 +215,236 @@
     "attribution": "Attribution",
     "outOfRange": "off scale",
     "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+  },
+  "critique": {
+    "sidebar": "Critique Gallery",
+    "gallery": {
+      "title": "Critique Gallery",
+      "description": "Agent sessions with planted mistakes, one per lab. Find them, then compare with the answer.",
+      "lede": "Every lab ends its build with a critique: a transcript of an agent session with planted mistakes. Pick one, read the turns, and flag the lines where the agent went wrong.",
+      "filterLabel": "Filter by kind of mistake",
+      "clear": "Show all",
+      "noMatches": "No critique has mistakes of the selected kinds yet.",
+      "lab": "Lab {id}",
+      "mistakes": {
+        "one": "{n} mistake",
+        "other": "{n} mistakes"
+      }
+    },
+    "page": {
+      "eyebrow": "Lab {id} · Critique",
+      "description": "Critique exercise for lab {id}: find the planted mistakes in the agent session.",
+      "back": "All critiques",
+      "lesson": "Go to the lab: {title}",
+      "noscript": "This exercise needs JavaScript to flag lines and reveal hints."
+    },
+    "viewer": {
+      "transcript": "Transcript",
+      "findings": "Your findings",
+      "toFind": {
+        "one": "{n} mistake to find",
+        "other": "{n} mistakes to find"
+      },
+      "found": "Found",
+      "remaining": "Remaining",
+      "instructions": "Click a line of code, or a turn, where you think the agent went wrong. Wrong guesses cost nothing.",
+      "mistake": "Mistake {n}",
+      "statusOpen": "Not found yet",
+      "statusFound": "Found",
+      "statusShown": "Answer shown",
+      "hint": "Hint {n}",
+      "showAnswer": "Show answer",
+      "answer": "What went wrong",
+      "whyItMatters": "Why it matters",
+      "fix": "Fix",
+      "whereLines": "Turn {turn}, lines {lines}",
+      "whereTurn": "Turn {turn}",
+      "notThisOne": "Not this one. Keep looking.",
+      "alreadyFound": "You already found this one.",
+      "foundIt": "Found: {title}",
+      "allDone": "Every mistake is found or shown. Read the discussion.",
+      "discussion": "Discussion",
+      "discussionLocked": "The discussion opens when every mistake is found or shown.",
+      "authoredNotice": "Reconstructed session: written to reproduce a common failure",
+      "roles": {
+        "user": "You",
+        "agent": "Agent",
+        "tool": "Tool"
+      },
+      "codeIn": "Code in {file}",
+      "reset": "Start again"
+    }
+  },
+  "pipeline": {
+    "play": "Play",
+    "pause": "Pause",
+    "whatHappens": "What happens",
+    "watch": "What to watch",
+    "example": "Example",
+    "hint": "Select a stage to see what happens there, or press Play to step through them.",
+    "stageOf": "Stage {n} of {total}",
+    "stages": "Stages. The arrow keys move between them."
+  },
+  "cards": {
+    "agentLoop": {
+      "title": "The agent loop",
+      "caption": "The step most often skipped is Check. Your job is to demand it.",
+      "edges": {
+        "return": "repeat"
+      },
+      "stages": {
+        "read": {
+          "title": "Read",
+          "body": "Opens files and reads the LAS header.",
+          "watch": "Did it see the NULL line and the units?",
+          "example": "~W NULL. -999.2500 : NULL VALUE\nGR  .        : Gamma Ray   <- no unit!"
+        },
+        "plan": {
+          "title": "Plan",
+          "body": "Decides what to build and in what order.",
+          "watch": "Does the plan follow your spec, or one it invented?",
+          "example": "1. read LAS\n2. convert to JSON\n3. plot tracks"
+        },
+        "act": {
+          "title": "Act",
+          "body": "Writes code and runs commands.",
+          "watch": "Was it allowed to do that? Did it touch files outside the task?",
+          "example": "$ python viewer.py"
+        },
+        "check": {
+          "title": "Check",
+          "body": "Runs, tests and looks at the result.",
+          "watch": "Did it check anything, or just say 'done'?",
+          "example": "$ python -c \"print(min(gr))\"  -> -999.25  ✗"
+        }
+      }
+    },
+    "ddrPipeline": {
+      "title": "From PDF to structured events",
+      "caption": "An event is only real if you can point to it in the report.",
+      "stages": {
+        "pdf": {
+          "title": "PDF",
+          "body": "The daily drilling report as the rig sent it: tables, free text, sometimes a scan.",
+          "watch": "Is it text, or a scanned image that needs OCR first?",
+          "example": "DDR_2024-03-14.pdf   6 pages, 1 scanned"
+        },
+        "text": {
+          "title": "Text",
+          "body": "Text is pulled out page by page, keeping the page number.",
+          "watch": "Did the table columns stay aligned, or did time and depth run together?",
+          "example": "p.2  06:00-07:30  Drill 12-1/4in hole 2145-2190 m"
+        },
+        "events": {
+          "title": "Events",
+          "body": "A model turns the text into structured events: time, depth, type, description.",
+          "watch": "Every field must come from the text. A depth the report never states is invented.",
+          "example": "{\"time\": \"06:00\", \"md_m\": 2190, \"type\": \"drilling\", \"page\": 2}"
+        },
+        "checked": {
+          "title": "Checked against source",
+          "body": "Each event is matched back to the sentence it came from. Anything without a source is rejected.",
+          "watch": "Does code do the check, or is the same model asked whether it is sure?",
+          "example": "md_m 2190  found on p.2     ✓\nmd_m 2210  not in report    ✗"
+        },
+        "table": {
+          "title": "Table",
+          "body": "Only checked events reach the table, each with its page.",
+          "watch": "Can a reader trace every row back to the report?",
+          "example": "time   md_m  type      page\n06:00  2190  drilling  2"
+        }
+      }
+    }
+  },
+  "split": {
+    "random": "Random split",
+    "byWell": "By-well split",
+    "depth": "Add depth as a feature",
+    "train": "train",
+    "test": "test",
+    "accuracy": "Accuracy",
+    "macroF1": "Macro-F1",
+    "baseline": "Always the majority class",
+    "baselineHint": "score of a model that always answers the most common lithology",
+    "calloutRandom": "Random split: rows from the same well land in both train and test. A test sample has a near twin less than a metre away in the training set, so the model is partly remembering the well, not learning the rock.",
+    "calloutByWell": "By-well split: the test wells are never seen in training. This is what you face with a new well, so this is the score to trust.",
+    "calloutDepth": "Depth is a leak. With a random split it lets the model look up the neighbouring rows of the same well. With a by-well split that lookup is impossible.",
+    "summary": "{mode}: accuracy {acc}, macro-F1 {f1}, majority-class baseline {base}.",
+    "wellsAria": "Wells as columns of coloured rows. Each row is a depth block, shallow at the top; the mark on the right shows train or test.",
+    "invalid": "The results file does not have the expected shape.",
+    "loading": "Loading results…",
+    "error": "Could not load the results.",
+    "source": "Source",
+    "licence": "Licence",
+    "attribution": "Attribution",
+    "changes": "Changes"
+  },
+  "waterfall": {
+    "title": "Waterfall / image viewer",
+    "loading": "Loading data…",
+    "error": "Could not load the data.",
+    "synthetic": "Synthetic",
+    "gap": "gap (no data)",
+    "noUnit": "no unit",
+    "ariaLabel": "{title}. Image of {z} by {x} and {y}. Arrow keys move the cursor (Shift: 10 cells), Enter draws the profiles, Escape clears them.",
+    "hint": "Click the image, or focus it and press Enter, to draw the profiles.",
+    "profileAt": "{z} at {axis} = {value}",
+    "clear": "Clear profiles",
+    "invalid": "This data cannot be shown ({codes}).",
+    "colorbar": "Colour scale",
+    "provenance": "Provenance",
+    "syntheticNote": "Synthetic data: not a real well.",
+    "licence": "Licence"
+  },
+  "quiz": {
+    "noScript": "Turn on JavaScript to answer with instant feedback. Answers are under each question.",
+    "showAnswer": "Answer",
+    "modeLabel": "Show",
+    "modeOne": "One at a time",
+    "modeAll": "All questions",
+    "progress": "Question {n} of {total}",
+    "correct": "Correct.",
+    "incorrect": "Not quite.",
+    "answerIs": "The answer is: {answer}.",
+    "yourAnswer": "your answer",
+    "rightAnswer": "correct answer",
+    "next": "Next question",
+    "finish": "See your score",
+    "score": "You got {correct} of {total} right.",
+    "remaining": "{n} left to answer",
+    "retry": "Try again",
+    "checklistProgress": "{n} of {total} checked",
+    "checklistClear": "Clear ticks",
+    "checklistSaved": "Ticks are saved in this browser only.",
+    "checklistNotSaved": "This browser is not saving your ticks: they last until you leave the page."
+  },
+  "timeseries": {
+    "title": "Time-series chart",
+    "time": "Time",
+    "clock": "rig clock",
+    "elapsed": "elapsed",
+    "start": "Window start {start}, rig clock (no time zone stated)",
+    "noValue": "no value",
+    "unitNotStated": "unit not stated",
+    "onBottom": "On bottom",
+    "offBottom": "Off bottom",
+    "unknown": "Unknown",
+    "offBottomBand": "Bit off bottom",
+    "reset": "Reset zoom",
+    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: 5 min), + − zoom, 0 resets.",
+    "ariaLabel": "Drilling channels over time, one lane per channel. Use the left and right arrow keys to move the time cursor.",
+    "offScale": "off scale",
+    "forecast": "Forecast",
+    "p10p90": "P10–P90",
+    "p50": "P50",
+    "timeNotIncreasing": "Time is not increasing; the file cannot be shown",
+    "loading": "Loading drilling data…",
+    "error": "Could not load the drilling data.",
+    "source": "Source",
+    "licence": "Licence",
+    "attribution": "Attribution",
+    "events": {
+      "slips_set": "Slips set"
+    }
   }
 }

@@ -1,0 +1,80 @@
+---
+// Step 5 oilfield checklist. Reads labs/<lab>/checklist.yaml at build time (schema in labs/README.md),
+// checks it, and renders it with components/lab-quiz in the browser: tag chips per group, tick boxes
+// saved per lab in localStorage when available. Without JavaScript the questions are a plain list.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import '../../../components/lab-quiz/src/lab-quiz.css';
+import { localizeChecklist } from '../../../components/lab-quiz/src/core.ts';
+import { TAGS, t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Lab folder ("0.1-first-tool") or id ("0.1"). */
+	lab: string;
+}
+
+const { lang, lab } = Astro.props;
+const strings = t(lang);
+const s = strings.quiz;
+
+const labsRoot = join(process.cwd(), '..', 'labs');
+const folder = existsSync(join(labsRoot, lab)) ? lab : readdirSync(labsRoot).find((d) => d.startsWith(`${lab}-`));
+if (!folder) throw new Error(`LabChecklist: no labs/${lab} or labs/${lab}-* folder`);
+const file = join(labsRoot, folder, 'checklist.yaml');
+const groups = localizeChecklist(parse(readFileSync(file, 'utf8')), lang, `labs/${folder}/checklist.yaml`);
+
+const tags = Object.fromEntries(TAGS.map((tag) => [tag, strings.tags[tag]]));
+const labels = {
+	progress: s.checklistProgress,
+	clear: s.checklistClear,
+	saved: s.checklistSaved,
+	notSaved: s.checklistNotSaved,
+};
+---
+
+<div
+	class="lc-mount not-content"
+	data-lc-lab={folder}
+	data-lc-groups={JSON.stringify(groups)}
+	data-lc-tags={JSON.stringify(tags)}
+	data-lc-labels={JSON.stringify(labels)}
+>
+	<noscript>
+		{
+			groups.map((g) => (
+				<section class="lc-fallback">
+					<p>
+						<strong>{g.tag}</strong> · {strings.tags[g.tag].name}: {strings.tags[g.tag].question}
+					</p>
+					<ul>
+						{g.items.map((item) => (
+							<li>{item.text}</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</noscript>
+</div>
+
+<script>
+	import { createLabChecklist, type ChecklistGroup } from '../../../components/lab-quiz/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.lc-mount')) {
+		const { lcLab, lcGroups, lcTags, lcLabels } = el.dataset;
+		if (!lcLab || !lcGroups || !lcTags) continue;
+		createLabChecklist(el, JSON.parse(lcGroups) as ChecklistGroup[], {
+			lab: lcLab,
+			tags: JSON.parse(lcTags),
+			labels: lcLabels ? JSON.parse(lcLabels) : undefined,
+		});
+	}
+</script>
+
+<style>
+	.lc-mount {
+		margin: 1.5rem 0;
+	}
+</style>

@@ -5,6 +5,9 @@ sidebar:
   order: 1
 ---
 
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
+
 **Etapa del pozo:** Inducción · **Paso del oficio:** Preparación · **Disciplina:** todas · **Tiempo:** 30–45 min
 
 **Criterio de aceptación:** cada curva se muestra con su unidad y su referencia de profundidad, y los valores nulos nunca se dibujan.
@@ -20,6 +23,9 @@ Un agente de programación no es un autocompletado. Lee tus archivos, planea, ej
 ## 2 · Tarjeta visual: el ciclo del agente
 
 Todo agente repite cuatro pasos:
+
+<PipelineDiagram lang="es" card="agent-loop" />
+
 
 | Paso | Qué hace | Lo que debes vigilar |
 |---|---|---|
@@ -60,7 +66,9 @@ Revisa tu visor con las cuatro preguntas de la [lista](https://github.com/iamorr
 
 ## 6 · Critica al agente
 
-Lee la sesión ["El visor que dibujó los nulos"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). Es una reconstrucción de un error frecuente: un agente construye un visor a partir del prompt de nivel 1. Hay **2 errores** sembrados, ambos de tipo **ENG**. Encuéntralos antes de abrir las pistas.
+Lee la sesión ["El visor que dibujó los nulos"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). Es una reconstrucción de un error frecuente: un agente construye un visor a partir del prompt de nivel 1. Hay **2 errores** sembrados, ambos de tipo **ENG**. Encuéntralos antes de abrir las pistas: haz clic en la línea que crees que está mal.
+
+<CritiqueViewer lang="es" lab="0.1" headingLevel={3} />
 
 ## 7 · Entrégalo
 

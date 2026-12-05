@@ -1,0 +1,38 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Pusiste en AGENTS.md "declara siempre la referencia de profundidad y las unidades". ¿Cuándo lo lee el agente?
+    en: You put "always state the depth reference and units" in AGENTS.md. When does the agent read it?
+  options:
+    - {es: Solo si se lo pides en el prompt, en: Only if you ask for it in the prompt}
+    - {es: Al comenzar cada sesión, sin que se lo pidas, en: At the start of every session, without being asked}
+    - {es: Solo la primera vez que abre el proyecto, en: Only the first time it opens the project}
+  answer: 1
+  why:
+    es: Eso es una orden permanente. Los agentes que siguen el estándar AGENTS.md lo cargan en el contexto al comenzar cada sesión, así no repites las reglas en cada prompt.
+    en: That is what a standing order is. Agents that follow the AGENTS.md standard load it into context at the start of every session, so you do not repeat the rules in every prompt.
+- id: q2
+  q:
+    es: El agente sobrescribió data/logs.json y todavía no hiciste commit del cambio. ¿Qué comando devuelve el archivo a como estaba en el último commit?
+    en: The agent overwrote data/logs.json and you have not committed the change. Which command brings the file back to how it was at the last commit?
+  options:
+    - {es: git restore data/logs.json, en: git restore data/logs.json}
+    - {es: git commit -m "fix", en: git commit -m "fix"}
+    - {es: git branch arreglo, en: git branch fix}
+    - {es: git log, en: git log}
+  answer: 0
+  why:
+    es: git restore descarta los cambios no confirmados de un archivo. Si el cambio ya estaba en un commit, usa git revert <commit>, que crea un commit nuevo que lo deshace.
+    en: git restore throws away uncommitted changes to a file. If the change was already committed, use git revert <commit>, which makes a new commit that undoes it.
+- id: q3
+  q:
+    es: Un pozo se desvía a 1.830 m MD y llega a 65°. Tu script devuelve TVD 3.336,0 m a 3.336,5 m MD. ¿Qué es lo más probable?
+    en: A well kicks off at 1,830 m MD and builds to 65°. Your script returns TVD 3,336.0 m at 3,336.5 m MD. What is most likely?
+  options:
+    - {es: El pozo en realidad es vertical, en: The well is really vertical}
+    - {es: Se mezclaron metros y pies al interpolar en el survey, en: Metres and feet were mixed when interpolating in the survey}
+    - {es: El survey tiene muy pocas estaciones, en: The survey has too few stations}
+  answer: 1
+  why:
+    es: En un pozo de 65°, la TVD tiene que quedar muy por debajo del MD (aquí, 2.607,8 m). TVD ≈ MD indica que se buscaron metros en una tabla en pies, donde esa profundidad cae antes del punto de desvío.
+    en: In a 65° well, TVD must end up well below MD (here, 2,607.8 m). TVD ≈ MD says metres were looked up in a table in feet, where that depth falls above the kick-off point.

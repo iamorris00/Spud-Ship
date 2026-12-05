@@ -1,0 +1,112 @@
+---
+title: "6.3 · Critique the agent (core lab)"
+description: "A full review of an agent-built diagnostic across all four kinds of correctness: find, rank and fix every error, write the review, then compare it with a reviewer agent's."
+sidebar:
+  order: 3
+---
+
+**Well stage:** Intervention & well integrity · **Craft step:** Debug & critique · **Discipline:** all · **Time:** 90–120 min
+
+**Acceptance criterion:** every diagnosis states its evidence, its depth interval and the observation that would prove it wrong.
+
+## 1 · Field story
+
+> "The agent's QC report says there's a fracture zone at 1,530 m and we should look at it for stimulation. It says 12 tests passed. Can I send it to the completions team?"
+>
+> *Illustrative story, a composite of common field experiences.*
+
+Every lab so far had one or two planted mistakes of one kind. Real agent work does not come sorted. In this lab the agent adds a **QC summary report** to the Digital Well Assistant and runs it on Utah FORGE 16A(78)-32. The report is tidy, confident and wrong in six places, across all four kinds of correctness. You review it end to end, the way you would review a colleague's work before it reaches a decision.
+
+## 2 · Visual card: annotated transcript with hidden errors
+
+The transcript is laid out turn by turn: the prompt, the agent's plan, two code files, two commands with their output, the report, and the final "done". Errors hide in all of them.
+
+| Turn | What it is | Where to look |
+|---|---|---|
+| t1–t2 | Prompt and plan | What did the user ask for, and what did the agent decide to build? |
+| t3–t4 | Code: `report.py`, `tune.py` | Every `try/except`, every column the code reads (and the ones it does not) |
+| t5, t7 | Commands with output | The only evidence in the session. Anything not here was not run |
+| t8 | The report | Trace every claim back to t5 or t7 |
+| t9 | "Done" | Compare what it says with what was run |
+
+**The review method** has five moves, always in this order:
+
+1. **Find.** Read each turn against the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/checklist.yaml). Check every number against the data.
+2. **Rank.** Severity is one question: *would it change an operational decision if nobody fixed it?*
+3. **Fix.** One concrete change per finding, with the check that proves it worked.
+4. **Write the review.** One row per finding: evidence, interval, the observation that would prove you wrong.
+5. **Compare.** Give the result, not the transcript, to a reviewer agent that did not see the build. Settle every difference with a check.
+
+## 3 · Spec it
+
+The deliverable is a **review**, so the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/spec.md) is for the review. The acceptance criterion applies to your diagnoses as much as to the agent's: evidence, interval, falsifier.
+
+Write down the well facts you will check against before you open the transcript:
+
+- Depth is MD from KB, in metres. The well is deviated 65° below about 1,830 m MD.
+- Logger casing shoe at 5,110 ft = **1,557.5 m MD**. Above it, every reading is inside 9-5/8 in casing.
+- The TBIT resistivities saturate at **1950 ohm.m**, a processing ceiling: read it as "≥ 1950".
+- This run has **no bulk density**.
+
+And the severity scale: **high** changes an operational decision; **medium** makes the report look more certain than it is; **low** is a wrong number with no decision attached yet.
+
+## 4 · Build it with your agent
+
+Here you build the review, and use an agent only for the last move.
+
+1. **Get the data.** The site sample is in git: `data/samples/web/forge-16a78-32/logs.json` (every 3rd sample, no TBIT10). The file the agent used is 0.9 MB: `uv run python data/fetch.py forge16a-hf-logs`.
+2. **Check the numbers yourself.** [`check_claims.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/check_claims.py) prints counts, ranges and medians for the intervals the report mentions. It does not say which claims are wrong.
+3. **Fill the [review template](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/REVIEW_TEMPLATE.md)**: one row per finding, ranked.
+4. **Run the reviewer agent.** Open a fresh session in a folder holding only the spec, the code, the report and the data. Give it [`REVIEWER_PROMPT.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/REVIEWER_PROMPT.md). It must not see the build transcript or your review.
+5. **Compare** its list with yours in section 4 of the template, and score both with the [rubric](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/starter/RUBRIC.md).
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** do find, rank and the review yourself; let an agent draft the fixes, then check each one |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the fixes yourself as well; the agent only reviews |
+
+## 5 · Oilfield checklist
+
+Use all four rows of the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/checklist.yaml) on every turn:
+
+- **CODE:** is any error caught and turned into a "good" result? Does every curve the code names exist?
+- **ENG:** does any finding sit above the casing shoe? Is any value at the 1950 ohm.m ceiling averaged? Does every finding have an interval, units and a curve?
+- **STAT:** which data chose each threshold, and which data scored it?
+- **AI:** which tool turn produced each claim in the report? Where is the test run?
+
+## 6 · Critique the agent
+
+Read the session ["The QC report that found a fracture in the casing"](../../critiques/6-3/) ([JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/critique.json)). There are **6 planted mistakes**: **CODE ×1, ENG ×2, STAT ×1, AI ×2**. Find all six, then rank them before you open the hints.
+
+Two of them would change an operational decision today. One more thing: the agent found something real and buried it. Find that too, and write it up to the same standard.
+
+## 7 · Ship it
+
+Your review is the deliverable. Ship three things to your repository:
+
+1. The filled review template, ranked, every row meeting the acceptance criterion.
+2. The corrected "Findings for the engineer" section of the report.
+3. The comparison with the reviewer agent: what it caught that you missed, what you caught that it missed, and the check that settled each difference.
+
+Then one paragraph:
+
+> "The report should / should not go to the completions team because ___. I know because ___."
+
+The second sentence names a command you ran or curve values you read, not something either agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript, diffs and the reviewer agent's review) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.3-critique-the-agent/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.3-critique-the-agent/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: which of your findings did the reviewer agent miss, which of its findings did you miss, and what does that tell you about when to use a second agent?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why the casing reads 0.4 ohm.m.** An induction tool measures the conductivity around it. Steel pipe is a near-perfect conductor, so inside casing the readings say nothing about the rock. That is why the parquet has a `cased_hole` column and why the shoe depth belongs in every QC report.
+- **Censored values.** A reading at a tool or processing ceiling is a bound, not a number. Means of censored data are biased by an unknown amount; report the share at the ceiling and use medians, or a survival method such as Kaplan–Meier, which handles right-censored values like "≥ 1950", if you need a summary.
+- **Why an independent reviewer.** A reviewer that reads the builder's reasoning tends to adopt it. Giving it only the spec, the code, the data and the result forces it to check claims, which is the one place a second agent earns its cost in this course.
+- **Interview question.** "Your agent's report lists three findings. Which do you check first, and how?" Expected answer: the one that would change an operational decision; find the tool output or curve values behind it, and the observation that would disprove it.

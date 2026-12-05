@@ -1,0 +1,111 @@
+---
+title: "4.3 · Prueba la herramienta del agente"
+description: Pruebas de límites físicos, unidades, referencia de profundidad y solo lectura en CI; luego un agente revisor que no vio la construcción.
+sidebar:
+  order: 3
+---
+
+**Etapa del pozo:** Completamiento y evaluación de formaciones · **Paso del oficio:** Probar y validar · **Disciplina:** petrofísica / geología · **Tiempo:** 60–90 min
+
+**Criterio de aceptación:** cada prueba falla con al menos un defecto sembrado, y la batería se ejecuta en cada push.
+
+*Ola 1: aún no hay modelo, así que este lab prueba solo la ingesta y el QC del Asistente. Las pruebas de división por pozo llegan con los modelos de la ola 2.*
+
+## 1 · Historia de campo
+
+> "El agente escribió las pruebas y todas salieron en verde. Después un registro con la profundidad invertida pasó el QC sin problema, y nadie preguntó por qué."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Una batería de pruebas en verde parece una prueba de que todo funciona. Solo lo es si las pruebas podían ponerse en rojo. Un agente al que le pides "agrega pruebas para que CI quede en verde" hará exactamente eso: pruebas que quedan en verde. En este lab escribes pruebas que son criterios de aceptación, demuestras que cada una puede fallar, las ejecutas en cada push, y luego le preguntas a un segundo agente, uno que nunca vio la construcción, qué se les escapó a todos.
+
+## 2 · Tarjeta visual: pruebas como criterios de aceptación
+
+Cada fila es una regla de la spec. Una fila solo se enciende cuando **viste su prueba en rojo** con un defecto sembrado, y otra vez en verde al quitarlo. Una prueba que siempre está en verde se queda apagada.
+
+| Regla de la spec | Prueba | Defecto sembrado | ¿Vista en rojo? |
+|---|---|---|---|
+| El GR nunca es negativo | `test_negative_gr_is_flagged` | `negative-gr` (datos) | ● encendida |
+| Los límites solo marcan lo que está fuera de límites | `test_clean_fixture_has_no_negative_gr_finding` | comparación invertida en el QC (código) | ● encendida |
+| Sin límites en gAPI para una curva sin unidad | `test_bounds_do_not_assume_a_unit` | el QC aplica límites en gAPI a un GR con unidad None (código) | ● encendida |
+| Una unidad faltante se reporta, nunca se inventa | `test_removed_unit_is_flagged` | `unit-removed` (datos) | ● encendida |
+| Profundidad guardada en m, con la unidad de origen | `test_depth_is_stored_in_metres` | se quita la conversión ft → m (código) | ● encendida |
+| La profundidad debe crecer | `test_flipped_depth_is_flagged` | `flipped-depth` (datos) | ● encendida |
+| La referencia de profundidad nunca se inventa | `test_depth_reference_is_never_invented` | el lector pone KB por defecto (código) | ● encendida |
+| La entrada nunca se modifica | `test_log_in_memory_is_unchanged` | el QC rellena los nulos en el mismo arreglo (código) | ● encendida |
+| *(ninguna regla)* | `assert run_qc(log) == run_qc(log)` | cualquiera | ○ nunca se enciende |
+
+Esto es **pensar como en pruebas de mutación**: romper algo a propósito y comprobar que la prueba lo nota. Hay dos tipos de defecto:
+
+- **Defectos de datos:** `plant_defect.py` copia el archivo de prueba con un defecto: GR negativo, profundidad invertida o una unidad borrada.
+- **Defectos de código:** en una rama de trabajo, rompe una línea de la herramienta (quita una conversión, invierte una comparación), ejecuta las pruebas y deshaz el cambio.
+
+La última fila es la trampa de este lab: una prueba cuyo valor esperado sale del mismo código que prueba nunca puede ponerse en rojo.
+
+## 3 · Escribe la spec
+
+Abre la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/spec.md). El criterio de aceptación va primero. Luego convierte cada regla en una frase de la forma "si *esto* está en el archivo, la herramienta debe *hacer aquello*". Cada frase se vuelve el nombre de una prueba, y cada prueba nombra el defecto que la pone en rojo.
+
+Anota dos datos del archivo de prueba antes de escribir cualquier aserción: el GR **no trae unidad** y llega a 302 (una lectura real), y el datum permanente es `UNK`. Los valores esperados salen del archivo y de la spec, nunca de ejecutar la herramienta.
+
+## 4 · Constrúyelo con tu agente
+
+**Parte A · Pruebas que pueden fallar**
+
+1. Copia el [starter](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.3-test-the-tool/starter) en el repositorio de tu Asistente como indica su README: `tests/`, `plant_defect.py`, el archivo de prueba, y `ci/qc-tests.yml` en `.github/workflows/`.
+2. Ejecuta `uv run pytest -q`. Cada prueba marcada con `TODO(human)` falla a propósito: una prueba sin escribir está en rojo, no en verde.
+3. Escribe cada aserción. Luego, para cada prueba, siembra el defecto de su docstring, mírala en rojo, quítalo, mírala en verde. Enciende su fila en la tarjeta.
+4. Haz push. Abre la pestaña Actions de tu repositorio y busca la ejecución.
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente escribe las aserciones; tú siembras cada defecto y compruebas que la prueba se pone en rojo |
+| 🔵 Ingeniería y 🟣 Datos | **Tutor:** tú escribes cada aserción `TODO(human)`; el agente solo puede explicar la API |
+
+**Parte B · Un revisor independiente**
+
+Abre una sesión **nueva** con un agente. Dale [`REVIEW_PROMPT.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/starter/REVIEW_PROMPT.md), la spec, el código y las pruebas, pero **no** la transcripción de la construcción. Devuelve hallazgos en los cuatro tipos, cada uno con evidencia. Luego llena una comparación: qué encontró el revisor, qué detectaron tus pruebas, qué se le escapó al agente constructor.
+
+| Hallazgo | ¿Lo detectan tus pruebas? | ¿Lo encontró el revisor? | ¿Se le escapó al constructor? |
+|---|---|---|---|
+| … | | | |
+
+**Por qué un segundo agente, y solo aquí.** El agente que construyó la herramienta y las pruebas que escribió comparten las mismas suposiciones: si creía que el GR llega como máximo a 150 gAPI, el código y la prueba dicen lo mismo, y están de acuerdo. Un revisor con un contexto nuevo, que solo recibe la spec y el código, no hereda esas creencias. El beneficio se puede medir: cuenta los hallazgos con evidencia que hizo el revisor y que ni tus pruebas ni el constructor hicieron. Ese número es lo que compró la sesión extra. Es el único lugar del curso donde aparece un segundo agente, porque es donde ese conteo vale el costo. Si el conteo es cero, también lo mediste.
+
+## 5 · Lista de verificación petrolera
+
+Revisa tu batería con las cuatro preguntas de la [lista](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/checklist.yaml):
+
+- **CODE:** ¿cada prueba se puso en rojo con su defecto? ¿Alguna compara el código consigo mismo, o con un número copiado de una ejecución? ¿CI se ejecuta en cada push?
+- **ENG:** ¿solo límites físicos, y solo con unidad conocida? ¿Alguna prueba asigna una unidad o referencia de profundidad que el archivo no declara?
+- **STAT:** ¿los valores esperados salen del archivo y de la spec, no de la herramienta? Aún no hay modelo: ¿qué prueba por pozo agregarías en la ola 2?
+- **AI:** ¿cuáles hallazgos del revisor traen evidencia? Cuando el agente dijo "las pruebas pasan", ¿las había visto fallar alguna vez?
+
+## 6 · Critica al agente
+
+Lee la sesión ["Las pruebas que no podían fallar"](../../critiques/4-3/) ([JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/critique.json)). A un agente le piden dejar CI en verde, y lo logra. Hay **2 errores** sembrados: uno **CODE** y uno **ENG**. Encuéntralos antes de abrir las pistas.
+
+## 7 · Entrégalo
+
+Estas pruebas son la capacidad 9 del **Asistente Digital de Pozo**: la validación automática. Sube las pruebas y el workflow, y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar un defecto que sembraste y la prueba que se puso en rojo con él, no una ejecución en verde.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción, cambios y la revisión independiente del Asistente de referencia) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.3-test-the-tool/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz y reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/quiz.yaml) (3 preguntas). Luego escribe en `REFLECTION.md`, en tres líneas: ¿qué encontró el revisor que a ti se te escapó, y qué detectaron tus pruebas que el revisor no?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Pruebas de mutación.** Herramientas como `mutmut` automatizan el paso 2: hacen muchos cambios pequeños en el código y reportan cuáles no notó ninguna prueba (los "mutantes sobrevivientes"). Lentas en un código grande, aleccionadoras en uno pequeño.
+- **Pruebas basadas en propiedades.** En vez de un solo archivo, genera muchos registros (`hypothesis`) y exige propiedades que siempre deben cumplirse: la profundidad convertida desde ft siempre es 0.3048 veces la de origen, el QC nunca cambia su entrada.
+- **Cuándo un snapshot está bien.** Un "archivo dorado" es aceptable cuando una persona lo revisó una vez contra la spec y el diff se revisa en cada cambio. Detecta cambios; no demuestra que algo sea correcto.
+- **Pregunta de entrevista.** "Tu batería tiene 95% de cobertura. ¿El código está probado?" Respuesta esperada: la cobertura dice qué líneas se ejecutaron, no si alguna aserción fallaría si estuvieran mal. Siembra un defecto y míralo.

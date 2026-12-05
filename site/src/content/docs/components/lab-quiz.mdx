@@ -1,0 +1,21 @@
+---
+title: Lab checklist and quiz
+description: Course component for step 5 (the oilfield checklist) and step 9 (the post-quiz), read from each lab's checklist.yaml and quiz.yaml.
+---
+
+import LabChecklist from '../../../components/LabChecklist.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+Every lab ends its build with two interactive steps. Both are read from the lab's folder when the site is built, so the lab's YAML is the single source. This page shows lab 0.1.
+
+## Step 5 · Oilfield checklist
+
+"Is this right?" in four rows, one per kind of correctness. Tick a question once you have checked it against the tool you built, not against what the agent said. Your ticks stay in this browser only: nothing is sent anywhere.
+
+<LabChecklist lang="en" lab="0.1-first-tool" />
+
+## Step 9 · Post-quiz
+
+Choose an answer to see straight away whether it is right, and why. Switch between one question at a time and all of them. Your score appears at the end; try again as often as you like.
+
+<LabQuiz lang="en" lab="0.1-first-tool" />

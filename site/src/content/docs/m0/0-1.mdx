@@ -5,6 +5,9 @@ sidebar:
   order: 1
 ---
 
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import PipelineDiagram from '../../../components/PipelineDiagram.astro';
+
 **Well stage:** Induction · **Craft step:** Setup · **Discipline:** all · **Time:** 30–45 min
 
 **Acceptance criterion:** every curve is shown with its unit and depth reference, and nulls are never drawn.
@@ -20,6 +23,9 @@ A coding agent is not autocomplete. It reads your files, plans, runs commands an
 ## 2 · Visual card: the agent loop
 
 Every agent repeats four steps:
+
+<PipelineDiagram lang="en" card="agent-loop" />
+
 
 | Step | What it does | What to watch |
 |---|---|---|
@@ -60,7 +66,9 @@ Check your viewer with the four questions in the [checklist](https://github.com/
 
 ## 6 · Critique the agent
 
-Read the session ["The viewer that drew the nulls"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). It is a reconstruction of a common failure: an agent builds a viewer from the level-1 prompt. There are **2 planted mistakes**, both **ENG**. Find them before opening the hints.
+Read the session ["The viewer that drew the nulls"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). It is a reconstruction of a common failure: an agent builds a viewer from the level-1 prompt. There are **2 planted mistakes**, both **ENG**. Find them before opening the hints: click the line you think is wrong.
+
+<CritiqueViewer lang="en" lab="0.1" headingLevel={3} />
 
 ## 7 · Ship it
 

@@ -29,7 +29,10 @@
     "td": "Profundidad total (TD)",
     "stage": "Etapa del pozo",
     "craft": "Paso del oficio",
-    "labCount": { "one": "{n} lab", "other": "{n} labs" },
+    "labCount": {
+      "one": "{n} lab",
+      "other": "{n} labs"
+    },
     "labsLabel": "Labs",
     "holeSize": "Hoyo",
     "openModule": "Ir al módulo",
@@ -47,42 +50,154 @@
     "logViewerLink": "Visor de registros (demo)"
   },
   "tags": {
-    "CODE": { "name": "Código", "question": "¿El software hace lo que dice?" },
-    "ENG": { "name": "Ingeniería", "question": "¿El resultado respeta la física y la práctica de campo?" },
-    "STAT": { "name": "Estadística", "question": "¿El modelo generaliza de verdad?" },
-    "AI": { "name": "IA", "question": "¿El agente basa sus afirmaciones en evidencia real?" }
+    "CODE": {
+      "name": "Código",
+      "question": "¿El software hace lo que dice?"
+    },
+    "ENG": {
+      "name": "Ingeniería",
+      "question": "¿El resultado respeta la física y la práctica de campo?"
+    },
+    "STAT": {
+      "name": "Estadística",
+      "question": "¿El modelo generaliza de verdad?"
+    },
+    "AI": {
+      "name": "IA",
+      "question": "¿El agente basa sus afirmaciones en evidencia real?"
+    }
   },
   "modules": {
-    "0": { "stage": "Inducción", "subtitle": "Prepara tu cuadrilla de IA", "craft": "Configuración", "craftDetail": "Agente, AGENTS.md, Git, primera herramienta" },
-    "1": { "stage": "Pre-spud", "subtitle": "El plan del pozo", "craft": "Especificación", "craftDetail": "Qué construir, restricciones, prueba de aceptación" },
-    "2": { "stage": "Spud", "subtitle": "Equípate y abre el primer hoyo", "craft": "Herramientas", "craftDetail": "Skills, MCP, primera construcción con datos reales" },
-    "3": { "stage": "Perforación", "subtitle": "Constrúyelo paso a paso", "craft": "Construcción", "craftDetail": "Pasos pequeños, una verificación en cada punto de revestimiento" },
-    "4": { "stage": "Completamiento y evaluación de formaciones", "subtitle": "Prueba y valida", "craft": "Prueba y validación", "craftDetail": "¿Lo que construimos está bien?" },
-    "5": { "stage": "Producción", "subtitle": "Despliega y monitorea", "craft": "Despliegue y monitoreo", "craftDetail": "Ponlo a correr de verdad y vigila la deriva" },
-    "6": { "stage": "Intervención e integridad", "subtitle": "Depura y critica", "craft": "Depuración y crítica", "craftDetail": "Diagnostica las fallas en la lógica del agente" },
-    "7": { "stage": "P&A", "subtitle": "Entrega y retiro", "craft": "Entrega y retiro", "craftDetail": "Documenta, evalúa y da de baja una herramienta" }
+    "0": {
+      "stage": "Inducción",
+      "subtitle": "Prepara tu cuadrilla de IA",
+      "craft": "Configuración",
+      "craftDetail": "Agente, AGENTS.md, Git, primera herramienta"
+    },
+    "1": {
+      "stage": "Pre-spud",
+      "subtitle": "El plan del pozo",
+      "craft": "Especificación",
+      "craftDetail": "Qué construir, restricciones, prueba de aceptación"
+    },
+    "2": {
+      "stage": "Spud",
+      "subtitle": "Equípate y abre el primer hoyo",
+      "craft": "Herramientas",
+      "craftDetail": "Skills, MCP, primera construcción con datos reales"
+    },
+    "3": {
+      "stage": "Perforación",
+      "subtitle": "Constrúyelo paso a paso",
+      "craft": "Construcción",
+      "craftDetail": "Pasos pequeños, una verificación en cada punto de revestimiento"
+    },
+    "4": {
+      "stage": "Completamiento y evaluación de formaciones",
+      "subtitle": "Prueba y valida",
+      "craft": "Prueba y validación",
+      "craftDetail": "¿Lo que construimos está bien?"
+    },
+    "5": {
+      "stage": "Producción",
+      "subtitle": "Despliega y monitorea",
+      "craft": "Despliegue y monitoreo",
+      "craftDetail": "Ponlo a correr de verdad y vigila la deriva"
+    },
+    "6": {
+      "stage": "Intervención e integridad",
+      "subtitle": "Depura y critica",
+      "craft": "Depuración y crítica",
+      "craftDetail": "Diagnostica las fallas en la lógica del agente"
+    },
+    "7": {
+      "stage": "P&A",
+      "subtitle": "Entrega y retiro",
+      "craft": "Entrega y retiro",
+      "craftDetail": "Documenta, evalúa y da de baja una herramienta"
+    }
   },
   "labs": {
-    "0.1": { "title": "Primera herramienta en 30 minutos", "builds": "Configura un agente y crea con vibe coding una página web que visualiza archivos LAS." },
-    "0.2": { "title": "Órdenes permanentes y el reporte diario", "builds": "Un AGENTS.md con convenciones de campo (unidades, referencia de profundidad, nulos); commit, rama y revertir lo que el agente rompió." },
-    "1.1": { "title": "Tu plan de pozo es una especificación", "builds": "La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación)." },
-    "1.2": { "title": "Una CNN ve geología", "builds": "Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador." },
-    "2.1": { "title": "Skills y herramientas: el kit de QC de LAS", "builds": "Conecta un servidor MCP que lee LAS y escribe una skill de «QC de LAS»; la herramienta marca picos, nulos y desfases de profundidad." },
-    "2.2": { "title": "Lee el pulso del taladro", "builds": "Carga datos de perforación a 1 segundo y arma un tablero de perforación multicanal." },
-    "3.1": { "title": "Predice la ROP", "builds": "Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo." },
-    "3.2": { "title": "Alerta temprana de influjo y pega de tubería", "builds": "Un detector de anomalías en capas: umbral → estadístico → ML." },
-    "3.3": { "title": "Los reportes diarios de perforación hablan", "builds": "Procesa los PDF de reportes diarios de perforación, extrae y resume eventos (NLP/LLM)." },
-    "4.1": { "title": "Litología desde registros, y por qué dijo lutita", "builds": "Árboles → random forest → gradient boosting sobre FORCE 2020, con SHAP por profundidad." },
-    "4.2": { "title": "Predice un registro faltante", "builds": "Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad." },
-    "4.3": { "title": "Prueba la herramienta del agente", "builds": "Pruebas de límites físicos, división por pozo y unidades en CI; luego un agente revisor que no vio la construcción." },
-    "5.1": { "title": "De la base de datos de producción a P10/P50/P90", "builds": "SQL sobre una base de datos pública de producción en el navegador; pronósticos Arps, estadísticos y de ML, con backtesting e intervalos." },
-    "5.2": { "title": "Atrapa el evento del pozo", "builds": "Detección multivariada de anomalías sobre el conjunto 3W." },
-    "5.3": { "title": "Despáchalo: el Asistente Digital de Pozo", "builds": "Une las piezas en una sola aplicación: API y servidor MCP, Docker, CI, seguimiento de experimentos y monitoreo de deriva, desplegada en un nivel gratuito de la nube." },
-    "6.1": { "title": "Leer la temperatura, escuchar el pozo", "builds": "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS." },
-    "6.2": { "title": "¿Fuga o no fuga?", "builds": "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas." },
-    "6.3": { "title": "Critica al agente (lab central)", "builds": "Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor." },
-    "7.1": { "title": "Pregunta a la regulación, y verifica la respuesta", "builds": "RAG multilingüe sobre normas de P&A (EN/ES/PT/NO) y los reportes del propio pozo, con citas, evaluado contra un conjunto dorado de preguntas y respuestas." },
-    "7.2": { "title": "Retira tu herramienta", "builds": "Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja." }
+    "0.1": {
+      "title": "Primera herramienta en 30 minutos",
+      "builds": "Configura un agente y crea con vibe coding una página web que visualiza archivos LAS."
+    },
+    "0.2": {
+      "title": "Órdenes permanentes y el reporte diario",
+      "builds": "Un AGENTS.md con convenciones de campo (unidades, referencia de profundidad, nulos); commit, rama y revertir lo que el agente rompió."
+    },
+    "1.1": {
+      "title": "Tu plan de pozo es una especificación",
+      "builds": "La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación)."
+    },
+    "1.2": {
+      "title": "Una CNN ve geología",
+      "builds": "Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador."
+    },
+    "2.1": {
+      "title": "Skills y herramientas: el kit de QC de LAS",
+      "builds": "Conecta un servidor MCP que lee LAS y escribe una skill de «QC de LAS»; la herramienta marca picos, nulos y desfases de profundidad."
+    },
+    "2.2": {
+      "title": "Lee el pulso del taladro",
+      "builds": "Carga datos de perforación a 1 segundo y arma un tablero de perforación multicanal."
+    },
+    "3.1": {
+      "title": "Predice la ROP",
+      "builds": "Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo."
+    },
+    "3.2": {
+      "title": "Alerta temprana de influjo y pega de tubería",
+      "builds": "Un detector de anomalías en capas: umbral → estadístico → ML."
+    },
+    "3.3": {
+      "title": "Los reportes diarios de perforación hablan",
+      "builds": "Procesa los PDF de reportes diarios de perforación, extrae y resume eventos (NLP/LLM)."
+    },
+    "4.1": {
+      "title": "Litología desde registros, y por qué dijo lutita",
+      "builds": "Árboles → random forest → gradient boosting sobre FORCE 2020, con SHAP por profundidad."
+    },
+    "4.2": {
+      "title": "Predice un registro faltante",
+      "builds": "Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad."
+    },
+    "4.3": {
+      "title": "Prueba la herramienta del agente",
+      "builds": "Pruebas de límites físicos, división por pozo y unidades en CI; luego un agente revisor que no vio la construcción."
+    },
+    "5.1": {
+      "title": "De la base de datos de producción a P10/P50/P90",
+      "builds": "SQL sobre una base de datos pública de producción en el navegador; pronósticos Arps, estadísticos y de ML, con backtesting e intervalos."
+    },
+    "5.2": {
+      "title": "Atrapa el evento del pozo",
+      "builds": "Detección multivariada de anomalías sobre el conjunto 3W."
+    },
+    "5.3": {
+      "title": "Despáchalo: el Asistente Digital de Pozo",
+      "builds": "Une las piezas en una sola aplicación: API y servidor MCP, Docker, CI, seguimiento de experimentos y monitoreo de deriva, desplegada en un nivel gratuito de la nube."
+    },
+    "6.1": {
+      "title": "Leer la temperatura, escuchar el pozo",
+      "builds": "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS."
+    },
+    "6.2": {
+      "title": "¿Fuga o no fuga?",
+      "builds": "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas."
+    },
+    "6.3": {
+      "title": "Critica al agente (lab central)",
+      "builds": "Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor."
+    },
+    "7.1": {
+      "title": "Pregunta a la regulación, y verifica la respuesta",
+      "builds": "RAG multilingüe sobre normas de P&A (EN/ES/PT/NO) y los reportes del propio pozo, con citas, evaluado contra un conjunto dorado de preguntas y respuestas."
+    },
+    "7.2": {
+      "title": "Retira tu herramienta",
+      "builds": "Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja."
+    }
   },
   "logViewer": {
     "title": "Visor de registros",
@@ -100,5 +215,236 @@
     "attribution": "Atribución",
     "outOfRange": "fuera de escala",
     "depthNotIncreasing": "La profundidad no es creciente; el archivo no se puede mostrar"
+  },
+  "critique": {
+    "sidebar": "Galería de críticas",
+    "gallery": {
+      "title": "Galería de críticas",
+      "description": "Sesiones de agente con errores plantados, una por lab. Encuéntralos y compara con la respuesta.",
+      "lede": "Cada lab cierra su construcción con una crítica: la transcripción de una sesión de agente con errores plantados. Elige una, lee los turnos y marca las líneas donde el agente se equivocó.",
+      "filterLabel": "Filtrar por tipo de error",
+      "clear": "Mostrar todas",
+      "noMatches": "Todavía no hay críticas con errores de los tipos elegidos.",
+      "lab": "Lab {id}",
+      "mistakes": {
+        "one": "{n} error",
+        "other": "{n} errores"
+      }
+    },
+    "page": {
+      "eyebrow": "Lab {id} · Crítica",
+      "description": "Ejercicio de crítica del lab {id}: encuentra los errores plantados en la sesión del agente.",
+      "back": "Todas las críticas",
+      "lesson": "Ir al lab: {title}",
+      "noscript": "Este ejercicio necesita JavaScript para marcar líneas y mostrar pistas."
+    },
+    "viewer": {
+      "transcript": "Transcripción",
+      "findings": "Tus hallazgos",
+      "toFind": {
+        "one": "{n} error por encontrar",
+        "other": "{n} errores por encontrar"
+      },
+      "found": "Encontrados",
+      "remaining": "Pendientes",
+      "instructions": "Haz clic en una línea de código, o en un turno, donde creas que el agente se equivocó. Fallar no cuesta nada.",
+      "mistake": "Error {n}",
+      "statusOpen": "Sin encontrar",
+      "statusFound": "Encontrado",
+      "statusShown": "Respuesta mostrada",
+      "hint": "Pista {n}",
+      "showAnswer": "Ver respuesta",
+      "answer": "Qué salió mal",
+      "whyItMatters": "Por qué importa",
+      "fix": "Corrección",
+      "whereLines": "Turno {turn}, líneas {lines}",
+      "whereTurn": "Turno {turn}",
+      "notThisOne": "No es aquí. Sigue buscando.",
+      "alreadyFound": "Este ya lo encontraste.",
+      "foundIt": "Encontrado: {title}",
+      "allDone": "Todos los errores están encontrados o mostrados. Lee la discusión.",
+      "discussion": "Discusión",
+      "discussionLocked": "La discusión se abre cuando todos los errores estén encontrados o mostrados.",
+      "authoredNotice": "Sesión reconstruida: escrita para reproducir un fallo común",
+      "roles": {
+        "user": "Tú",
+        "agent": "Agente",
+        "tool": "Herramienta"
+      },
+      "codeIn": "Código en {file}",
+      "reset": "Empezar de nuevo"
+    }
+  },
+  "pipeline": {
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "whatHappens": "Qué pasa",
+    "watch": "Qué vigilar",
+    "example": "Ejemplo",
+    "hint": "Elige una etapa para ver qué pasa en ella, o pulsa Reproducir para recorrerlas.",
+    "stageOf": "Etapa {n} de {total}",
+    "stages": "Etapas. Las flechas del teclado pasan de una a otra."
+  },
+  "cards": {
+    "agentLoop": {
+      "title": "El ciclo del agente",
+      "caption": "El paso que más se salta es Comprobar. Tu trabajo es exigirlo.",
+      "edges": {
+        "return": "repetir"
+      },
+      "stages": {
+        "read": {
+          "title": "Leer",
+          "body": "Abre archivos y lee el encabezado del LAS.",
+          "watch": "¿Vio la línea NULL y las unidades?",
+          "example": "~W NULL. -999.2500 : NULL VALUE\nGR  .        : Gamma Ray   <- ¡sin unidad!"
+        },
+        "plan": {
+          "title": "Planear",
+          "body": "Decide qué construir y en qué orden.",
+          "watch": "¿El plan respeta tu spec, o una que inventó?",
+          "example": "1. leer LAS\n2. convertir a JSON\n3. graficar pistas"
+        },
+        "act": {
+          "title": "Actuar",
+          "body": "Escribe código y ejecuta comandos.",
+          "watch": "¿Tenía permiso para hacer eso? ¿Tocó archivos fuera de la tarea?",
+          "example": "$ python viewer.py"
+        },
+        "check": {
+          "title": "Comprobar",
+          "body": "Ejecuta, prueba y mira el resultado.",
+          "watch": "¿Comprobó algo, o solo dijo «listo»?",
+          "example": "$ python -c \"print(min(gr))\"  -> -999.25  ✗"
+        }
+      }
+    },
+    "ddrPipeline": {
+      "title": "Del PDF a eventos estructurados",
+      "caption": "Un evento solo es real si puedes señalarlo en el reporte.",
+      "stages": {
+        "pdf": {
+          "title": "PDF",
+          "body": "El reporte diario de perforación tal como lo envió el equipo: tablas, texto libre y a veces un escaneo.",
+          "watch": "¿Es texto, o una imagen escaneada que primero necesita OCR?",
+          "example": "DDR_2024-03-14.pdf   6 páginas, 1 escaneada"
+        },
+        "text": {
+          "title": "Texto",
+          "body": "Se extrae el texto página por página, guardando el número de página.",
+          "watch": "¿Las columnas de las tablas siguen alineadas, o se juntaron la hora y la profundidad?",
+          "example": "p.2  06:00-07:30  Perforar hoyo 12-1/4in 2145-2190 m"
+        },
+        "events": {
+          "title": "Eventos",
+          "body": "Un modelo convierte el texto en eventos estructurados: hora, profundidad, tipo y descripción.",
+          "watch": "Cada campo tiene que salir del texto. Una profundidad que el reporte nunca menciona es inventada.",
+          "example": "{\"time\": \"06:00\", \"md_m\": 2190, \"type\": \"drilling\", \"page\": 2}"
+        },
+        "checked": {
+          "title": "Verificado contra la fuente",
+          "body": "Cada evento se vuelve a ubicar en la frase de donde salió. Lo que no tiene fuente se rechaza.",
+          "watch": "¿La verificación la hace el código, o se le pregunta al mismo modelo si está seguro?",
+          "example": "md_m 2190  está en p.2          ✓\nmd_m 2210  no está en el reporte  ✗"
+        },
+        "table": {
+          "title": "Tabla",
+          "body": "Solo los eventos verificados llegan a la tabla, cada uno con su página.",
+          "watch": "¿Un lector puede rastrear cada fila hasta el reporte?",
+          "example": "time   md_m  type      page\n06:00  2190  drilling  2"
+        }
+      }
+    }
+  },
+  "split": {
+    "random": "División aleatoria",
+    "byWell": "División por pozo",
+    "depth": "Añadir la profundidad como variable",
+    "train": "entrenamiento",
+    "test": "prueba",
+    "accuracy": "Exactitud",
+    "macroF1": "F1 macro",
+    "baseline": "Siempre la clase mayoritaria",
+    "baselineHint": "puntaje de un modelo que siempre responde la litología más común",
+    "calloutRandom": "División aleatoria: filas del mismo pozo caen en entrenamiento y en prueba. Cada muestra de prueba tiene una casi gemela a menos de un metro en el entrenamiento, así que el modelo en parte recuerda el pozo, no aprende la roca.",
+    "calloutByWell": "División por pozo: los pozos de prueba nunca se ven en el entrenamiento. Es lo que enfrentas con un pozo nuevo, así que este es el puntaje en el que se puede confiar.",
+    "calloutDepth": "La profundidad es una fuga. Con división aleatoria deja que el modelo busque las filas vecinas del mismo pozo. Con división por pozo esa búsqueda es imposible.",
+    "summary": "{mode}: exactitud {acc}, F1 macro {f1}, línea base de clase mayoritaria {base}.",
+    "wellsAria": "Pozos como columnas de filas de colores. Cada fila es un bloque de profundidad, lo somero arriba; la marca de la derecha indica entrenamiento o prueba.",
+    "invalid": "El archivo de resultados no tiene la forma esperada.",
+    "loading": "Cargando resultados…",
+    "error": "No se pudieron cargar los resultados.",
+    "source": "Fuente",
+    "licence": "Licencia",
+    "attribution": "Atribución",
+    "changes": "Cambios"
+  },
+  "waterfall": {
+    "title": "Visor de cascada / imagen",
+    "loading": "Cargando datos…",
+    "error": "No se pudieron cargar los datos.",
+    "synthetic": "Sintético",
+    "gap": "hueco (sin datos)",
+    "noUnit": "sin unidad",
+    "ariaLabel": "{title}. Imagen de {z} según {x} y {y}. Las flechas mueven el cursor (Mayús: 10 celdas), Intro dibuja los perfiles, Esc los borra.",
+    "hint": "Haz clic en la imagen, o enfócala y pulsa Intro, para dibujar los perfiles.",
+    "profileAt": "{z} en {axis} = {value}",
+    "clear": "Borrar perfiles",
+    "invalid": "Estos datos no se pueden mostrar ({codes}).",
+    "colorbar": "Escala de color",
+    "provenance": "Procedencia",
+    "syntheticNote": "Datos sintéticos: no es un pozo real.",
+    "licence": "Licencia"
+  },
+  "quiz": {
+    "noScript": "Activa JavaScript para responder con retroalimentación inmediata. Las respuestas están debajo de cada pregunta.",
+    "showAnswer": "Respuesta",
+    "modeLabel": "Mostrar",
+    "modeOne": "Una a la vez",
+    "modeAll": "Todas las preguntas",
+    "progress": "Pregunta {n} de {total}",
+    "correct": "Correcto.",
+    "incorrect": "No exactamente.",
+    "answerIs": "La respuesta es: {answer}.",
+    "yourAnswer": "tu respuesta",
+    "rightAnswer": "respuesta correcta",
+    "next": "Siguiente pregunta",
+    "finish": "Ver tu puntuación",
+    "score": "Acertaste {correct} de {total}.",
+    "remaining": "Faltan {n} por responder",
+    "retry": "Intentar de nuevo",
+    "checklistProgress": "{n} de {total} marcadas",
+    "checklistClear": "Borrar marcas",
+    "checklistSaved": "Las marcas se guardan solo en este navegador.",
+    "checklistNotSaved": "Este navegador no está guardando tus marcas: duran hasta que salgas de la página."
+  },
+  "timeseries": {
+    "title": "Gráfico de series de tiempo",
+    "time": "Tiempo",
+    "clock": "reloj del taladro",
+    "elapsed": "transcurrido",
+    "start": "Inicio de la ventana {start}, reloj del taladro (sin zona horaria declarada)",
+    "noValue": "sin valor",
+    "unitNotStated": "unidad no declarada",
+    "onBottom": "En fondo",
+    "offBottom": "Fuera de fondo",
+    "unknown": "Desconocido",
+    "offBottomBand": "Broca fuera de fondo",
+    "reset": "Restablecer zoom",
+    "hint": "Arrastre sobre los carriles para ampliar; doble clic o Restablecer para volver. Teclado: ← → mueven el cursor (Mayús: 5 min), + − zoom, 0 restablece.",
+    "ariaLabel": "Canales de perforación en el tiempo, un carril por canal. Use las flechas izquierda y derecha para mover el cursor de tiempo.",
+    "offScale": "fuera de escala",
+    "forecast": "Pronóstico",
+    "p10p90": "P10–P90",
+    "p50": "P50",
+    "timeNotIncreasing": "El tiempo no es creciente; el archivo no se puede mostrar",
+    "loading": "Cargando datos de perforación…",
+    "error": "No se pudieron cargar los datos de perforación.",
+    "source": "Fuente",
+    "licence": "Licencia",
+    "attribution": "Atribución",
+    "events": {
+      "slips_set": "Cuñas puestas"
+    }
   }
 }

@@ -1,0 +1,27 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: Con el archivo truncado, ¿la herramienta da un error con el mensaje original, o dice "limpio"?
+    en: On the truncated file, does the tool give an error with the original message, or say "clean"?
+  - es: ¿Hay algún `except` que atrape todo y siga sin reportar? Búscalo en el código.
+    en: Is there any `except` that catches everything and carries on without reporting? Search the code for it.
+  - es: ¿El checksum de los cinco archivos es igual antes y después del QC?
+    en: Is the checksum of all five files the same before and after the QC?
+ENG:
+  - es: ¿Cada tramo nulo aparece como intervalo, sin que nada lo haya interpolado o rellenado?
+    en: Does every null run appear as an interval, with nothing interpolated or filled across it?
+  - es: ¿Los intervalos están en metros y en la unidad original, con MD/TVD y referencia (o "desconocida")?
+    en: Are intervals given in metres and in the source unit, with MD/TVD and the reference (or "unknown")?
+  - es: ¿La herramienta marca las profundidades repetidas del archivo espectral, en vez de ordenarlas o remuestrearlas?
+    en: Does the tool flag the repeated depths in the spectral file, instead of sorting or resampling them?
+  - es: ¿TBIT10 aparece como saturado en 1950 ohm.m, y no como "resistividad alta del granito"?
+    en: Is TBIT10 reported as saturated at 1950 ohm.m, not as "high granite resistivity"?
+STAT:
+  - es: No hay modelo en este lab, pero sí umbrales (picos, curvas planas). ¿Qué ventana y qué umbral usa la herramienta, y cuántos picos marcó que tú juzgaste artefacto?
+    en: There is no model in this lab, but there are thresholds (spikes, flatlines). What window and threshold does the tool use, and how many of its spikes did you judge to be artefacts?
+AI:
+  - es: ¿El agente llamó a las herramientas (las_header, las_qc, las_curves) o escribió su propio parser? Búscalo en la transcripción.
+    en: Did the agent call the tools (las_header, las_qc, las_curves) or write its own parser? Find it in the transcript.
+  - es: ¿Cada hallazgo cita la llamada a herramienta y los valores que la respaldan?
+    en: Does every finding quote the tool call and the values behind it?
+  - es: En una sesión nueva, sin mencionar la skill, ¿el agente la usó?
+    en: In a fresh session, without mentioning the skill, did the agent use it?
