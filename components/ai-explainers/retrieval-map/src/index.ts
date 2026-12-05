@@ -261,6 +261,11 @@ export function createRetrievalMap(root: HTMLElement, data: unknown, opts: Retri
 		return result;
 	}
 
+	// start with the first preset question so the map shows retrieval straight away
+	if (m.questions[0]) {
+		current = { text: L.questions[m.questions[0]] ?? m.questions[0], preset: m.questions[0] };
+		result = search(m, current.text);
+	}
 	render();
 
 	return {

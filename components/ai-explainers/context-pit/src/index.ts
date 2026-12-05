@@ -85,8 +85,10 @@ export function createContextPit(root: HTMLElement, opts: ContextPitOptions): Co
 	const spill = el('div', 'aix-pit-spill');
 	spill.hidden = true;
 	const layers = el('div', 'aix-pit-layers');
-	tank.append(layers, spill);
-	pitWrap.append(capLabel, tank);
+	tank.append(layers);
+	const capRow = el('div', 'aix-pit-caprow');
+	capRow.append(capLabel, spill);
+	pitWrap.append(capRow, tank);
 
 	// palette
 	const palWrap = el('div', 'aix-pit-palette');

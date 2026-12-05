@@ -68,9 +68,6 @@
 	font-family: var(--aix-mono);
 	font-size: 0.72rem;
 	color: var(--aix-muted);
-	margin-bottom: 0.25rem !important;
-	border-bottom: 2px dashed var(--aix-bad);
-	padding-bottom: 0.15rem;
 }
 .aix-pit-tank {
 	position: relative;
@@ -118,23 +115,29 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+.aix-pit-caprow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.2rem 0.5rem;
+	border-bottom: 2px dashed var(--aix-bad);
+	margin-bottom: 0.25rem;
+	padding-bottom: 0.15rem;
+}
 .aix-pit-spill {
-	position: absolute;
-	top: -0.2rem;
-	right: -0.6rem;
-	transform: translateY(-100%);
 	font-family: var(--aix-mono);
 	font-size: 0.72rem;
 	font-weight: 700;
 	color: var(--aix-bad);
 	background: var(--aix-bad-bg);
 	border: 1px solid var(--aix-bad);
-	padding: 0.1rem 0.4rem;
+	padding: 0.05rem 0.4rem;
 	animation: aix-pit-spill 0.5s ease;
 }
 @keyframes aix-pit-spill {
 	from {
-		transform: translateY(-40%);
+		transform: translateY(40%);
 		opacity: 0;
 	}
 }
