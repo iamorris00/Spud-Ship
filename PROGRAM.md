@@ -176,7 +176,7 @@ Every checklist (step 5), every planted mistake (step 6) and every review in the
 |---|---|---|
 | [Utah FORGE 16A(78)-32 drilling data](https://catalog.data.gov/dataset/utah-forge-well-16a78-32-drilling-data-868c2) | CC BY 4.0 | **Main drilling dataset**, including the daily drilling reports |
 | [DataDRILL](https://zenodo.org/records/12759014) | CC BY 4.0 | Kick detection (probably simulated) |
-| [Volve ROP benchmark (UiS)](https://hdl.handle.net/11250/2731307) | Volve-derived | ROP baseline; download at runtime |
+| [Volve ROP benchmark (UiS)](https://hdl.handle.net/11250/2731307) | Volve-derived (Equinor Open Data Licence) | ROP baseline |
 | [Time-series stuck pipe (TSPP)](https://github.com/promiseeee/Time-series-stuck-pipe-prediction) | Volve-derived (NC terms) | Reference, link only |
 
 ---
@@ -413,7 +413,7 @@ All 20 labs are in scope. They ship in three waves so that real learners test th
 | poloclub CNN Explainer | MIT | Fork/embed with credit |
 | MLU-Explain | CC BY-SA 4.0 | Adapted parts stay CC BY-SA |
 | sql.js, Learn Git Branching, GitHub spec-kit | MIT | Reuse with credit |
-| Volve-derived sets | Non-commercial terms | Link + download at runtime; never bundled |
+| Volve and Volve-derived sets | Equinor Open Data Licence: commercial use allowed, the data may not be sold | Use and re-host with attribution to Equinor; never sell. Third-party derivatives with their own NC terms (e.g. TSPP) stay link-only |
 
 **Our licences:** code **MIT**, lesson content **CC BY 4.0**, datasets per their own terms (`DATA_LICENSES.md`). Bundle only CC BY / CC0 / NLOD / MIT samples.
 
@@ -427,7 +427,7 @@ All 20 labs are in scope. They ship in three waves so that real learners test th
 | 2 | Written confirmation that the generator and Module 6 material can be published | 6 | Clear with employer before building | High |
 | 3 | Check that every wave-1 lab completes on at least three different agents, including one free option | 0.1–2.1 | Record results in `agents/` and `AGENT_OPTIONS.md` | High |
 | 4 | Official text of Colombia Res. 40164 de 2026 | 7.1 | Scout MinEnergía (only the announcement found) | High |
-| 5 | Licence checks: Havtil, ANP, bruges, FORGE DAS items, leak acoustics set, Volve-derived benchmarks | all | One verification pass before each wave | High |
+| 5 | Licence checks: Havtil, bruges, FORGE DAS items, leak acoustics set (Volve and ANP confirmed usable by the owner, 2026-12-05) | all | One verification pass before each wave | High |
 | 6 | Confirm FORGE 16A has enough open-hole log coverage for the Assistant's log features | Assistant | Inspect the package before wave 1 | High |
 | 7 | Tiny seismic model for the in-browser demo | 1.2 | Train a U-Net on Parihaka, export to ONNX, publish on HF | Medium (wave 3) |
 | 8 | Labelled DDR events | 3.3 | Community labelling of FORGE daily reports | Medium (wave 3) |

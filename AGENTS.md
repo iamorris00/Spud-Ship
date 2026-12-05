@@ -38,7 +38,7 @@ Learners often have little free disk. Keep the course light:
 
 - Files in git: each sample ≤ 5 MB, all samples together ≤ 25 MB. Only CC BY / CC0 / NLOD / MIT data may be committed, plus Kansas Geological Survey LAS files (free use and redistribution with citation; keep the required citation in the sample's `SOURCE.md`).
 - Larger data lives on Hugging Face as Parquet and is streamed or fetched on demand by `data/fetch.py`.
-- Volve-derived or non-commercial data is never committed or re-hosted: link it and fetch at runtime.
+- Volve data (Equinor Open Data Licence) may be used, including commercially, and re-hosted with attribution to Equinor; it may never be sold. Brazil ANP open data may be used with citation. Data under non-commercial terms is never committed or re-hosted: link it and fetch at runtime.
 - The download cache goes in `SPUDSHIP_DATA_DIR` (default `~/.spudship/data`) so learners can put it on another drive.
 - Wave-1 target: a learner's full setup (checkout + Python env + data) fits in 1.5 GB.
 

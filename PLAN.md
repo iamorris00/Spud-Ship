@@ -13,7 +13,7 @@ Ticked as steps land. Decisions log at the bottom.
 - [x] `data/manifest.yaml` + `data/fetch.py` (checksums, tiers, `SPUDSHIP_DATA_DIR`)
 - [x] Small CC BY samples: one raw KGS LAS (with -999.25 nulls) for lab 0.1, FORGE 16A web sample
 - [x] `DATA_LICENSES.md` generated from the manifest
-- [ ] Hugging Face dataset `spud-ship/...` (needs owner login)
+- [x] Hugging Face dataset `KoopaK/spud-ship-forge16a` (logs, 10 s drilling, survey)
 
 ## Step 3: Components
 - [x] Log track viewer
@@ -38,3 +38,5 @@ Ticked as steps land. Decisions log at the bottom.
 - 2026-12-05: KGS LAS files may be committed (free use and redistribution with citation), per PROGRAM.md; confirm in the wave-1 licence pass.
 - 2026-12-05: Site URLs are /m0/0-1/ (EN) and /es/m0/0-1/ (ES). Astro pinned to 7.3.8 until Node ≥ 22.23.4.
 - 2026-12-05: English first, Spanish mirror (owner decision); site root is EN, Spanish under /es/.
+- 2026-12-05: Volve is usable incl. commercially (Equinor Open Data Licence: attribute, never sell); Brazil ANP open data usable with citation (owner decisions).
+- 2026-12-05: Site live at https://iamorris00.github.io/Spud-Ship/ (GitHub Pages, deploys on push to main). FORGE 16A dataset at https://huggingface.co/datasets/KoopaK/spud-ship-forge16a.

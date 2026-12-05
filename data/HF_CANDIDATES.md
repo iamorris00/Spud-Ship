@@ -2,6 +2,8 @@
 
 **Checked: 2026-12-05.** Method: HF API search (`/api/datasets`, `/api/models`) over about 90 terms, then the card (`README.md`) and API metadata of each shortlisted repo. A licence is "verified" only where I opened the page named in the row. Anything else is marked **unverified**. Nothing was downloaded beyond cards and metadata.
 
+> **Owner decisions, 2026-12-05 (override the verdicts below):** Volve data is usable, including commercially, under the Equinor Open Data Licence (attribute Equinor; never sell the data), so the Volve parts of `oskrgab/petrodb` and `bengsoon/volve_daily_drilling_report` are usable (cite Equinor, not the CC BY label). Brazil ANP open data is usable with citation, so `lorenamelos/anp-oil-production` is usable. TSPP keeps its own non-commercial terms: link only.
+
 Cross-check against `data/manifest.yaml`: FORGE 16A (logs, 10 s drilling, survey) is already ours at `KoopaK/spud-ship-forge16a`; FORCE 2020 and Parihaka are already chosen. No HF repo found for FORGE DTS/DAS, KGS LAS, DataDRILL, ESPset, or the P&A regulation corpora.
 
 ## Recommended
