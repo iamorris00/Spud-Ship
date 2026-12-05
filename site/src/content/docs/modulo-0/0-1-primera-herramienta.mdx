@@ -1,0 +1,87 @@
+---
+title: "0.1 · Tu primera herramienta en 30 minutos"
+description: Configura un agente de programación y construye con él un visor web de registros LAS.
+sidebar:
+  order: 1
+---
+
+**Etapa del pozo:** Inducción · **Paso del oficio:** Preparación · **Disciplina:** todas · **Tiempo:** 30–45 min
+
+**Criterio de aceptación:** cada curva se muestra con su unidad y su referencia de profundidad, y los valores nulos nunca se dibujan.
+
+## 1 · Historia de campo
+
+> "Instalé la herramienta de IA y me reescribió todo el notebook. ¿Cómo hago para que trabaje *conmigo*?"
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Un agente de programación no es un autocompletado. Lee tus archivos, planea, ejecuta comandos y cambia código. Eso lo hace útil y también peligroso: puede hacer mucho trabajo equivocado muy rápido. En este lab lo configuras, le pides una herramienta pequeña y aprendes a mirar lo que hizo.
+
+## 2 · Tarjeta visual: el ciclo del agente
+
+Todo agente repite cuatro pasos:
+
+| Paso | Qué hace | Lo que debes vigilar |
+|---|---|---|
+| **Leer** | Abre archivos, lee el encabezado LAS, mira la estructura del proyecto | ¿Leyó el archivo correcto? ¿Vio el `NULL` del encabezado? |
+| **Planear** | Decide qué construir y en qué orden | ¿El plan respeta tu spec, o inventó la suya? |
+| **Actuar** | Escribe código, ejecuta comandos | ¿Tenía permiso para lo que hizo? |
+| **Comprobar** | Ejecuta, prueba, mira el resultado | ¿Comprobó algo, o solo dijo "listo"? |
+
+El paso que más se salta es **comprobar**. Tu trabajo es exigirlo.
+
+**Contexto** es todo lo que el agente ve en ese momento: tu mensaje, los archivos que abrió, las instrucciones permanentes (lab 0.2). Lo que no está en el contexto, el agente lo supone. **Permisos** son lo que le dejas hacer sin preguntar: leer, escribir, ejecutar. Empieza con permisos pequeños.
+
+## 3 · Escribe la spec
+
+Antes de escribir un prompt, llena la [plantilla de spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/spec.md). El criterio de aceptación va primero. Después: referencia de profundidad, unidades, nulos, límites físicos y qué queda fuera de alcance.
+
+Pregúntate: si el agente entrega algo, ¿cómo sabré en 30 segundos si sirve?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala un agente.** Elige uno de las [páginas de configuración](https://github.com/iamorris00/Spud-Ship/tree/main/agents). Hay opciones gratuitas.
+2. **Crea una carpeta de trabajo** y copia el archivo LAS de ejemplo en `data/`.
+3. **Sube la escalera de prompts.** Usa los tres niveles de [`PROMPTS.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/starter/PROMPTS.md), uno por uno, en carpetas separadas. Compara lo que construye en cada nivel.
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y revisas |
+| 🔵 Ingeniería y 🟣 Datos | **Tutor:** pide al agente que deje `TODO(human)` en la lectura de nulos y en el eje de profundidad, y escríbelos tú |
+
+## 5 · Lista de verificación petrolera
+
+Revisa tu visor con las cuatro preguntas de la [lista](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/checklist.yaml):
+
+- **CODE:** ¿usa un lector LAS probado? ¿Un archivo malo da error, o una gráfica vacía?
+- **ENG:** ¿aparece el valor NULL en la gráfica? ¿La profundidad crece hacia abajo? ¿Unidades y referencia visibles? ¿Resistividad logarítmica?
+- **STAT:** no aplica: no hay modelo. Escribe por qué.
+- **AI:** cuando el agente dijo "listo", ¿qué ejecutó para comprobarlo?
+
+## 6 · Critica al agente
+
+Lee la sesión ["El visor que dibujó los nulos"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). Un agente construyó un visor a partir del prompt de nivel 1. Hay **2 errores** sembrados, ambos de tipo **ENG**. Encuéntralos antes de abrir las pistas.
+
+## 7 · Entrégalo
+
+Este visor es la primera pieza del **Asistente Digital de Pozo**: su capacidad de ver registros. Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste o miraste, no algo que el agente te dijo.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción y cambios) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/0.1-first-tool). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz y reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/quiz.yaml) (3 preguntas). Luego escribe en `REFLECTION.md`, en tres líneas: ¿qué hizo el agente que no esperabas, y cómo lo descubriste?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué -999.25.** Es una convención heredada de formatos binarios antiguos: un número que ningún registro real produce. Otros archivos usan -9999 o -999. Siempre léelo del encabezado `NULL`; nunca lo supongas.
+- **Por qué fallan los parsers caseros.** Los archivos LAS reales traen secciones envueltas (`WRAP YES`), comentarios, unidades raras y nulos distintos por compañía. Un lector probado ya resolvió esos casos.
+- **Pregunta de entrevista.** "Tu agente dice que verificó las unidades. ¿Cómo lo compruebas sin leer el código?" Respuesta esperada: buscar en la transcripción el comando que lo verificó y su salida.

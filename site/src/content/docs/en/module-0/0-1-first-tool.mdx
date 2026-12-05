@@ -1,0 +1,87 @@
+---
+title: "0.1 · Your first tool in 30 minutes"
+description: Set up a coding agent and build a LAS log viewer web page with it.
+sidebar:
+  order: 1
+---
+
+**Well stage:** Induction · **Craft step:** Setup · **Discipline:** all · **Time:** 30–45 min
+
+**Acceptance criterion:** every curve is shown with its unit and depth reference, and nulls are never drawn.
+
+## 1 · Field story
+
+> "I installed the AI tool and it rewrote my whole notebook. How do I make it work *with* me?"
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A coding agent is not autocomplete. It reads your files, plans, runs commands and changes code. That makes it useful, and also dangerous: it can do a lot of wrong work very fast. In this lab you set one up, ask it for a small tool, and learn to look at what it did.
+
+## 2 · Visual card: the agent loop
+
+Every agent repeats four steps:
+
+| Step | What it does | What to watch |
+|---|---|---|
+| **Read** | Opens files, reads the LAS header, looks at the project structure | Did it read the right file? Did it see the header `NULL`? |
+| **Plan** | Decides what to build and in what order | Does the plan follow your spec, or one it invented? |
+| **Act** | Writes code, runs commands | Was it allowed to do what it did? |
+| **Check** | Runs, tests, looks at the result | Did it check anything, or just say "done"? |
+
+The step most often skipped is **check**. Your job is to demand it.
+
+**Context** is everything the agent sees at that moment: your message, the files it opened, standing instructions (lab 0.2). Whatever is not in context, the agent assumes. **Permissions** are what you let it do without asking: read, write, run. Start with small permissions.
+
+## 3 · Spec it
+
+Before writing a prompt, fill in the [spec template](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/spec.md). The acceptance criterion comes first. Then: depth reference, units, nulls, physical limits and what is out of scope.
+
+Ask yourself: if the agent hands me something, how will I know in 30 seconds whether it works?
+
+## 4 · Build it with your agent
+
+1. **Install an agent.** Pick one from the [setup pages](https://github.com/iamorris00/Spud-Ship/tree/main/agents). There are free options.
+2. **Create a working folder** and copy the sample LAS file into `data/`.
+3. **Climb the prompting ladder.** Use the three levels in [`PROMPTS.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/starter/PROMPTS.md), one at a time, in separate folders. Compare what it builds at each level.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and review |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** ask the agent to leave `TODO(human)` in the null handling and the depth axis, and write those yourself |
+
+## 5 · Oilfield checklist
+
+Check your viewer with the four questions in the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/checklist.yaml):
+
+- **CODE:** does it use a tested LAS reader? Does a bad file give an error, or an empty plot?
+- **ENG:** does the NULL value appear on the plot? Does depth increase downward? Units and reference visible? Resistivity on a log scale?
+- **STAT:** not applicable: there is no model. Write down why.
+- **AI:** when the agent said "done", what did it run to check?
+
+## 6 · Critique the agent
+
+Read the session ["The viewer that drew the nulls"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/critique.json). An agent built a viewer from the level-1 prompt. There are **2 planted mistakes**, both **ENG**. Find them before opening the hints.
+
+## 7 · Ship it
+
+This viewer is the first piece of the **Digital Well Assistant**: its ability to see logs. Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran or looked at, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/0.1-first-tool). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/0.1-first-tool/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: what did the agent do that you did not expect, and how did you find out?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why -999.25.** A convention inherited from old binary formats: a number no real log produces. Other files use -9999 or -999. Always read it from the `NULL` header line; never assume it.
+- **Why home-made parsers fail.** Real LAS files have wrapped sections (`WRAP YES`), comments, odd units and company-specific nulls. A tested reader has already solved those cases.
+- **Interview question.** "Your agent says it verified the units. How do you check without reading the code?" Expected answer: find the command that verified it in the transcript, and its output.
