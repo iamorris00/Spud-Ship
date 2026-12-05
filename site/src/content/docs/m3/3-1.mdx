@@ -1,0 +1,117 @@
+---
+title: "3.1 · Predict ROP"
+description: Feature engineering and a gradient boosting ROP model, split by well.
+sidebar:
+  order: 1
+---
+
+import SplitSimulator from '../../../components/SplitSimulator.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Drilling · **Craft step:** Build · **Discipline:** drilling · **Time:** 90–120 min
+
+**Acceptance criterion:** on wells the model never saw, the ROP error is smaller than the spread a driller would accept for planning a section, reported per well.
+
+## 1 · Field story
+
+> "The model predicted our ROP within a few metres an hour on the test set. On the next well it was off by more than the ROP itself."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+The test set was feet picked at random from wells the model had already seen. A foot of hole looks a lot like the foot above it, so the model had only to remember the neighbours. A new well has no neighbours in the training data. In this lab you build the model in small steps, with a checkpoint after each one, and you test it the only way that counts: on a well it never saw.
+
+## 2 · Visual card: random split vs by-well split
+
+Move between **Random split** and **By-well split** and watch the score fall. Then tick **Add depth as a feature**.
+
+<SplitSimulator lang="en" src="/data/forge-rop/split_results.json" />
+
+How to read it, for this lab:
+
+- The four columns are four real Utah FORGE wells. Each row is a block of hole; the colour is its ROP band (terciles of all feet: slow, medium, fast). The card's captions mention lithology, because it is shared with other labs: here the classes are ROP bands.
+- "Accuracy" is the share of feet whose predicted ROP lands in the right band. Random split: **78.7%**. By well: **29.1%**. With depth added, random goes up to **82.9%** and by well does not recover (**28.2%**).
+- The by-well numbers are what a new well will see. The gap is the whole lesson.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/spec.md). The acceptance criterion comes first, in a driller's words. Start with this: the median absolute error of stand-average ROP (28 m stands) at or below 30% on every unseen well. Then, for this data:
+
+- **Unit of analysis:** one foot of new hole, on-bottom samples only. ROP is footage divided by on-bottom hours.
+- **Depth:** MD from the rig floor, kept for plotting and stands, never a feature.
+- **On bottom:** each well says it differently (a flag, bit depth against hole depth, or already per foot).
+- **Nulls:** 56-32 never recorded pump flow or pressure. Null, not zero.
+- **Split:** by well, never random across wells.
+
+Ask yourself: if the number turns out to be 60%, will I still report it?
+
+## 4 · Build it with your agent
+
+Four wells from the Utah FORGE project (CC BY 4.0): 16A(78)-32 (9,489 feet after cleaning), 16B(78)-32 (8,219), 56-32 (7,470) and 58-32 (7,255). Fetch the files with the commands in the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/starter/README.md), then work down [`rop_steps.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/starter/rop_steps.py). It has six small steps, and each ends with a checkpoint you run before the next one:
+
+| Step | You do | Checkpoint |
+|---|---|---|
+| 1 | Load 16A and describe it | Depth reaches 735,423 ft in a 10,987 ft well: which rows are spikes? |
+| 2 | Keep on-bottom samples only | What share of the file is off bottom? |
+| 3 | One row per foot, SI units | Median ROP is a drilling rate, not a rig-day average |
+| 4 | The same table for the other three wells | Feet, depth range and recorded channels per well |
+| 5 | **`TODO(human)`:** the split | Does a whole well stay out of training? |
+| 6 | Train, predict, score each held-out well | One number per well against your criterion |
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and run each checkpoint |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the split yourself (step 5) before the agent shows its version |
+
+The four wells are not equal. Median ROP is 5.5 m/h on 58-32, 16.6 on 16A, 23.2 on 56-32 and 40.1 on 16B. 56-32 has no pump flow or pressure, so the model sees them as missing there.
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="3.1" />
+
+## 6 · Critique the agent
+
+Read the session "The MAE that recognised the well" below. It is a reconstruction of a common failure: an agent trains the model from a one-line prompt. There are **3 planted mistakes**, two **STAT** and one **AI**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="3.1" headingLevel={3} />
+
+The numbers are real. Median stand error per well, random split against leave-one-well-out:
+
+| Well | Random split | By well | By well, with depth |
+|---|---:|---:|---:|
+| 16A(78)-32 | 11% | 140% | 183% |
+| 16B(78)-32 | 6% | 52% | 87% |
+| 56-32 | 10% | 52% | 42% |
+| 58-32 | 13% | 418% | 353% |
+
+**The model does not meet the criterion on any of the four wells.** That is the result. With these four inputs and four wells, a model trained on three wells does not predict the fourth. The feet-weighted MAE by well is 26.1 m/h on a mean ROP of 28.8 m/h: almost what you would get by always predicting the mean.
+
+## 7 · Ship it
+
+This is the **Digital Well Assistant**'s ROP model: `rop.py` builds per-foot features, evaluates by well, checks the acceptance criterion per well, and keeps a record of its training wells and feature ranges (`training_domain`) so it can warn when a new well falls outside them. Push it and write one paragraph:
+
+> "I built ___. I know it works (or does not) because ___."
+
+The second sentence must name a per-well number you ran, such as "median stand error on 56-32 was 52% against a 30% limit", not something the agent said. A "does not meet the criterion" with numbers is a valid result to ship.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/3.1-predict-rop/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="3.1" />
+
+Then write three lines in `REFLECTION.md`: which number did you trust first, and what made you stop?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why per foot.** Samples every 10 s mostly repeat each other. One row per foot, with ROP as footage over on-bottom hours, makes rows comparable between rigs that log at different rates. Only 56-32, 16A and 16B are aggregated this way; 58-32 was published per foot.
+- **Why stands.** A planner cares about the time of a stand or a section, not of a foot. Averaging predictions and actuals over 28 m stands (at least 30 feet each) before computing the error matches that use. Per-foot MAE on the by-well run is 23 to 31 m/h.
+- **Leave-one-well-out.** With four wells, `GroupKFold` gives four folds of one well each. The score of each fold is a single well: wide error bars. Four wells cannot show the model works in general; they can show that it does not.
+- **Why it fails here.** The four wells have different bits, motors and rock, and none of those is among the inputs. Median ROP ranges from 5.5 to 40.1 m/h across wells with similar WOB and RPM. Next steps: a bit and BHA indicator, a formation proxy such as gamma ray, and more wells. Do not move the threshold.
+- **Training domain.** `training_domain` stores the wells and the 1st to 99th percentile of each input. `outside_domain` reports, for a new well, which inputs it did not record and what share of its feet is outside the range. A model trained without 56-32 finds 0% of 56-32's WOB and RPM outside the range but flow and pressure not recorded at all: the check must say so before the prediction is used.
+- **Interview question.** "Your ROP model scores 8% on the test set. What do you ask before you plan a well with it?" Expected answer: how the test set was split (by well?), the per-well error, which inputs the new well records, and whether the new well's bit and formation look like the training wells.

@@ -1,4 +1,4 @@
-import { assignRows, initialState, scenarioKey, toggleDepth, toggleMode, validateResults, type SimState, type SplitMode, type SplitResults } from './core.ts';
+import { assignRows, initialState, overridesFor, scenarioKey, toggleDepth, toggleMode, validateResults, type SimState, type SplitMode, type SplitResults } from './core.ts';
 
 export interface SimulatorLabels {
 	random: string;
@@ -20,6 +20,8 @@ export interface SimulatorLabels {
 
 export interface SimulatorOptions {
 	labels?: Partial<SimulatorLabels>;
+	/** Language for `label_overrides` in the results file (default: the page's <html lang>). */
+	lang?: string;
 	/** Which by-well fold is drawn (default 0). */
 	fold?: number;
 }
@@ -52,6 +54,9 @@ const DEFAULTS: SimulatorLabels = {
 	invalid: 'The results file does not have the expected shape.',
 };
 
+const pick = (o: Record<string, string>): Partial<SimulatorLabels> =>
+	Object.fromEntries(Object.entries(o).filter(([k]) => k in DEFAULTS)) as Partial<SimulatorLabels>;
+
 const NS = 'http://www.w3.org/2000/svg';
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
@@ -74,6 +79,7 @@ export function createSplitSimulator(root: HTMLElement, data: unknown, opts: Sim
 		return { getState: initialState, setMode() {}, setDepth() {}, destroy() {} };
 	}
 	const r: SplitResults = data;
+	Object.assign(L, pick(overridesFor(r, opts.lang ?? document.documentElement.lang ?? 'en')));
 	const fold = opts.fold ?? 0;
 	let state = initialState();
 
