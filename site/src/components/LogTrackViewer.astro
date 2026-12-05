@@ -15,11 +15,14 @@ interface Props {
 
 const { lang, src, height = 640 } = Astro.props;
 const s = t(lang).logViewer;
-const url = import.meta.env.BASE_URL.replace(/\/$/, '') + src;
+// `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
+const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
+const sitePath = src.replace(/^\/+/, '');
+const url = isAbsolute ? src : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${sitePath}`;
 
 let well: { name?: string; source_url?: string; licence?: string; attribution?: string } = {};
-const local = join(process.cwd(), 'public', src);
-if (existsSync(local)) well = JSON.parse(readFileSync(local, 'utf8')).well ?? {};
+const local = join(process.cwd(), 'public', sitePath);
+if (!isAbsolute && existsSync(local)) well = JSON.parse(readFileSync(local, 'utf8')).well ?? {};
 
 const labels = {
 	depth: s.depth,

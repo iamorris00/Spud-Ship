@@ -17,6 +17,9 @@ const sidebar = Object.keys(en.modules).map((id) => ({
 }));
 
 export default defineConfig({
+	// GitHub Pages project site: https://iamorris00.github.io/Spud-Ship/
+	site: 'https://iamorris00.github.io',
+	base: '/Spud-Ship',
 	output: 'static',
 	integrations: [
 		starlight({
