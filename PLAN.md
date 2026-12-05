@@ -29,7 +29,7 @@ Ticked as steps land. Decisions log at the bottom.
 - [ ] 0.2, 1.1, 2.1, 4.3, 6.3
 
 ## Findings
-- Open item 6: FORGE 16A has one open-hole ThruBit run: GR, array induction resistivity (5 depths), neutron, compressional sonic; 1524–3337 m MD from KB. No bulk density in LAS (maybe in DLIS, >1 GB, not opened). Resistivity saturates at 1950 ohm.m in 78% of samples.
+- Open item 6: FORGE 16A has one open-hole ThruBit run: GR, array induction resistivity (5 depths), neutron, compressional sonic; 1524–3337 m MD from KB. No bulk density in LAS (maybe in DLIS, >1 GB, not opened). TBIT10 (shallowest resistivity) saturates at 1950 ohm.m in 78% of samples; TBIT20/90 touch it occasionally.
 - data.gov page and CKAN API return 404; GDR submissions 1283, 1292, 1296 are the live source.
 
 ## Decisions

@@ -14,7 +14,7 @@ The log track viewer is one of the course's six visual components. It appears in
 - **Depth increases downward.** The header states type, unit and reference: here **MD in metres from KB**. The well is highly deviated (65° below about 1830 m), so MD is not TVD.
 - **Every curve carries its unit and scale** in the track header. If a file has no unit, the viewer writes "no unit"; it never assumes one.
 - **Resistivity is on a log scale.** The viewer decides from the unit (ohm.m), not the curve name: TBIT20 and TBIT90 are not called RT.
-- **Look at the resistivity ceiling.** In granite, TBIT20 and TBIT90 stick at 1950 ohm.m: that is the tool's limit, not the rock. A model trained on those values learns the sensor's ceiling. You will meet this in lab 2.1.
+- **Look at the resistivity ceiling.** TBIT20 and TBIT90 sometimes touch 1950 ohm.m: that is the tool's limit, not the rock. The shallowest curve, TBIT10 (not shown), sits at that ceiling in 78% of samples. A model trained on those values learns the sensor's ceiling. You will meet this in lab 2.1.
 - **Above 1557 m the readings are inside casing** (9⅝ in shoe). They are not formation.
 - **Nulls are gaps.** This interval has no nulls; the lab 0.1 file has 1,703. Either way they are never drawn or bridged with a line.
 - **Point readout:** hover over the tracks, or focus the viewer with the keyboard and use ↑ ↓ (Shift for 10-sample steps, Home and End for the ends).
