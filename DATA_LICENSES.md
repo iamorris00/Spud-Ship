@@ -36,6 +36,15 @@ Tiers: `git` = small sample committed in this repo; `hf` = curated copy planned 
   - Source: https://gdr.openei.org/submissions/1292
   - In this repo: `data/samples/web/forge-16a78-32/logs.json`
   - Attribution: Derived from: Gilmour, B., Wooden, J., Pulka, F., Rose, B., Barker, C., & Borchardt, E. (2021). Utah FORGE: Well 16A(78)-32 Logs [Data set]. Geothermal Data Repository. https://doi.org/10.15121/1777912. Licensed CC BY 4.0. Changes: depth converted from ft to m, every 3rd sample kept, -999.25 turned into null.
+- **Utah FORGE 16A(78)-32 open-hole logs, full resolution (Parquet, HF config 'logs')** (`forge16a-hf-logs`, tier `hf`, 916.6 KB)
+  - Source: https://gdr.openei.org/submissions/1292
+  - Attribution: Derived from: Gilmour, B., Wooden, J., Pulka, F., Rose, B., Barker, C., & Borchardt, E. (2021). Utah FORGE: Well 16A(78)-32 Logs [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1777912. Licensed CC BY 4.0. Changes: -999.25 to null, depth in m added, cased_hole flag added, converted to Parquet.
+- **Utah FORGE 16A(78)-32 rig time data at 10 s intervals (Parquet, HF config 'drilling_10s')** (`forge16a-hf-drilling-10s`, tier `hf`, 33.5 MB)
+  - Source: https://gdr.openei.org/submissions/1283
+  - Attribution: Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: -999.25 to null, typed columns, snake_case names, time parsed (naive), converted to Parquet.
+- **Utah FORGE 16A(78)-32 directional survey (Parquet, HF config 'survey')** (`forge16a-hf-survey`, tier `hf`, 46.1 KB)
+  - Source: https://gdr.openei.org/submissions/1283
+  - Attribution: Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: stations extracted from the report sheet, metre columns added, converted to Parquet.
 
 ## KGS Terms of Use (https://www.kgs.ku.edu/General/copyright.html)
 
