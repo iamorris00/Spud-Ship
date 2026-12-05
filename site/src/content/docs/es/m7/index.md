@@ -22,8 +22,8 @@ sidebar:
 
 | Lab | Lo que construyes | Estado |
 |---|---|---|
-| [7.1 Pregunta a la regulación, y verifica la respuesta](7-1/) | RAG multilingüe sobre normas de P&A (EN/ES/PT/NO) y los reportes del propio pozo, con citas, evaluado contra un conjunto dorado de preguntas y respuestas. | Ola 3 |
-| [7.2 Retira tu herramienta](7-2/) | Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja. | Ola 3 |
+| [7.1 Pregunta a la regulación, y verifica la respuesta](7-1/) | RAG multilingüe sobre normas de P&A (EN/ES/PT/NO) y los reportes del propio pozo, con citas, evaluado contra un conjunto dorado de preguntas y respuestas. | Listo |
+| [7.2 Retira tu herramienta](7-2/) | Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja. | Listo |
 
 ## Criterio de aceptación de ingeniería
 
@@ -43,9 +43,9 @@ El paso de crítica de cada lab los esconde. Encuéntralos; cada uno está etiqu
 | Conjunto | Licencia | Uso |
 |---|---|---|
 | [BSEE 30 CFR 250 Subparte Q](https://www.ecfr.gov/current/title-30/chapter-II/subchapter-B/part-250/subpart-Q) | Dominio público de EE. UU. | Corpus en inglés |
-| [Regulaciones de Havtil (inglés)](https://www.havtil.no/en/regulations/) | Lectura libre; términos de reutilización por verificar | Corpus noruego (en lugar de NORSOK, de pago) |
+| [Regulaciones de Havtil (inglés)](https://www.havtil.no/en/regulations/) | Reutilización permitida citando a Havtil | Corpus noruego (en lugar de NORSOK, de pago) |
 | Colombia MinEnergía Res. 40164 de 2026 y Res. 40537/2024 | Ley pública | Corpus en español |
-| Brasil ANP Res. 46/2016 (SGIP) y 817/2020 | Ley pública; datos abiertos de ANP con cita | Corpus en portugués |
+| Brasil ANP Res. 46/2016 (SGIP) y 817/2020 | Ley pública; datos abiertos de ANP con cita | Corpus en portugués (previsto: texto oficial aún no obtenido) |
 
 No usar en RAG: NORSOK D-010 ni las guías de OEUK (de pago). Solo citar.
 

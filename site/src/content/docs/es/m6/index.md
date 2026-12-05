@@ -22,8 +22,8 @@ sidebar:
 
 | Lab | Lo que construyes | Estado |
 |---|---|---|
-| [6.1 Leer la temperatura, escuchar el pozo](6-1/) | Detección de zonas de flujo con DTS (warmback) y de eventos con DAS. | Ola 3 |
-| [6.2 ¿Fuga o no fuga?](6-2/) | Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas. | Ola 3 |
+| [6.1 Leer la temperatura, escuchar el pozo](6-1/) | Detección de zonas de flujo con DTS (warmback) y de eventos con DAS. | Listo |
+| [6.2 ¿Fuga o no fuga?](6-2/) | Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas. | Listo |
 | [6.3 Critica al agente (lab central)](6-3/) | Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor. | Listo |
 
 ## Criterio de aceptación de ingeniería
@@ -49,8 +49,8 @@ El paso de crítica de cada lab los esconde. Encuéntralos; cada uno está etiqu
 | Conjunto | Licencia | Uso |
 |---|---|---|
 | [Utah FORGE 16B(78)-32 DTS](https://gdr.openei.org/submissions/1617) | CC BY 4.0 | Interpretación de temperatura |
-| [Serie DAS de Utah FORGE](https://data.openei.org/submissions/7503) | CC BY 4.0 (verificar por ítem) | Cascadas y eventos DAS |
-| Acústica de fugas en redes de agua ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY (verificar) | Sustituto para el clasificador de fugas |
+| [Serie DAS de Utah FORGE](https://data.openei.org/submissions/7503) | CC BY 4.0 (verificar por ítem) | Cascadas y eventos DAS (previsto; el lab 6.1 usa DAS sintético por ahora) |
+| Acústica de fugas en redes de agua ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY 4.0 | Sustituto para el clasificador de fugas (grabaciones de hidrófono) |
 
 ## Tarjetas visuales
 

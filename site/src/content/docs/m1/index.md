@@ -23,7 +23,7 @@ sidebar:
 | Lab | What you build | Status |
 |---|---|---|
 | [1.1 Your well plan is a spec](1-1/) | The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria). | Ready |
-| [1.2 A CNN sees geology](1-2/) | Facies segmentation on 2D seismic tiles, with a browser viewer. | Wave 3 |
+| [1.2 A CNN sees geology](1-2/) | Facies segmentation on 2D seismic tiles, with a browser viewer. | Ready |
 
 ## Engineering acceptance criterion
 

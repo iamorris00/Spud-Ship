@@ -22,9 +22,9 @@ sidebar:
 
 | Lab | What you build | Status |
 |---|---|---|
-| [3.1 Predict ROP](3-1/) | Feature engineering and a gradient boosting ROP model, split by well. | Wave 2 |
-| [3.2 Kick and stuck-pipe early warning](3-2/) | A layered anomaly detector: threshold → statistical → ML. | Wave 2 |
-| [3.3 Daily drilling reports talk](3-3/) | Parse daily drilling report PDFs, extract and summarize events (NLP/LLM). | Wave 3 |
+| [3.1 Predict ROP](3-1/) | Feature engineering and a gradient boosting ROP model, split by well. | Ready |
+| [3.2 Kick and stuck-pipe early warning](3-2/) | A layered anomaly detector: threshold → statistical → ML. | Ready |
+| [3.3 Daily drilling reports talk](3-3/) | Parse daily drilling report PDFs, extract and summarize events (NLP/LLM). | Ready |
 
 ## Engineering acceptance criterion
 

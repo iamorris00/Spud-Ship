@@ -23,7 +23,7 @@ sidebar:
 | Lab | Lo que construyes | Estado |
 |---|---|---|
 | [2.1 Skills y herramientas: el kit de QC de LAS](2-1/) | Conecta un servidor MCP que lee LAS y escribe una skill de «QC de LAS»; la herramienta marca picos, nulos y desfases de profundidad. | Listo |
-| [2.2 Lee el pulso del taladro](2-2/) | Carga datos de perforación a 1 segundo y arma un tablero de perforación multicanal. | Ola 2 |
+| [2.2 Lee el pulso del taladro](2-2/) | Carga datos de perforación a 1 segundo y arma un tablero de perforación multicanal. | Listo |
 
 ## Criterio de aceptación de ingeniería
 
