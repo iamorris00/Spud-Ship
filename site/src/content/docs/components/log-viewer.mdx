@@ -1,0 +1,21 @@
+---
+title: Visor de registros
+description: Componente visual del curso. Pistas múltiples indexadas por profundidad, con escalas lineales y logarítmicas, y nulos que se quedan como huecos.
+---
+
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
+
+El visor de registros es uno de los seis componentes visuales del curso. Aparece en los labs 0.1, 2.1, 4.1 y 4.2, y es la vista de registros del Asistente Digital de Pozo.
+
+<LogTrackViewer lang="es" src="/data/forge-16a78-32/logs.json" />
+
+## Cómo leerlo
+
+- **La profundidad crece hacia abajo.** El encabezado de la columna de profundidad dice el tipo (MD o TVD), la unidad y la referencia (KB, RT, GL, MSL).
+- **Cada curva lleva su unidad y su escala** en el encabezado de la pista: valor en el borde izquierdo, valor en el borde derecho, lineal o log.
+- **RT va en escala logarítmica.** La resistividad abarca varios órdenes de magnitud.
+- **RHOB y NPHI comparten pista.** NPHI va invertida (0.45 a la izquierda, −0.15 a la derecha), como en una presentación de campo.
+- **Los nulos son huecos.** Un valor nulo (o -999.25) nunca se dibuja ni se une con una línea. Busca los huecos cerca de 1300 m y 1550 m.
+- **Lectura puntual:** pasa el cursor sobre las pistas, o enfoca el visor con el teclado y usa ↑ ↓ (Mayús para saltos de 10 muestras, Inicio y Fin para los extremos).
+
+Los datos de esta demostración son **sintéticos**. El archivo real de un pozo seguirá el mismo contrato JSON.

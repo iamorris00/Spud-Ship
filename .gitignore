@@ -16,3 +16,4 @@ Thumbs.db
 
 # local agent worktrees and settings
 .claude/
+.impeccable/

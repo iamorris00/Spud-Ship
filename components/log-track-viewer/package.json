@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/log-track-viewer",
+  "version": "0.1.0",
+  "description": "Multi-track, depth-indexed well log viewer (vanilla TypeScript, SVG, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/log-track-viewer.css"
+  },
+  "scripts": {
+    "test": "node --test test/nulls.test.ts"
+  }
+}

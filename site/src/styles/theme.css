@@ -1,0 +1,29 @@
+/* Spud & Ship theme: drawing paper, ink, one signal-orange accent. */
+:root {
+	--sl-color-accent-low: #3a1a08;
+	--sl-color-accent: #f07a32;
+	--sl-color-accent-high: #ffd3b8;
+	--sl-color-black: #121518;
+	--sl-color-gray-6: #1c2024;
+	--ss-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #fde2cf;
+	--sl-color-accent: #b8460b;
+	--sl-color-accent-high: #5a2104;
+	--sl-color-black: #fbfaf6;
+	--sl-color-gray-7: #f1efe8;
+	--sl-color-gray-6: #e6e3da;
+}
+
+.ss-coming-soon {
+	display: inline-block;
+	font-family: var(--ss-mono);
+	font-size: var(--sl-text-xs);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	border: 1px solid var(--sl-color-accent);
+	color: var(--sl-color-accent);
+	padding: 0.15rem 0.5rem;
+}

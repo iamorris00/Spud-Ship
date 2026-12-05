@@ -1,0 +1,17 @@
+{
+  "name": "spud-ship-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test ../components/log-track-viewer/test/nulls.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "7.3.8"
+  }
+}

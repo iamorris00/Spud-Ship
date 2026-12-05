@@ -30,5 +30,5 @@ files:
   starter: starter/
   agent_log: agent-log/
 lesson_pages:
-  es: site/src/content/docs/modulo-0/0-1-primera-herramienta.mdx
-  en: site/src/content/docs/en/module-0/0-1-first-tool.mdx
+  es: site/src/content/docs/m0/0-1.mdx
+  en: site/src/content/docs/en/m0/0-1.mdx

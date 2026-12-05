@@ -1,0 +1,102 @@
+{
+  "site": {
+    "title": "Spud & Ship",
+    "description": "Un curso gratuito, visual y bilingüe para ingenieros de petróleos que construyen herramientas de campo con agentes de programación con IA.",
+    "comingSoon": "Próximamente",
+    "module": "Módulo",
+    "overview": "Resumen",
+    "labsInModule": "Labs de este módulo",
+    "whatYouBuild": "Qué construyes"
+  },
+  "home": {
+    "eyebrow": "Mapa del curso · esquema del pozo",
+    "title": "Spud & Ship",
+    "motto": "El mapa es el pozo. La columna es el oficio.",
+    "lede": "8 módulos desde el pre-spud hasta el P&A, 20 labs y un Asistente Digital de Pozo desplegado. Cada sección del hoyo es una etapa del pozo y un paso del oficio de construir con agentes. Baja por el pozo.",
+    "mapLabel": "Esquema del pozo: los 8 módulos del curso, de la superficie al fondo",
+    "tagsTitle": "Cada error se etiqueta con uno de cuatro tipos de corrección",
+    "legendTitle": "Leyenda",
+    "legend": {
+      "casing": "Revestimiento",
+      "cement": "Cemento",
+      "openHole": "Hoyo abierto",
+      "perforations": "Cañoneo",
+      "plug": "Tapón de cemento"
+    },
+    "depthAxis": "Prof. MD (m)",
+    "notToScale": "Sin escala",
+    "surface": "Superficie",
+    "td": "Profundidad total (TD)",
+    "stage": "Etapa del pozo",
+    "craft": "Paso del oficio",
+    "labCount": { "one": "{n} lab", "other": "{n} labs" },
+    "labsLabel": "Labs",
+    "holeSize": "Hoyo",
+    "openModule": "Ir al módulo",
+    "titleBlock": {
+      "drawing": "Plano",
+      "drawingValue": "Mapa del curso",
+      "well": "Pozo",
+      "wellValue": "Spud & Ship-1",
+      "scale": "Escala",
+      "scaleValue": "Sin escala",
+      "rev": "Rev.",
+      "revValue": "0.3"
+    },
+    "componentsTitle": "Componentes visuales",
+    "logViewerLink": "Visor de registros (demo)"
+  },
+  "tags": {
+    "CODE": { "name": "Código", "question": "¿El software hace lo que dice?" },
+    "ENG": { "name": "Ingeniería", "question": "¿El resultado respeta la física y la práctica de campo?" },
+    "STAT": { "name": "Estadística", "question": "¿El modelo generaliza de verdad?" },
+    "AI": { "name": "IA", "question": "¿El agente basa sus afirmaciones en evidencia real?" }
+  },
+  "modules": {
+    "0": { "stage": "Inducción", "subtitle": "Prepara tu cuadrilla de IA", "craft": "Configuración", "craftDetail": "Agente, AGENTS.md, Git, primera herramienta" },
+    "1": { "stage": "Pre-spud", "subtitle": "El plan del pozo", "craft": "Especificación", "craftDetail": "Qué construir, restricciones, prueba de aceptación" },
+    "2": { "stage": "Spud", "subtitle": "Equípate y abre el primer hoyo", "craft": "Herramientas", "craftDetail": "Skills, MCP, primera construcción con datos reales" },
+    "3": { "stage": "Perforación", "subtitle": "Constrúyelo paso a paso", "craft": "Construcción", "craftDetail": "Pasos pequeños, una verificación en cada punto de revestimiento" },
+    "4": { "stage": "Completamiento y evaluación de formaciones", "subtitle": "Prueba y valida", "craft": "Prueba y validación", "craftDetail": "¿Lo que construimos está bien?" },
+    "5": { "stage": "Producción", "subtitle": "Despliega y monitorea", "craft": "Despliegue y monitoreo", "craftDetail": "Ponlo a correr de verdad y vigila la deriva" },
+    "6": { "stage": "Intervención e integridad", "subtitle": "Depura y critica", "craft": "Depuración y crítica", "craftDetail": "Diagnostica las fallas en la lógica del agente" },
+    "7": { "stage": "P&A", "subtitle": "Entrega y retiro", "craft": "Entrega y retiro", "craftDetail": "Documenta, evalúa y da de baja una herramienta" }
+  },
+  "labs": {
+    "0.1": { "title": "Primera herramienta en 30 minutos", "builds": "Configura un agente y crea con vibe coding una página web que visualiza archivos LAS." },
+    "0.2": { "title": "Órdenes permanentes y el reporte diario", "builds": "Un AGENTS.md con convenciones de campo (unidades, referencia de profundidad, nulos); commit, rama y revertir lo que el agente rompió." },
+    "1.1": { "title": "Tu plan de pozo es una especificación", "builds": "La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación)." },
+    "1.2": { "title": "Una CNN ve geología", "builds": "Segmentación de facies en recortes sísmicos 2D, con un visor en el navegador." },
+    "2.1": { "title": "Skills y herramientas: el kit de QC de LAS", "builds": "Conecta un servidor MCP que lee LAS y escribe una skill de «QC de LAS»; la herramienta marca picos, nulos y desfases de profundidad." },
+    "2.2": { "title": "Lee el pulso del taladro", "builds": "Carga datos de perforación a 1 segundo y arma un tablero de perforación multicanal." },
+    "3.1": { "title": "Predice la ROP", "builds": "Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo." },
+    "3.2": { "title": "Alerta temprana de influjo y pega de tubería", "builds": "Un detector de anomalías en capas: umbral → estadístico → ML." },
+    "3.3": { "title": "Los reportes diarios de perforación hablan", "builds": "Procesa los PDF de reportes diarios de perforación, extrae y resume eventos (NLP/LLM)." },
+    "4.1": { "title": "Litología desde registros, y por qué dijo lutita", "builds": "Árboles → random forest → gradient boosting sobre FORCE 2020, con SHAP por profundidad." },
+    "4.2": { "title": "Predice un registro faltante", "builds": "Regresión para sónico/densidad con validación honesta, barras de error y una verificación de aplicabilidad." },
+    "4.3": { "title": "Prueba la herramienta del agente", "builds": "Pruebas de límites físicos, división por pozo y unidades en CI; luego un agente revisor que no vio la construcción." },
+    "5.1": { "title": "De la base de datos de producción a P10/P50/P90", "builds": "SQL sobre una base de datos pública de producción en el navegador; pronósticos Arps, estadísticos y de ML, con backtesting e intervalos." },
+    "5.2": { "title": "Atrapa el evento del pozo", "builds": "Detección multivariada de anomalías sobre el conjunto 3W." },
+    "5.3": { "title": "Despáchalo: el Asistente Digital de Pozo", "builds": "Une las piezas en una sola aplicación: API y servidor MCP, Docker, CI, seguimiento de experimentos y monitoreo de deriva, desplegada en un nivel gratuito de la nube." },
+    "6.1": { "title": "Leer la temperatura, escuchar el pozo", "builds": "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS." },
+    "6.2": { "title": "¿Fuga o no fuga?", "builds": "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas." },
+    "6.3": { "title": "Critica al agente (lab central)", "builds": "Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor." },
+    "7.1": { "title": "Pregunta a la regulación, y verifica la respuesta", "builds": "RAG multilingüe sobre normas de P&A (EN/ES/PT/NO) y los reportes del propio pozo, con citas, evaluado contra un conjunto dorado de preguntas y respuestas." },
+    "7.2": { "title": "Retira tu herramienta", "builds": "Un informe de ingeniería trazable generado por el Asistente, con su model card, documento de entrega y plan de baja." }
+  },
+  "logViewer": {
+    "title": "Visor de registros",
+    "depth": "Profundidad",
+    "reference": "Ref.",
+    "noValue": "nulo",
+    "linear": "lineal",
+    "log": "log",
+    "loading": "Cargando registros…",
+    "error": "No se pudieron cargar los registros.",
+    "ariaLabel": "Registros de pozo por profundidad. Usa las flechas arriba y abajo para mover el cursor de profundidad.",
+    "source": "Fuente",
+    "licence": "Licencia",
+    "attribution": "Atribución",
+    "outOfRange": "fuera de escala"
+  }
+}
