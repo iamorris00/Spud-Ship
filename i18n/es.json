@@ -354,6 +354,54 @@
           "example": "time   md_m  type      page\n06:00  2190  drilling  2"
         }
       }
+    },
+    "toolLifecycle": {
+      "title": "El ciclo de vida de una herramienta: de la spec al P&A",
+      "caption": "Una herramienta no está terminada cuando funciona. Está terminada cuando otra persona puede correrla, o apagarla sin riesgo.",
+      "stages": {
+        "spec": {
+          "title": "Spec",
+          "body": "Escribe lo que la herramienta debe hacer, con el criterio de aceptación primero (lab 1.1).",
+          "watch": "¿Otra persona podría decidir solo con la spec si la herramienta pasó?",
+          "example": "Cada profundidad indica KB/RT/GL/MSL y MD o TVD"
+        },
+        "build": {
+          "title": "Construir",
+          "body": "El agente escribe el código contra la spec; tú diriges y revisas (labs 2.1 en adelante).",
+          "watch": "¿Cada umbral es una constante con nombre y su razón al lado?",
+          "example": "SPIKE_K = 30.0  # sigmas robustas locales"
+        },
+        "test": {
+          "title": "Probar",
+          "body": "Fixtures revisados a mano y pruebas automáticas demuestran la herramienta con datos que tú verificaste (lab 4.3).",
+          "watch": "¿Qué pozos estuvieron de verdad en las pruebas? Solo esos cuentan como validados.",
+          "example": "Fixtures de QC: 2 pozos reales + 3 archivos sintéticos"
+        },
+        "deploy": {
+          "title": "Desplegar",
+          "body": "La herramienta corre en otro lugar que no es tu laptop, desde una versión conocida (lab 5.3).",
+          "watch": "¿Puedes decir qué commit está corriendo ahora mismo?",
+          "example": "spudship-assistant 0.1.0 @ 7b32858"
+        },
+        "monitor": {
+          "title": "Monitorear",
+          "body": "Después de salir a producción, vigila lo que entra y lo que sale: pozos nuevos, formatos nuevos, fallas nuevas.",
+          "watch": "¿Alguien corrió la herramienta en un pozo distinto a todo lo que se probó?",
+          "example": "FORGE 16A corrida 8   en los fixtures   ✓\nPozo FORCE 2020       nunca probado     ✗"
+        },
+        "handover": {
+          "title": "Entregar",
+          "body": "Model card, documento de entrega e informes trazables permiten que alguien que nunca te conoció corra y audite la herramienta (lab 7.2).",
+          "watch": "¿Un ingeniero nuevo podría volver a generar el informe del mes pasado solo con los documentos?",
+          "example": "input sha256  940b3134…\ngit commit    7b32858 (clean)\ncommand       python -m spudship_assistant.report …"
+        },
+        "retire": {
+          "title": "Dar de baja",
+          "body": "Como un P&A: apágala a propósito, conserva los registros, corta los accesos y verifica que nada siga dependiendo de ella (lab 7.2).",
+          "watch": "¿Quién la sigue llamando? Una configuración de agente olvidada o una tarea programada es una barrera con fuga.",
+          "example": "1 inventario de usuarios   2 congelar y etiquetar\n3 archivar informes        4 revocar accesos\n5 verificar que nada la llama"
+        }
+      }
     }
   },
   "split": {
