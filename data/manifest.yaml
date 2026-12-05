@@ -335,3 +335,17 @@ datasets:
     hf_repo: "Yahya2491/3w-pipeline"
     used_in: "5.2"
     notes: "Not downloaded by fetch.py: site/scripts/lab5_2_prepare.py fetches only data/{0,1,2,5,6,8}/WELL-*.parquet (651 real instances, 259 MB) with huggingface_hub into $SPUDSHIP_DATA_DIR/petrobras-3w-hf. Full mirror is 1.87 GB. Columns are Portuguese abbreviations; pressures in Pa, temperatures in degC, timestamp is the index."
+
+  - id: "leak-hydrophone-acoustic"
+    title: "Water-network leak simulations, hydrophone recordings (Hydrophone.zip: 122 headerless 32-bit PCM .raw files at 8 kHz)"
+    url: "https://data.mendeley.com/public-files/datasets/xw44wv2g88/files/d698e41d-e53e-4242-92e0-27621b9cd5e8/file_downloaded"
+    filename: "Hydrophone.zip"
+    source_page: "https://data.mendeley.com/datasets/xw44wv2g88/2"
+    licence: "CC-BY-4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    attribution: "Aghashahi, M., Sela, L., & Banks, M. K. (2022). Dataset of Leak Simulations in Experimental Testbed Water Network (Version 2) [Data set]. Mendeley Data. https://doi.org/10.17632/xw44wv2g88.2. Licensed CC BY 4.0. Changes: first 30 s of each recording, mean removed, spectrogram windows, band features."
+    size_bytes: 63994754
+    sha256: "d070b62306e1146072bc6929c64203af95e2a1df21a52ce6d93fe1a75395a38d"
+    tier: "runtime"
+    used_in: "6.2"
+    notes: "Licence read from the Mendeley API and dataset page on 2026-12-05: CC BY 4.0. 47 m PVC testbed, hydrophones H1 and H2, layouts BR (branched) and LO (looped), leak types CC, GL, LC, OL and NL, flows ND / 0.18 / 0.47 LPS / Transient, noise N / NN. 120 leak/no-leak recordings plus 2 ambient-noise files. Files hold 285k-490k samples although the page says 30 s; the publisher's converter keeps the first 240 000. The Accelerometer and Dynamic Pressure zips of the same record (459 MB, 563 MB) are not used."
