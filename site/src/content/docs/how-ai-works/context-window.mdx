@@ -1,0 +1,32 @@
+---
+title: "Tokens and the context window: the agent's mud pit"
+description: The agent only knows what fits in its context window. Fill the pit and watch what gets summarized, cut or dropped.
+sidebar:
+  label: "1 · The agent's mud pit"
+  order: 1
+---
+
+import AiExplainerContextPit from '../../../components/AiExplainerContextPit.astro';
+
+**About 4 minutes · Used in labs [0.1](../../m0/0-1/), [0.2](../../m0/0-2/), [2.1](../../m2/2-1/)**
+
+An agent does not read your project the way you do. Everything it knows at a given moment has to sit in one place: its **context window**. Think of it as a mud pit of fixed size. Your message goes in, the standing orders in AGENTS.md go in, every file it opens and every tool result goes in. The pit does not grow.
+
+The model reads text in pieces called **tokens**: a short word is one token, a long word or a number is often several. The pit is measured in tokens, not pages.
+
+<AiExplainerContextPit lang="en" />
+
+## Try this
+
+1. Add **Your message** and **AGENTS.md**. Plenty of room.
+2. Add the **LAS header** and the **QC tool output**. Still fine: these are small.
+3. Add the **LAS file, 2,000 data lines**. The pit overflows. Read the "Over the shaker" list: the agent saw the top and the bottom of the file, and a block of lines in the middle never reached it. If the spike you care about is in that block, the agent cannot know about it.
+4. Now add the **offset well LAS** too. The oldest items fall out, including the LAS header with the units. From here on the agent is guessing the units.
+5. Press **Your message** in the list and compare the English and Spanish counts: the same request costs more tokens in Spanish.
+
+## What it means for your work
+
+- **The agent only knows what is in the pit right now.** Whatever fell out, it will not mention: it does not know it is missing.
+- **Big files are the usual culprit.** Ask for a tool that summarizes a file (lab 2.1) instead of pasting the whole file in.
+- **Standing orders survive; chat does not.** Put the rules that must always hold (units, depth reference, nulls) in AGENTS.md (lab 0.2), not in a message from an hour ago.
+- **Counts here are approximate.** Every model cuts text into tokens slightly differently; about 4 characters per token for English prose is a fair rule of thumb. The pit is small on purpose: real ones are bigger, but so are real files.

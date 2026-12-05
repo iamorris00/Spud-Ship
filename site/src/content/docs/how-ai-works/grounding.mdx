@@ -1,0 +1,30 @@
+---
+title: "Grounded or not? Checking a claim against evidence"
+description: Match each claim in an agent's summary to the sentence in the daily drilling report that says it. Claims with no sentence turn red.
+sidebar:
+  label: "5 · Grounded or not?"
+  order: 5
+---
+
+import AiExplainerGrounding from '../../../components/AiExplainerGrounding.astro';
+
+**About 3 minutes · Used in labs [3.3](../../m3/3-3/), [6.3](../../m6/6-3/), [7.1](../../m7/7-1/)**
+
+A language model writes fluent, confident text whether or not the facts are in front of it. So the question for every claim is not "does it sound right?" but **"where does it say that?"** A claim is **grounded** when you can point to the sentence in the evidence that says it.
+
+Below, an agent has summarized one day's drilling report. Check each claim against the report.
+
+<AiExplainerGrounding lang="en" />
+
+## Try this
+
+1. A claim is already selected. Press the sentence in the report that says the same thing.
+2. For a claim you cannot find, press **No sentence supports this**. If you are right, the claim turns red and is tagged **AI**.
+3. Watch for near misses: a sentence that shares words with the claim but says something different (another number, or no event at all).
+
+## What it means for your work
+
+- **This is the AI row of the course checklist:** "Is the agent grounding its claims in actual evidence?" Typical failures are a "verified" with nothing run, an invented event, and a citation that does not say that.
+- **Shared words are not support.** The invented kick borrowed "gas" and "circulated" from a real sentence.
+- **Make the tool do this check, not the same model.** In lab 3.3 every extracted event must match a sentence in the report before it reaches the table; in lab 7.1 every answer must cite the section that says it.
+- The report and the summary are **illustrative**, written for teaching.

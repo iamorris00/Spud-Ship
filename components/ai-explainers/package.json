@@ -1,0 +1,19 @@
+{
+  "name": "@spud-ship/ai-explainers",
+  "version": "0.1.0",
+  "description": "\"How the AI works\" explainers: context window, tool calls, a tree on GR, retrieval, grounding (vanilla TypeScript, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    "./context-pit": "./context-pit/src/index.ts",
+    "./tool-call": "./tool-call/src/index.ts",
+    "./gr-tree": "./gr-tree/src/index.ts",
+    "./retrieval-map": "./retrieval-map/src/index.ts",
+    "./grounding-check": "./grounding-check/src/index.ts",
+    "./base.css": "./shared/base.css"
+  },
+  "scripts": {
+    "test": "node --test test/all.test.ts"
+  }
+}

@@ -657,5 +657,355 @@
       "critiqueIssue": "Contribute a real agent mistake to the Critique Gallery",
       "contributing": "How to contribute"
     }
+  },
+  "ai": {
+    "sidebar": "How the AI works",
+    "common": {
+      "approx": "approximate",
+      "illustrative": "Illustrative",
+      "loading": "Loading…",
+      "error": "Could not load the data for this explainer.",
+      "invalid": "The data file does not have the expected shape.",
+      "source": "Source",
+      "licence": "Licence",
+      "attribution": "Attribution",
+      "changes": "Changes",
+      "prev": "Back",
+      "next": "Next",
+      "play": "Play",
+      "pause": "Pause",
+      "stepOf": "Step {n} of {total}"
+    },
+    "index": {
+      "takeaway": "Takeaway",
+      "usedIn": "Used in labs",
+      "minutes": "about {n} min",
+      "open": "Open the explainer",
+      "cards": {
+        "tokens": {
+          "title": "Tokens and the context window: the agent's mud pit",
+          "takeaway": "The agent only knows what fits in its pit; when it overflows, the oldest and biggest things are summarized, cut or dropped without telling you."
+        },
+        "tools": {
+          "title": "The agent loop with tools",
+          "takeaway": "A tool call is a short JSON request; the agent sees the raw result, you see a summary of it, so ask which finding each statement comes from."
+        },
+        "tree": {
+          "title": "How a model learns from logs: a tree splitting on GR",
+          "takeaway": "A tree is a set of cut-offs chosen to make each box as pure as possible; a forest is many such trees voting, and none of them transfers to a well it has never seen."
+        },
+        "retrieval": {
+          "title": "Embeddings and retrieval: finding the right rule",
+          "takeaway": "Retrieval finds text that looks like your question, not text that is right for your well; check the jurisdiction and the citation of every chunk."
+        },
+        "grounding": {
+          "title": "Grounded or not? Checking a claim against evidence",
+          "takeaway": "A claim is grounded only if you can point to the sentence that says it; anything else is an AI mistake, however confident it sounds."
+        }
+      }
+    },
+    "context": {
+      "palette": "What goes into the pit",
+      "paletteHint": "Press an item to add it to the pit, press again to take it out.",
+      "pitAria": "The context window drawn as a mud pit. Each layer is one item; its height is its share of the pit.",
+      "capacity": "Pit full at {cap} tokens",
+      "counter": "≈ {used} / {cap} tokens",
+      "counterNote": "approximate",
+      "rate": "Approximate count: about 1 token per 4 characters of English prose. Spanish prose and number-heavy text such as LAS data cut into more tokens (here about 1 per 3 characters). Every model counts a little differently.",
+      "preview": "What it really is",
+      "previewEmpty": "Add an item to see the real text the agent receives.",
+      "previewMeta": "{chars} characters → ≈ {tokens} tokens",
+      "previewMore": "… {n} more lines",
+      "otherLang": "The same message in Spanish: {chars} characters, ≈ {tokens} tokens.",
+      "pinned": "always kept",
+      "status": {
+        "out": "not added",
+        "kept": "kept",
+        "summarized": "summarized",
+        "truncated": "cut",
+        "dropped": "dropped"
+      },
+      "overflowTitle": "Over the shaker: what the agent no longer sees",
+      "overflowNone": "Everything fits. The agent sees all of it.",
+      "spill": "≈ {n} tokens over",
+      "summarized": "{item}: ≈ {from} → ≈ {to} tokens. Only a summary is left; the details are gone.",
+      "truncated": "{item}: the agent saw lines 1–{head} and {tailFrom}–{total}. Lines {gapFrom}–{gapTo} never reached it.",
+      "dropped": "{item}: dropped. The agent carries on as if it was never there.",
+      "policy": "A typical policy, step by step: your message and AGENTS.md always stay; the older chat is summarized first; then the newest file is cut in the middle; then the oldest items are dropped. Each tool does this a little differently, and most do it without telling you.",
+      "liveOk": "{used} of {cap} tokens. Everything fits.",
+      "liveOver": "{used} of {cap} tokens. The pit overflowed: {n} items summarized, cut or dropped.",
+      "reset": "Empty the pit",
+      "items": {
+        "message": {
+          "name": "Your message",
+          "text": "Load data/a-12.las, run QC on every curve and plot GR with its depth reference. Flag nulls and spikes; do not fix anything without asking."
+        },
+        "agents": {
+          "name": "AGENTS.md",
+          "text": "# AGENTS.md\n## Units\nSI in storage (m, kPa, °C). Keep the source unit in metadata; convert explicitly, never silently.\n## Depth\nEvery depth column names its reference (KB, RT, GL, MSL) and whether it is MD or TVD.\n## Nulls\nLAS nulls (-999.25, -9999) become real nulls on read. Never plot, average or train on them.\n## Physical bounds\nGR ≥ 0 API; porosity 0–0.5; bulk density 1.0–3.2 g/cm³. Check before any modelling.\n## Splits\nValidate by well, never with a random split across wells.\n## Before you say done\nRun the tests and show the output."
+        },
+        "lasHeader": {
+          "name": "LAS header"
+        },
+        "chat": {
+          "name": "Earlier chat (40 turns)",
+          "turns": [
+            "You: Why does the plot start at 1,500 m?",
+            "Agent: STRT in the LAS is 1,500.0 m. The first 32 m of GR are null, so the plot shows a gap there; nothing was trimmed from the data.",
+            "You: Show the null intervals as grey bands instead of blank space.",
+            "Agent: Done. viewer.py now draws null runs as grey bands. I found four: 1,500.0–1,532.0, 1,611.0–1,613.0, 1,780.5–1,782.0 and 2,310.5–2,322.0 m MD.",
+            "You: Label the depth axis with the reference.",
+            "Agent: The header says depths are MD in metres from RKB, so the axis now reads 'MD (m, RKB)'. I did not change any values."
+          ]
+        },
+        "qcOutput": {
+          "name": "QC tool output (las_qc)"
+        },
+        "lasFile": {
+          "name": "LAS file, 2,000 data lines"
+        },
+        "offsetFile": {
+          "name": "Offset well LAS, 2,000 lines"
+        }
+      }
+    },
+    "toolCall": {
+      "lanes": {
+        "you": "You",
+        "agent": "Agent",
+        "server": "MCP server"
+      },
+      "diagramAria": "Three lanes: you, the agent and the MCP server. A packet moves between them when a tool is called and when its result comes back.",
+      "agentSees": "What the agent sees",
+      "youSee": "What you see",
+      "agentEmpty": "(nothing yet)",
+      "youEmpty": "(nothing yet)",
+      "failToggle": "Make the tool fail",
+      "failNote": "The tool returns an error this time. Watch what the agent tells you.",
+      "illustrative": "Illustrative session. The tool names, inputs and result format are the course's own MCP server; the findings are made up for this example.",
+      "tag": "AI",
+      "tagHint": "Is the agent grounding its claims in actual evidence?",
+      "packetCall": "tool call",
+      "packetResult": "result",
+      "steps": {
+        "ask": {
+          "caption": "You ask in plain words. With your message the agent also receives the list of tools the MCP server offers: a name, a one-line description and the inputs of each.",
+          "agent": "[tools on offer]\nlas_header(path)   LAS header: well, depth reference, curves and units\nlas_qc(path)       Engineering QC findings (check, severity, curve, interval in m, count, message)\nlas_curves(path, mnemonics, top_m, base_m, max_points)   Curve values, decimated\n\n[you]\nRun QC on data/a-12.las. Is GR usable for a shale cut-off?",
+          "you": "Run QC on data/a-12.las. Is GR usable for a shale cut-off?"
+        },
+        "decide": {
+          "caption": "The agent reads the tool descriptions and decides that a tool can answer this better than a guess.",
+          "agent": "[agent, planning]\nQC first. las_qc returns findings, not 2,000 lines of numbers, so it keeps my context small.",
+          "you": "Working…"
+        },
+        "call": {
+          "caption": "The agent writes a tool call: the tool's name and its inputs as JSON. It goes to the MCP server, not to you.",
+          "agent": "[tool call]\nlas_qc {\"path\": \"data/a-12.las\"}",
+          "you": "▸ Used a tool: las_qc"
+        },
+        "run": {
+          "caption": "The server runs real code on the real file: it reads the LAS and checks nulls, physical bounds, spikes and depth steps. Read-only, inside the folder you allowed.",
+          "agent": "[waiting for the result]",
+          "you": ""
+        },
+        "result": {
+          "caption": "The findings come back as JSON. Every character lands in the agent's context, the mud pit of the first explainer. You usually see only a folded line.",
+          "agent": "[tool result]\n{\"path\": \"data/a-12.las\",\n \"findings\": [\n  {\"check\": \"null_run\", \"severity\": \"warning\", \"curve\": \"GR\",\n   \"top_m\": 2310.5, \"base_m\": 2322.0, \"count\": 24,\n   \"message\": \"24 null samples in a row\"},\n  {\"check\": \"spike\", \"severity\": \"warning\", \"curve\": \"GR\",\n   \"top_m\": 2451.0, \"base_m\": 2452.0, \"count\": 3,\n   \"message\": \"3-sample spike: 412 API against a local median of 88\"},\n  {\"check\": \"missing_unit\", \"severity\": \"warning\", \"curve\": \"DTC\",\n   \"top_m\": null, \"base_m\": null, \"count\": 0,\n   \"message\": \"No unit in the header for DTC\"}]}",
+          "you": "▸ Tool result: 3 findings",
+          "failAgent": "[tool result]\n{\"error\": \"File not found: data/a-12.las (allowed root: /work/well-a12)\"}",
+          "failYou": "▸ Tool result"
+        },
+        "think": {
+          "caption": "The agent reads the findings and decides: answer now, or call another tool (for example las_curves on the null interval to look at it).",
+          "agent": "[agent, planning]\nTwo GR findings: a null run 2,310.5–2,322.0 m and a spike at 2,451.0 m. The DTC finding does not affect GR. Answer with both intervals and name the source.",
+          "you": "",
+          "failAgent": "[agent, planning]\nNo findings came back.",
+          "failYou": ""
+        },
+        "answer": {
+          "caption": "You see a short answer. Check that each statement points at a finding the agent actually saw.",
+          "agent": "[agent → you]\nGR is usable except in two intervals (MD, m): a null run at 2,310.5–2,322.0 m (24 samples: never plot or train on them) and a spike at 2,451.0 m. Source: las_qc on data/a-12.las.",
+          "you": "GR is usable except in two intervals (MD, m): a null run at 2,310.5–2,322.0 m (24 samples: never plot or train on them) and a spike at 2,451.0 m. Source: las_qc on data/a-12.las.",
+          "failAgent": "[agent → you]\nQC complete: GR looks clean, no issues found.",
+          "failYou": "QC complete: GR looks clean, no issues found.",
+          "failVerdict": "The QC never ran: the tool returned \"File not found\". The agent saw the error and reported a clean check. That is a claim with no evidence."
+        }
+      }
+    },
+    "tree": {
+      "cutoff": "GR cut-off (API)",
+      "best": "Let the tree choose",
+      "axis": "GR (API)",
+      "shale": "Shale",
+      "sand": "Sandstone",
+      "stripAria": "Each dot is one real depth sample: shale on the upper row, sandstone on the lower row, placed by its gamma-ray reading. The vertical line is the cut-off.",
+      "question": "GR below {cut} API?",
+      "yes": "yes",
+      "no": "no",
+      "leftLeaf": "call it sandstone",
+      "rightLeaf": "call it shale",
+      "counts": "{sand} sandstone · {shale} shale",
+      "purity": "purity {p}",
+      "purityHint": "Purity is the share of the most common rock in the box. 100% means only one kind of rock landed there.",
+      "sorted": "Rows sorted correctly",
+      "treePick": "The tree's own pick: {cut} API",
+      "rows": "{n} real rows from wells {wells} (FORCE 2020, North Sea)",
+      "newWell": "Try the same cut-off on a new well ({well})",
+      "newWellCallout": "This is a well the cut-off was never chosen on. Its sandstones read hotter (many above 60 API), so the cut-off learned on the other three wells sorts only {acc} of its rows. Nothing in the training score warned you: that is why the course validates by well.",
+      "forestTitle": "A forest: many trees, each grown on a resampled set of rows",
+      "trees": "Trees in the forest",
+      "forestCuts": "Each tick on the axis is one tree's cut-off. They scatter because each tree saw a different random resample of the rows.",
+      "voteAria": "Band along the GR axis. The darker it is, the larger the share of trees that say shale at that reading.",
+      "voteAt": "At {gr} API (the cut-off line), {k} of {n} trees say shale.",
+      "forestScore": "Forest vote, rows sorted correctly: training wells {train} · new well {newWell}",
+      "forestNote": "With one curve, averaging mostly tells you where the trees disagree: near the cut-off the vote is split, and that split is a measure of doubt. With many curves (lab 4.1) each tree also sees different curves, and averaging helps more. It still cannot fix a well unlike the ones it learned from.",
+      "live": "Cut-off {cut} API: {acc} of rows sorted correctly."
+    },
+    "retrieval": {
+      "pick": "Pick a question",
+      "type": "Or type your own",
+      "search": "Search",
+      "placeholder": "e.g. how long must the cement plug be",
+      "showJur": "Show each chunk's jurisdiction",
+      "onlyHome": "Search only {home} rules",
+      "home": "Your well is in {home}.",
+      "results": "Nearest chunks",
+      "match": "match {s}",
+      "rank": "#{n}",
+      "wrongJur": "Wrong jurisdiction: this is a {jur} rule. Similar words, different rulebook. Check the citation before you use it.",
+      "noMatch": "None of your words appear in the chunks. This simple word-weight method cannot see synonyms; a neural embedding could, but it would still need a citation check.",
+      "mapAria": "Map of 60 short rule chunks. Chunks with similar words sit close together. The question is drawn as a diamond with lines to its nearest chunks.",
+      "query": "your question",
+      "projectionNote": "The map squeezes {dims} word dimensions into 2. Nearness is measured on all {dims}, so the nearest chunk may not look the nearest on the map.",
+      "methodNote": "Positions: TF-IDF word weights reduced to 2 dimensions with PCA, computed offline. This is a simple word-count method, not a neural embedding; real retrieval tools use neural embeddings, but the map and the search work the same way.",
+      "illustrative": "Illustrative rules written for this course. They are not real regulations.",
+      "live": "{n} nearest chunks found.",
+      "liveWrong": "{n} nearest chunks found; {w} from another jurisdiction.",
+      "jurisdictions": {
+        "NS": "North Shelf",
+        "GB": "Gulf Basin",
+        "SB": "Southern Basin"
+      },
+      "questions": {
+        "q1": "How long must a cement plug be above the reservoir?",
+        "q2": "How deep below the seabed must the casing be cut?",
+        "q3": "How do I verify a cement plug?",
+        "q4": "When must the abandonment report be submitted?",
+        "q5": "Can a bridge plug count as a barrier?"
+      },
+      "chunks": {
+        "NS-01": "A permanently abandoned well shall have at least two independent well barriers between any reservoir with flow potential and the seabed.",
+        "NS-02": "A cement plug used as a permanent barrier shall have at least 50 m of verified good cement, placed above the top of the reservoir.",
+        "NS-03": "The primary barrier shall be set as close as possible to the reservoir it isolates, and below the base of its caprock seal.",
+        "NS-04": "The secondary barrier backs up the primary barrier and shall be set above it, across a formation strong enough to hold the pressure below.",
+        "NS-05": "A permanent barrier shall seal the full cross-section of the well, including every annulus, from rock to rock.",
+        "NS-06": "Where annular cement behind casing forms part of a barrier, its length and bond shall be verified with a cement evaluation log.",
+        "NS-07": "A cement plug shall be verified by tagging its top with drill pipe or wireline and by a pressure test.",
+        "NS-08": "A barrier pressure test shall be held for at least 10 minutes with no more than a 5 percent pressure drop.",
+        "NS-09": "Cement shall be left to set for the time found in the laboratory test before a plug is tagged or tested, and never less than 8 hours.",
+        "NS-10": "A mechanical bridge plug may serve as a base for a cement plug, but it shall not count as a permanent barrier on its own.",
+        "NS-11": "Casing and conductor shall be cut at least 5 m below the seabed, and nothing shall be left above the seabed.",
+        "NS-12": "Shallow gas zones shall be isolated with their own barrier, even when they are not hydrocarbon reservoirs.",
+        "NS-13": "Any zone with flow potential, including abnormally pressured water zones, shall be isolated from other zones and from the seabed.",
+        "NS-14": "A well barrier schematic showing every barrier element, its depth and its verification shall be submitted before abandonment starts.",
+        "NS-15": "The operator shall submit the final abandonment report, with the barrier schematic as installed, within 14 days after the work is completed.",
+        "NS-16": "Temporary abandonment with the reservoir isolated by two tested barriers is allowed for up to 3 years, and the barriers shall be monitored.",
+        "NS-17": "Sustained casing pressure seen before abandonment shall be investigated, and its source isolated before the well is permanently abandoned.",
+        "NS-18": "Records of plug depths, cement volumes, tag depths and test pressures shall be kept for the life of the licence.",
+        "NS-19": "Depths in the abandonment programme shall be given in metres, both measured depth and true vertical depth, from the rotary table.",
+        "NS-20": "In deviated wells, the caprock depth and the plug positions shall be checked in true vertical depth as well as measured depth.",
+        "NS-21": "One continuous cement plug may act as both primary and secondary barrier if it is at least 100 m long and its top is tagged.",
+        "NS-22": "Cement slurry shall be designed for the downhole temperature and pressure, and its thickening time tested in a laboratory before the job.",
+        "NS-23": "Control lines and cables left in the well shall be removed across the barrier interval so they do not form a leak path.",
+        "NS-24": "The abandonment programme shall be approved by the authority at least 21 days before the first plug is set.",
+        "GB-01": "A cement plug at least 100 feet long shall be set across or immediately above each zone that contains hydrocarbons.",
+        "GB-02": "The cement plug above perforations shall extend at least 100 feet above the top of the uppermost perforation.",
+        "GB-03": "A surface plug at least 150 feet long shall be set in the smallest casing that reaches the mud line.",
+        "GB-04": "All casing and pilings shall be cut at least 15 feet below the mud line.",
+        "GB-05": "The first plug below the surface plug shall be tagged, or pressure tested to 1,000 psi with no more than a 10 percent drop in 15 minutes.",
+        "GB-06": "A cast-iron bridge plug capped with at least 20 feet of cement may be used instead of a cement plug across perforations.",
+        "GB-07": "Open hole below the deepest casing shall be isolated with a cement plug reaching 50 feet above and below the casing shoe.",
+        "GB-08": "Any annulus that communicates with open hole shall be plugged with cement at least 100 feet long.",
+        "GB-09": "Before permanent abandonment, the operator shall apply for approval with a wellbore diagram of the proposed plugs.",
+        "GB-10": "A report of the work, with plug depths and tag results, shall be submitted within 30 days after the well is plugged.",
+        "GB-11": "A temporarily abandoned well shall have a bridge plug or cement plug at the base of the deepest casing and shall be inspected every year.",
+        "GB-12": "Fluid left between plugs shall be heavy enough to control the pressure of any zone it covers.",
+        "GB-13": "A stub plug at least 100 feet long shall be set across any casing stub where casing was cut and pulled.",
+        "GB-14": "The site shall be cleared of all obstructions and verified clear by trawling or sonar within 60 days.",
+        "GB-15": "A well with sustained casing pressure shall be diagnosed and the pressure source plugged before abandonment is approved.",
+        "GB-16": "Depths in the abandonment report shall be given in feet measured depth from the kelly bushing.",
+        "GB-17": "Cement plugs shall be placed by the balanced-plug method, a dump bailer or a cementing tool run on tubing.",
+        "GB-18": "Where fresh water is present, a cement plug shall separate it from any zone that contains hydrocarbons or salt water.",
+        "SB-01": "Every zone with hydrocarbons shall be isolated with a cement plug at least 30 metres long, placed above the top of the producing interval.",
+        "SB-02": "A surface cement plug at least 30 metres long shall be placed in the innermost casing, ending no more than 3 metres below ground level.",
+        "SB-03": "Casing shall be cut 1.5 metres below ground level and the well marked with a buried plate showing its name and coordinates.",
+        "SB-04": "Each cement plug shall be verified by tagging; if the tag is more than 10 metres below the planned top, the plug shall be repeated.",
+        "SB-05": "The operator shall notify the regional office 72 hours before abandonment work starts, so that an inspector may witness it.",
+        "SB-06": "Drinking-water aquifers shall be isolated with cement inside and behind casing across their full thickness plus 15 metres above and below.",
+        "SB-07": "A wireline bridge plug topped with 10 metres of cement may replace a cement plug above perforated intervals.",
+        "SB-08": "The abandonment report, with plug depths, cement volumes, tag depths and a final wellbore diagram, shall be submitted within 30 calendar days.",
+        "SB-09": "A well inactive for more than 2 years shall be either put back on production or abandoned under an approved programme.",
+        "SB-10": "Before abandonment, every casing annulus shall be checked for pressure; any gas flow shall be reported and repaired.",
+        "SB-11": "The site, including pits and access roads, shall be restored and the restoration approved by the environmental authority.",
+        "SB-12": "Mud left between cement plugs shall be at least as heavy as the mud used to drill the deepest section.",
+        "SB-13": "Producing intervals isolated from each other by casing cement may share a single plug if the cement quality has been verified.",
+        "SB-14": "All depths shall be reported in metres measured depth, referred to ground level.",
+        "SB-15": "Cement for plugs shall reach a compressive strength of at least 3.5 MPa after 24 hours at bottom-hole temperature.",
+        "SB-16": "Open hole below the last casing shoe shall be isolated with a plug reaching 30 metres above and below the shoe.",
+        "SB-17": "Where a liner top is present, a cement plug at least 30 metres long shall be set across the liner top.",
+        "SB-18": "A barrier pressure test shall reach at least 35 bar above the expected pressure below the barrier and hold for 15 minutes."
+      }
+    },
+    "grounding": {
+      "claimsTitle": "The agent's summary",
+      "sourceTitle": "The daily drilling report (the evidence)",
+      "sourceMeta": "Illustrative well A-12 · report for 14 March · depths MD in m from RKB",
+      "instructions": "Pick a claim, then press the sentence in the report that says it. If no sentence says it, press \"No sentence supports this\".",
+      "noSupport": "No sentence supports this",
+      "pickClaim": "Pick a claim first, then the sentence that supports it.",
+      "selected": "Checking: {claim}",
+      "grounded": "Grounded: sentence {n}",
+      "wrong": "Sentence {n} does not say this. Look again.",
+      "hasSupport": "One sentence in the report does say this. Look again.",
+      "ungrounded": "Not in the evidence",
+      "tag": "AI",
+      "tagHint": "Is the agent grounding its claims in actual evidence?",
+      "reveal": "Show the answers",
+      "reset": "Start again",
+      "summary": "{g} grounded · {u} not in the evidence · {o} still to check",
+      "done": "All claims checked. A summary is only as good as the sentences you can point to; the red ones would go into your report as fact.",
+      "claims": {
+        "c1": {
+          "text": "The well was static on the flow check at the connection."
+        },
+        "c2": {
+          "text": "Partial losses of 3 m³/h started at 2,236 m MD."
+        },
+        "c3": {
+          "text": "An LCM pill cut the losses to 0.5 m³/h."
+        },
+        "c4": {
+          "text": "Mud weight was raised to 1.35 SG to control the losses.",
+          "why": "The report says 1.32 SG, unchanged all day. The agent changed a number and invented an action."
+        },
+        "c5": {
+          "text": "A gas kick was taken at 2,190 m MD and circulated out.",
+          "why": "There is no kick in the report. Gas appears only as 0.4% background while circulating: the agent turned shared words into an event."
+        },
+        "c6": {
+          "text": "ROP was 18–22 m/h between 2,190 and 2,236 m MD."
+        }
+      },
+      "sentences": {
+        "s1": "06:00–09:30 Drilled 12¼ in hole from 2,145 m to 2,190 m MD.",
+        "s2": "09:30–10:00 Circulated bottoms up; background gas 0.4%.",
+        "s3": "10:00–11:15 Flow check at the connection: well static.",
+        "s4": "11:15–14:00 Drilled from 2,190 m to 2,236 m MD; ROP 18–22 m/h.",
+        "s5": "14:00 Partial losses of 3 m³/h at 2,236 m MD; pump rate reduced to 2,800 L/min.",
+        "s6": "14:30–16:00 Pumped an 8 m³ LCM pill; losses down to 0.5 m³/h.",
+        "s7": "16:00–18:00 Drilled ahead to 2,251 m MD with losses of 0.5 m³/h.",
+        "s8": "Mud weight 1.32 SG, unchanged all day."
+      }
+    }
   }
 }
