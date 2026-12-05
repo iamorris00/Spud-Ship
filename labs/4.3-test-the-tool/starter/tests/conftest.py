@@ -14,7 +14,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "well.las"
+_LOCAL = Path(__file__).resolve().parent / "fixtures" / "well.las"
+# Inside the course repo, fall back to the committed KGS sample so the starter runs as shipped.
+_COURSE = Path(__file__).resolve().parents[4] / "data" / "samples" / "kgs" / "1032645681.las"
+FIXTURE = _LOCAL if _LOCAL.exists() else _COURSE
+if not FIXTURE.exists():
+    raise pytest.UsageError(
+        "Copy the sample LAS to tests/fixtures/well.las "
+        "(from the course repo: data/samples/kgs/1032645681.las)."
+    )
 
 
 @pytest.fixture
