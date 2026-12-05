@@ -431,8 +431,9 @@ datasets:
     licence: "CC-BY-4.0 (uploader's label); upstream ANP open data, use with citation"
     licence_url: "https://huggingface.co/datasets/lorenamelos/anp-oil-production"
     attribution: "Derived from ANP open data (Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis) as harmonised by lorenamelos (anp-oil-production v2026.09). Changes: subset of onshore wells, columns renamed, rates converted to monthly volumes, SQLite."
-    size_bytes: 0
+    size_bytes: 1990656
+    sha256: "5355d7d53d42a9ed8d48d63177d07d4436de5e15d376931966158d5dcffcbf6e"
     tier: "git"
     local_path: "site/public/data/anp-production/production.sqlite"
     used_in: "5.1"
-    notes: "Built by site/scripts/lab51_build_sqlite.py from anp-well-month-hf (seeded). size_bytes is filled in after the build."
+    notes: "Built by site/scripts/lab51_build_sqlite.py from anp-well-month-hf (seeded). Committed under the owner decision that ANP open data is usable with citation. The ANP portal footer shows CC BY-ND 3.0 for site content; whether that covers data files is unconfirmed."
