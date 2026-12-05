@@ -1,0 +1,165 @@
+/* The agent loop with tools. */
+.aix-tc {
+	display: grid;
+	gap: 0.75rem;
+}
+.aix-tc-counter {
+	font-size: 0.78rem;
+	color: var(--aix-muted);
+}
+.aix-tc-failnote {
+	color: var(--aix-bad);
+}
+
+.aix-tc-stage {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.5rem;
+	padding: 0.4rem 0 1.9rem;
+}
+.aix-tc-lane {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 0.1rem;
+	min-height: 3.6rem;
+	padding: 0.4rem 0.3rem;
+	border: 1px solid var(--aix-line);
+	background: var(--aix-paper);
+	text-align: center;
+	transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.aix-tc-lane-name {
+	font-family: var(--aix-mono);
+	font-weight: 700;
+	font-size: 0.8rem;
+}
+.aix-tc-lane-sub {
+	font-size: 0.68rem;
+	color: var(--aix-muted);
+	overflow-wrap: anywhere;
+}
+.aix-tc-active {
+	border: 2px solid var(--aix-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--aix-accent) 20%, transparent);
+}
+.aix-tc-failed {
+	border-color: var(--aix-bad);
+	background: var(--aix-bad-bg);
+}
+.aix-tc-wire {
+	position: absolute;
+	left: calc(100% / 6);
+	right: calc(100% / 6);
+	bottom: 0.85rem;
+	border-top: 2px dashed var(--aix-line);
+}
+.aix-tc-packet {
+	position: absolute;
+	bottom: 0.3rem;
+	left: 50%;
+	z-index: 2;
+	transform: translateX(-50%);
+	font-family: var(--aix-mono);
+	font-size: 0.68rem;
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--aix-paper);
+	background: var(--aix-accent);
+	padding: 0.1rem 0.45rem;
+	transition: left 1.2s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.aix-tc-packet-dot {
+	width: 1.1rem;
+	height: 1.1rem;
+	padding: 0;
+	border-radius: 50%;
+}
+.aix-tc-packet-bad {
+	background: var(--aix-bad);
+}
+
+.aix-tc-loop {
+	font-size: 0.72rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--aix-accent);
+}
+.aix-tc-caption {
+	font-size: 0.92rem;
+	min-height: 3.9em;
+}
+
+.aix-tc-panels {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr;
+	gap: 0.75rem;
+}
+@media (max-width: 40rem) {
+	.aix-tc-panels {
+		grid-template-columns: 1fr;
+	}
+}
+.aix-tc-panel {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	gap: 0.35rem;
+	min-width: 0;
+}
+.aix-tc-log,
+.aix-tc-chat {
+	border: 1px solid var(--aix-line);
+	padding: 0.5rem;
+	height: 19rem;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+.aix-tc-log {
+	background: var(--aix-soft);
+}
+.aix-tc-block {
+	padding: 0.35rem 0.45rem;
+	border-left: 3px solid var(--aix-line);
+}
+.aix-tc-new {
+	border-left-color: var(--aix-accent) !important;
+	animation: aix-tc-in 0.4s ease;
+}
+@keyframes aix-tc-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+.aix-tc-msg {
+	max-width: 92%;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--aix-line);
+	border-left: 3px solid var(--aix-line);
+	align-self: flex-start;
+	overflow-wrap: anywhere;
+}
+.aix-tc-mine {
+	align-self: flex-end;
+	background: var(--aix-soft);
+}
+.aix-tc-status,
+.aix-tc-chip {
+	font-family: var(--aix-mono);
+	font-size: 0.74rem;
+	color: var(--aix-muted);
+	border-style: dashed;
+}
+.aix-tc-flagged {
+	border-color: var(--aix-bad);
+	border-left-color: var(--aix-bad) !important;
+	background: var(--aix-bad-bg);
+}
+.aix-tc-verdict {
+	border-left-color: var(--aix-bad);
+}

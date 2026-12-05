@@ -162,3 +162,22 @@
 		animation: none !important;
 	}
 }
+
+/* site wrappers (site/src/components/AiExplainer*.astro) */
+.aix-figure {
+	margin: 1.5rem 0;
+	min-width: 0;
+}
+.aix-fallback {
+	font-size: var(--sl-text-sm, 0.875rem);
+	color: var(--sl-color-gray-2, #3d4249);
+}
+.aix-caption {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	margin-top: 0.6rem;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--sl-color-gray-3, #5b6168);
+	overflow-wrap: anywhere;
+}
