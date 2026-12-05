@@ -1,0 +1,25 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿`docker inspect` y `docker history --no-trunc` de tu imagen muestran algún token, clave o contraseña? ¿Hay un `.env` dentro de la imagen?
+    en: Do `docker inspect` and `docker history --no-trunc` of your image show any token, key or password? Is there a `.env` inside the image?
+  - es: ¿El contenedor corre como un usuario que no es root y declara un HEALTHCHECK?
+    en: Does the container run as a non-root user and declare a HEALTHCHECK?
+  - es: ¿Un archivo de más de 20 MB, un archivo que no es LAS y un LAS roto reciben 413, 415 y 422, sin traza de error en la respuesta?
+    en: Do a file over 20 MB, a non-LAS file and a broken LAS get 413, 415 and 422, with no stack trace in the response?
+  - es: ¿El comando de despliegue usa las dependencias fijadas (`uv.lock`) y falla si las pruebas fallan?
+    en: Does the deploy command use the locked dependencies (`uv.lock`) and stop if the tests fail?
+ENG:
+  - es: ¿El reporte de deriva compara una curva solo cuando la unidad coincide? ¿Qué pasa con NPHI en % contra V/V?
+    en: Does the drift report compare a curve only when the unit matches? What happens to NPHI in % against V/V?
+  - es: ¿Las profundidades que devuelve la API están en metros, con referencia y MD/TVD como dice el encabezado (o "unknown")?
+    en: Are the depths the API returns in metres, with reference and MD/TVD as the header states (or "unknown")?
+STAT:
+  - es: ¿Probaste los umbrales de deriva con pozos que sabes que están dentro del dominio? ¿Cuántos de ellos dan "alert"?
+    en: Did you test the drift thresholds on wells you know are inside the domain? How many of them come out "alert"?
+  - es: Un pozo sin ninguna curva comparable, ¿sale como "unassessed" o como "ok"?
+    en: Does a well with no comparable curve come out as "unassessed" or as "ok"?
+AI:
+  - es: Cuando el agente dijo "no hay secretos en la imagen", ¿qué comando corrió sobre la imagen (no sobre el repositorio) para comprobarlo?
+    en: When the agent said "there are no secrets in the image", what command did it run on the image (not on the repo) to check?
+  - es: Cuando el agente dijo "el monitoreo está activo", ¿qué compara ese monitoreo, y contra qué?
+    en: When the agent said "monitoring is live", what does that monitoring compare, and against what?

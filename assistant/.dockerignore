@@ -1,0 +1,19 @@
+# Keep secrets, local state and tests out of the build context (and so out of the image).
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.claude
+# Tests are not shipped; only the sample LAS files the API serves.
+tests/*.py
+tests/fixtures/*.yaml
+tests/fixtures/*.py
+tests/fixtures/*.md
