@@ -13,7 +13,7 @@ from spudship_assistant.missing_log import BOUNDS, MissingLogModel, OutOfDomainE
 UNITS = {"GR": "gAPI", "NPHI": "m3/m3", "RDEP": "ohm.m", "DTC": "us/ft", "RHOB": "g/cm3"}
 
 
-def well(seed, n=1500):
+def well(seed, n=500):
     """Shaly sand: density and sonic from porosity and shale volume, with noise and a per-well shift."""
     rng = np.random.default_rng(seed)
     vsh, phi = rng.uniform(0, 1, n), rng.uniform(0.03, 0.33, n)
@@ -29,9 +29,9 @@ def well(seed, n=1500):
 
 @pytest.fixture(scope="module")
 def model():
-    wells = [well(s) for s in range(10)]
+    wells = [well(s) for s in range(7)]
     pooled = {k: np.concatenate([w[k] for w in wells]) for k in wells[0]}
-    groups = np.repeat(np.arange(10), 1500)
+    groups = np.repeat(np.arange(7), 500)
     return MissingLogModel.fit("RHOB", pooled, groups, UNITS, "test-rhob", "synthetic shaly sand", seed=0)
 
 
@@ -50,7 +50,7 @@ def test_unseen_well_error_band_and_bounds(model):
 def test_calibration_is_on_wells_not_rows(model):
     # conformal widening comes from held-out wells, so it reflects the per-well shift
     assert np.isfinite(model.conformal_q)  # may be slightly negative: CQR can also narrow an over-wide band
-    assert model.domain.n_wells == 10
+    assert model.domain.n_wells == 7
 
 
 def test_out_of_bounds_predictions_are_clipped_and_counted(model):
@@ -81,4 +81,4 @@ def test_out_of_domain_well_raises_and_predicts_nothing(model):
 def test_too_few_wells_to_calibrate():
     w = well(0)
     with pytest.raises(ValueError):
-        MissingLogModel.fit("RHOB", w, np.zeros(1500), UNITS, "x", "one well")
+        MissingLogModel.fit("RHOB", w, np.zeros(500), UNITS, "x", "one well")

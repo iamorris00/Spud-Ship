@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Los nulos de LAS (-999.25) son nulos reales antes de entrenar, y una fila con un nulo en una entrada da una predicción nula y no un cero?
+    en: Are LAS nulls (-999.25) real nulls before training, and does a row with a null input give a null prediction, not a zero?
+  - es: ¿La profundidad quedó fuera de las entradas del modelo?
+    en: Is depth left out of the model's inputs?
+ENG:
+  - es: ¿Cada predicción está dentro de los límites físicos (RHOB 1.0–3.2 g/cm³, DTC 40–240 µs/ft)? ¿Cuántas hubo que recortar y se informa?
+    en: Is every prediction inside physical bounds (RHOB 1.0–3.2 g/cm3, DTC 40–240 us/ft)? How many had to be clipped, and is that reported?
+  - es: ¿Las unidades de entrada coinciden con las del entrenamiento (neutrón en v/v o en %)? ¿Se convierte de forma explícita o se rechaza?
+    en: Do the input units match the training units (neutron in v/v or in %)? Is it converted explicitly, or refused?
+  - es: ¿El error en pozos nuevos es menor que la diferencia que cambiaría la decisión (porosidad, corte de pago)? ¿Dónde escribiste esa diferencia?
+    en: Is the error on new wells smaller than the difference that would change the decision (porosity, pay cut-off)? Where did you write that difference down?
+STAT:
+  - es: ¿Cada muestra de un pozo está de un solo lado de la división? ¿El número que reportas viene de pozos que el modelo nunca vio?
+    en: Is every sample of a well on one side of the split? Does the number you report come from wells the model never saw?
+  - es: ¿Cuántas veces cae la medición real dentro de la banda P10–P90 en pozos retenidos, y se acerca al 80% nominal?
+    en: How often does the measurement fall inside the P10–P90 band on held-out wells, and is it close to the nominal 80%?
+AI:
+  - es: ¿El agente registró el dominio de entrenamiento y se niega fuera de él? ¿Qué corriste para probarlo con un pozo que no es de roca sedimentaria?
+    en: Did the agent record the training domain and refuse outside it? What did you run to prove it on a well that is not sedimentary rock?
