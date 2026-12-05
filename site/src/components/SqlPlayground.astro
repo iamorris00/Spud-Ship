@@ -43,7 +43,7 @@ const text = {
 		method: 'Method',
 		methods: { arps: 'Arps hyperbolic', stat: 'Statistical baseline', ml: 'ML quantile model' },
 		readout: 'History up to {origin}. Of the next 12 months, {scored} were producing months; {inside} fell inside P10–P90 (the band claims about 80%).',
-		axis: 'Time axis: the chart counts hours, so one month is drawn as one hour (+36:00 means month 36 since the first record). Well {well}, a test well never used for fitting or calibration. Bands are the calibrated ones.',
+		axis: 'Well {well}, a test well never used for fitting or calibration. Monthly oil rate (bbl/d); bands are the calibrated ones. Shut-in months show as zeros; months ANP did not publish are gaps.',
 		sliderLabel: 'Months of history shown to the model',
 		loadFan: 'Could not load the forecast data.',
 		presetList: [
@@ -80,7 +80,7 @@ const text = {
 		method: 'Método',
 		methods: { arps: 'Arps hiperbólico', stat: 'Línea base estadística', ml: 'Modelo ML de cuantiles' },
 		readout: 'Historia hasta {origin}. De los siguientes 12 meses, {scored} fueron meses produciendo; {inside} cayeron dentro de P10–P90 (la banda afirma cerca de 80%).',
-		axis: 'Eje de tiempo: la gráfica cuenta horas, así que un mes se dibuja como una hora (+36:00 es el mes 36 desde el primer registro). Pozo {well}, un pozo de prueba que nunca se usó para ajustar ni calibrar. Las bandas son las calibradas.',
+		axis: 'Pozo {well}, un pozo de prueba que nunca se usó para ajustar ni calibrar. Tasa mensual de petróleo (bbl/d); las bandas son las calibradas. Los meses cerrados aparecen como ceros; los meses que la ANP no publicó son huecos.',
 		sliderLabel: 'Meses de historia que ve el modelo',
 		loadFan: 'No se pudieron cargar los datos del pronóstico.',
 		presetList: [
@@ -103,7 +103,7 @@ const chartLabels = {
 	time: ts.time, clock: ts.clock, elapsed: ts.elapsed, start: ts.start, noValue: ts.noValue, unitNotStated: ts.unitNotStated,
 	onBottom: ts.onBottom, offBottom: ts.offBottom, unknown: ts.unknown, offBottomBand: ts.offBottomBand, reset: ts.reset,
 	hint: ts.hint, ariaLabel: ts.ariaLabel, offScale: ts.offScale, forecast: ts.forecast, p10p90: ts.p10p90, p50: ts.p50,
-	timeNotIncreasing: ts.timeNotIncreasing,
+	timeNotIncreasing: ts.timeNotIncreasing, months: ts.months,
 };
 const config = { labels: rest, presets: presets ?? presetList, methods, chartLabels, locale: lang };
 ---

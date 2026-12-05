@@ -438,6 +438,7 @@
     "p10p90": "P10–P90",
     "p50": "P50",
     "timeNotIncreasing": "Time is not increasing; the file cannot be shown",
+    "months": "months",
     "loading": "Loading drilling data…",
     "error": "Could not load the drilling data.",
     "source": "Source",

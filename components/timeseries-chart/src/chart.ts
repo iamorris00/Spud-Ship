@@ -48,6 +48,8 @@ export interface ChartLabels {
 	p10p90: string;
 	p50: string;
 	timeNotIncreasing: string;
+	/** Word after a count of months (unit 'mo'), e.g. "months". */
+	months?: string;
 }
 
 export interface LaneSpec {
@@ -109,6 +111,7 @@ const DEFAULT_LABELS: ChartLabels = {
 	p10p90: 'P10–P90',
 	p50: 'P50',
 	timeNotIncreasing: 'Time is not increasing; the file cannot be shown',
+	months: 'months',
 };
 
 const TOKENS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'ink', 'accent', 'muted']);
@@ -252,7 +255,7 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 
 	const foot = html('div', 'tsc-foot');
 	const startNote = html('span', 'tsc-start');
-	if (start) startNote.textContent = L.start.replace('{start}', start.replace('T', ' ').slice(0, 16));
+	if (start && unit !== 'mo') startNote.textContent = L.start.replace('{start}', start.replace('T', ' ').slice(0, 16));
 	const hint = html('span', 'tsc-hint', L.hint);
 	hint.id = `tsc-hint-${Math.random().toString(36).slice(2, 8)}`;
 	root.setAttribute('aria-describedby', hint.id);
@@ -529,7 +532,8 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 		const inData = i < t.length;
 		placeCursor();
 		const clock = formatTime(x, unit, start, true);
-		timeOut.textContent = start ? `${clock} (${L.clock}) · ${formatElapsed(x - t[0], unit)} ${L.elapsed}` : clock;
+		if (unit === 'mo') timeOut.textContent = `${clock} · ${formatElapsed(x - t[0], unit)} ${L.months}`;
+		else timeOut.textContent = start ? `${clock} (${L.clock}) · ${formatElapsed(x - t[0], unit)} ${L.elapsed}` : clock;
 		const m = inData && mask ? mask[i] : null;
 		stateOut.textContent = mask ? (m === 1 ? L.onBottom : m === 0 ? L.offBottom : L.unknown) : '';
 		stateOut.className = `tsc-state ${m === 0 ? 'is-off' : m === 1 ? 'is-on' : ''}`;

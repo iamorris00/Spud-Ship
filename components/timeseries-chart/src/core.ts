@@ -11,11 +11,12 @@ export interface WellMeta {
 
 export interface TimeIndex {
 	label?: string;
-	/** Unit of `values`: seconds, minutes or hours. */
-	unit: 's' | 'min' | 'h';
+	/** Unit of `values`: seconds, minutes, hours, or calendar months ('mo', for monthly production). */
+	unit: 's' | 'min' | 'h' | 'mo';
 	/** Strictly increasing. */
 	values: number[];
-	/** Clock time of values[0] (local, no zone), e.g. "2020-11-24T13:00:00". When present, ticks show clock time. */
+	/** Clock time of values[0] (local, no zone), e.g. "2020-11-24T13:00:00". When present, ticks show clock time.
+	 *  With unit 'mo' it is the calendar month of values[0], "YYYY-MM", and ticks show months. */
 	start_local?: string;
 	[extra: string]: unknown;
 }
@@ -253,10 +254,35 @@ export function niceTicks(a: number, b: number, count = 5): number[] {
 	return out;
 }
 
-const SECONDS: Record<TimeIndex['unit'], number> = { s: 1, min: 60, h: 3600 };
+const SECONDS: Record<Exclude<TimeIndex['unit'], 'mo'>, number> = { s: 1, min: 60, h: 3600 };
+
+/** Month index (year * 12 + month - 1) of a "YYYY-MM..." start, or null. */
+function startMonth(startLocal?: string): number | null {
+	const m = startLocal ? /^(\d{4})-(\d{2})/.exec(startLocal) : null;
+	return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null;
+}
+
+/** Month ticks (unit 'mo'): steps of 1, 3, 6, 12, 24, 60 or 120 months, on calendar boundaries when the start is known. */
+export function monthTicks(t0: number, t1: number, maxTicks: number, startLocal?: string): number[] {
+	const step = [1, 3, 6, 12, 24, 60, 120].find((s) => (t1 - t0) / s <= maxTicks) ?? 120;
+	const origin = startMonth(startLocal) ?? 0;
+	const out: number[] = [];
+	for (let m = Math.ceil((t0 + origin) / step) * step - origin; m <= t1 + 1e-9; m += step) out.push(m);
+	return out;
+}
+
+/** "YYYY-MM" for unit 'mo' with a known start, otherwise "+n" months since the start. */
+export function formatMonth(t: number, startLocal?: string): string {
+	const n = Math.round(t);
+	const m0 = startMonth(startLocal);
+	if (m0 === null) return `${n < 0 ? '-' : '+'}${Math.abs(n)}`;
+	const k = m0 + n;
+	return `${Math.floor(k / 12)}-${String((((k % 12) + 12) % 12) + 1).padStart(2, '0')}`;
+}
 
 /** Round time ticks (in the data's unit) for a span, aligned to the clock when a start time is known. */
 export function timeTicks(t0: number, t1: number, unit: TimeIndex['unit'], maxTicks: number, startLocal?: string): number[] {
+	if (unit === 'mo') return monthTicks(t0, t1, maxTicks, startLocal);
 	const k = SECONDS[unit];
 	const span = (t1 - t0) * k;
 	const steps = [10, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
@@ -280,6 +306,7 @@ const pad2 = (n: number) => String(Math.floor(n)).padStart(2, '0');
 
 /** "HH:MM" (or "HH:MM:SS" with seconds) clock text, or "+h:mm" elapsed text when no start time is known. */
 export function formatTime(t: number, unit: TimeIndex['unit'], startLocal?: string, seconds = false): string {
+	if (unit === 'mo') return formatMonth(t, startLocal);
 	const s = Math.round(t * SECONDS[unit]);
 	if (startLocal) {
 		const c = (((clockSeconds(startLocal) + s) % 86400) + 86400) % 86400;
@@ -292,6 +319,7 @@ export function formatTime(t: number, unit: TimeIndex['unit'], startLocal?: stri
 
 /** Elapsed text "h:mm:ss" from the window start. */
 export function formatElapsed(t: number, unit: TimeIndex['unit']): string {
+	if (unit === 'mo') return String(Math.round(t));
 	const s = Math.round(t * SECONDS[unit]);
 	return `${Math.floor(s / 3600)}:${pad2((s % 3600) / 60)}:${pad2(s % 60)}`;
 }

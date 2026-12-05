@@ -1,7 +1,6 @@
 // Forecast-fan slider for lab 5.1: turns the backtest data of one held-out well (fan_demo.json, written by
 // assistant/src/spudship_assistant/forecast.py) into the time-series chart's contract for a chosen origin.
-// The chart counts time in s, min or h, so one month is drawn as one "h": the lesson says so under the chart.
-// Pure and DOM-free.
+// Time is in calendar months (the chart's unit 'mo'). Pure and DOM-free.
 import type { ForecastFan, TimeSeriesJson } from '../../timeseries-chart/src/core.ts';
 
 export interface FanData {
@@ -40,7 +39,7 @@ export function fanView(data: FanData, originIdx: number, method: string, labels
 	const fanT = Array.from({ length: m.p50.length }, (_, i) => o.T + 1 + i);
 	const json: TimeSeriesJson = {
 		well: { id: data.well_id, name: data.well_id },
-		time: { label: 'Month', unit: 'h', values: t },
+		time: { label: 'Month', unit: 'mo', values: t, start_local: data.first_month },
 		channels: [
 			{ id: 'history', label: labels.history, unit: labels.unit, values: data.q.map((v, i) => (i <= o.T ? v : null)) },
 			{ id: 'held_out', label: labels.heldOut, unit: labels.unit, values: data.q.map((v, i) => (i > o.T ? v : null)) },
