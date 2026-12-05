@@ -35,8 +35,11 @@ def test_wrong_mistake_count_exits_1(tmp_path):
 
 def _copy_valid_lab(tmp_path):
     """Copy lab 0.1 with its lesson pages and the manifest, so the copy passes on its own."""
+    import yaml
+
     shutil.copytree(REPO / "labs" / LAB, tmp_path / "labs" / LAB)
-    for rel in ("data/manifest.yaml", "site/src/content/docs/m0/0-1.mdx", "site/src/content/docs/en/m0/0-1.mdx"):
+    lab = yaml.safe_load((REPO / "labs" / LAB / "lab.yaml").read_text(encoding="utf-8"))
+    for rel in ("data/manifest.yaml", *lab["lesson_pages"].values()):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / rel, tmp_path / rel)
     return tmp_path / "labs" / LAB
