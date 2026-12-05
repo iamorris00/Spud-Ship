@@ -19,7 +19,7 @@ A free, bilingual (EN first, ES mirror), visual course for petroleum engineers w
 
 ## Oilfield conventions (apply to all code and data)
 
-- **Units:** SI in storage (m, kPa, °C, m³). Keep the source unit in metadata; convert explicitly, never silently.
+- **Units:** SI in storage (m, kPa, °C, m³). Keep the source unit in metadata; convert explicitly, never silently. Exception: published raw-data mirrors (the Hugging Face datasets) keep source units, stated per column, because the QC labs teach the conversion.
 - **Depth:** every depth column names its reference (KB, RT, GL, MSL) and whether it is MD or TVD.
 - **Nulls:** LAS null values (-999.25, -9999, etc.) become real nulls on read. Never plot, average or train on them.
 - **Physical bounds:** check values against physical limits before any modelling (e.g. GR ≥ 0, porosity 0–0.5, bulk density 1.0–3.2 g/cm³).

@@ -199,7 +199,7 @@ datasets:
     attribution: "Derived from: Gilmour, B., Wooden, J., Pulka, F., Rose, B., Barker, C., & Borchardt, E. (2021). Utah FORGE: Well 16A(78)-32 Logs [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1777912. Licensed CC BY 4.0. Changes: -999.25 to null, depth in m added, cased_hole flag added, converted to Parquet."
     size_bytes: 938627
     tier: "hf"
-    hf_repo: "TBD"
+    hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "Assistant (logs), 4.2 applicability check"
     notes: "Built from forge16a-tcom-las by data/hf/build_forge16a.py. 11,894 rows, 5000.5-10947 ft MD from KB, 0.5 ft step."
 
@@ -212,7 +212,7 @@ datasets:
     attribution: "Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: -999.25 to null, typed columns, snake_case names, time parsed (naive), converted to Parquet."
     size_bytes: 35176433
     tier: "hf"
-    hf_repo: "TBD"
+    hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "2.2, 3.1, 3.2 (wave 2); Assistant"
     notes: "Built from forge16a-drilling-10s-csv. 608,676 rows. Time is local rig clock (no zone stated), 1-minute resolution; one backward step at the 1 Nov 2020 DST change."
 
@@ -225,6 +225,6 @@ datasets:
     attribution: "Derived from: McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data [Data set]. Geothermal Data Repository. Energy and Geoscience Institute at the University of Utah. https://doi.org/10.15121/1776602. Licensed CC BY 4.0. Changes: stations extracted from the report sheet, metre columns added, converted to Parquet."
     size_bytes: 47216
     tier: "hf"
-    hf_repo: "TBD"
+    hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "Assistant (MD to TVD)"
     notes: "Built from forge16a-survey-xlsx. 422 stations, depth from RKB in US survey ft (RKB 5444 usft above MSL per report header)."
