@@ -1,0 +1,100 @@
+---
+title: "1.1 · Your well plan is a spec"
+description: "The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria)."
+sidebar:
+  order: 1
+---
+
+**Well stage:** Pre-spud · **Craft step:** Spec · **Discipline:** all · **Time:** 45–60 min
+
+**Acceptance criterion:** every capability in the spec has an acceptance test written in the user's terms, and a stranger could tell from the spec alone whether the tool passed.
+
+## 1 · Field story
+
+> "I asked the agent for a QC tool and it came back in two minutes: 'QC works, 0 errors found.' Then I opened the file myself. The resistivity was pinned at its maximum for most of the well. The QC had never looked."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+Nobody drills a well from a one-line request. You write a drilling program: objective, well data, constraints, what "done" looks like at each section. A coding agent needs the same. If you do not say how to judge the result, the agent will pick a way to judge itself, and it will pick one it can pass.
+
+## 2 · Visual card: spec vs vibe
+
+The same request, with and without a spec.
+
+| | **Vibe** | **Spec** |
+|---|---|---|
+| **Prompt** | "Build the QC for my well assistant. Make sure it works." | "Build the QC. Acceptance: on `tcom.las` it reports TBIT10 at the 1,950 ohm.m ceiling (about 78% of samples) and that no density curve exists. Depth is ft MD from KB; null is -999.25; rule-based, no model." |
+| **What the agent decides** | What "works" means, which units, which depth, whether to measure anything | Nothing about success: it is written down |
+| **What it reports** | "QC works: 0 errors found. Accuracy 100%." | "TBIT10 clipped at 1,950 ohm.m in about 78% of samples. No RHOB/RHOZ/PEF curve in this file." |
+| **Test that can fail?** | No: it passes when the QC finds nothing | Yes: it fails until the QC finds those two things |
+| **How you judge it** | You read the code, or you trust the agent | You run the test, in 30 seconds |
+| **What the stranger sees** | Nothing to check | A file, an action and a result to compare |
+
+The left column is not a worse agent. It is the same agent with a missing spec.
+
+## 3 · Spec it
+
+This lab's deliverable is a spec, so this step is the whole job. Start from the [brief](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/starter/brief.md), written like a drilling program for the Digital Well Assistant on Utah FORGE 16A(78)-32, and the [oilfield spec template](https://github.com/iamorris00/Spud-Ship/blob/main/templates/oilfield-spec.md).
+
+The template order is deliberate:
+
+1. **Acceptance criterion** first, in the user's terms.
+2. User, inputs, **depth reference**, **units**, **nulls**, **physical limits**, **by-well split**, out of scope.
+3. **Acceptance test** for each of the 11 capabilities (0 to 10).
+
+Two facts from the brief must reach your spec, because they are the ones an agent will not discover on its own: FORGE 16A has **no measured density log**, and its resistivity **TBIT10 sits at the 1,950 ohm.m ceiling** in about 78% of samples.
+
+A good acceptance test names a file, an action and a result someone can check by looking. "Plot looks professional" is not one. "Opening the FORGE 16A LAS, depth increases downward and every track shows its unit" is.
+
+## 4 · Build it with your agent
+
+You write the spec yourself first; the agent helps you sharpen it. Follow the [starter README](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/starter/README.md).
+
+1. Write a draft of `SPEC.md` by hand: acceptance criterion and one acceptance test per capability.
+2. Ask the agent to **review your spec as a stranger**: "List every capability and say, for each, how you would know it passed. Mark any test you cannot run."
+3. Fix what it could not judge. Do not let it write the tests for you without reading them.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent drafts the sections from the brief, you rewrite each acceptance test in your own terms |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** ask the agent to leave `TODO(human)` on every acceptance test and on the physical limits, and write those yourself |
+
+No code is built in this lab. The code comes in the next labs, against this spec.
+
+## 5 · Oilfield checklist
+
+Check your spec with the four questions in the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/checklist.yaml):
+
+- **CODE:** can each acceptance test be run as a command? Do the tests fail on a bad file?
+- **ENG:** is every test in the user's terms? Depth reference and unit stated for every input? Missing density and the 1,950 ohm.m ceiling named? At least one case the tool must refuse or flag?
+- **STAT:** does the spec say whether there is a model? If not, does it avoid asking for "accuracy"? Is the by-well split stated for capability 5?
+- **AI:** was any success criterion invented by the agent instead of by you?
+
+## 6 · Critique the agent
+
+Read the session ["The QC that graded itself"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/critique.json) in the [critique viewer](../../critiques/1-1/), or as [raw JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/critique.json). It is a reconstruction of a common failure: an agent asked for a QC "that works", with no acceptance test. There are **3 planted mistakes**: one **AI**, one **STAT**, one **ENG**. Check them against the real FORGE 16A facts in the brief before opening the hints.
+
+## 7 · Ship it
+
+Your spec is capability 0 of the **Digital Well Assistant**. Commit `SPEC.md` to your repository before any code, then write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must pass the lab's test: you gave the spec to someone who did not write it, and they told you for each capability what a pass looks like.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/1.1-well-plan-spec/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`. A [model answer](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/reference-spec.md) is in the lab folder: open it after your draft, not before.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: which acceptance test was hardest to write, and what did that tell you about the tool?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why engineering criteria come before model metrics.** A tool with good metrics can still be unusable: a kick detector that alarms at every connection scores well and gets switched off. Write what operations needs first; choose metrics after.
+- **Tests that can only pass.** If a test passes when the tool does nothing, it is not a test. Always include a case the tool must flag.
+- **The applicability check.** FORGE 16A is granite in a geothermal field. A model trained on North Sea sandstones must not be applied to it silently. Write the training domain into the spec now; you build the check in lab 4.2.
+- **Interview question.** "Your agent says the feature works. What would you need to see in the spec and the transcript to believe it?" Expected answer: an acceptance test written before the prompt, and the command that ran it, with output.

@@ -1,0 +1,34 @@
+# Lab 1.1 — schema documented in labs/README.md
+id: "1.1"
+slug: well-plan-spec
+module: 1
+wave: 1
+discipline: [all]
+title:
+  es: Tu plan de pozo es una especificación
+  en: Your well plan is a spec
+builds:
+  es: La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación).
+  en: The spec for the Digital Well Assistant, written from a drilling-program-style brief (goal, inputs, constraints, acceptance criteria).
+craft_focus:
+  es: Escribir la spec antes del prompt; planificar.
+  en: Writing the spec before the prompt; planning.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada capacidad de la spec tiene una prueba de aceptación escrita en los términos del usuario, y alguien ajeno podría decidir solo con la spec si la herramienta pasó.
+  en: Every capability in the spec has an acceptance test written in the user's terms, and a stranger could tell from the spec alone whether the tool passed.
+datasets: [forge16a-tcom-las, forge16a-mudlog-las, forge16a-survey-xlsx, forge16a-drilling-10s-csv, forge16a-daily-reports, kgs-prouse-l1-35]        # ids in data/manifest.yaml
+visual_card:
+  component: side-by-side-transcript
+  id: spec-vs-vibe
+  title: {es: "Spec contra vibra", en: "Spec vs vibe"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m1/1-1.mdx
+  es: site/src/content/docs/es/m1/1-1.mdx
