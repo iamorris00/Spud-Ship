@@ -9,8 +9,8 @@
     - {es: "El archivo está dañado y hay que descartarlo", en: "The file is corrupt and must be discarded"}
   answer: 1
   why:
-    es: En la crítica, un `except Exception: pass` se tragó un error de import y borró la sección. `run_qc` sí encuentra 6 hallazgos en ese archivo (3 warning, 3 info). Un buen informe dice "QC no se completó" en vez de callar.
-    en: In the critique, an `except Exception: pass` swallowed an import error and deleted the section. `run_qc` does find 6 findings in that file (3 warning, 3 info). A good report says "QC did not complete" instead of going quiet.
+    es: "En la crítica, un `except Exception: pass` se tragó un error de import y borró la sección. `run_qc` sí encuentra 6 hallazgos en ese archivo (3 warning, 3 info). Un buen informe dice \"QC no se completó\" en vez de callar."
+    en: "In the critique, an `except Exception: pass` swallowed an import error and deleted the section. `run_qc` does find 6 findings in that file (3 warning, 3 info). A good report says \"QC did not complete\" instead of going quiet."
 - id: q2
   q:
     es: La procedencia de un informe dice `git commit 7b32858… (assistant source has UNCOMMITTED changes)`. ¿Qué significa para quien lo audite?
