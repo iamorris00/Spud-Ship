@@ -14,11 +14,11 @@ that Archie is a fair approximation; it is exact by construction in `rt`.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .common import rng_for, smooth_noise
+from .common import KB_ELEV_M, rng_for, smooth_noise
 
 # Fluid and rock constants (SI)
 RW, RMF = 0.06, 0.30                 # ohm.m
@@ -79,6 +79,74 @@ def bed_md_ranges(traj) -> list[tuple[float, float]]:
     return [(float(traj.md_at_tvd(b.top_tvd)), float(traj.md_at_tvd(b.base_tvd))) for b in BEDS]
 
 
+class GeoModel:
+    """Beds and bed boundaries along one well.
+
+    Flat (the standalone SW-1): boundaries are the constant TVDs of BEDS. Field wells: boundaries come from a
+    field structure (planar dipping horizons in TVDSS) evaluated at the wellbore's own position, so a deviated
+    well sees each horizon where it actually crosses it. Optional gas-water contact (flat, TVDSS) in the gas bed.
+    """
+
+    def __init__(self, beds=None, structure=None, x0: float = 0.0, y0: float = 0.0, kb_elev_m: float = KB_ELEV_M,
+                 gwc_tvdss_m: float | None = None, gwc_transition_m: float = 2.0, overrides: dict | None = None):
+        beds = list(beds or BEDS)
+        for i, o in (overrides or {}).items():
+            b = beds[i]
+            beds[i] = replace(b, phi=round(b.phi + o.get("phi_delta", 0.0), 4), vsh=round(b.vsh + o.get("vsh_delta", 0.0), 4),
+                              sw=o.get("sw", b.sw))
+        self.beds = beds
+        self.structure, self.x0, self.y0, self.kb = structure, x0, y0, kb_elev_m
+        self.gwc_tvdss_m, self.gwc_transition_m = gwc_tvdss_m, gwc_transition_m
+        self.gas_index = next((i for i, b in enumerate(beds) if b.fluid == "gas"), None)
+
+    @property
+    def flat(self) -> bool:
+        return self.structure is None
+
+    @property
+    def gwc_tvd(self) -> float | None:
+        return None if self.gwc_tvdss_m is None else self.gwc_tvdss_m + self.kb
+
+    def boundaries(self, north=None, east=None) -> np.ndarray:
+        """TVD from KB of the 13 bed boundaries (12 tops + base of the last bed): shape (13,) or (n, 13)."""
+        if self.flat:
+            return np.array([b.top_tvd for b in self.beds] + [self.beds[-1].base_tvd], dtype=float)
+        return self.structure.horizons_tvdss(self.x0 + np.asarray(east), self.y0 + np.asarray(north)) + self.kb
+
+    def bed_index(self, tvd, north=None, east=None) -> np.ndarray:
+        if self.flat:
+            return bed_index(tvd)
+        b = self.boundaries(north, east)
+        return np.clip((np.asarray(tvd)[..., None] >= b[..., :len(self.beds)]).sum(-1) - 1, 0, len(self.beds) - 1)
+
+    def md_ranges(self, traj) -> list[tuple[float, float]]:
+        """(top MD, base MD) of each bed along this well (where the wellbore crosses each boundary)."""
+        if self.flat:
+            return bed_md_ranges(traj)
+        f = traj.tvd_dense[:, None] - self.boundaries(traj.north, traj.east)
+        mds = [float(np.interp(0.0, f[:, k], traj.md)) if np.all(np.diff(f[:, k]) > 0) else _crossing(f[:, k], traj.md)
+               for k in range(f.shape[1])]
+        return [(mds[k], mds[k + 1]) for k in range(len(self.beds))]
+
+    def crossing_point(self, traj, k: int) -> dict:
+        """MD, TVD, north, east where the wellbore crosses boundary k (top of bed k; k = 12 is the base)."""
+        md = self.md_ranges(traj)[k][0] if k < len(self.beds) else self.md_ranges(traj)[-1][1]
+        return {"md": md, "tvd": float(traj.tvd(md)), "north": float(traj.north_at(md)), "east": float(traj.east_at(md))}
+
+    def gwc_md(self, traj) -> float | None:
+        if self.gwc_tvd is None:
+            return None
+        return float(traj.md_at_tvd(self.gwc_tvd))
+
+
+def _crossing(f: np.ndarray, md: np.ndarray) -> float:
+    """First MD where f changes sign from negative to non-negative (linear interpolation)."""
+    j = int(np.argmax(f >= 0.0))
+    if j == 0:
+        return float(md[0]) if f[0] >= 0 else float(md[-1])
+    return float(md[j - 1] + (md[j] - md[j - 1]) * (-f[j - 1]) / (f[j] - f[j - 1]))
+
+
 def archie_rt(phi, sw, rw=RW):
     return ARCHIE_A * rw / (np.power(phi, ARCHIE_M) * np.power(sw, ARCHIE_N))
 
@@ -88,17 +156,23 @@ def archie_sw(rt, phi, rw=RW):
     return np.sqrt(ARCHIE_A * rw / (np.power(phi, ARCHIE_M) * rt))
 
 
-def true_properties(seed: int, tvd: np.ndarray) -> dict:
+def true_properties(seed: int, tvd: np.ndarray, model: GeoModel | None = None, north=None, east=None) -> dict:
     """Noise-free petrophysical truth at each sample (what the tools would read in a perfect hole)."""
     rng = rng_for(seed, "geology")
     n = tvd.size
-    idx = bed_index(tvd)
-    col = lambda f: np.array([f(b) for b in BEDS])  # noqa: E731
+    model = model or GeoModel()
+    beds = model.beds
+    idx = model.bed_index(tvd, north, east)
+    col = lambda f: np.array([f(b) for b in beds])  # noqa: E731
     phi = col(lambda b: b.phi)[idx] + col(lambda b: b.phi_sd)[idx] * smooth_noise(rng, n, 3.0)
     vsh = col(lambda b: b.vsh)[idx] + col(lambda b: b.vsh_sd)[idx] * smooth_noise(rng, n, 4.0)
     sw = col(lambda b: b.sw)[idx] + col(lambda b: b.sw_sd)[idx] * smooth_noise(rng, n, 3.0)
     is_shale = col(lambda b: b.lith == "shale")[idx]
-    lith_code = np.array([LITHS.index(b.lith) for b in BEDS])[idx]
+    lith_code = np.array([LITHS.index(b.lith) for b in beds])[idx]
+    if model.gwc_tvd is not None and model.gas_index is not None:   # water leg below the gas-water contact
+        x = np.clip((tvd - model.gwc_tvd) / model.gwc_transition_m + 0.5, 0.0, 1.0)
+        below = x * x * (3.0 - 2.0 * x)
+        sw = np.where(idx == model.gas_index, sw + (1.0 - sw) * below, sw)
     phi = np.clip(phi, 0.02, 0.40)
     vsh = np.clip(vsh, 0.0, 1.0)
     sw = np.clip(sw, 0.05, 1.0)

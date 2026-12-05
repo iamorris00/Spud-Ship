@@ -39,17 +39,39 @@ def min_curvature(md, inc_deg, azi_deg) -> dict:
     return {"north": pos[:, 0], "east": pos[:, 1], "tvd": pos[:, 2], "dls": dls}
 
 
-def stations(seed: int) -> dict:
+def plan(md, tspec=None) -> tuple[np.ndarray, np.ndarray]:
+    """Planned (noise-free) inclination and azimuth, degrees, at MD. Default: the SW-1 build-and-hold."""
+    md = np.asarray(md, dtype=float)
+    if tspec is None:
+        kop, build, hold, azi0, walk = KOP_MD, BUILD_DEG_PER_M, HOLD_INC_DEG, AZI_DEG, 0.002
+        kind = "build_hold"
+    else:
+        kop, build, hold = tspec.kop_md, tspec.build_deg_per_m, tspec.hold_inc_deg
+        azi0, walk, kind = tspec.azimuth_deg, tspec.azi_walk_deg_per_m, tspec.kind
+    inc0 = 0.3 + 0.0002 * np.minimum(md, kop)
+    inc_kop = 0.3 + 0.0002 * kop
+    if kind == "vertical":
+        inc = np.where(md <= kop, inc0, inc_kop)
+    else:
+        inc = np.where(md <= kop, inc0, np.minimum(inc_kop + build * (md - kop), hold))
+    if kind == "s_curve":
+        drop = np.maximum(hold - tspec.drop_deg_per_m * (md - tspec.drop_start_md), tspec.final_inc_deg)
+        inc = np.where(md > tspec.drop_start_md, drop, inc)
+    azi = azi0 + walk * np.maximum(md - kop, 0.0)
+    return inc, azi
+
+
+def stations(seed: int, spec=None) -> dict:
     """Noisy survey stations (MD, inclination, azimuth) and their minimum-curvature solution."""
     rng = rng_for(seed, "survey")
-    md = np.arange(0.0, TD_MD + 1e-6, STATION_SPACING_M)
-    inc0 = 0.3 + 0.0002 * np.minimum(md, KOP_MD)
-    inc_kop = 0.3 + 0.0002 * KOP_MD
-    inc = np.where(md <= KOP_MD, inc0, np.minimum(inc_kop + BUILD_DEG_PER_M * (md - KOP_MD), HOLD_INC_DEG))
-    azi = AZI_DEG + 0.002 * np.maximum(md - KOP_MD, 0.0)
+    td = TD_MD if spec is None else spec.td_md
+    tspec = None if spec is None else spec.traj
+    md = np.arange(0.0, td + 1e-6, STATION_SPACING_M)
+    inc, azi = plan(md, tspec)
+    azi0 = AZI_DEG if tspec is None else tspec.azimuth_deg
     inc = inc + rng.normal(0.0, 0.08, md.size)
     azi = azi + rng.normal(0.0, 0.3, md.size)
-    inc[0], azi[0] = 0.0, AZI_DEG   # surface station
+    inc[0], azi[0] = 0.0, azi0   # surface station
     inc = np.round(np.clip(inc, 0.0, None), 3)
     azi = np.round(azi % 360.0, 3)
     out = min_curvature(md, inc, azi)
@@ -84,6 +106,12 @@ class Trajectory:
 
     def tvd(self, md) -> np.ndarray:
         return np.interp(md, self.md, self.tvd_dense)
+
+    def north_at(self, md) -> np.ndarray:
+        return np.interp(md, self.md, self.north)
+
+    def east_at(self, md) -> np.ndarray:
+        return np.interp(md, self.md, self.east)
 
     def inc_at(self, md) -> np.ndarray:
         return np.interp(md, self.md, self.inc)

@@ -16,7 +16,7 @@ import math
 import numpy as np
 
 from .common import BIT_M, SHOE_MD, TD_MD, rng_for
-from .geology import BEDS, bed_index
+from .geology import GeoModel
 
 DT_S = 10.0
 START_TIME = np.datetime64("2027-03-01T00:00:00")
@@ -47,18 +47,27 @@ def _lag(x: float, sp: float, tau_s: float) -> float:
     return x + (sp - x) * (1.0 - math.exp(-DT_S / tau_s))
 
 
-def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
-    """Return (columns, meta). columns include time_utc (datetime64[s]) and the CHANNELS arrays."""
+def simulate(seed: int, traj, gas_top_md: float | None, spec=None, model: GeoModel | None = None) -> tuple[dict, dict]:
+    """Return (columns, meta). columns include time_utc (datetime64[s]) and the CHANNELS arrays.
+
+    spec (spec.WellSpec) sets shoe, TD, start time and whether the kick is planted; None = standalone SW-1.
+    gas_top_md None (or spec.kick False) means no kick-like event."""
     rng = rng_for(seed, "drilling")
-    kick_md = gas_top_md + 4.0
+    model = model or GeoModel()
+    shoe = SHOE_MD if spec is None else spec.shoe_md
+    td = TD_MD if spec is None else spec.td_md
+    t0 = START_TIME if spec is None else np.datetime64(spec.drill_start)
+    plant_kick = gas_top_md is not None and (spec is None or spec.kick)
+    kick_md = gas_top_md + 4.0 if plant_kick else np.inf
+    flat = model.flat
     rows: list[tuple] = []
-    S = dict(hole=SHOE_MD, bit=SHOE_MD, flow=0.0, rpm=0.0, wob=0.0, spp=0.0, hl=0.0, pit=PIT_START,
+    S = dict(hole=shoe, bit=shoe, flow=0.0, rpm=0.0, wob=0.0, spp=0.0, hl=0.0, pit=PIT_START,
              balloon=0.0, influx=0.0, excess=0.0, wob_nom=90.0, ar=0.0, add_left=0.0, rop=0.0,
              mode="", i=0, shut_pit_drain=0.0)
     ev = {"connections": [], "mud_additions": [], "kick": {}}
 
     def stamp(name: str):
-        return str(START_TIME + np.timedelta64(int(S["i"] * DT_S), "s"))
+        return str(t0 + np.timedelta64(int(S["i"] * DT_S), "s"))
 
     def tick(mode: str, bit_target: float | None = None, steps_left: int = 1) -> None:
         if mode != S["mode"]:
@@ -79,7 +88,9 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
             S["bit"] += (bit_target - S["bit"]) / steps_left
         S["balloon"] *= math.exp(-DT_S / 60.0)
 
-        bed = BEDS[int(bed_index(traj.tvd(S["bit"])))]
+        b = S["bit"]
+        bed = model.beds[int(model.bed_index(traj.tvd(b)) if flat else
+                             model.bed_index(traj.tvd(b), traj.north_at(b), traj.east_at(b)))]
         S["ar"] = 0.98 * S["ar"] + 0.03 * rng.standard_normal()
         on_bottom = mode == "drill" and S["wob"] > 5.0
         rop_true = 0.0
@@ -112,7 +123,7 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
             S["add_left"] = MUD_ADD_M3
             ev["mud_additions"].append(stamp("add"))
 
-        spp_t = (14000.0 + 5.5 * (S["bit"] - SHOE_MD)) * (S["flow"] / FLOW) ** 1.8
+        spp_t = (14000.0 + 5.5 * (S["bit"] - shoe)) * (S["flow"] / FLOW) ** 1.8
         if mode == "circulate":
             spp_t += SIDPP_KPA
         if shut:
@@ -123,7 +134,7 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
         S["hl"] = _lag(S["hl"], 300.0 if mode == "slips" else hl_off - S["wob"], 8.0)
         torque = 0.0
         if S["rpm"] > 5.0:
-            torque = (3.0 + 0.0065 * (S["bit"] - SHOE_MD)) * (S["rpm"] / RPM) ** 0.3 + 0.05 * S["wob"]
+            torque = (3.0 + 0.0065 * (S["bit"] - shoe)) * (S["rpm"] / RPM) ** 0.3 + 0.05 * S["wob"]
 
         rows.append((
             min(S["bit"] + rng.normal(0, 0.01), S["hole"]), S["hole"], max(S["wob"] + rng.normal(0, 1.5), 0.0) if S["wob"] > 0.5 else abs(rng.normal(0, 0.2)),
@@ -141,12 +152,12 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
             tick(mode, bit_target, n - k)
 
     # warm-up: pumps on, bit on bottom; settle the filters
-    S["flow"], S["spp"], S["hl"] = FLOW, 14000.0, 320.0 + 0.30 * SHOE_MD
+    S["flow"], S["spp"], S["hl"] = FLOW, 14000.0, 320.0 + 0.30 * shoe
     run("tag", 12)
-    kick_done = False
-    target = SHOE_MD + STAND_M
-    while S["hole"] < TD_MD:
-        while S["hole"] < min(target, TD_MD):
+    kick_done = not plant_kick
+    target = shoe + STAND_M
+    while S["hole"] < td:
+        while S["hole"] < min(target, td):
             tick("drill")
             if not kick_done and S["hole"] >= kick_md:
                 kick_done = True
@@ -168,7 +179,7 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
                 k["armed"] = False
                 S["influx"] = 0.0
                 run("tag", 6, S["hole"])
-        if S["hole"] >= TD_MD:
+        if S["hole"] >= td:
             break
         ev["connections"].append({"start": stamp("c"), "hole_depth_md": round(S["hole"], 2)})
         for mode, n in CONNECTION:
@@ -184,7 +195,10 @@ def simulate(seed: int, traj, gas_top_md: float) -> tuple[dict, dict]:
 
     arr = np.array(rows, dtype=float)
     cols = {name: np.round(arr[:, j], DECIMALS[name]) for j, name in enumerate(CHANNELS)}
-    cols["time_utc"] = START_TIME + (np.arange(arr.shape[0]) * int(DT_S)).astype("timedelta64[s]")
+    cols["time_utc"] = t0 + (np.arange(arr.shape[0]) * int(DT_S)).astype("timedelta64[s]")
+    if not plant_kick:
+        ev["kick"] = None
+        return cols, ev
     k = ev["kick"]
     imb = cols["flow_out_m3_min"] - cols["flow_in_m3_min"]
     pumps_on = cols["flow_in_m3_min"] > 1.0
