@@ -187,7 +187,7 @@ class LithologyModel:
 
 def training_domain(df, features: list[str], basin: str = BASIN) -> TrainingDomain:
     ranges = {f: [float(np.percentile(df[f], 1)), float(np.percentile(df[f], 99))] for f in features if f != "DEPTH"}
-    depth = [float(df["DEPTH"].min()), float(df["DEPTH"].max())] if "DEPTH" in df else []
+    depth = [float(df["DEPTH"].min()), float(df["DEPTH"].max())] if "DEPTH" in features else []
     return TrainingDomain(
         basin=basin,
         n_wells=int(df["WELL"].nunique()),

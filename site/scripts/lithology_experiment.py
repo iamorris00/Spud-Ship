@@ -93,6 +93,16 @@ def main():
         print(f"{key}: acc {r['accuracy']:.3f} macroF1 {r['macro_f1']:.3f} baseline {r['baseline']:.3f} misleading={lt.accuracy_is_misleading(r)} ({time.time() - t:.0f}s)", flush=True)
         print("   recall:", {k: round(v["recall"], 2) for k, v in r["per_class"].items()}, flush=True)
 
+    # The mistake the lab plants: shuffle rows across wells and add DEPTH. Not in lithology.py on purpose.
+    from sklearn.ensemble import GradientBoostingClassifier
+    from sklearn.model_selection import train_test_split
+
+    feats_d = lt.feature_list(True)
+    Xtr, Xte, ytr, yte = train_test_split(data[feats_d].to_numpy(), data[lt.TARGET].to_numpy(), test_size=0.2, random_state=SEED)
+    leak = GradientBoostingClassifier(n_estimators=60, max_depth=3, subsample=0.5, random_state=SEED).fit(Xtr, ytr)
+    leak_acc = float(np.mean(leak.predict(Xte) == yte))
+    print(f"LEAK random 80/20 + DEPTH: acc {leak_acc:.3f}", flush=True)
+
     # SHAP of the boosted model, with and without DEPTH (fit on all wells; ranks describe the model, not a score)
     shap_out = {}
     models = {}
@@ -178,6 +188,7 @@ def main():
         "decision_recall": lt.DECISION_RECALL,
         "shares": shares,
         "runs": {k: pack(v) for k, v in runs.items()},
+        "leak_random_depth_accuracy": round(leak_acc, 4),
         "shap": shap_out,
         "applicability_granite_sample": applic,
         "viewer_well": {"name": show, "rows": int(len(wdf)), "accuracy_held_out": round(acc_hold, 4), "legend": names_by_id},
