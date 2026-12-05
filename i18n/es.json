@@ -354,6 +354,42 @@
           "example": "time   md_m  type      page\n06:00  2190  drilling  2"
         }
       }
+    },
+    "rag": {
+      "title": "Pregunta a la regulación, y verifica la respuesta",
+      "caption": "Una respuesta solo está fundamentada si la cláusula que cita lo dice, y es del país correcto.",
+      "stages": {
+        "chunk": {
+          "title": "Fragmentar",
+          "body": "Cada norma se divide en fragmentos que nunca cruzan un artículo. Cada fragmento guarda su jurisdicción y su id de cláusula.",
+          "watch": "¿Puedes saber, solo con el fragmento, de qué país y de qué artículo viene?",
+          "example": "chunk_id      30 CFR 250.1715#5\njurisdiction  US\ntext          (b) You must test the first plug ..."
+        },
+        "index": {
+          "title": "Indexar",
+          "body": "Los fragmentos entran a un índice de búsqueda. Aquí es BM25: ordena los fragmentos por las palabras que comparten con la pregunta.",
+          "watch": "La coincidencia de palabras no cruza idiomas. Una pregunta en inglés encuentra poco en un texto en español.",
+          "example": "123 cláusulas  ->  225 fragmentos\nUS 34 · NO 16 · CO 73 · BR pendiente"
+        },
+        "retrieve": {
+          "title": "Recuperar",
+          "body": "La pregunta trae los mejores fragmentos. Un filtro de jurisdicción deja solo los del país que nombra la pregunta.",
+          "watch": "Sin el filtro, 'In Colombia, what pipe weight ...' devuelve primero la norma de EE. UU.",
+          "example": "filtro apagado    ->  30 CFR 250.1715#2   (US)\nfiltro encendido  ->  Res. 40164 art. 59  (CO)\n                     tras traducir la consulta"
+        },
+        "answer": {
+          "title": "Responder",
+          "body": "Tu agente escribe la respuesta solo con los fragmentos recuperados, citando y entrecomillando la cláusula en que se apoya cada afirmación.",
+          "watch": "¿Cada afirmación termina con un [id de cláusula]? ¿El número está citado, o parafraseado de memoria?",
+          "example": "Al menos \"10.000 libras\" de peso de tubería\n[Resolucion 40164 de 2026 articulo 59]"
+        },
+        "grounded": {
+          "title": "¿Está fundamentada?",
+          "body": "El código revisa cada cita: la cláusula existe, es de la jurisdicción correcta y el texto citado de verdad está en ella.",
+          "watch": "Una cláusula que existe pero no dice lo citado es el error más convincente.",
+          "example": "art. 59   existe  CO  cita hallada   ok\n250.1715  existe  US  país errado    x"
+        }
+      }
     }
   },
   "split": {

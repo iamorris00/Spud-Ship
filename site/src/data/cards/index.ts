@@ -3,6 +3,7 @@ import type { PipelineLayout, PipelineSpec } from '../../../../components/pipeli
 import { t, type Lang, type Strings } from '../course';
 import { agentLoop } from './agent-loop';
 import { ddrPipeline } from './ddr-pipeline';
+import { rag } from './rag';
 
 export type CardKey = keyof Strings['cards'];
 
@@ -21,6 +22,7 @@ export interface PipelineCard {
 export const CARDS = {
 	'agent-loop': agentLoop,
 	'ddr-pipeline': ddrPipeline,
+	rag,
 } satisfies Record<string, PipelineCard>;
 
 export type CardId = keyof typeof CARDS;
