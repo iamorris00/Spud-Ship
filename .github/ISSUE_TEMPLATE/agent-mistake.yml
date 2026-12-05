@@ -1,0 +1,78 @@
+name: Agent mistake for the Critique Gallery / Error de un agente para la Galería de críticas
+description: Share a real mistake a coding agent made on oilfield work, anonymized. / Comparte un error real de un agente en trabajo petrolero, anonimizado.
+title: "[Critique] "
+labels: ["critique-gallery"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The Critique Gallery collects agent sessions with mistakes for learners to find (PROGRAM.md §4). A real mistake from the field is the most useful contribution you can make.
+        La Galería de críticas reúne sesiones de agentes con errores para que los alumnos los encuentren. Un error real de campo es la contribución más útil.
+
+        **Anonymize first.** Remove company, field, well, client and person names, coordinates and any confidential data. Keep units, depth references and numbers only if they are not confidential.
+        **Anonimiza primero.** Quita nombres de empresa, campo, pozo, cliente y personas, coordenadas y cualquier dato confidencial.
+
+        **Do not name the agent product.** Mistakes are about the domain and the method, not about one product's quirks. / **No nombres el producto.**
+  - type: dropdown
+    id: tag
+    attributes:
+      label: Kind of mistake / Tipo de error
+      description: One tag per mistake. If there are several mistakes, pick the main one and describe the rest below. / Una etiqueta por error.
+      options:
+        - CODE (the software does not do what it claims)
+        - ENG (breaks physics or field practice)
+        - STAT (the model is not really generalizing)
+        - AI (a claim not grounded in evidence)
+    validations:
+      required: true
+  - type: input
+    id: lab
+    attributes:
+      label: Closest lab, if any / Laboratorio más cercano, si lo hay
+      placeholder: "e.g. 2.1, or none"
+  - type: textarea
+    id: task
+    attributes:
+      label: What the agent was asked to do / Qué se le pidió al agente
+      description: The prompt or task, anonymized. / El prompt o la tarea, anonimizados.
+    validations:
+      required: true
+  - type: textarea
+    id: mistake
+    attributes:
+      label: The mistake (transcript or code excerpt) / El error (transcripción o extracto de código)
+      description: Paste the relevant part of the session or the code, anonymized. / Pega la parte relevante, anonimizada.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence it is wrong / Evidencia de que está mal
+      description: What you ran or looked at that shows the mistake (a command and its output, a plot, a reference, a field rule). / Qué ejecutaste o revisaste que muestra el error.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters in operations, and the fix / Por qué importa en operaciones, y la corrección
+    validations:
+      required: false
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / Idioma
+      options:
+        - English
+        - Español
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Before you submit / Antes de enviar
+      options:
+        - label: I removed company, well, client and person names and any confidential data. / Quité nombres y datos confidenciales.
+          required: true
+        - label: I have the right to share this, and I agree it may be published under CC BY 4.0 (LICENSE-CONTENT.md). / Tengo derecho a compartirlo y acepto que se publique bajo CC BY 4.0.
+          required: true

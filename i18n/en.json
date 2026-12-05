@@ -446,5 +446,131 @@
     "events": {
       "slips_set": "Slips set"
     }
+  },
+  "start": {
+    "sidebar": "Start here",
+    "cta": "Start here: choose your path",
+    "lede": "New to the course? Choose a learner path, check your setup, then follow the lab order. Your path and progress stay in this browser.",
+    "path": {
+      "title": "1 · Choose your path",
+      "lede": "Every lab has the same 10 steps. Your path decides which steps are for you and how you use the agent in step 4. You can change it at any time.",
+      "legend": "Learner path",
+      "default": "Default",
+      "current": "Your path",
+      "includes": "What it includes",
+      "mode": "Step 4",
+      "saved": "Saved in this browser. Lab pages now show your path.",
+      "notSaved": "This browser blocks local storage, so your choice is not saved. Lab pages will assume the Engineer path.",
+      "options": {
+        "field": {
+          "icon": "🟢",
+          "name": "Field",
+          "summary": "For petroleum engineers who have not coded before. Vibe code a working tool and focus on the spec, the critique and the visuals. No coding experience or theory required.",
+          "includes": [
+            "Steps 1–7: field story, visual card, spec, build, checklist, critique, ship",
+            "Step 8: read the Agent Log",
+            "Step 9: the quiz; the reflection is optional",
+            "Step 10, Under the hood: not part of your path"
+          ],
+          "mode": "Copilot mode: the agent builds, you steer and review."
+        },
+        "engineer": {
+          "icon": "🔵",
+          "name": "Engineer",
+          "summary": "Everything in the Field path, plus the notebook, the metrics and the validation.",
+          "includes": [
+            "Steps 1–7, including the notebook, metrics and validation",
+            "Step 8: read the Agent Log",
+            "Step 9: the quiz and REFLECTION.md",
+            "Step 10, Under the hood: optional"
+          ],
+          "mode": "Tutor mode: the agent guides and leaves TODO(human) for you to write."
+        },
+        "ds": {
+          "icon": "🟣",
+          "name": "Data scientist",
+          "summary": "Everything in the Engineer path, plus Under the hood: math, statistics, MLOps depth and advanced agent patterns.",
+          "includes": [
+            "Steps 1–7, including the notebook, metrics and validation",
+            "Step 8: read the Agent Log",
+            "Step 9: the quiz and REFLECTION.md",
+            "Step 10, Under the hood: part of your path"
+          ],
+          "mode": "Tutor mode: the agent guides and leaves TODO(human) for you to write."
+        }
+      }
+    },
+    "before": {
+      "title": "2 · Before you start",
+      "items": {
+        "computer": {
+          "name": "A computer with free disk",
+          "text": "Any laptop that runs Python. The full setup (repository, Python environment and data) is designed to fit in {link}, and the data cache can live on another drive.",
+          "link": "1.5 GB"
+        },
+        "agent": {
+          "name": "One coding agent",
+          "text": "Free options exist. Compare them on the {link} and install one. You use one agent per lab.",
+          "link": "agent setup pages"
+        },
+        "git": {
+          "name": "Git",
+          "text": "Installed, so that git --version prints a version. New to Git? Try {link}.",
+          "link": "Learn Git Branching"
+        },
+        "python": {
+          "name": "Python via uv",
+          "text": "uv installs Python and each lab's packages in one step. Install it from the {link}.",
+          "link": "uv documentation"
+        },
+        "time": {
+          "name": "30–45 minutes per lab",
+          "text": "Each lab fits in one sitting. You can stop between steps and pick up later.",
+          "link": ""
+        }
+      }
+    },
+    "order": {
+      "title": "3 · Lab order",
+      "wave1": "Wave 1: ready now",
+      "wave1Lede": "Do these in order. Each one adds a piece to the Digital Well Assistant.",
+      "wave2": "Wave 2: next",
+      "wave2Lede": "These labs are being written. Their pages go live one by one.",
+      "comingSoon": "Coming soon",
+      "done": "Done"
+    },
+    "progress": {
+      "title": "Your progress",
+      "drilled": "{m} m of {td} m drilled",
+      "labs": "{n} of {total} labs done",
+      "local": "Progress is stored in this browser only (localStorage). It is not sent anywhere and does not follow you to another browser or device.",
+      "clear": "Clear my progress",
+      "noStorage": "This browser blocks local storage, so progress cannot be saved here.",
+      "noScript": "Progress needs JavaScript.",
+      "depth": "MD (m)",
+      "clearConfirm": "Clear your progress for every lab in this browser?"
+    },
+    "lab": {
+      "markDone": "Mark lab as done",
+      "doneStatus": "Done. Saved in this browser only.",
+      "notSaved": "Could not save: this browser blocks local storage.",
+      "progressLink": "Your progress"
+    },
+    "banner": {
+      "field": "You're on the {path} path: step 10 and the reflection in step 9 are optional for you. Step 4: copilot mode.",
+      "engineer": "You're on the {path} path: step 10 is optional for you. Step 4: tutor mode.",
+      "ds": "You're on the {path} path: all 10 steps are for you, including step 10. Step 4: tutor mode.",
+      "change": "Change path"
+    },
+    "feedback": {
+      "link": "Feedback on this page",
+      "issueTitle": "[Feedback] {page}",
+      "language": "English",
+      "title": "4 · Tell us what is wrong",
+      "text": "Pilot engineers: every lesson page has a \"Feedback on this page\" link at the top. It opens a GitHub issue with the page already filled in. You need a free GitHub account.",
+      "lessonIssue": "Report a problem with a lesson",
+      "critiqueIssue": "Contribute a real agent mistake to the Critique Gallery",
+      "contributing": "How to contribute"
+    }
   }
 }
