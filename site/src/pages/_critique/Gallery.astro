@@ -1,0 +1,83 @@
+---
+// Critique Gallery: one card per labs/*/critique.json, with client-side tag filters (multi-select).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import '../../../../components/critique-viewer/src/critique-viewer.css';
+import { critiqueTags, plural } from '../../../../components/critique-viewer/src/core.ts';
+import { TAGS, t, type Lang } from '../../data/course';
+import { CRITIQUES, critiqueHref, fill, labTitle } from './data';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const g = s.critique.gallery;
+
+const cards = CRITIQUES.map((e) => ({
+	...e,
+	tags: critiqueTags(e.critique),
+	url: critiqueHref(lang, e.slug),
+	labTitle: labTitle(lang, e.id),
+	count: e.critique.mistakes.length,
+}));
+---
+
+<StarlightPage frontmatter={{ title: g.title, description: g.description, tableOfContents: false }}>
+	<div class="cvg not-content" data-cvg>
+		<p class="cvg-lede">{g.lede}</p>
+
+		<div class="cvg-filters" role="group" aria-labelledby={`cvg-filter-${lang}`} data-cvg-filters hidden>
+			<span class="cvg-filters-label" id={`cvg-filter-${lang}`}>{g.filterLabel}</span>
+			{
+				TAGS.map((tag) => (
+					<button type="button" class="cvg-filter" data-cv-filter={tag} aria-pressed="false" title={s.tags[tag].question}>
+						<span class="cv-tag">{tag}</span>
+						<span class="cvg-filter-name">{s.tags[tag].name}</span>
+					</button>
+				))
+			}
+			<button type="button" class="cvg-clear" data-cv-clear hidden>{g.clear}</button>
+		</div>
+
+		<ul class="cvg-cards">
+			{
+				cards.map((c) => (
+					<li data-cv-card data-tags={c.tags.join(' ')}>
+						<a class="cvg-card" href={c.url}>
+							<span class="cvg-lab">{fill(g.lab, { id: c.id })}</span>
+							<span class="cvg-title">{c.critique.title[lang]}</span>
+							{c.labTitle && <span class="cvg-labtitle">{c.labTitle}</span>}
+							<span class="cvg-meta">
+								<span class="cvg-count">{plural(g.mistakes, c.count)}</span>
+								{c.tags.map((tag) => (
+									<span class="cv-tag" title={s.tags[tag].name}>
+										{tag}
+									</span>
+								))}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="cvg-empty" data-cv-empty hidden>{g.noMatches}</p>
+	</div>
+</StarlightPage>
+
+<script>
+	import { mountGalleryFilter } from '../../../../components/critique-viewer/src/gallery.ts';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-cvg]')) {
+		const filters = root.querySelector<HTMLElement>('[data-cvg-filters]');
+		if (filters) filters.hidden = false; // filters need JS; without it every card stays visible
+		mountGalleryFilter(root);
+	}
+</script>
+
+<style>
+	.cvg-lede {
+		max-width: 60ch;
+		color: var(--sl-color-gray-2);
+		margin: 0 0 1.5rem;
+	}
+</style>

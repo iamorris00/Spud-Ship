@@ -1,0 +1,65 @@
+---
+// Astro wrapper for components/critique-viewer. Reads labs/<lab>/critique.json at build time, renders
+// the transcript and findings panel as HTML, and the browser attaches the find-the-mistakes behaviour.
+// Usage in a lesson: <CritiqueViewer lang="en" lab="0.1" headingLevel={3} />
+import '../../../components/critique-viewer/src/critique-viewer.css';
+import { renderCritique, type RenderOptions } from '../../../components/critique-viewer/src/render.ts';
+import { TAGS, t, type Lang } from '../data/course';
+import { findCritique } from '../pages/_critique/data';
+
+interface Props {
+	lang: Lang;
+	/** Lab id (0.1), URL slug (0-1) or folder name (0.1-first-tool). */
+	lab: string;
+	/** Level of the viewer's own headings; use 3 inside a lesson step (## n · …). Default 2. */
+	headingLevel?: 2 | 3 | 4 | 5;
+	/** Print the critique title above the viewer. Default true. */
+	showTitle?: boolean;
+}
+
+const { lang, lab, headingLevel = 2, showTitle = true } = Astro.props;
+const entry = findCritique(lab);
+if (!entry) throw new Error(`CritiqueViewer: no labs/*/critique.json for lab "${lab}"`);
+
+const s = t(lang);
+const opts: RenderOptions = {
+	lang,
+	labels: s.critique.viewer,
+	tagNames: Object.fromEntries(TAGS.map((tag) => [tag, s.tags[tag].name])),
+	headingLevel,
+	showTitle,
+};
+const html = renderCritique(entry.critique, opts);
+// JSON inside <script>: escape "<" so the payload can never close the tag.
+const payload = JSON.stringify({ critique: entry.critique, opts }).replace(/</g, '\\u003c');
+---
+
+<div class="cv-mount not-content" data-cv-mount>
+	<Fragment set:html={html} />
+	<script is:inline type="application/json" data-cv-data set:html={payload} />
+	<noscript><p class="cv-noscript">{s.critique.page.noscript}</p></noscript>
+</div>
+
+<script>
+	import { mountCritiqueViewer } from '../../../components/critique-viewer/src/viewer.ts';
+
+	for (const mount of document.querySelectorAll<HTMLElement>('[data-cv-mount]')) {
+		const root = mount.querySelector<HTMLElement>('.cv');
+		const raw = mount.querySelector('script[data-cv-data]')?.textContent;
+		if (!root || !raw) continue;
+		const { critique, opts } = JSON.parse(raw);
+		mountCritiqueViewer(root, critique, opts);
+	}
+</script>
+
+<style>
+	.cv-mount {
+		min-width: 0;
+	}
+	.cv-noscript {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 0.6rem 0.8rem;
+	}
+</style>
