@@ -1,0 +1,2 @@
+# Samples are kept byte-for-byte as published (their sha256 is in manifest.yaml).
+samples/** -text
