@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Entrenas con 74 pozos de FORCE 2020. El MAE de densidad en los propios pozos de entrenamiento es 0.065 g/cm³ y en pozos retenidos es 0.077. ¿Cuál reportas como el error esperado en un pozo nuevo?
+    en: You train on 74 FORCE 2020 wells. Density MAE on the training wells themselves is 0.065 g/cm3 and on held-out wells it is 0.077. Which do you report as the expected error on a new well?
+  options:
+    - {es: "0.065: es el más preciso", en: "0.065: it is the most accurate"}
+    - {es: "0.077: viene de pozos que el modelo nunca vio", en: "0.077: it comes from wells the model never saw"}
+    - {es: "El promedio de los dos", en: "The average of the two"}
+  answer: 1
+  why:
+    es: Solo el error en pozos retenidos estima lo que pasará en un pozo nuevo. El de entrenamiento mide memoria. Además, entre pozos retenidos el MAE va de 0.039 a 0.148 g/cm³, así que conviene reportar también el rango.
+    en: Only the error on held-out wells estimates what happens on a new well. The training error measures memory. Also, across held-out wells the MAE runs from 0.039 to 0.148 g/cm3, so report that range too.
+- id: q2
+  q:
+    es: La banda P10–P90 de un modelo debería contener la medición real el 80% de las veces. En pozos retenidos la tuya la contiene el 79.8%. ¿Qué significa?
+    en: A model's P10–P90 band should contain the measurement 80% of the time. On held-out wells yours contains it 79.8% of the time. What does that mean?
+  options:
+    - {es: "Que cada pozo tiene una cobertura del 80%", en: "That every well has 80% coverage"}
+    - {es: "Que en promedio sobre pozos nuevos la banda es honesta; un pozo concreto puede quedar en 53% o en 96%", en: "That on average over new wells the band is honest; one particular well can come in at 53% or at 96%"}
+    - {es: "Que el error es menor que la tolerancia", en: "That the error is below the tolerance"}
+  answer: 1
+  why:
+    es: La cobertura es un promedio. En los pozos retenidos de esta lección va de 53% a 96% en densidad. Y una banda calibrada puede ser ancha: aquí mide 0.24 g/cm³ de ancho medio, mucho más que la tolerancia de 0.05.
+    en: Coverage is an average. On this lesson's held-out wells it runs from 53% to 96% for density. And a calibrated band can be wide: here the mean width is 0.24 g/cm3, far more than the 0.05 tolerance.
+- id: q3
+  q:
+    es: Utah FORGE 16A (granito) no tiene densidad medida. Corres el modelo de densidad de FORCE 2020 y la herramienta se niega. ¿Qué haces?
+    en: Utah FORGE 16A (granite) has no measured density. You run the FORCE 2020 density model and the tool refuses. What do you do?
+  options:
+    - {es: "Fuerzo la predicción y la marco como aproximada", en: "Force the prediction and label it approximate"}
+    - {es: "Leo las razones: el sónico del 97% de las muestras queda bajo el rango de entrenamiento y el neutrón viene en %. Hace falta un modelo entrenado con rocas ígneas, o una medición", en: "Read the reasons: 97% of the sonic samples are below the training range and neutron is in %. It needs a model trained on igneous rock, or a measurement"}
+    - {es: "Convierto el neutrón a v/v y vuelvo a correr", en: "Convert neutron to v/v and run again"}
+  answer: 1
+  why:
+    es: Convertir el neutrón arregla la unidad, pero la herramienta sigue negándose por el sónico (y la resistividad satura en 1950 ohm.m en 1.9% de las muestras). Forzar un número lo vuelve creíble sin que lo sea.
+    en: Converting neutron fixes the unit, but the tool still refuses because of the sonic (and resistivity sits at the 1950 ohm.m ceiling in 1.9% of samples). Forcing a number makes it look credible without being so.
