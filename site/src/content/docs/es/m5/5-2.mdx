@@ -80,19 +80,19 @@ Lee la sesión ["El detector que nunca sonó"](../../critiques/5-2/) ([JSON](htt
 
 <CritiqueViewer lang="es" lab="5.2" headingLevel={3} />
 
-Los números son reales. El detector del agente: **0.00 falsas alarmas por día y 0 de 40 eventos**. Escalador ajustado solo con la primera hora, pero un solo piso de 0.5 para Pa y °C: **5.74 por día, 22 de 40**. Las dos cosas corregidas: **0.51 por día, 27 de 40**.
+Los números son reales. El detector del agente en todas las instancias: **0.00 falsas alarmas por día y 0 de 40 eventos**. Escalador ajustado solo con la primera hora, pero un solo piso de 0.5 para Pa y °C, en los pozos de prueba: **6.14 por día, 9 de 18**. Las dos cosas corregidas, evaluadas en pozos que el umbral nunca vio: **0.53 por día, 11 de 18**.
 
 ## 7 · Entrégalo
 
-Este detector es la guardia de producción del **Asistente Digital de Pozo**: `events.py` puntúa un pozo minuto a minuto y lleva su propio registro de cuándo sonó. La corrida de referencia, con el umbral elegido solo con instancias normales (8 dispersiones, 5 minutos):
+Este detector es la guardia de producción del **Asistente Digital de Pozo**: `events.py` puntúa un pozo minuto a minuto y lleva su propio registro de cuándo sonó. La corrida de referencia. Los pozos se dividen en dos mitades con una semilla fija: el umbral (8 dispersiones, 5 minutos) se elige con las instancias normales de 12 pozos de ajuste y se congela, y todas las cifras de abajo son de los otros 13 pozos (18 eventos, 58.4 días normales):
 
 | | Escalador solo con el pasado | Escalador con toda la serie |
 |---|---|---|
-| Eventos levantados antes de la etiqueta del operador | **27 de 40** (anticipación mediana 173 min) | 0 de 40 |
-| Falsas alarmas por día de operación normal | **0.51** (64 en 126.5 días) | 0.00 |
+| Eventos levantados antes de la etiqueta del operador | **11 de 18** (anticipación mediana 136 min) | 0 de 18 |
+| Falsas alarmas por día de operación normal | **0.53** (31 en 58.4 días) | 0.00 |
 | Usa datos del futuro | No (probado) | Sí |
 
-Por clase: cierre espurio de la DHSV 9 de 11 (anticipación mediana 68 min), pérdida rápida de productividad 5 de 7, hidrato en la línea de producción 11 de 12, aumento abrupto del BSW 2 de 4, restricción rápida en el choke de producción **0 de 6**. Las falsas alarmas no son parejas: WELL-00006 da 1.10 por día (27 en 24.6 días) y WELL-00001 ninguna en 19.8 días. El criterio se cumple para la mayoría de los eventos y de los pozos, no para todos; di cuáles y por qué.
+**Veredicto: no cumple el presupuesto.** 0.53 falsas alarmas por día está por encima del 0.5 que fijamos, y solo 11 de 18 eventos se levantaron antes de la etiqueta. Por clase: cierre espurio de la DHSV 5 de 6 (anticipación mediana 93 min), pérdida rápida de productividad 3 de 4, hidrato en la línea de producción 2 de 2, aumento abrupto del BSW 1 de 3, restricción rápida en el choke de producción **0 de 3**. Las falsas alarmas no son parejas: WELL-00006 pone 27 de las 31 (1.10 por día en 24.6 días); los otros 12 pozos de prueba suman 4 en 33.8 días (0.12 por día). Recalibrar ese pozo es lo primero que hay que probar. Con cifras tan pequeñas (18 eventos, de 2 a 6 por clase) estos números dicen dónde mirar, no qué tan bueno es el detector.
 
 Súbelo a tu repositorio y escribe un párrafo:
 
@@ -116,6 +116,6 @@ Después escribe tres líneas en `REFLECTION.md`: ¿por dónde se coló primero 
 
 - **Por qué la fuga lo calló en vez de hacerlo gritar.** Un z-score divide entre la dispersión. Cuando la dispersión se calcula sobre un registro que contiene una caída de presión de 3 horas, la caída misma fija la dispersión, y nada se aleja mucho más de 2 dispersiones. Las fugas suelen hacer que un modelo se vea mejor; aquí la cifra "mejor" es la tasa de falsas alarmas, y es 0.00 porque el detector está sordo.
 - **La prueba que destruye el futuro.** Puntúa la serie, luego multiplica por 7 cada minuto posterior a *t*, súmale una constante y puntúa de nuevo. Un detector causal da puntajes idénticos hasta *t*; el escalador de serie completa no. `assistant/tests/test_events.py` hace exactamente eso.
-- **Elegir el umbral sin los eventos.** Barre el umbral solo en instancias normales: 4 dispersiones da 1.29 falsas alarmas por día, 6 da 0.58, 8 da 0.49, 10 da 0.37. Tomamos el menor por debajo de 0.5. Ajustarlo con los 40 eventos haría que las anticipaciones se vean mejor de lo que serán.
+- **Elegir el umbral sin los eventos.** Barre el umbral solo en las instancias normales de los pozos de ajuste: 4 dispersiones da 1.77 falsas alarmas por día, 6 da 0.64, 8 da 0.48, 10 da 0.26. Tomamos el menor por debajo de 0.5 y lo congelamos antes de tocar los pozos de prueba. Aun así dio 0.53 en los pozos de prueba: un umbral ajustado en unos pozos no traslada su tasa de falsas alarmas a los siguientes. Barrerlo con todos los pozos, o con los eventos, habría reportado un número mejor de lo que será.
 - **Lo que una línea base fija en la primera hora no ve.** La línea base nunca se mueve, así que un pozo que deriva despacio durante una instancia normal larga termina pareciendo anormal. Una línea base móvil que se detiene unos minutos antes de *t* se adapta, pero también se adapta a eventos lentos como los hidratos. Las restricciones rápidas del choke (clase 6) duran de 9 a 43 minutos en estos archivos y no se atrapó ninguna: una persistencia de 5 minutos sobre promedios de 1 minuto es demasiado lenta para ellas.
 - **Pregunta de entrevista.** "Tu detector de anomalías tiene cero falsas alarmas en cuatro meses de datos. ¿Qué revisas antes de ponerlo en línea?" Respuesta esperada: cuántos eventos atrapó en esos mismos datos, si alguna estadística se calculó con datos posteriores al minuto puntuado, y las falsas alarmas por pozo, no solo agrupadas.
