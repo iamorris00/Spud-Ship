@@ -21,8 +21,8 @@
     - {es: "Que hay que borrar esa clase", en: "That the class should be deleted"}
   answer: 0
   why:
-    es: Una clase de 1% casi no mueve la exactitud por píxel. El IoU por facies sí la ve: 0.000 en el área de prueba (0.084 en la división aleatoria). Para un intérprete que busca valles, ese es el resultado que importa. Borrar la clase esconde el problema.
-    en: A 1% class barely moves pixel accuracy. Per-facies IoU does see it: 0.000 on the test area (0.084 on the random split). For an interpreter hunting valleys, that is the result that matters. Deleting the class hides the problem.
+    es: "Una clase de 1% casi no mueve la exactitud por píxel. El IoU por facies sí la ve: 0.000 en el área de prueba (0.084 en la división aleatoria). Para un intérprete que busca valles, ese es el resultado que importa. Borrar la clase esconde el problema."
+    en: "A 1% class barely moves pixel accuracy. Per-facies IoU does see it: 0.000 on the test area (0.084 on the random split). For an interpreter hunting valleys, that is the result that matters. Deleting the class hides the problem."
 - id: q3
   q:
     es: En las 40 inlines de prueba hay 60,853 picks verdaderos. El modelo hace 61,753 picks, de los cuales 31,606 sobran, y le faltan 30,837. ¿Pasa el criterio de aceptación?
