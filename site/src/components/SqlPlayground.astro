@@ -1,0 +1,218 @@
+---
+// Astro wrapper for components/sql-playground. Two kinds:
+//   kind="sql": SQL on the lab 5.1 SQLite file in the browser (sql.js, no server, no CDN);
+//   kind="fan": the forecast-fan slider on the time-series chart, from the backtest JSON of one held-out well.
+// The component takes its labels as props; until the i18n JSON has a `sqlPlayground` section the EN/ES strings live here.
+import '../../../components/sql-playground/src/sql-playground.css';
+import '../../../components/timeseries-chart/src/timeseries-chart.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	kind?: 'sql' | 'fan';
+	/** Path under site/public: the .sqlite file (kind sql) or the fan JSON (kind fan). */
+	src: string;
+	/** Override the preset queries (kind sql). */
+	presets?: Array<{ id: string; label: string; sql: string }>;
+}
+
+const { lang, kind = 'sql', src, presets } = Astro.props;
+const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
+const url = isAbsolute ? src : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${src.replace(/^\/+/, '')}`;
+
+const text = {
+	en: {
+		run: 'Run',
+		editor: 'SQL query',
+		preset: 'Example queries',
+		presetPlaceholder: 'Choose an example…',
+		loading: 'Loading the database…',
+		ready: 'Database ready.',
+		rows: '{n} rows in {ms} ms',
+		truncated: '{shown} of {n} rows shown',
+		noRows: 'The query ran and returned no rows.',
+		error: 'SQL error',
+		loadError: 'Could not load the database.',
+		hint: 'Ctrl+Enter runs. The database is a copy in your browser; changes disappear when you reload.',
+		credit:
+			'Data: ANP open data (Brazil), harmonised by lorenamelos (dataset anp-oil-production v2026.09, CC BY 4.0 label; independent, not endorsed by ANP). 100 onshore wells, monthly oil rate in bbl/d. Changes: subset, columns renamed, rates converted to monthly volumes, SQLite.',
+		history: 'History (what the model saw)',
+		heldOut: 'Held out (what happened next)',
+		unit: 'bbl/d',
+		origin: 'Forecast from',
+		method: 'Method',
+		methods: { arps: 'Arps hyperbolic', stat: 'Statistical baseline', ml: 'ML quantile model' },
+		readout: 'History up to {origin}. Of the next 12 months, {scored} were producing months; {inside} fell inside P10–P90 (the band claims about 80%).',
+		axis: 'Time axis: the chart counts hours, so one month is drawn as one hour (+36:00 means month 36 since the first record). Well {well}, a test well never used for fitting or calibration. Bands are the calibrated ones.',
+		sliderLabel: 'Months of history shown to the model',
+		loadFan: 'Could not load the forecast data.',
+		presetList: [
+			{ id: 'wells', label: 'Look at the wells table', sql: 'SELECT * FROM wells LIMIT 10;' },
+			{ id: 'sizes', label: 'How many rows in each table?', sql: "SELECT 'wells' AS tbl, COUNT(*) AS n FROM wells\nUNION ALL SELECT 'contracts', COUNT(*) FROM contracts\nUNION ALL SELECT 'monthly', COUNT(*) FROM monthly;" },
+			{ id: 'total', label: 'Total oil volume (no join)', sql: 'SELECT ROUND(SUM(oil_bbl)) AS total_bbl FROM monthly;' },
+			{ id: 'bad', label: 'The join that double-counts', sql: '-- Same total, "with the contract attached". Compare with the previous query.\nSELECT ROUND(SUM(m.oil_bbl)) AS total_bbl\nFROM monthly m\nJOIN contracts c ON c.well_id = m.well_id;' },
+			{ id: 'rows-per-key', label: 'Why: rows per well in contracts', sql: 'SELECT well_id, COUNT(*) AS contract_rows\nFROM contracts\nGROUP BY well_id\nHAVING COUNT(*) > 1\nORDER BY well_id;' },
+			{ id: 'fixed', label: 'The join, fixed', sql: 'SELECT ROUND(SUM(m.oil_bbl)) AS total_bbl\nFROM monthly m\nJOIN contracts c\n  ON c.well_id = m.well_id\n AND m.period BETWEEN c.first_month AND c.last_month;' },
+			{ id: 'shutin', label: 'Shut-in months per well', sql: 'SELECT well_id,\n       COUNT(*) AS months,\n       SUM(oil_bpd = 0) AS shut_in_months\nFROM monthly\nGROUP BY well_id\nORDER BY shut_in_months DESC\nLIMIT 15;' },
+			{ id: 'one-well', label: 'One well, month by month', sql: "SELECT period, oil_bpd, hours, days\nFROM monthly\nWHERE well_id = '1-BRSA-320-RN'\nORDER BY period;" },
+			{ id: 'field', label: 'Oil by field and year', sql: "SELECT w.field, substr(m.period, 1, 4) AS year, ROUND(SUM(m.oil_bbl)) AS bbl\nFROM monthly m\nJOIN wells w ON w.well_id = m.well_id\nGROUP BY w.field, year\nORDER BY w.field, year;" },
+		],
+	},
+	es: {
+		run: 'Ejecutar',
+		editor: 'Consulta SQL',
+		preset: 'Consultas de ejemplo',
+		presetPlaceholder: 'Elige un ejemplo…',
+		loading: 'Cargando la base de datos…',
+		ready: 'Base de datos lista.',
+		rows: '{n} filas en {ms} ms',
+		truncated: 'se muestran {shown} de {n} filas',
+		noRows: 'La consulta se ejecutó y no devolvió filas.',
+		error: 'Error de SQL',
+		loadError: 'No se pudo cargar la base de datos.',
+		hint: 'Ctrl+Enter ejecuta. La base es una copia en tu navegador; los cambios desaparecen al recargar.',
+		credit:
+			'Datos: datos abiertos de la ANP (Brasil), armonizados por lorenamelos (dataset anp-oil-production v2026.09, etiqueta CC BY 4.0; independiente, no avalado por la ANP). 100 pozos terrestres, tasa mensual de petróleo en bbl/d. Cambios: subconjunto, columnas renombradas, tasas convertidas a volúmenes mensuales, SQLite.',
+		history: 'Historia (lo que vio el modelo)',
+		heldOut: 'Reservado (lo que pasó después)',
+		unit: 'bbl/d',
+		origin: 'Pronóstico desde',
+		method: 'Método',
+		methods: { arps: 'Arps hiperbólico', stat: 'Línea base estadística', ml: 'Modelo ML de cuantiles' },
+		readout: 'Historia hasta {origin}. De los siguientes 12 meses, {scored} fueron meses produciendo; {inside} cayeron dentro de P10–P90 (la banda afirma cerca de 80%).',
+		axis: 'Eje de tiempo: la gráfica cuenta horas, así que un mes se dibuja como una hora (+36:00 es el mes 36 desde el primer registro). Pozo {well}, un pozo de prueba que nunca se usó para ajustar ni calibrar. Las bandas son las calibradas.',
+		sliderLabel: 'Meses de historia que ve el modelo',
+		loadFan: 'No se pudieron cargar los datos del pronóstico.',
+		presetList: [
+			{ id: 'wells', label: 'Mira la tabla wells', sql: 'SELECT * FROM wells LIMIT 10;' },
+			{ id: 'sizes', label: '¿Cuántas filas tiene cada tabla?', sql: "SELECT 'wells' AS tbl, COUNT(*) AS n FROM wells\nUNION ALL SELECT 'contracts', COUNT(*) FROM contracts\nUNION ALL SELECT 'monthly', COUNT(*) FROM monthly;" },
+			{ id: 'total', label: 'Volumen total de petróleo (sin join)', sql: 'SELECT ROUND(SUM(oil_bbl)) AS total_bbl FROM monthly;' },
+			{ id: 'bad', label: 'El join que cuenta doble', sql: '-- El mismo total, "con el contrato anexado". Compáralo con la consulta anterior.\nSELECT ROUND(SUM(m.oil_bbl)) AS total_bbl\nFROM monthly m\nJOIN contracts c ON c.well_id = m.well_id;' },
+			{ id: 'rows-per-key', label: 'Por qué: filas por pozo en contracts', sql: 'SELECT well_id, COUNT(*) AS contract_rows\nFROM contracts\nGROUP BY well_id\nHAVING COUNT(*) > 1\nORDER BY well_id;' },
+			{ id: 'fixed', label: 'El join, corregido', sql: 'SELECT ROUND(SUM(m.oil_bbl)) AS total_bbl\nFROM monthly m\nJOIN contracts c\n  ON c.well_id = m.well_id\n AND m.period BETWEEN c.first_month AND c.last_month;' },
+			{ id: 'shutin', label: 'Meses cerrados por pozo', sql: 'SELECT well_id,\n       COUNT(*) AS months,\n       SUM(oil_bpd = 0) AS shut_in_months\nFROM monthly\nGROUP BY well_id\nORDER BY shut_in_months DESC\nLIMIT 15;' },
+			{ id: 'one-well', label: 'Un pozo, mes a mes', sql: "SELECT period, oil_bpd, hours, days\nFROM monthly\nWHERE well_id = '1-BRSA-320-RN'\nORDER BY period;" },
+			{ id: 'field', label: 'Petróleo por campo y año', sql: "SELECT w.field, substr(m.period, 1, 4) AS year, ROUND(SUM(m.oil_bbl)) AS bbl\nFROM monthly m\nJOIN wells w ON w.well_id = m.well_id\nGROUP BY w.field, year\nORDER BY w.field, year;" },
+		],
+	},
+}[lang];
+
+const { presetList, credit, methods, ...rest } = text;
+const ts = t(lang).timeseries;
+const chartLabels = {
+	time: ts.time, clock: ts.clock, elapsed: ts.elapsed, start: ts.start, noValue: ts.noValue, unitNotStated: ts.unitNotStated,
+	onBottom: ts.onBottom, offBottom: ts.offBottom, unknown: ts.unknown, offBottomBand: ts.offBottomBand, reset: ts.reset,
+	hint: ts.hint, ariaLabel: ts.ariaLabel, offScale: ts.offScale, forecast: ts.forecast, p10p90: ts.p10p90, p50: ts.p50,
+	timeNotIncreasing: ts.timeNotIncreasing,
+};
+const config = { labels: rest, presets: presets ?? presetList, methods, chartLabels, locale: lang };
+---
+
+<figure class="sqlp-figure not-content">
+	{kind === 'sql' ? (
+		<div class="sqlp-mount" data-sqlp-src={url} data-sqlp-config={JSON.stringify(config)}>
+			<p class="sqlp-loading">{text.loading}</p>
+		</div>
+	) : (
+		<div class="sqlp-fan-mount" data-fan-src={url} data-fan-config={JSON.stringify(config)}>
+			<p class="sqlp-loading">{text.loading}</p>
+		</div>
+	)}
+	<figcaption class="sqlp-caption">{kind === 'sql' ? credit : text.axis.replace('{well}', '')}</figcaption>
+</figure>
+
+<script>
+	import initSqlJs from 'sql.js/dist/sql-wasm-browser.js';
+	import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
+	import { createSqlPlayground } from '../../../components/sql-playground/src/playground.ts';
+	import { fanView, type FanData } from '../../../components/sql-playground/src/fan.ts';
+	import { fill } from '../../../components/sql-playground/src/core.ts';
+	import { createTimeSeriesChart, type ChartHandle } from '../../../components/timeseries-chart/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.sqlp-mount')) {
+		const { sqlpSrc, sqlpConfig } = el.dataset;
+		if (!sqlpSrc || !sqlpConfig) continue;
+		const cfg = JSON.parse(sqlpConfig);
+		createSqlPlayground(el, { initSqlJs, wasmUrl, dbUrl: sqlpSrc, presets: cfg.presets, labels: cfg.labels });
+	}
+
+	for (const el of document.querySelectorAll<HTMLElement>('.sqlp-fan-mount')) {
+		const { fanSrc, fanConfig } = el.dataset;
+		if (!fanSrc || !fanConfig) continue;
+		const cfg = JSON.parse(fanConfig);
+		const L = cfg.labels;
+		fetch(fanSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json() as Promise<FanData>;
+			})
+			.then((data) => {
+				el.textContent = '';
+				const controls = document.createElement('div');
+				controls.className = 'sqlp-fan-controls';
+				const slider = document.createElement('input');
+				slider.type = 'range';
+				slider.min = '0';
+				slider.max = String(data.origins.length - 1);
+				slider.step = '1';
+				slider.value = String(Math.floor(data.origins.length / 2));
+				slider.id = `fan-slider-${Math.random().toString(36).slice(2, 8)}`;
+				slider.setAttribute('aria-label', L.sliderLabel);
+				const sliderLabel = document.createElement('label');
+				sliderLabel.htmlFor = slider.id;
+				sliderLabel.textContent = L.origin;
+				const select = document.createElement('select');
+				select.setAttribute('aria-label', L.method);
+				for (const m of Object.keys(data.origins[0].methods)) select.append(new Option(cfg.methods[m] ?? m, m));
+				controls.append(sliderLabel, slider, select);
+				const mount = document.createElement('div');
+				const readout = document.createElement('p');
+				readout.className = 'sqlp-fan-readout';
+				readout.setAttribute('role', 'status');
+				el.append(controls, mount, readout);
+				let chart: ChartHandle | null = null;
+				const draw = () => {
+					const v = fanView(data, Number(slider.value), select.value, { history: L.history, heldOut: L.heldOut, unit: L.unit });
+					chart?.destroy();
+					mount.textContent = '';
+					chart = createTimeSeriesChart(mount, v.json, {
+						lanes: [{ channels: ['history', 'held_out'], size: 3 }],
+						labels: cfg.chartLabels,
+						locale: cfg.locale,
+						forecast: v.fan,
+					});
+					readout.textContent = fill(L.readout, { origin: v.origin, scored: v.scored, inside: v.inside });
+					const cap = el.parentElement?.querySelector('.sqlp-caption');
+					if (cap) cap.textContent = fill(L.axis, { well: data.well_id });
+				};
+				slider.addEventListener('input', draw);
+				select.addEventListener('change', draw);
+				draw();
+			})
+			.catch(() => {
+				el.textContent = cfg.labels.loadFan;
+			});
+	}
+</script>
+
+<style>
+	.sqlp-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.sqlp-loading {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.sqlp-caption {
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+</style>

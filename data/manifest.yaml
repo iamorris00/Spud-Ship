@@ -228,3 +228,32 @@ datasets:
     hf_repo: "KoopaK/spud-ship-forge16a"
     used_in: "Assistant (MD to TVD)"
     notes: "Built from forge16a-survey-xlsx. 422 stations, depth from RKB in US survey ft (RKB 5444 usft above MSL per report header)."
+
+  # Lab 5.1 (wave 2). Brazil ANP well-level production, harmonised by a third party. Owner decision
+  # 2026-12-05: ANP open data usable with citation. We re-host only a small derived SQLite subset.
+  - id: "anp-well-month-hf"
+    title: "Brazil well-by-month oil and gas production, ANP open data harmonised (Parquet, 2005-01 to 2026-09)"
+    url: "https://huggingface.co/datasets/lorenamelos/anp-oil-production/resolve/main/well_month.parquet"
+    filename: "well_month.parquet"
+    source_page: "https://huggingface.co/datasets/lorenamelos/anp-oil-production"
+    licence: "CC-BY-4.0 (uploader's label); upstream ANP open data, use with citation"
+    licence_url: "https://huggingface.co/datasets/lorenamelos/anp-oil-production"
+    attribution: "Source: ANP - Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis, open data 'Producao de petroleo e gas natural por poco' (https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao). Harmonised by lorenamelos (HF dataset anp-oil-production, v2026.09, independent and unofficial; not endorsed by ANP)."
+    size_bytes: 76922995
+    sha256: "e9998324a0a1d06c46953656bfb1b96cd6b8431eb37eabda85a80d7e377c3156"
+    tier: "runtime"
+    used_in: "5.1"
+    notes: "2,531,549 well x field x contract x month rows. Rates are daily averages over the month (oil bbl/d). sha256 is the uploader's MANIFEST.json value, checked on download. ANP's own page lists no licence; the CC BY label is the uploader's."
+
+  - id: "anp-5-1-sqlite"
+    title: "Lab 5.1 SQLite subset: Brazilian onshore wells, wells + monthly tables"
+    filename: "production.sqlite"
+    source_page: "https://huggingface.co/datasets/lorenamelos/anp-oil-production"
+    licence: "CC-BY-4.0 (uploader's label); upstream ANP open data, use with citation"
+    licence_url: "https://huggingface.co/datasets/lorenamelos/anp-oil-production"
+    attribution: "Derived from ANP open data (Agencia Nacional do Petroleo, Gas Natural e Biocombustiveis) as harmonised by lorenamelos (anp-oil-production v2026.09). Changes: subset of onshore wells, columns renamed, rates converted to monthly volumes, SQLite."
+    size_bytes: 0
+    tier: "git"
+    local_path: "site/public/data/anp-production/production.sqlite"
+    used_in: "5.1"
+    notes: "Built by site/scripts/lab51_build_sqlite.py from anp-well-month-hf (seeded). size_bytes is filled in after the build."

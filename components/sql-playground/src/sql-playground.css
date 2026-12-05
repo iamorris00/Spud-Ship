@@ -1,0 +1,170 @@
+/* SQL playground. Falls back to Starlight's palette when present. */
+.sqlp {
+	--sqlp-ink: var(--sl-color-white, #15181b);
+	--sqlp-muted: var(--sl-color-gray-3, #5b6168);
+	--sqlp-line: var(--sl-color-gray-5, #c9ccd1);
+	--sqlp-grid: var(--sl-color-gray-6, #e6e3da);
+	--sqlp-paper: var(--sl-color-black, #fbfaf6);
+	--sqlp-accent: var(--sl-color-accent, #b8460b);
+	--sqlp-err: #b42318;
+	--sqlp-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	border: 1px solid var(--sqlp-ink);
+	background: var(--sqlp-paper);
+	color: var(--sqlp-ink);
+	font-family: var(--sqlp-mono);
+	font-size: 0.8rem;
+	padding: 0.75rem;
+	max-width: 100%;
+	min-width: 0;
+}
+:root[data-theme='dark'] .sqlp {
+	--sqlp-err: #ff7b7b;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .sqlp {
+		--sqlp-ink: #e8e6e1;
+		--sqlp-muted: #9aa0a6;
+		--sqlp-line: #3a4046;
+		--sqlp-grid: #23282d;
+		--sqlp-paper: #121518;
+		--sqlp-accent: #f07a32;
+		--sqlp-err: #ff7b7b;
+	}
+}
+.sqlp-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-bottom: 0.5rem;
+}
+.sqlp-label {
+	color: var(--sqlp-muted);
+}
+.sqlp-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
+.sqlp-preset,
+.sqlp-editor {
+	font: inherit;
+	color: var(--sqlp-ink);
+	background: var(--sqlp-paper);
+	border: 1px solid var(--sqlp-line);
+	max-width: 100%;
+}
+.sqlp-preset {
+	padding: 0.25rem;
+	min-width: 0;
+}
+.sqlp-editor {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.5rem;
+	resize: vertical;
+	tab-size: 2;
+}
+.sqlp-editor:focus-visible,
+.sqlp-preset:focus-visible,
+.sqlp-run:focus-visible,
+.sqlp-out:focus-visible {
+	outline: 2px solid var(--sqlp-accent);
+	outline-offset: 1px;
+}
+.sqlp-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	margin-top: 0.5rem;
+}
+.sqlp-run {
+	font: inherit;
+	font-weight: 600;
+	padding: 0.3rem 1.1rem;
+	color: var(--sqlp-paper);
+	background: var(--sqlp-ink);
+	border: 1px solid var(--sqlp-ink);
+	cursor: pointer;
+}
+.sqlp-run:disabled {
+	opacity: 0.5;
+	cursor: progress;
+}
+.sqlp-status {
+	color: var(--sqlp-muted);
+}
+.sqlp-hint {
+	margin: 0.4rem 0 0;
+	color: var(--sqlp-muted);
+	font-size: 0.7rem;
+}
+.sqlp-error {
+	margin: 0.5rem 0 0;
+	padding: 0.5rem;
+	border: 1px solid var(--sqlp-err);
+	color: var(--sqlp-err);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.sqlp-out {
+	margin-top: 0.5rem;
+	max-height: 22rem;
+	overflow: auto;
+}
+.sqlp-table {
+	border-collapse: collapse;
+	width: max-content;
+	min-width: 100%;
+}
+.sqlp-table th,
+.sqlp-table td {
+	border-bottom: 1px solid var(--sqlp-grid);
+	padding: 0.2rem 0.6rem;
+	text-align: left;
+	white-space: nowrap;
+}
+.sqlp-table th {
+	position: sticky;
+	top: 0;
+	background: var(--sqlp-paper);
+	border-bottom: 1px solid var(--sqlp-ink);
+}
+.sqlp-table td.is-num {
+	text-align: right;
+}
+.sqlp-table td.is-null {
+	color: var(--sqlp-muted);
+	font-style: italic;
+}
+.sqlp-empty {
+	color: var(--sqlp-muted);
+	margin: 0.25rem 0;
+}
+
+/* forecast fan slider */
+.sqlp-fan-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	margin: 0.75rem 0 0.25rem;
+	font-family: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	font-size: 0.8rem;
+}
+.sqlp-fan-controls input[type='range'] {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+.sqlp-fan-controls select {
+	font: inherit;
+}
+.sqlp-fan-readout {
+	margin: 0.25rem 0 0;
+	font-family: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	font-size: 0.8rem;
+}
