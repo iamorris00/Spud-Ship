@@ -1,0 +1,25 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Cada prueba de aceptación se puede ejecutar como un comando o un script, o solo se puede leer?
+    en: Can each acceptance test be run as a command or script, or can it only be read?
+  - es: ¿Las pruebas fallan de verdad cuando les das un archivo malo (por ejemplo uno con el encabezado cambiado)?
+    en: Do the tests really fail when you give them a bad file (for example one with an altered header)?
+ENG:
+  - es: ¿Cada capacidad tiene una prueba escrita en términos del usuario (un archivo, un resultado, un número que él reconozca)?
+    en: Does every capability have a test written in the user's terms (a file, a result, a number they would recognize)?
+  - es: ¿La spec dice la referencia de profundidad (KB, MD) y la unidad de cada archivo de entrada?
+    en: Does the spec state the depth reference (KB, MD) and the unit of every input file?
+  - es: ¿Nombra lo que falta (no hay registro de densidad en FORGE 16A) y el techo de 1,950 ohm.m de TBIT10?
+    en: Does it name what is missing (no density log on FORGE 16A) and the 1,950 ohm.m ceiling of TBIT10?
+  - es: ¿Hay al menos un caso que la herramienta debe rechazar o marcar, no solo casos que debe pasar?
+    en: Is there at least one case the tool must refuse or flag, not only cases it must pass?
+STAT:
+  - es: ¿La spec dice si hay un modelo? Si no lo hay, ¿evita pedir "exactitud" o cualquier otra métrica de modelo?
+    en: Does the spec say whether there is a model? If there is none, does it avoid asking for "accuracy" or any other model metric?
+  - es: Para las capacidades con modelo (5), ¿la validación es por pozo y se registra el dominio de entrenamiento?
+    en: For the capability with a model (5), is validation by well and is the training domain recorded?
+AI:
+  - es: ¿Algún criterio de éxito fue inventado por el agente y no escrito por ti? Busca en la transcripción quién lo propuso.
+    en: Was any success criterion invented by the agent instead of written by you? Search the transcript for who proposed it.
+  - es: Cuando el agente dijo "funciona", ¿qué archivo abrió y qué comprobó? ¿Leyó el encabezado?
+    en: When the agent said "it works", which file did it open and what did it check? Did it read the header?

@@ -1,0 +1,100 @@
+---
+title: "1.1 · Tu plan de pozo es una especificación"
+description: "La especificación del Asistente Digital de Pozo, escrita a partir de un brief al estilo de un programa de perforación (objetivo, entradas, restricciones, criterios de aceptación)."
+sidebar:
+  order: 1
+---
+
+**Etapa del pozo:** Pre-spud · **Paso del oficio:** Spec · **Disciplina:** todas · **Tiempo:** 45–60 min
+
+**Criterio de aceptación:** cada capacidad de la spec tiene una prueba de aceptación escrita en los términos del usuario, y alguien ajeno podría decidir solo con la spec si la herramienta pasó.
+
+## 1 · Historia de campo
+
+> "Le pedí al agente una herramienta de QC y volvió en dos minutos: 'El QC funciona, 0 errores encontrados.' Luego abrí el archivo yo mismo. La resistividad estaba pegada a su máximo en casi todo el pozo. El QC nunca la había mirado."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+Nadie perfora un pozo con una petición de una línea. Se escribe un programa de perforación: objetivo, datos del pozo, restricciones y cómo se ve "terminado" en cada sección. Un agente de programación necesita lo mismo. Si no dices cómo juzgar el resultado, el agente elegirá una forma de juzgarse a sí mismo, y elegirá una que pueda pasar.
+
+## 2 · Tarjeta visual: spec contra vibra
+
+La misma petición, con y sin spec.
+
+| | **Vibra** | **Spec** |
+|---|---|---|
+| **Prompt** | "Construye el QC de mi asistente de pozo. Asegúrate de que funcione." | "Construye el QC. Aceptación: sobre `tcom.las` reporta TBIT10 en el techo de 1,950 ohm.m (alrededor del 78 % de las muestras) y que no existe curva de densidad. Profundidad en ft MD desde KB; nulo -999.25; basado en reglas, sin modelo." |
+| **Qué decide el agente** | Qué significa "funciona", qué unidades, qué profundidad, si mide algo | Nada sobre el éxito: está escrito |
+| **Qué reporta** | "El QC funciona: 0 errores encontrados. Exactitud 100 %." | "TBIT10 recortada en 1,950 ohm.m en cerca del 78 % de las muestras. No hay curva RHOB/RHOZ/PEF en este archivo." |
+| **¿Una prueba que puede fallar?** | No: pasa cuando el QC no encuentra nada | Sí: falla hasta que el QC encuentre esas dos cosas |
+| **Cómo lo juzgas** | Lees el código, o confías en el agente | Ejecutas la prueba, en 30 segundos |
+| **Qué ve un ajeno** | Nada que comprobar | Un archivo, una acción y un resultado para comparar |
+
+La columna izquierda no es un agente peor. Es el mismo agente sin spec.
+
+## 3 · Escribe la spec
+
+El entregable de este lab es una spec, así que este paso es todo el trabajo. Parte del [brief](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/starter/brief.md), escrito como un programa de perforación para el Asistente Digital de Pozo en Utah FORGE 16A(78)-32, y de la [plantilla de spec petrolera](https://github.com/iamorris00/Spud-Ship/blob/main/templates/oilfield-spec.es.md).
+
+El orden de la plantilla es deliberado:
+
+1. **Criterio de aceptación** primero, en los términos del usuario.
+2. Usuario, entradas, **referencia de profundidad**, **unidades**, **nulos**, **límites físicos**, **separación por pozo**, fuera de alcance.
+3. **Prueba de aceptación** para cada una de las 11 capacidades (0 a 10).
+
+Dos datos del brief deben llegar a tu spec, porque son los que un agente no descubrirá solo: FORGE 16A **no tiene registro de densidad medido**, y su resistividad **TBIT10 está en el techo de 1,950 ohm.m** en cerca del 78 % de las muestras.
+
+Una buena prueba de aceptación nombra un archivo, una acción y un resultado que alguien puede comprobar mirando. "El gráfico se ve profesional" no lo es. "Al abrir el LAS de FORGE 16A, la profundidad crece hacia abajo y cada pista muestra su unidad" sí.
+
+## 4 · Constrúyelo con tu agente
+
+Primero escribes tú la spec; el agente te ayuda a afilarla. Sigue el [README del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/starter/README.md).
+
+1. Escribe a mano un borrador de `SPEC.md`: criterio de aceptación y una prueba de aceptación por capacidad.
+2. Pide al agente que **revise tu spec como un ajeno**: "Lista cada capacidad y di, para cada una, cómo sabrías que pasó. Marca las pruebas que no puedas ejecutar."
+3. Corrige lo que no pudo juzgar. No dejes que escriba las pruebas por ti sin leerlas.
+
+| Camino | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente redacta las secciones a partir del brief, tú reescribes cada prueba de aceptación con tus palabras |
+| 🔵 Ingeniería y 🟣 Datos | **Tutor:** pide al agente que deje `TODO(human)` en cada prueba de aceptación y en los límites físicos, y escríbelos tú |
+
+En este lab no se construye código. El código viene en los siguientes labs, contra esta spec.
+
+## 5 · Lista de verificación petrolera
+
+Revisa tu spec con las cuatro preguntas de la [lista](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/checklist.yaml):
+
+- **CODE:** ¿cada prueba de aceptación se puede ejecutar como un comando? ¿Las pruebas fallan con un archivo malo?
+- **ENG:** ¿cada prueba está en términos del usuario? ¿Referencia de profundidad y unidad declaradas para cada entrada? ¿Nombra la densidad faltante y el techo de 1,950 ohm.m? ¿Hay al menos un caso que la herramienta debe rechazar o marcar?
+- **STAT:** ¿la spec dice si hay un modelo? Si no, ¿evita pedir "exactitud"? ¿Está declarada la separación por pozo para la capacidad 5?
+- **AI:** ¿algún criterio de éxito lo inventó el agente en vez de ti?
+
+## 6 · Critica al agente
+
+Lee la sesión ["El QC que se calificó a sí mismo"](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/critique.json) en el [visor de críticas](../../critiques/1-1/), o como [JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/critique.json). Es una reconstrucción de un error frecuente: a un agente se le pide un QC "que funcione", sin prueba de aceptación. Hay **3 errores** sembrados: uno **AI**, uno **STAT** y uno **ENG**. Contrástalos con los datos reales de FORGE 16A del brief antes de abrir las pistas.
+
+## 7 · Entrégalo
+
+Tu spec es la capacidad 0 del **Asistente Digital de Pozo**. Haz commit de `SPEC.md` en tu repositorio antes que cualquier código y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe pasar la prueba del lab: le diste la spec a alguien que no la escribió, y esa persona te dijo, para cada capacidad, cómo se ve un "pasa".
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción y cambios) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/1.1-well-plan-spec/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`. En la carpeta del lab hay una [respuesta modelo](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/reference-spec.md): ábrela después de tu borrador, no antes.
+
+## 9 · Quiz y reflexión
+
+Responde el [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/1.1-well-plan-spec/quiz.yaml) (3 preguntas). Luego escribe en `REFLECTION.md`, en tres líneas: ¿qué prueba de aceptación fue la más difícil de escribir, y qué te dijo eso sobre la herramienta?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué los criterios de ingeniería van antes que las métricas de modelo.** Una herramienta con buenas métricas puede ser inutilizable: un detector de influjos que alarma en cada conexión puntúa bien y lo apagan. Escribe primero lo que operaciones necesita; elige las métricas después.
+- **Pruebas que solo pueden pasar.** Si una prueba pasa cuando la herramienta no hace nada, no es una prueba. Incluye siempre un caso que la herramienta deba marcar.
+- **La verificación de aplicabilidad.** FORGE 16A es granito en un campo geotérmico. Un modelo entrenado con areniscas del Mar del Norte no debe aplicarse en silencio. Escribe ya el dominio de entrenamiento en la spec; la verificación la construyes en el lab 4.2.
+- **Pregunta de entrevista.** "Tu agente dice que la función sirve. ¿Qué necesitarías ver en la spec y en la transcripción para creerlo?" Respuesta esperada: una prueba de aceptación escrita antes del prompt, y el comando que la ejecutó, con su salida.
