@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: "Un modelo de litología, evaluado por pozo en 30 pozos del Mar del Norte, tiene exactitud 0.696. Predecir siempre lutita da 0.606. ¿Qué dice la exactitud?"
+    en: "A lithology model, evaluated by well on 30 North Sea wells, has accuracy 0.696. Always predicting shale gives 0.606. What does the accuracy tell you?"
+  options:
+    - {es: "Que acierta 7 de cada 10 muestras, así que sirve", en: "It gets 7 samples in 10 right, so it is useful"}
+    - {es: "Que solo supera en 9 puntos a no mirar el registro; hay que ver el recall de cada litología", en: "It beats not looking at the log by only 9 points; you need the recall of each lithology"}
+    - {es: "Que el modelo está sobreajustado", en: "The model is overfitted"}
+  answer: 1
+  why:
+    es: La lutita es el 60.6% de las muestras, así que la línea base ya acierta 0.606. La exactitud mezcla todas las clases con el peso de su frecuencia. El F1 macro es 0.332 y el recall de caliza es 0.41, de dolomita 0.00 y de sal 0.00; eso es lo que el petrofísico necesita saber.
+    en: Shale is 60.6% of samples, so the baseline already scores 0.606. Accuracy weights every class by how common it is. Macro-F1 is 0.332, and recall is 0.41 for limestone, 0.00 for dolomite and 0.00 for salt; that is what the petrophysicist needs to know.
+- id: q2
+  q:
+    es: "Un modelo con DEPTH entre las variables, con división aleatoria de filas, da exactitud 0.812 y SHAP pone DEPTH en el primer lugar. ¿Qué significa?"
+    en: "A model with DEPTH among its features, on a random row split, scores 0.812 and SHAP ranks DEPTH first. What does it mean?"
+  options:
+    - {es: "Que la profundidad controla la litología, así que es una buena variable", en: "Depth controls lithology, so it is a good feature"}
+    - {es: "Que el modelo reconoce en qué parte de qué pozo está cada muestra, no la roca; en un pozo nuevo esa pista no existe", en: "The model recognises where in which well a sample sits, not the rock; in a new well that clue does not exist"}
+    - {es: "Que SHAP está mal calculado", en: "SHAP was computed wrongly"}
+  answer: 1
+  why:
+    es: Con filas mezcladas, las muestras vecinas de un mismo pozo caen en entrenamiento y en prueba, y la profundidad las identifica. Los mismos datos por pozo, con DEPTH quitada, dan 0.696 y el primer lugar de SHAP es GR. La profundidad de un pozo nuevo no se parece a la de los de entrenamiento.
+    en: With shuffled rows, neighbouring samples of one well land in train and in test, and depth identifies them. The same data by well, with DEPTH removed, gives 0.696 and SHAP ranks GR first. A new well's depths do not resemble the training wells'.
+- id: q3
+  q:
+    es: "Por pozo, agregar DEPTH sube la exactitud de 0.696 a 0.705. ¿La dejas?"
+    en: "By well, adding DEPTH raises accuracy from 0.696 to 0.705. Do you keep it?"
+  options:
+    - {es: "Sí, sube la exactitud", en: "Yes, accuracy goes up"}
+    - {es: "No: el F1 macro baja de 0.332 a 0.280 y el recall de anhidrita cae de 0.75 a 0.15; además el criterio prohíbe depender de la profundidad", en: "No: macro-F1 falls from 0.332 to 0.280 and anhydrite recall drops from 0.75 to 0.15; the criterion also forbids relying on depth"}
+    - {es: "Sí, pero solo si SHAP la pone de segunda", en: "Yes, but only if SHAP ranks it second"}
+  answer: 1
+  why:
+    es: Los 9 milésimos de exactitud vienen de las clases grandes; las raras empeoran. Y con DEPTH, SHAP la pone de primera (0.472 contra 0.442 de GR). El criterio de aceptación es una restricción de ingeniería, no un empate que se rompe con la métrica.
+    en: The 0.009 of accuracy comes from the big classes; the rare ones get worse. With DEPTH, SHAP ranks it first (0.472 against 0.442 for GR). The acceptance criterion is an engineering constraint, not a tie to break with a metric.

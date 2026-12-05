@@ -1,0 +1,120 @@
+---
+title: "4.1 · Litología desde registros, y por qué dijo lutita"
+description: "Árboles, bosques aleatorios y gradient boosting sobre FORCE 2020, evaluados por pozo, con SHAP por profundidad."
+sidebar:
+  order: 1
+---
+
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
+import SplitSimulator from '../../../../components/SplitSimulator.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Completamiento y evaluación de formaciones · **Paso del oficio:** Probar y validar · **Disciplina:** petrofísica / geología · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** en pozos que el modelo nunca vio, cada litología que le importa al petrofísico se recupera lo bastante bien como para cambiar una decisión (recall por clase informado), y ninguna predicción depende de la profundidad.
+
+## 1 · Historia de campo
+
+> "El modelo dijo 70% de exactitud y el equipo aplaudió. Luego le pedí la caliza del pozo nuevo y llamó lutita a todo el intervalo."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+En los 30 pozos del Mar del Norte que se usan aquí, unas seis de cada diez muestras son lutita. Un modelo que siempre dice "lutita" acierta el 61% de las veces sin leer una sola curva. Entonces "70% de exactitud" puede significar "aprendió un poco" o "aprendió a decir lutita". En este lab entrenas tres tipos de modelos de árboles con pozos reales, preguntas qué litologías encuentran de verdad y qué usan para decidir.
+
+## 2 · Tarjeta visual: registros, litología y SHAP en un pozo que el modelo nunca vio
+
+El visor muestra un pozo real de FORCE 2020, `16_4-1`, que se dejó fuera del entrenamiento. De izquierda a derecha: las cinco curvas de entrada, luego `LITH_TRUE` (la etiqueta) y `LITH_PRED` (la predicción del modelo), y después una pista SHAP por curva.
+
+<LogTrackViewer lang="es" src="/data/force2020-lithology/logs.json" height={760} />
+
+Cómo leerlo:
+
+- **Litología como números.** El visor dibuja curvas, no bloques de color, así que cada litología es un número de clase: 0 Lutita (Shale), 1 Arenisca (Sandstone), 2 Arenisca/Lutita, 3 Caliza (Limestone), 4 Marga (Marl), 5 Creta (Chalk), 6 Halita, 7 Toba (Tuff), 8 Carbón (Coal), 9 Dolomita, 10 Anhidrita, 11 Basamento. Donde `LITH_TRUE` y `LITH_PRED` están en el mismo valor, el modelo coincide con la etiqueta. Un escalón en cualquiera de las pistas es un cambio de roca.
+- **SHAP por profundidad.** Cada pista `SHAP_*` es el empuje de esa curva, en log-odds, hacia la clase que el modelo eligió a esa profundidad. Positivo empuja hacia la predicción, negativo la aleja. Cuando el GR baja y `SHAP_GR` se vuelve positivo en una arenisca, el modelo hace lo que haría un petrofísico.
+- **Un árbol es una pila de preguntas.** "¿El GR está sobre un valor de corte? Si sí, probablemente lutita." Un bosque aleatorio vota entre cientos de árboles así; el gradient boosting agrega árboles uno por uno, cada uno corrigiendo los errores de los anteriores. SHAP separa cada predicción en una contribución por curva.
+
+La segunda tarjeta muestra por qué importa la división. Cambia entre aleatoria y por pozo, y marca "agregar profundidad como variable". (Este simulador usa un bosque aleatorio con 16 pozos; los números del resto de la lección vienen de 30 pozos y un modelo de boosting.)
+
+<SplitSimulator lang="es" />
+
+## 3 · Especifícalo
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **¿Qué litologías importan?** Escríbelas, con el recall mínimo que cambiaría una decisión, **antes** de entrenar. El umbral de referencia es 0.60.
+- **División:** por pozo. ¿Cuál es la columna de grupo?
+- **Profundidad:** es una columna de tu tabla. ¿Es una variable? (No lo es.)
+- **Métricas:** recall por clase con el número de muestras, F1 macro y la línea base de predecir siempre la clase mayoritaria.
+- **Dominio de entrenamiento:** ¿qué recordará el modelo de los pozos con que se entrenó, para que el Asistente pueda rechazar un pozo que no encaja (por ejemplo el granito de FORGE 16A)?
+
+Pregúntate: si el agente dice "el modelo es bueno", ¿cuál es el primer número que pido?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala las bibliotecas:** `pip install lasio pandas numpy scikit-learn lightgbm shap`.
+2. **Descarga los datos** (162 MB, CC BY 4.0): `python data/fetch.py force2020-las --yes`.
+3. **Mira antes de entrenar.** Ejecuta [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/starter/explore.py): carga 20 pozos, los limpia e imprime la proporción de cada clase. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/starter/README.md).
+4. **Construye en este orden:** un árbol de decisión, luego un bosque aleatorio, luego un modelo de boosting; todos por pozo, todos sin profundidad. Para cada uno imprime la exactitud, la línea base, el F1 macro y el recall de cada litología. Después calcula SHAP para el modelo de boosting.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y lees el recall por clase |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la división y la lista de variables (el `TODO(human)` de `explore.py`) antes de que el agente entrene algo |
+
+Lo que encontró la corrida de referencia (30 pozos, 80,400 muestras, 5 folds por pozo; la línea base de la clase mayoritaria es **0.606**):
+
+| Modelo | Exactitud | F1 macro |
+|---|---:|---:|
+| Árbol de decisión (profundidad 6) | 0.687 | 0.270 |
+| Bosque aleatorio | 0.695 | 0.327 |
+| Gradient boosting (LightGBM) | 0.696 | 0.332 |
+| Gradient boosting, **con DEPTH** | 0.705 | 0.280 |
+| Gradient boosting, filas mezcladas **con DEPTH** (el error) | 0.812 | – |
+
+Recall por clase del modelo de boosting por pozo, con el número de muestras de cada clase: Lutita 0.91 (48,699) · Arenisca 0.64 (10,393) · Arenisca/Lutita 0.18 (9,417) · Caliza 0.41 (4,942) · Marga 0.22 (3,570) · Creta 0.05 (1,169) · Halita 0.00 (782) · Toba 0.14 (712) · Carbón 0.50 (357) · Dolomita 0.00 (177) · Anhidrita 0.75 (163) · Basamento 0.00 (19).
+
+Con umbral de 0.60 solo pasan Lutita, Arenisca y Anhidrita. La conclusión honesta de este lab es que el criterio de aceptación **no se cumple**: los tres modelos quedan unos nueve puntos sobre la línea base y fallan la mayoría de las litologías raras. (Dar el mismo peso a cada clase sube el Carbón a 0.79, la Toba a 0.56 y la Dolomita a 0.24, pero la exactitud cae a 0.495, bajo la línea base: se cambia recall por falsas alarmas, y el petrofísico debe elegir.)
+
+Ranking SHAP, promedio del valor absoluto sobre todas las clases: **sin DEPTH**, GR 0.504, DTC 0.383, RHOB 0.365, RDEP 0.354, NPHI 0.288. **Con DEPTH** en el modelo, DEPTH queda **1.º** (0.472, delante de GR con 0.442); en el modelo de filas mezcladas también es 1.º.
+
+## 5 · Checklist petrolero
+
+Revisa tu modelo con el checklist:
+
+<LabChecklist lang="es" lab="4.1" />
+
+## 6 · Critica al agente
+
+Lee la sesión "El modelo que memorizó el pozo" ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/critique.json)). Es una reconstrucción de una falla común: un agente entrena un modelo de litología desde una instrucción de una línea y reporta 81% de exactitud. Hay **3 errores sembrados**: dos **STAT** y uno **ENG**. Encuéntralos antes de abrir las pistas: haz clic en la línea que crees incorrecta.
+
+<CritiqueViewer lang="es" lab="4.1" headingLevel={3} />
+
+## 7 · Entrégalo
+
+Esta es la habilidad de litología del **Asistente Digital de Pozo**: `assistant/src/spudship_assistant/lithology.py`. Evalúa solo por pozo, devuelve el recall por clase junto a la línea base, sabe decir cuándo la exactitud engaña, calcula SHAP y registra el **dominio de entrenamiento** (cuenca, rangos de curvas, número de pozos) para que `check_applicability` avise de un pozo que no encaja. Sube tu versión y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda frase debe nombrar algo que ejecutaste, como el recall por clase en pozos que el modelo nunca vio, no algo que te dijo el agente.
+
+## 8 · Agent Log
+
+El registro de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.1-lithology-from-logs/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="4.1" />
+
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué número creíste primero, y cuál te hizo dejar de creerle?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué SHAP y no la importancia del árbol.** La importancia integrada de un árbol cuenta cuántas veces una variable divide; no dice nada de la dirección y favorece a las variables con muchos puntos de corte. SHAP asigna a cada predicción una contribución aditiva por variable (valores de Shapley), así que puedes leerla a una profundidad, como en la tarjeta, o promediar su valor absoluto, como aquí.
+- **Por qué la profundidad parece útil.** Las muestras vecinas están a 0.76 m y son casi idénticas. En una división mezclada los vecinos de la fila de prueba están en el entrenamiento, y la profundidad le dice al modelo cuáles. La división por pozo lo quita; conservar la profundidad entonces aporta poco (exactitud 0.705 contra 0.696) y cuesta en las clases raras (recall de anhidrita de 0.75 a 0.15).
+- **Los pesos de clase son una decisión.** Pesos iguales suben el recall de las clases raras y bajan la exactitud a 0.495. El punto de operación correcto depende de lo que cuesta perder una veta de carbón frente a inventar una.
+- **Biblioteca de boosting.** La referencia usa LightGBM porque el explicador de árboles de SHAP no maneja el gradient boosting de scikit-learn con 12 clases. Los hiperparámetros se fijaron de antemano (7 hojas, 200 muestras por hoja) y no se ajustaron con los pozos de prueba.
+- **Pregunta de entrevista.** "Tu modelo de litología saca 70% en un pozo que nunca vio. ¿Qué preguntas antes de creerle?" Respuesta esperada: la línea base de la clase mayoritaria (0.606), el recall de cada clase con su número de muestras, si la división fue por pozo y si la profundidad es una variable.

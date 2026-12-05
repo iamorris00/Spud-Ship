@@ -1,0 +1,120 @@
+---
+title: "4.1 · Lithology from logs, and why it said shale"
+description: "Trees, random forests and gradient boosting on FORCE 2020, evaluated by well, with SHAP per depth."
+sidebar:
+  order: 1
+---
+
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
+import SplitSimulator from '../../../components/SplitSimulator.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Completion & formation evaluation · **Craft step:** Test & validate · **Discipline:** petrophysics / geology · **Time:** 90–120 min
+
+**Acceptance criterion:** on wells the model never saw, every lithology the petrophysicist cares about is recalled well enough to change a decision (report per-class recall), and no prediction relies on depth.
+
+## 1 · Field story
+
+> "The model said 70% accuracy and the team clapped. Then I asked it for the limestone in the new well, and it called the whole interval shale."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+In the 30 North Sea wells used here, about six samples in ten are shale. A model that always says "shale" is right 61% of the time without reading a single curve. So "70% accurate" can mean "it learned a little" or "it learned to say shale". In this lab you train three kinds of tree model on real wells, ask which lithologies they actually find, and ask what they are using to decide.
+
+## 2 · Visual card: logs, lithology and SHAP on a well the model never saw
+
+The viewer below shows one real FORCE 2020 well, `16_4-1`, held out of training. Left to right: the five input curves, then `LITH_TRUE` (the label) and `LITH_PRED` (the model's prediction), then one SHAP track per curve.
+
+<LogTrackViewer lang="en" src="/data/force2020-lithology/logs.json" height={760} />
+
+How to read it:
+
+- **Lithology as numbers.** The viewer draws curves, not colour blocks, so each lithology is a class number: 0 Shale, 1 Sandstone, 2 Sandstone/Shale, 3 Limestone, 4 Marl, 5 Chalk, 6 Halite, 7 Tuff, 8 Coal, 9 Dolomite, 10 Anhydrite, 11 Basement. Where `LITH_TRUE` and `LITH_PRED` sit on the same value, the model agrees with the label. A step in either track is a change of rock.
+- **SHAP per depth.** Each `SHAP_*` track is that curve's push, in log-odds, toward the class the model chose at that depth. Positive pushes toward the prediction, negative pushes away. When GR drops and `SHAP_GR` goes positive on a sandstone call, the model is doing what a petrophysicist would do.
+- **A tree is a stack of questions.** "Is GR above a cut-off value? If yes, probably shale." A random forest votes over hundreds of such trees; gradient boosting adds trees one at a time, each fixing the previous ones' errors. SHAP splits every prediction into one contribution per curve.
+
+The second card shows why the split matters. Switch between random and by-well, and tick "add depth as a feature". (This simulator uses a random forest on 16 wells; the numbers in the rest of this lesson come from 30 wells and a boosted model.)
+
+<SplitSimulator lang="en" />
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **Which lithologies matter?** Write them down, and the minimum recall that would change a decision, **before** you train. The reference threshold is 0.60.
+- **Split:** by well. What is the group column?
+- **Depth:** it is a column in your table. Is it a feature? (It is not.)
+- **Metrics:** per-class recall with sample counts, macro-F1, and the baseline of always predicting the majority class.
+- **Training domain:** what will the model remember about the wells it was trained on, so the Assistant can refuse a well that does not fit (for example the FORGE 16A granite)?
+
+Ask yourself: if the agent says "the model is good", what is the first number I ask for?
+
+## 4 · Build it with your agent
+
+1. **Install the libraries:** `pip install lasio pandas numpy scikit-learn lightgbm shap`.
+2. **Fetch the data** (162 MB, CC BY 4.0): `python data/fetch.py force2020-las --yes`.
+3. **Look before you train.** Run [`explore.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/starter/explore.py): it loads 20 wells, cleans them and prints the class shares. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/starter/README.md).
+4. **Build in this order:** one decision tree, then a random forest, then a boosted model; all by well, all without depth. For each, print accuracy, the baseline, macro-F1 and the recall of each lithology. Then compute SHAP for the boosted model.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer and read the per-class recall |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the split and the feature list yourself (the `TODO(human)` in `explore.py`) before the agent trains anything |
+
+What the reference run found (30 wells, 80,400 samples, by-well 5-fold; the majority-class baseline is **0.606**):
+
+| Model | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Decision tree (depth 6) | 0.687 | 0.270 |
+| Random forest | 0.695 | 0.327 |
+| Gradient boosting (LightGBM) | 0.696 | 0.332 |
+| Gradient boosting, **with DEPTH** | 0.705 | 0.280 |
+| Gradient boosting, shuffled rows **with DEPTH** (the mistake) | 0.812 | – |
+
+Per-class recall of the boosted model by well, with the number of samples of each class: Shale 0.91 (48,699) · Sandstone 0.64 (10,393) · Sandstone/Shale 0.18 (9,417) · Limestone 0.41 (4,942) · Marl 0.22 (3,570) · Chalk 0.05 (1,169) · Halite 0.00 (782) · Tuff 0.14 (712) · Coal 0.50 (357) · Dolomite 0.00 (177) · Anhydrite 0.75 (163) · Basement 0.00 (19).
+
+At a 0.60 threshold only Shale, Sandstone and Anhydrite pass. The honest conclusion of this lab is that the acceptance criterion is **not met**: the three models are about nine points above the baseline and miss most of the rare lithologies. (Weighting classes equally lifts Coal to 0.79, Tuff to 0.56 and Dolomite to 0.24, but accuracy falls to 0.495, below the baseline: you trade recall for false alarms, and the petrophysicist must choose.)
+
+SHAP ranking, mean absolute SHAP over all classes: **without DEPTH**, GR 0.504, DTC 0.383, RHOB 0.365, RDEP 0.354, NPHI 0.288. **With DEPTH** in the model, DEPTH ranks **1st** (0.472, ahead of GR at 0.442); in the shuffled-row model it is also 1st.
+
+## 5 · Oilfield checklist
+
+Check your model with the checklist:
+
+<LabChecklist lang="en" lab="4.1" />
+
+## 6 · Critique the agent
+
+Read the session "The model that memorised the well" ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.1-lithology-from-logs/critique.json)). It is a reconstruction of a common failure: an agent trains a lithology model from a one-line prompt and reports 81% accuracy. There are **3 planted mistakes**: two **STAT** and one **ENG**. Find them before opening the hints: click the line you think is wrong.
+
+<CritiqueViewer lang="en" lab="4.1" headingLevel={3} />
+
+## 7 · Ship it
+
+This is the **Digital Well Assistant**'s lithology skill: `assistant/src/spudship_assistant/lithology.py`. It evaluates only by well, returns per-class recall next to the baseline, can say when accuracy is misleading, runs SHAP, and records the **training domain** (basin, curve ranges, number of wells) so `check_applicability` can warn about a well that does not fit. Push your version and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as the per-class recall on wells the model never saw, not something the agent told you.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.1-lithology-from-logs/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="4.1" />
+
+Then write three lines in `REFLECTION.md`: which number did you trust first, and which number made you stop trusting it?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why SHAP and not feature importance.** A tree's built-in importance counts how often a feature splits; it says nothing about direction and is biased toward features with many split points. SHAP assigns each prediction an additive contribution per feature (Shapley values), so you can read it at one depth, as in the card, or average its absolute value, as here.
+- **Why depth looks useful.** Neighbouring samples are 0.76 m apart and almost identical. In a shuffled split the test row's neighbours are in training, and depth tells the model which neighbours. The by-well split removes that; keeping depth then adds little (accuracy 0.705 against 0.696) and costs the rare classes (anhydrite recall 0.75 to 0.15).
+- **Class weights are a decision.** Equal class weights raise rare-class recall and cut accuracy to 0.495. The right operating point depends on what a missed coal seam costs against a false one.
+- **Boosting library.** The reference uses LightGBM because SHAP's tree explainer cannot handle scikit-learn's gradient boosting for 12 classes. Hyperparameters were fixed beforehand (7 leaves, 200 samples per leaf) and not tuned on the test wells.
+- **Interview question.** "Your lithology model scores 70% on a well it never saw. What do you ask before you believe it?" Expected answer: the majority baseline (0.606), the recall of each class with its sample count, whether the split was by well, and whether depth is a feature.

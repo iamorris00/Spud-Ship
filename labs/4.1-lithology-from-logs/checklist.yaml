@@ -1,0 +1,23 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿La división agrupa por pozo (GroupKFold con el nombre del pozo como grupo)? Imprime los pozos de cada fold y comprueba que ninguno aparece en entrenamiento y en prueba.
+    en: Does the split group by well (GroupKFold with the well name as the group)? Print the wells in each fold and check none appears in both train and test.
+  - es: ¿Los -999.25 y los valores fuera de límites se quitaron antes de entrenar, y la resistividad entra en log10?
+    en: Were -999.25 and out-of-bounds values removed before training, and does resistivity enter as log10?
+ENG:
+  - es: ¿DEPTH está en la lista de variables? Si el modelo la usa, sus predicciones dependen de dónde está la muestra en el pozo, no de la roca. Debe quedar fuera.
+    en: Is DEPTH in the feature list? If the model uses it, predictions depend on where the sample sits in the well, not on the rock. It must be out.
+  - es: ¿Qué litologías le importan al petrofísico (arenisca, caliza, dolomita, carbón, sal...) y qué recall mínimo cambia una decisión? ¿Está escrito antes de entrenar?
+    en: Which lithologies does the petrophysicist care about (sandstone, limestone, dolomite, coal, salt...) and what minimum recall changes a decision? Was it written down before training?
+  - es: ¿Se registró el dominio de entrenamiento (cuenca, rangos de curvas) y el modelo avisa cuando un pozo cae fuera, por ejemplo el granito de FORGE?
+    en: Was the training domain recorded (basin, curve ranges), and does the model warn when a well falls outside it, for example the FORGE granite?
+STAT:
+  - es: ¿Se informa el recall de cada clase en pozos no vistos, junto con la línea base de predecir siempre la clase mayoritaria? Una exactitud sola no cuenta.
+    en: Is per-class recall on unseen wells reported next to the always-the-majority-class baseline? Accuracy alone does not count.
+  - es: ¿Cuántas muestras tiene cada clase en la prueba? Un recall de 1.0 sobre 12 muestras no es evidencia.
+    en: How many test samples does each class have? A recall of 1.0 on 12 samples is not evidence.
+  - es: ¿El ranking SHAP muestra alguna variable que no debería mandar (DEPTH)? ¿Cambia el ranking al quitarla?
+    en: Does the SHAP ranking show a feature that should not lead (DEPTH)? Does the ranking change when it is removed?
+AI:
+  - es: Cuando el agente dijo "el modelo es bueno", ¿qué número mostró y contra qué línea base? ¿Ejecutó algo para saber qué clases falla?
+    en: When the agent said "the model is good", which number did it show and against which baseline? Did it run anything to see which classes it misses?

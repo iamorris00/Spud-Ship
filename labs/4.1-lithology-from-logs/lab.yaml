@@ -1,0 +1,34 @@
+# Lab 4.1 — schema documented in labs/README.md
+id: "4.1"
+slug: lithology-from-logs
+module: 4
+wave: 2
+discipline: [petrophysics, geology]
+title:
+  es: Litología desde registros, y por qué dijo lutita
+  en: Lithology from logs, and why it said shale
+builds:
+  es: Un clasificador de litología (árbol, bosque aleatorio, gradient boosting) sobre FORCE 2020, evaluado por pozo, con SHAP por profundidad.
+  en: A lithology classifier (tree, random forest, gradient boosting) on FORCE 2020, evaluated by well, with SHAP per depth.
+craft_focus:
+  es: Leer una métrica con sospecha; exactitud contra línea base, recall por clase y qué usa realmente el modelo.
+  en: Reading a metric with suspicion; accuracy against a baseline, per-class recall and what the model actually uses.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: En pozos que el modelo nunca vio, cada litología que le importa al petrofísico se recupera lo bastante bien como para cambiar una decisión (recall por clase informado), y ninguna predicción depende de la profundidad.
+  en: On wells the model never saw, every lithology the petrophysicist cares about is recalled well enough to change a decision (report per-class recall), and no prediction relies on depth.
+datasets: [force2020-las]        # ids in data/manifest.yaml
+visual_card:
+  component: log-track-viewer
+  id: lithology-shap
+  title: {es: "Registros, litología real y predicha, y SHAP en un pozo no visto", en: "Logs, true and predicted lithology, and SHAP on an unseen well"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m4/4-1.mdx
+  es: site/src/content/docs/es/m4/4-1.mdx
