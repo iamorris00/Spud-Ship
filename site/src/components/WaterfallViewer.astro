@@ -1,0 +1,124 @@
+---
+// Astro wrapper for components/waterfall-viewer. Loads a waterfall JSON (contract in the component
+// README) in the browser and prints its provenance (synthetic or not, note, licence) at build time.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/waterfall-viewer/src/waterfall-viewer.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public, e.g. /data/demo/dts_warmback.json */
+	src: string;
+	/** Image height in CSS pixels. */
+	height?: number;
+	/** Slice shown on load, in axis values (nearest cell). */
+	initialX?: number;
+	initialY?: number;
+	/** Display text replacing the file's title and axis labels (e.g. the Spanish page). Units are never replaced. */
+	title?: string;
+	xLabel?: string;
+	yLabel?: string;
+	zLabel?: string;
+	/** Replaces the file's provenance note in the caption (e.g. a translation). */
+	note?: string;
+}
+
+const { lang, src, height = 420, initialX, initialY, title, xLabel, yLabel, zLabel, note } = Astro.props;
+const s = t(lang).waterfall;
+// `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
+const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
+const sitePath = src.replace(/^\/+/, '');
+const url = isAbsolute ? src : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${sitePath}`;
+
+let provenance: { synthetic?: boolean; note?: string; licence?: string } = {};
+const local = join(process.cwd(), 'public', sitePath);
+if (!isAbsolute && existsSync(local)) provenance = JSON.parse(readFileSync(local, 'utf8')).provenance ?? {};
+if (note) provenance = { ...provenance, note };
+
+const labels = {
+	synthetic: s.synthetic,
+	gap: s.gap,
+	noUnit: s.noUnit,
+	ariaLabel: s.ariaLabel,
+	hint: s.hint,
+	profileAt: s.profileAt,
+	clear: s.clear,
+	invalid: s.invalid,
+	colorbar: s.colorbar,
+};
+const text = JSON.stringify({ title, x: xLabel, y: yLabel, z: zLabel });
+const initial = initialX !== undefined || initialY !== undefined ? JSON.stringify({ x: initialX, y: initialY }) : undefined;
+---
+
+<figure class="wfv-figure not-content">
+	<div
+		class="wfv-mount"
+		data-wfv-src={url}
+		data-wfv-height={height}
+		data-wfv-labels={JSON.stringify(labels)}
+		data-wfv-initial={initial}
+		data-wfv-text={text}
+		data-wfv-error={s.error}
+	>
+		<p class="wfv-status">{s.loading}</p>
+	</div>
+	<figcaption class="wfv-caption">
+		{provenance.synthetic && <strong class="wfv-caption-synthetic">{s.syntheticNote}</strong>}
+		{provenance.note && <span>{s.provenance}: {provenance.note}</span>}
+		{provenance.licence && <span>{s.licence}: {provenance.licence}</span>}
+	</figcaption>
+</figure>
+
+<script>
+	import { createWaterfallViewer, type WaterfallJson } from '../../../components/waterfall-viewer/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.wfv-mount')) {
+		const { wfvSrc, wfvHeight, wfvLabels, wfvInitial, wfvText, wfvError } = el.dataset;
+		if (!wfvSrc) continue;
+		fetch(wfvSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(`${r.status}`);
+				return r.json() as Promise<WaterfallJson>;
+			})
+			.then((data) => {
+				createWaterfallViewer(el, data, {
+					height: Number(wfvHeight) || 420,
+					labels: wfvLabels ? JSON.parse(wfvLabels) : undefined,
+					initial: wfvInitial ? JSON.parse(wfvInitial) : undefined,
+					text: wfvText ? JSON.parse(wfvText) : undefined,
+				});
+			})
+			.catch(() => {
+				el.textContent = wfvError ?? 'Error';
+			});
+	}
+</script>
+
+<style>
+	.wfv-figure {
+		margin: 1.5rem 0;
+	}
+	.wfv-status {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.wfv-caption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+	.wfv-caption-synthetic {
+		color: var(--sl-color-accent);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+</style>

@@ -1,0 +1,21 @@
+---
+title: Lista de verificación y cuestionario del lab
+description: Componente del curso para el paso 5 (la lista de verificación petrolera) y el paso 9 (el cuestionario final), leídos del checklist.yaml y el quiz.yaml de cada lab.
+---
+
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+Cada lab cierra su construcción con dos pasos interactivos. Los dos se leen de la carpeta del lab al construir el sitio, así que el YAML del lab es la única fuente. Esta página muestra el lab 0.1.
+
+## Paso 5 · Lista de verificación petrolera
+
+"¿Esto está bien?" en cuatro filas, una por cada tipo de corrección. Marca una pregunta cuando la hayas comprobado contra la herramienta que construiste, no contra lo que dijo el agente. Tus marcas se quedan solo en este navegador: no se envía nada.
+
+<LabChecklist lang="es" lab="0.1-first-tool" />
+
+## Paso 9 · Cuestionario final
+
+Elige una respuesta para ver enseguida si es correcta y por qué. Cambia entre una pregunta a la vez y todas juntas. Tu puntuación aparece al final; puedes intentarlo las veces que quieras.
+
+<LabQuiz lang="es" lab="0.1-first-tool" />
