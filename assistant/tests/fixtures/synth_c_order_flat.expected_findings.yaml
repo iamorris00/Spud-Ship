@@ -1,0 +1,16 @@
+# Planted by make_synthetic.py (synth_c). Depth = 500 + 0.15 i m, -1.50 m from i = 250.
+file: synth_c_order_flat.las
+tolerance_m: 0.05
+expected:
+  - check: depth_order     # i 249 -> 250: 537.35 -> 536.00 m
+    curve: DEPT
+    severity: error
+    top_m: 536.00
+    base_m: 537.35
+    count: 1
+  - check: flatline        # i 400-429: RT held at the value of i 400
+    curve: RT
+    severity: warning
+    top_m: 558.50
+    base_m: 562.85
+    count: 30

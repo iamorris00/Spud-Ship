@@ -1,0 +1,18 @@
+# Planted by make_synthetic.py (synth_b). Depth = 2000 + 0.1524 i m (0.5 ft step).
+file: synth_b_units.las
+tolerance_m: 0.05
+expected:
+  - check: depth_unit      # STRT/STOP/DEPT in M, STEP in FT
+    curve: DEPT
+    severity: warning
+  - check: depth_reference # no DREF/LMF/DMF; PDAT=GL is the permanent datum, not used
+    curve: null
+    severity: warning
+  - check: depth_type      # depth curve described only as "Depth"
+    curve: DEPT
+    severity: info
+  - check: out_of_bounds   # i 200-207: GR between -15 and -5 gAPI
+    curve: GR
+    top_m: 2030.48
+    base_m: 2031.567
+    count: 8
