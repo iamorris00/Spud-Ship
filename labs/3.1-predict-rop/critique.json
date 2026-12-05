@@ -1,7 +1,7 @@
 {
   "lab": "3.1",
   "provenance": "authored",
-  "provenance_note": "Written to reproduce a common agent failure. Numbers come from running site/scripts/lab3_1_split_experiment.py on four real FORGE wells. The MAE of 5.7 m/h in turn t4 is the feet-weighted mean of the per-well MAEs of the 5-fold random split with depth (4.7, 6.8, 8.1 and 3.2 m/h); 26.1 m/h is the same for the by-well run without depth (30.6, 24.7, 23.2, 24.7). Replace with a recorded session from the reference agent before release.",
+  "provenance_note": "Written to reproduce a common agent failure. Numbers come from running site/scripts/lab3_1_split_experiment.py on four real FORGE wells. The output of turn t4 (Held-out MAE: 5.6 m/h) is the real printed output of the t3 code run as written on the four-well per-foot table (32,433 feet, mean ROP 28.8 m/h). The 26.1 m/h in m3 is the feet-weighted mean of the per-well by-well MAEs printed by the experiment script (30.6, 24.7, 23.2, 24.7). Replace with a recorded session from the reference agent before release.",
   "title": {
     "es": "El MAE que reconocía el pozo",
     "en": "The MAE that recognised the well"
@@ -39,14 +39,14 @@
       "role": "agent",
       "kind": "tool",
       "command": "python rop_model.py",
-      "output": "Held-out MAE: 5.7 m/h"
+      "output": "Held-out MAE: 5.6 m/h"
     },
     {
       "id": "t5",
       "role": "agent",
       "text": {
-        "es": "Listo. El modelo está validado en datos retenidos: el error medio es 5.7 m/h sobre una ROP media de 28.8 m/h, así que cumple el criterio de aceptación y se puede usar para planificar el próximo pozo.",
-        "en": "Done. The model is validated on held-out data: the mean error is 5.7 m/h on a mean ROP of 28.8 m/h, so it meets the acceptance criterion and can be used to plan the next well."
+        "es": "Listo. El modelo está validado en datos retenidos: el error medio es 5.6 m/h sobre una ROP media de 28.8 m/h, así que cumple el criterio de aceptación y se puede usar para planificar el próximo pozo.",
+        "en": "Done. The model is validated on held-out data: the mean error is 5.6 m/h on a mean ROP of 28.8 m/h, so it meets the acceptance criterion and can be used to plan the next well."
       }
     }
   ],
