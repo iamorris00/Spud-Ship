@@ -1,0 +1,23 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Cada paso tiene su punto de control (filas, rango de profundidad, mediana de ROP) y lo ejecutaste antes de seguir?
+    en: Does each step have its checkpoint (rows, depth range, median ROP) and did you run it before moving on?
+  - es: ¿Las funciones de agregación y de métricas tienen una prueba con datos sintéticos de respuesta conocida?
+    en: Do the aggregation and metric functions have a test on synthetic data with a known answer?
+ENG:
+  - es: ¿La ROP de cada pie se calcula solo con muestras en fondo, y el WOB, RPM y caudal de ese pie también?
+    en: Is each foot's ROP computed from on-bottom samples only, and its WOB, RPM and flow too?
+  - es: ¿Las unidades se convierten en un solo lugar, y cada pozo declara qué canales no registró (56-32 no tiene caudal de bombeo ni presión)?
+    en: Are units converted in one place, and does each well declare which channels it did not record (56-32 has no pump flow or pressure)?
+  - es: ¿Los picos físicamente imposibles (profundidad de 735,423 ft en un pozo de 10,987 ft) se descartan antes de agrupar por pie?
+    en: Are physically impossible spikes (depth of 735,423 ft in a 10,987 ft well) dropped before grouping by foot?
+STAT:
+  - es: ¿Cada pozo de prueba quedó fuera del entrenamiento? ¿Cuántos pozos hay y qué tan estrecha es la conclusión con esa cantidad?
+    en: Was every test well left out of training? How many wells are there, and how narrow is the conclusion with that many?
+  - es: ¿Hay profundidad, hora o un identificador entre las variables? Si el modelo puede reconocer el pozo por una variable, la puntuación no sirve.
+    en: Is depth, time or an identifier among the features? If the model can recognise the well from a feature, the score is worthless.
+  - es: ¿Reportaste el error por pozo y no solo un promedio agrupado? ¿Cuál es la línea base (predecir siempre la media)?
+    en: Did you report error per well, not just a pooled average? What is the baseline (always predict the mean)?
+AI:
+  - es: Cuando el agente dijo "validado en datos retenidos", ¿qué división usó y qué ejecutó para demostrarlo?
+    en: When the agent said "validated on held-out data", which split did it use and what did it run to show it?

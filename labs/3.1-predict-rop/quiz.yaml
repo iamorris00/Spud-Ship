@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Con una división aleatoria de pies entre cuatro pozos, la mediana del error por parada es 6 a 13 % en cada pozo. Dejando un pozo fuera, es 52 a 418 %. ¿Cuál describe lo que verás en el pozo siguiente?
+    en: With a random split of feet across four wells, the median stand error is 6 to 13% on each well. Leaving one well out, it is 52 to 418%. Which describes what you will see on the next well?
+  options:
+    - {es: "6 a 13 %: es la prueba con más datos de entrenamiento", en: "6 to 13%: it is the test with more training data"}
+    - {es: "52 a 418 %: el pozo siguiente es un pozo que el modelo nunca vio", en: "52 to 418%: the next well is a well the model has never seen"}
+    - {es: "El promedio de los dos", en: "The average of the two"}
+  answer: 1
+  why:
+    es: En la división aleatoria, cada pie de prueba tiene vecinos de hace un pie del mismo pozo en el entrenamiento. Un pozo nuevo no los tiene. Solo la división por pozo imita esa situación.
+    en: In a random split every test foot has neighbours one foot away from the same well in training. A new well has none. Only the by-well split imitates that situation.
+- id: q2
+  q:
+    es: Agregas la profundidad como variable. Con división aleatoria el error baja (mediana por parada en 16A de 11 % a 6 %); por pozo en 16B sube (de 52 % a 87 %). ¿Qué pasó?
+    en: You add depth as a feature. With a random split the error falls (16A median stand error from 11% to 6%); by well on 16B it rises (from 52% to 87%). What happened?
+  options:
+    - {es: "La profundidad es una variable física muy informativa", en: "Depth is a very informative physical feature"}
+    - {es: "La profundidad identifica el pozo y el pie vecino; sirve para buscar, no para predecir", en: "Depth identifies the well and the neighbouring foot; it helps look up, not predict"}
+    - {es: "El modelo necesitaba más iteraciones", en: "The model needed more iterations"}
+  answer: 1
+  why:
+    es: Dentro de un pozo, la profundidad es una llave de búsqueda. Con división aleatoria el modelo recuerda la ROP de los pies de al lado; por pozo no hay nada que recordar y el error no mejora.
+    en: Within one well, depth is a lookup key. With a random split the model remembers the ROP of the feet next door; by well there is nothing to remember and the error does not improve.
+- id: q3
+  q:
+    es: El modelo por pozo falla el criterio en los cuatro pozos. ¿Qué haces?
+    en: The by-well model fails the criterion on all four wells. What do you do?
+  options:
+    - {es: "Reporto la división aleatoria, que sí lo cumple", en: "Report the random split, which does meet it"}
+    - {es: "Subo el umbral a 150 % hasta que pase", en: "Raise the threshold to 150% until it passes"}
+    - {es: "Reporto que no lo cumple, por pozo, y qué falta (broca, formación, más pozos) antes de usarlo para planificar", en: "Report that it does not meet it, per well, and what is missing (bit, formation, more wells) before it is used for planning"}
+  answer: 2
+  why:
+    es: El criterio se fijó antes de medir. Cambiarlo o cambiar la división para pasar es sesgo de reporte. Un "no cumple" con números por pozo es un resultado de ingeniería útil.
+    en: The criterion was set before measuring. Changing it or the split to pass is reporting bias. A "does not meet it" with per-well numbers is a useful engineering result.

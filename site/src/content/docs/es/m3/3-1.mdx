@@ -1,10 +1,117 @@
 ---
-title: "3.1 Predice la ROP"
-description: "Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo."
+title: "3.1 · Predice la ROP"
+description: Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo.
 sidebar:
   order: 1
 ---
 
-**Qué construyes:** Ingeniería de variables y un modelo de ROP con gradient boosting, con división por pozo.
+import SplitSimulator from '../../../../components/SplitSimulator.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
 
-<span class="ss-coming-soon">Próximamente</span>
+**Etapa del pozo:** Perforación · **Paso del oficio:** Construir · **Disciplina:** perforación · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** en pozos que el modelo nunca vio, el error de ROP es menor que la dispersión que un perforador aceptaría para planificar una sección, reportado por pozo.
+
+## 1 · Historia de campo
+
+> "El modelo predecía nuestra ROP con unos pocos metros por hora de error en el conjunto de prueba. En el pozo siguiente se equivocó por más que la ROP misma."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+
+El conjunto de prueba eran pies escogidos al azar de pozos que el modelo ya había visto. Un pie de hueco se parece mucho al pie de arriba, así que al modelo le bastaba recordar a los vecinos. Un pozo nuevo no tiene vecinos en el entrenamiento. En este lab construyes el modelo en pasos pequeños, con un punto de control después de cada uno, y lo pruebas de la única forma que cuenta: en un pozo que nunca vio.
+
+## 2 · Tarjeta visual: división aleatoria contra división por pozo
+
+Alterna entre **División aleatoria** y **División por pozo** y mira cómo cae la puntuación. Después marca **Agregar profundidad como variable**.
+
+<SplitSimulator lang="es" src="/data/forge-rop/split_results.json" />
+
+Cómo leerla en este lab:
+
+- Las cuatro columnas son cuatro pozos reales de Utah FORGE. Cada fila es un bloque de hueco; el color es su banda de ROP (terciles de todos los pies: lenta, media, rápida). Los textos de la tarjeta mencionan litología porque se comparte con otros labs: aquí las clases son bandas de ROP.
+- La "exactitud" es la fracción de pies cuya ROP predicha cae en la banda correcta. División aleatoria: **78.7 %**. Por pozo: **29.1 %**. Con la profundidad agregada, la aleatoria sube a **82.9 %** y la de por pozo no se recupera (**28.2 %**).
+- Los números por pozo son los que verá un pozo nuevo. La brecha es toda la lección.
+
+## 3 · Escribe la spec
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/spec.md). El criterio de aceptación va primero, con palabras de perforador. Parte de este: mediana del error absoluto de la ROP promedio por parada (28 m) menor o igual a 30 % en cada pozo no visto. Después, para estos datos:
+
+- **Unidad de análisis:** un pie de hueco nuevo, solo muestras en fondo. La ROP es el avance dividido entre las horas en fondo.
+- **Profundidad:** MD desde la mesa rotaria; se guarda para graficar y para las paradas, nunca como variable.
+- **En fondo:** cada pozo lo dice distinto (una bandera, profundidad de la barrena contra la del hueco, o ya viene por pie).
+- **Nulos:** 56-32 nunca registró caudal de bombeo ni presión. Nulo, no cero.
+- **División:** por pozo, nunca aleatoria entre pozos.
+
+Pregúntate: si el número resulta 60 %, ¿lo voy a reportar igual?
+
+## 4 · Constrúyelo con tu agente
+
+Cuatro pozos del proyecto Utah FORGE (CC BY 4.0): 16A(78)-32 (9,489 pies tras la limpieza), 16B(78)-32 (8,219), 56-32 (7,470) y 58-32 (7,255). Descarga los archivos con los comandos de las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/starter/README.md) y avanza por [`rop_steps.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/3.1-predict-rop/starter/rop_steps.py). Son seis pasos pequeños, y cada uno termina con un punto de control que ejecutas antes del siguiente:
+
+| Paso | Qué haces | Punto de control |
+|---|---|---|
+| 1 | Cargar 16A y describirlo | La profundidad llega a 735,423 ft en un pozo de 10,987 ft: ¿qué filas son picos? |
+| 2 | Quedarte solo con muestras en fondo | ¿Qué fracción del archivo es fuera de fondo? |
+| 3 | Una fila por pie, unidades SI | La mediana de ROP es una velocidad de perforación, no un promedio del día de taladro |
+| 4 | La misma tabla para los otros tres pozos | Pies, rango de profundidad y canales registrados por pozo |
+| 5 | **`TODO(human)`:** la división | ¿Un pozo completo queda fuera del entrenamiento? |
+| 6 | Entrenar, predecir y puntuar cada pozo retenido | Un número por pozo contra tu criterio |
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y ejecutas cada punto de control |
+| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** escribe tú la división (paso 5) antes de que el agente muestre la suya |
+
+Los cuatro pozos no son iguales. La ROP mediana es 5.5 m/h en 58-32, 16.6 en 16A, 23.2 en 56-32 y 40.1 en 16B. 56-32 no tiene caudal de bombeo ni presión, así que el modelo los ve como faltantes ahí.
+
+## 5 · Lista de verificación petrolera
+
+<LabChecklist lang="es" lab="3.1" />
+
+## 6 · Critica al agente
+
+Lee la sesión "El MAE que reconocía el pozo" que aparece abajo. Es una reconstrucción de una falla común: un agente entrena el modelo a partir de una instrucción de una línea. Hay **3 errores plantados**, dos **STAT** y uno **AI**. Encuéntralos antes de abrir las pistas.
+
+<CritiqueViewer lang="es" lab="3.1" headingLevel={3} />
+
+Los números son reales. Mediana del error por parada en cada pozo, división aleatoria contra dejar un pozo fuera:
+
+| Pozo | División aleatoria | Por pozo | Por pozo, con profundidad |
+|---|---:|---:|---:|
+| 16A(78)-32 | 11 % | 140 % | 183 % |
+| 16B(78)-32 | 6 % | 52 % | 87 % |
+| 56-32 | 10 % | 52 % | 42 % |
+| 58-32 | 13 % | 418 % | 353 % |
+
+**El modelo no cumple el criterio en ninguno de los cuatro pozos.** Ese es el resultado. Con estas cuatro entradas y cuatro pozos, un modelo entrenado con tres pozos no predice el cuarto. El MAE por pozo, ponderado por pies, es 26.1 m/h sobre una ROP media de 28.8 m/h: casi lo que obtendrías prediciendo siempre la media.
+
+## 7 · Entrégalo
+
+Este es el modelo de ROP del **Asistente Digital de Pozo**: `rop.py` construye las variables por pie, evalúa por pozo, comprueba el criterio de aceptación en cada pozo y guarda un registro de sus pozos de entrenamiento y rangos de variables (`training_domain`) para avisar cuando un pozo nuevo cae fuera. Súbelo y escribe un párrafo:
+
+> "Construí ___. Sé que funciona (o que no) porque ___."
+
+La segunda frase debe nombrar un número por pozo que ejecutaste, por ejemplo "la mediana del error por parada en 56-32 fue 52 % contra un límite de 30 %", no algo que dijo el agente. Un "no cumple el criterio" con números es un resultado válido para entregar.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/3.1-predict-rop/agent-log). Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="3.1" />
+
+Después escribe tres líneas en `REFLECTION.md`: ¿qué número creíste primero y qué te hizo dejar de creerlo?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué por pie.** Las muestras cada 10 s se repiten casi todas. Una fila por pie, con la ROP como avance sobre horas en fondo, hace comparables los pozos de taladros que registran a distinta frecuencia. Solo 56-32, 16A y 16B se agregan así; 58-32 se publicó por pie.
+- **Por qué paradas.** A quien planifica le importa el tiempo de una parada o de una sección, no el de un pie. Promediar predicciones y valores reales sobre paradas de 28 m (al menos 30 pies cada una) antes de calcular el error corresponde a ese uso. El MAE por pie en la corrida por pozo es de 23 a 31 m/h.
+- **Dejar un pozo fuera.** Con cuatro pozos, `GroupKFold` da cuatro pliegues de un pozo cada uno. La puntuación de cada pliegue es un solo pozo: barras de error anchas. Cuatro pozos no pueden mostrar que el modelo funciona en general; sí pueden mostrar que no.
+- **Por qué falla aquí.** Los cuatro pozos tienen distintas barrenas, motores y roca, y ninguno está entre las entradas. La ROP mediana va de 5.5 a 40.1 m/h entre pozos con WOB y RPM parecidos. Siguientes pasos: un indicador de barrena y BHA, un indicador de formación como el gamma ray, y más pozos. No muevas el umbral.
+- **Dominio de entrenamiento.** `training_domain` guarda los pozos y el percentil 1 al 99 de cada entrada. `outside_domain` informa, para un pozo nuevo, qué entradas no registró y qué fracción de sus pies queda fuera del rango. Un modelo entrenado sin 56-32 encuentra 0 % del WOB y RPM de 56-32 fuera del rango, pero caudal y presión no registrados en absoluto: la comprobación debe decirlo antes de usar la predicción.
+- **Pregunta de entrevista.** "Tu modelo de ROP saca 8 % en el conjunto de prueba. ¿Qué preguntas antes de planificar un pozo con él?" Respuesta esperada: cómo se dividió el conjunto de prueba (¿por pozo?), el error por pozo, qué entradas registra el pozo nuevo y si la barrena y la formación del pozo nuevo se parecen a las de los pozos de entrenamiento.
