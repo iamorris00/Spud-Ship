@@ -1,0 +1,133 @@
+{
+  "lab": "0.1",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure. Replace with a recorded session from the reference agent before wave-1 release.",
+  "title": {
+    "es": "El visor que dibujó los nulos",
+    "en": "The viewer that drew the nulls"
+  },
+  "mistake_count": 2,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Tengo un archivo LAS en data/well.las. Hazme una página web que muestre las curvas.",
+        "en": "I have a LAS file in data/well.las. Make me a web page that shows the curves."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Voy a leer el archivo, convertirlo a JSON y graficarlo con Plotly. lasio no está instalado, así que escribo un lector simple.",
+        "en": "I'll read the file, convert it to JSON and plot it with Plotly. lasio isn't installed, so I'll write a simple reader."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "viewer.py",
+      "code": {
+        "lang": "python",
+        "content": "import json\n\ndef read_las(path):\n    curves, rows, section = [], [], None\n    for line in open(path):\n        line = line.strip()\n        if line.startswith('~'):\n            section = line[1].upper()\n            continue\n        if not line or line.startswith('#'):\n            continue\n        if section == 'C':\n            curves.append(line.split('.')[0].strip())\n        elif section == 'A':\n            rows.append([float(v) for v in line.split()])\n    return curves, rows\n\ncurves, rows = read_las('data/well.las')\ndata = {name: [r[i] for r in rows] for i, name in enumerate(curves)}\njson.dump(data, open('well.json', 'w'))"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "code",
+      "file": "index.html",
+      "code": {
+        "lang": "html",
+        "content": "<div id=\"plot\"></div>\n<script src=\"https://cdn.plot.ly/plotly-2.35.2.min.js\"></script>\n<script>\nfetch('well.json').then(r => r.json()).then(d => {\n  const names = Object.keys(d).filter(k => k !== 'DEPT');\n  const traces = names.map((n, i) => ({\n    x: d[n], y: d.DEPT, name: n, xaxis: 'x' + (i + 1)\n  }));\n  const layout = { grid: { rows: 1, columns: names.length },\n                   yaxis: { title: 'DEPT' } };\n  Plotly.newPlot('plot', traces, layout);\n});\n</script>"
+      }
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python viewer.py",
+      "output": "(no output)"
+    },
+    {
+      "id": "t6",
+      "role": "agent",
+      "text": {
+        "es": "Listo. viewer.py generó well.json con las curvas DEPT, GR, ILD y RHOB. Abre index.html en el navegador para ver las pistas.",
+        "en": "Done. viewer.py wrote well.json with curves DEPT, GR, ILD and RHOB. Open index.html in the browser to see the tracks."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [14, 15],
+      "title": {
+        "es": "El valor NULL se grafica como dato",
+        "en": "The NULL value is plotted as data"
+      },
+      "hints": [
+        {
+          "es": "Mira el eje X de la pista GR. ¿Qué rango tiene?",
+          "en": "Look at the X axis of the GR track. What range does it cover?"
+        },
+        {
+          "es": "Busca en el encabezado ~Well la línea NULL. ¿El lector la usa en algún momento?",
+          "en": "Find the NULL line in the ~Well header. Does the reader ever use it?"
+        }
+      ],
+      "answer": {
+        "es": "El lector convierte cada valor a número sin mirar el NULL del encabezado. Los -999.25 llegan a la gráfica: el GR baja hasta -999 y la escala se estira tanto que la curva real se ve plana.",
+        "en": "The reader turns every value into a number without checking the header NULL. The -999.25 values reach the plot: GR drops to -999 and the scale stretches so far that the real curve looks flat."
+      },
+      "why_it_matters": {
+        "es": "Un GR negativo es físicamente imposible. Un nulo dibujado como dato se puede promediar, interpretar o usar para entrenar un modelo.",
+        "en": "A negative GR is physically impossible. A null drawn as data can be averaged, interpreted or used to train a model."
+      },
+      "fix": {
+        "es": "Usar un lector LAS probado (lasio convierte el NULL en NaN) y enviar NaN como null en el JSON, para que la gráfica deje un hueco.",
+        "en": "Use a tested LAS reader (lasio turns NULL into NaN) and send NaN as null in the JSON, so the plot leaves a gap."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t4",
+      "lines": [9, 10],
+      "title": {
+        "es": "La profundidad crece hacia arriba y no hay unidades ni referencia",
+        "en": "Depth increases upward, with no units or reference"
+      },
+      "hints": [
+        {
+          "es": "¿Dónde queda la parte más profunda del pozo en la gráfica?",
+          "en": "Where is the deepest part of the well on the plot?"
+        },
+        {
+          "es": "Relee el criterio de aceptación. ¿Qué dice sobre unidades y referencia de profundidad?",
+          "en": "Reread the acceptance criterion. What does it say about units and depth reference?"
+        }
+      ],
+      "answer": {
+        "es": "Plotly dibuja el eje Y creciendo hacia arriba, así que el fondo del pozo queda arriba. Además los títulos solo dicen 'DEPT' y 'GR': sin unidades ni referencia (KB, GL…), que el lector sí descartó al leer ~Curve.",
+        "en": "Plotly draws the Y axis increasing upward, so the bottom of the well ends up at the top. And the titles only say 'DEPT' and 'GR': no units and no reference (KB, GL…), which the reader threw away when it parsed ~Curve."
+      },
+      "why_it_matters": {
+        "es": "Incumple el criterio de aceptación. Una profundidad sin unidad ni referencia puede leerse en pies cuando está en metros, o desde la mesa rotaria cuando está desde el terreno.",
+        "en": "It fails the acceptance criterion. A depth with no unit or reference can be read in feet when it is in metres, or from the rotary table when it is from ground level."
+      },
+      "fix": {
+        "es": "Invertir el eje Y (autorange: 'reversed'), guardar la unidad de cada curva al leer ~Curve y mostrarla en cada pista junto con la referencia de profundidad.",
+        "en": "Reverse the Y axis (autorange: 'reversed'), keep each curve's unit when reading ~Curve, and show it on every track together with the depth reference."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en el turno t5: el agente ejecutó el conversor, pero nunca miró los valores ni la gráfica. \"Listo\" significaba \"el script no falló\".",
+    "en": "Look at turn t5: the agent ran the converter but never looked at the values or the plot. \"Done\" meant \"the script did not crash\"."
+  }
+}

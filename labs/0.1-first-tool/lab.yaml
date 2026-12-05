@@ -1,0 +1,34 @@
+# Lab 0.1 — schema documented in labs/README.md
+id: "0.1"
+slug: first-tool
+module: 0
+wave: 1
+discipline: [all]
+title:
+  es: Tu primera herramienta en 30 minutos
+  en: Your first tool in 30 minutes
+builds:
+  es: Configura un agente y construye con él un visor web de registros LAS.
+  en: Set up one agent and vibe code a LAS log viewer web page with it.
+craft_focus:
+  es: El ciclo del agente, el contexto y los permisos; la escalera de prompts.
+  en: The agent loop, context and permissions; the prompting ladder.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada curva se muestra con su unidad y su referencia de profundidad, y los valores nulos nunca se dibujan.
+  en: Every curve is shown with its unit and depth reference, and nulls are never drawn.
+datasets: [kgs-sample-las]          # ids in data/manifest.yaml
+visual_card:
+  component: pipeline-diagram
+  id: agent-loop
+  title: {es: "El ciclo del agente", en: "The agent loop"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  es: site/src/content/docs/modulo-0/0-1-primera-herramienta.mdx
+  en: site/src/content/docs/en/module-0/0-1-first-tool.mdx
