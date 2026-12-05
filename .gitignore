@@ -13,3 +13,7 @@ data/cache/
 !data/samples/**/*.parquet
 .DS_Store
 Thumbs.db
+
+# local agent worktrees and settings
+.claude/
+.impeccable/

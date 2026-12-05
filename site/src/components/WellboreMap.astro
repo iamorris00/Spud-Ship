@@ -1,0 +1,846 @@
+---
+// Homepage: the course map drawn as a well schematic. Each module is a hole section; deeper = later.
+// All visible text comes from /i18n/<lang>.json. SVGs are decorative (aria-hidden); the HTML carries meaning.
+import { MODULES, TAGS, href, labSlug, plural, t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const h = s.home;
+
+// ---- schematic geometry (viewBox units; x centre = 60, each row is 0..100 tall and stretches) ----
+const CX = 60;
+const HOLE = [54, 46, 38, 31, 25, 20, 16, 13]; // half-width of the hole per section
+const CSG = HOLE.map((w) => w - 4); // half-width of the string set in that section
+const HANG_Y = 70; // liner hanger position in the section above the liner
+const TUBING = 5;
+const last = MODULES.length - 1;
+
+type Seg = { x: number; y1: number; y2: number; own: boolean };
+
+function stringsInRow(j: number): Seg[] {
+	const segs: Seg[] = [];
+	MODULES.forEach((m, k) => {
+		if (m.string === 'open') return;
+		if (m.string === 'casing' && k >= j) segs.push({ x: CSG[k], y1: 0, y2: 100, own: k === j });
+		if (m.string === 'liner') {
+			if (k === j) segs.push({ x: CSG[k], y1: 0, y2: 100, own: true });
+			if (k === j + 1) segs.push({ x: CSG[k], y1: HANG_Y, y2: 100, own: false });
+		}
+	});
+	return segs;
+}
+
+const packerRow = MODULES.findIndex((m) => m.features.includes('tubing'));
+const wirelineRow = MODULES.findIndex((m) => m.features.includes('wireline'));
+
+const rows = MODULES.map((m, j) => {
+	const strings = stringsInRow(j);
+	const hangers = strings.filter((g) => g.y1 === HANG_Y).map((g) => ({ inner: g.x, outer: CSG[j] }));
+	const perfY = m.features.includes('perforations') ? [42, 54, 66, 78] : [];
+	const plugs = m.features.includes('plugs') ? [{ y1: 12, y2: 38 }, { y1: 58, y2: 88 }] : [];
+	const tubing = packerRow >= 0 && j <= packerRow ? (j === packerRow ? 30 : 100) : 0;
+	const wireline = wirelineRow >= 0 && j <= wirelineRow ? (j === wirelineRow ? 52 : 100) : 0;
+	const labs = m.labs.map((id) => ({ id, title: s.labs[id as keyof typeof s.labs].title, url: href(lang, `${m.slug}/${labSlug(id)}/`) }));
+	const mod = s.modules[String(m.id) as keyof typeof s.modules];
+	return { m, j, strings, hangers, perfY, plugs, tubing, wireline, labs, mod, shoe: m.string === 'open' ? null : CSG[j] };
+});
+
+const minHeights = ['7.5rem', '9rem', '10rem', '12.5rem', '11rem', '11rem', '10rem', '9rem'];
+const fmt = (n: number) => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', { useGrouping: n >= 10000 });
+const TD = MODULES[last].bottom;
+---
+
+<div class="wm not-content" data-lang={lang}>
+	<header class="wm-hero">
+		<p class="wm-eyebrow">{h.eyebrow}</p>
+		<h1 class="wm-title" id="_top">{h.title}</h1>
+		<p class="wm-motto">{h.motto}</p>
+		<p class="wm-lede">{h.lede}</p>
+
+		<section class="wm-tags" aria-labelledby={`wm-tags-${lang}`}>
+			<h2 class="wm-small-title" id={`wm-tags-${lang}`}>{h.tagsTitle}</h2>
+			<ul class="wm-chips">
+				{
+					TAGS.map((tag) => (
+						<li class="wm-chip">
+							<span class="wm-chip-code">{tag}</span>
+							<span class="wm-chip-name">{s.tags[tag].name}</span>
+							<span class="wm-chip-q">{s.tags[tag].question}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="wm-legend" aria-labelledby={`wm-legend-${lang}`}>
+			<h2 class="wm-small-title" id={`wm-legend-${lang}`}>{h.legendTitle}</h2>
+			<ul>
+				<li>
+					<svg viewBox="0 0 24 14" aria-hidden="true"><line class="csg" x1="3" y1="0" x2="3" y2="14" /><line class="csg" x1="21" y1="0" x2="21" y2="14" /></svg>
+					{h.legend.casing}
+				</li>
+				<li>
+					<svg viewBox="0 0 24 14" aria-hidden="true"><rect class="cement" x="0" y="0" width="24" height="14" /></svg>
+					{h.legend.cement}
+				</li>
+				<li>
+					<svg viewBox="0 0 24 14" aria-hidden="true"><rect class="leg-fm" x="0" y="0" width="24" height="14" /><rect class="bore" x="6" y="0" width="12" height="14" /><line class="oh" x1="6" y1="0" x2="6" y2="14" /><line class="oh" x1="18" y1="0" x2="18" y2="14" /></svg>
+					{h.legend.openHole}
+				</li>
+				<li>
+					<svg viewBox="0 0 24 14" aria-hidden="true"><line class="csg" x1="9" y1="0" x2="9" y2="14" /><line class="perf" x1="9" y1="4" x2="1" y2="4" /><line class="perf" x1="9" y1="10" x2="1" y2="10" /><line class="csg" x1="15" y1="0" x2="15" y2="14" /><line class="perf" x1="15" y1="4" x2="23" y2="4" /><line class="perf" x1="15" y1="10" x2="23" y2="10" /></svg>
+					{h.legend.perforations}
+				</li>
+				<li>
+					<svg viewBox="0 0 24 14" aria-hidden="true"><rect class="plug" x="4" y="1" width="16" height="12" /><path class="plug-x" d="M4 1L20 13M20 1L4 13" /></svg>
+					{h.legend.plug}
+				</li>
+			</ul>
+		</section>
+	</header>
+
+	<section class="wm-map" aria-label={h.mapLabel}>
+		<div class="wm-colhead" aria-hidden="true">
+			<span class="wm-axis-label">{h.depthAxis}</span>
+			<span></span>
+			<span class="wm-nts">{h.notToScale}</span>
+		</div>
+
+		<div class="wm-surface">
+			<div class="wm-depth"><span class="wm-depth-label">0</span></div>
+			<div class="wm-well wm-well-head">
+				<svg viewBox="0 0 120 64" aria-hidden="true" class="wm-tree">
+					<rect class="tree" x="55" y="4" width="10" height="6" />
+					<rect class="tree" x="53" y="10" width="14" height="22" />
+					<rect class="tree" x="35" y="18" width="18" height="6" />
+					<rect class="tree" x="67" y="18" width="18" height="6" />
+					<rect class="tree" x="29" y="15" width="6" height="12" />
+					<rect class="tree" x="85" y="15" width="6" height="12" />
+					<rect class="tree" x="49" y="32" width="22" height="8" />
+					<rect class="tree" x="42" y="40" width="36" height="10" />
+					<rect class="tree" x={CX - CSG[0] - 2} y="50" width={2 * CSG[0] + 4} height="6" />
+					{rows[0].strings.map((g) => <line class="csg" x1={CX - g.x} x2={CX - g.x} y1="56" y2="64" />)}
+					{rows[0].strings.map((g) => <line class="csg" x1={CX + g.x} x2={CX + g.x} y1="56" y2="64" />)}
+					<line class="tub" x1={CX - TUBING} x2={CX - TUBING} y1="50" y2="64" />
+					<line class="tub" x1={CX + TUBING} x2={CX + TUBING} y1="50" y2="64" />
+				</svg>
+			</div>
+			<div class="wm-surface-label">{h.surface}</div>
+		</div>
+
+		<ol class="wm-sections">
+			{
+				rows.map((r) => (
+					<li class="wm-section" style={`--min-h:${minHeights[r.j]}`} data-section={r.m.id}>
+						<div class="wm-depth">
+							<span class="wm-depth-label">{fmt(r.m.top)}</span>
+						</div>
+						<div class={`wm-well fm-${r.j % 2}`}>
+							<svg class="wm-slice" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
+								<rect class="bore" x={CX - HOLE[r.j]} y="0" width={2 * HOLE[r.j]} height="100" />
+								{r.m.string !== 'open' && (
+									<>
+										<rect class="cement" x={CX - HOLE[r.j]} y="0" width={HOLE[r.j] - CSG[r.j]} height="100" />
+										<rect class="cement" x={CX + CSG[r.j]} y="0" width={HOLE[r.j] - CSG[r.j]} height="100" />
+									</>
+								)}
+								<line class="oh" x1={CX - HOLE[r.j]} x2={CX - HOLE[r.j]} y1="0" y2="100" />
+								<line class="oh" x1={CX + HOLE[r.j]} x2={CX + HOLE[r.j]} y1="0" y2="100" />
+								{r.perfY.map((y) => (
+									<>
+										<line class="perf" x1={CX - CSG[r.j]} x2={CX - HOLE[r.j] - 5} y1={y} y2={y} />
+										<line class="perf" x1={CX + CSG[r.j]} x2={CX + HOLE[r.j] + 5} y1={y} y2={y} />
+									</>
+								))}
+								{r.hangers.map((g) => (
+									<>
+										<rect class="hanger" x={CX - g.outer} y={HANG_Y - 3} width={g.outer - g.inner} height="3" />
+										<rect class="hanger" x={CX + g.inner} y={HANG_Y - 3} width={g.outer - g.inner} height="3" />
+									</>
+								))}
+								{r.strings.map((g) => (
+									<>
+										<line class={g.own ? 'csg own' : 'csg'} x1={CX - g.x} x2={CX - g.x} y1={g.y1} y2={g.y2} />
+										<line class={g.own ? 'csg own' : 'csg'} x1={CX + g.x} x2={CX + g.x} y1={g.y1} y2={g.y2} />
+									</>
+								))}
+								{r.tubing > 0 && (
+									<>
+										<line class="tub" x1={CX - TUBING} x2={CX - TUBING} y1="0" y2={r.tubing} />
+										<line class="tub" x1={CX + TUBING} x2={CX + TUBING} y1="0" y2={r.tubing} />
+									</>
+								)}
+								{r.j === packerRow && (
+									<>
+										<rect class="packer" x={CX - CSG[r.j]} y={r.tubing - 6} width={CSG[r.j] - TUBING} height="6" />
+										<rect class="packer" x={CX + TUBING} y={r.tubing - 6} width={CSG[r.j] - TUBING} height="6" />
+									</>
+								)}
+								{r.wireline > 0 && <line class="wire" x1={CX} x2={CX} y1="0" y2={r.wireline} />}
+								{r.j === wirelineRow && <rect class="tool" x={CX - 3} y={r.wireline} width="6" height="26" />}
+								{r.plugs.map((p) => (
+									<>
+										<rect class="plug" x={CX - HOLE[r.j]} y={p.y1} width={2 * HOLE[r.j]} height={p.y2 - p.y1} />
+										<path class="plug-x" d={`M${CX - HOLE[r.j]} ${p.y1}L${CX + HOLE[r.j]} ${p.y2}M${CX + HOLE[r.j]} ${p.y1}L${CX - HOLE[r.j]} ${p.y2}`} />
+									</>
+								))}
+							</svg>
+							{r.shoe !== null && (
+								<svg class="wm-shoe" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
+									<polygon class="shoe" points={`${CX - r.shoe},0 ${CX - r.shoe},8 ${CX - r.shoe - 4},8`} />
+									<polygon class="shoe" points={`${CX + r.shoe},0 ${CX + r.shoe},8 ${CX + r.shoe + 4},8`} />
+								</svg>
+							)}
+						</div>
+						<div class="wm-card">
+							<p class="wm-meta">
+								<span class="wm-mid">M{r.m.id}</span>
+								<span>
+									{fmt(r.m.top)}–{fmt(r.m.bottom)} m
+								</span>
+								<span>
+									{h.holeSize} {r.m.hole}″
+								</span>
+							</p>
+							<div class="wm-info">
+								<h3 class="wm-stage">
+									<a class="wm-stretch" href={href(lang, `${r.m.slug}/`)}>
+										{r.mod.stage}
+									</a>
+								</h3>
+								<p class="wm-subtitle">{r.mod.subtitle}</p>
+								<dl class="wm-facts">
+									<div>
+										<dt>{h.craft}</dt>
+										<dd>{r.mod.craft}</dd>
+									</div>
+									<div>
+										<dt>{h.labsLabel}</dt>
+										<dd>{plural(h.labCount, r.labs.length)}</dd>
+									</div>
+								</dl>
+							</div>
+							<ol class="wm-labs">
+								{r.labs.map((lab) => (
+									<li>
+										<a href={lab.url}>
+											<span class="wm-lab-id">{lab.id}</span>
+											<span>{lab.title}</span>
+										</a>
+									</li>
+								))}
+							</ol>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+
+		<div class="wm-td">
+			<div class="wm-depth"><span class="wm-depth-label">{fmt(TD)}</span></div>
+			<div class="wm-well wm-well-td fm-0">
+				<svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
+					<path class="bore" d={`M${CX - HOLE[last]} 0V14Q${CX - HOLE[last]} 26 ${CX} 26Q${CX + HOLE[last]} 26 ${CX + HOLE[last]} 14V0Z`} />
+					<path class="oh" d={`M${CX - HOLE[last]} 0V14Q${CX - HOLE[last]} 26 ${CX} 26Q${CX + HOLE[last]} 26 ${CX + HOLE[last]} 14V0`} />
+				</svg>
+			</div>
+			<div class="wm-td-label">{h.td}</div>
+		</div>
+	</section>
+
+	<footer class="wm-footer">
+		<dl class="wm-titleblock">
+			<div><dt>{h.titleBlock.drawing}</dt><dd>{h.titleBlock.drawingValue}</dd></div>
+			<div><dt>{h.titleBlock.well}</dt><dd>{h.titleBlock.wellValue}</dd></div>
+			<div><dt>{h.titleBlock.scale}</dt><dd>{h.titleBlock.scaleValue}</dd></div>
+			<div><dt>{h.titleBlock.rev}</dt><dd>{h.titleBlock.revValue}</dd></div>
+		</dl>
+		<nav class="wm-components" aria-labelledby={`wm-comp-${lang}`}>
+			<h2 class="wm-small-title" id={`wm-comp-${lang}`}>{h.componentsTitle}</h2>
+			<a href={href(lang, 'components/log-viewer/')}>{h.logViewerLink} →</a>
+		</nav>
+	</footer>
+</div>
+
+<script>
+	// Scroll position = bit position: mark the hole section crossing the middle of the viewport.
+	const sections = document.querySelectorAll<HTMLElement>('.wm-section');
+	if ('IntersectionObserver' in window && sections.length) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (e.isIntersecting) {
+						sections.forEach((s) => s.removeAttribute('data-active'));
+						(e.target as HTMLElement).setAttribute('data-active', '');
+					}
+				}
+			},
+			{ rootMargin: '-50% 0px -50% 0px' },
+		);
+		sections.forEach((s) => io.observe(s));
+	}
+</script>
+
+<style>
+	.wm {
+		--ink: var(--sl-color-white);
+		--paper: var(--sl-color-black);
+		--muted: var(--sl-color-gray-3);
+		--rule: var(--sl-color-gray-5);
+		--accent: var(--sl-color-accent);
+		--accent-soft: color-mix(in srgb, var(--sl-color-accent) 22%, var(--paper));
+		--fm-a: color-mix(in srgb, var(--ink) 5%, var(--paper));
+		--fm-b: color-mix(in srgb, var(--ink) 9%, var(--paper));
+		--hatch: color-mix(in srgb, var(--ink) 14%, transparent);
+		--cement: color-mix(in srgb, var(--ink) 30%, var(--paper));
+		--mono: var(--ss-mono);
+		--depth-w: 2.75rem;
+		--well-w: 5.25rem;
+		color: var(--ink);
+		margin-top: 1rem;
+	}
+	@media (min-width: 40rem) {
+		.wm {
+			--depth-w: 4rem;
+			--well-w: 8.5rem;
+		}
+	}
+
+	/* ---------- hero ---------- */
+	.wm-eyebrow,
+	.wm-small-title,
+	.wm-meta,
+	.wm-axis-label,
+	.wm-nts,
+	.wm-facts dt,
+	.wm-titleblock dt {
+		font-family: var(--mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.wm-eyebrow {
+		margin: 0;
+	}
+	.wm-title {
+		font-size: clamp(2.4rem, 8vw, 4rem);
+		line-height: 1;
+		letter-spacing: -0.02em;
+		margin: 0.4rem 0 0.6rem;
+		font-weight: 800;
+	}
+	.wm-motto {
+		font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+		line-height: 1.25;
+		margin: 0;
+		max-width: 32ch;
+		font-weight: 600;
+	}
+	.wm-lede {
+		color: var(--sl-color-gray-2);
+		max-width: 60ch;
+		margin: 1rem 0 1.75rem;
+	}
+	.wm-small-title {
+		font-weight: 600;
+		margin: 0 0 0.6rem;
+		line-height: 1.4;
+	}
+
+	.wm-chips {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	@media (min-width: 50rem) {
+		.wm-chips {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	.wm-chip {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: 0.5rem;
+		row-gap: 0.25rem;
+		border: 1px solid var(--ink);
+		padding: 0.5rem 0.6rem;
+		margin: 0;
+		background: var(--paper);
+	}
+	.wm-chip-code {
+		font-family: var(--mono);
+		font-weight: 700;
+		font-size: var(--sl-text-sm);
+		color: var(--paper);
+		background: var(--ink);
+		padding: 0 0.35rem;
+		align-self: start;
+	}
+	.wm-chip-name {
+		font-weight: 600;
+		font-size: var(--sl-text-sm);
+		align-self: center;
+	}
+	.wm-chip-q {
+		grid-column: 1 / -1;
+		font-size: var(--sl-text-xs);
+		color: var(--muted);
+		line-height: 1.35;
+	}
+
+	.wm-legend {
+		margin-top: 1.25rem;
+	}
+	.wm-legend ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.1rem;
+		font-size: var(--sl-text-xs);
+	}
+	.wm-legend li {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0;
+	}
+	.wm-legend svg {
+		width: 1.5rem;
+		height: 0.9rem;
+		flex: none;
+	}
+	.leg-fm {
+		fill: var(--fm-b);
+	}
+
+	/* ---------- map frame ---------- */
+	.wm-map {
+		margin-top: 2.5rem;
+		border: 1px solid var(--ink);
+		outline: 1px solid var(--rule);
+		outline-offset: 3px;
+		background: var(--paper);
+	}
+	.wm-colhead,
+	.wm-surface,
+	.wm-section,
+	.wm-td {
+		display: grid;
+		grid-template-columns: var(--depth-w) var(--well-w) minmax(0, 1fr);
+	}
+	.wm-colhead {
+		border-bottom: 1px solid var(--rule);
+		padding: 0.35rem 0;
+		align-items: end;
+	}
+	.wm-axis-label {
+		text-align: right;
+		padding-right: 0.4rem;
+		font-size: 0.65rem;
+		line-height: 1.2;
+	}
+	.wm-nts {
+		text-align: right;
+		padding-right: 0.6rem;
+		font-size: 0.65rem;
+	}
+
+	/* depth scale */
+	.wm-depth {
+		position: relative;
+		border-right: 1px solid var(--ink);
+		/* minor ticks every 0.5rem, on the right edge */
+		background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 0.75rem) right top / 0.35rem 100% no-repeat;
+	}
+	.wm-depth::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 0.9rem;
+		border-top: 1px solid var(--ink);
+	}
+	.wm-depth-label {
+		position: absolute;
+		top: -0.55rem;
+		right: 1.05rem;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		line-height: 1.1;
+		background: var(--paper);
+		padding: 0 0.1rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* surface */
+	.wm-surface {
+		border-bottom: 2px solid var(--ink);
+	}
+	.wm-surface .wm-depth {
+		background: none;
+		border-right-color: transparent;
+	}
+	.wm-surface .wm-depth::before {
+		display: none;
+	}
+	.wm-surface .wm-depth-label {
+		top: auto;
+		bottom: -0.55rem;
+	}
+	.wm-well-head svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-top: 0.75rem;
+	}
+	.wm-surface-label,
+	.wm-td-label {
+		align-self: end;
+		padding: 0 0.75rem 0.3rem;
+		font-family: var(--mono);
+		font-size: var(--sl-text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	/* hole sections */
+	.wm-sections {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.wm-section {
+		position: relative;
+		min-height: var(--min-h);
+		margin: 0;
+	}
+	.wm-section + .wm-section .wm-card {
+		border-top: 1px dashed var(--rule);
+	}
+	.wm-well {
+		position: relative;
+		background:
+			repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 0.45rem),
+			var(--fm-a);
+	}
+	.wm-well.fm-1 {
+		background:
+			repeating-linear-gradient(45deg, var(--hatch) 0 1px, transparent 1px 0.3rem),
+			var(--fm-b);
+	}
+	.wm-well-head {
+		background: none;
+	}
+	.wm-slice {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.wm-shoe {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		height: 0.5rem;
+	}
+
+	/* schematic strokes: never scale with the stretched rows */
+	.wm :global(svg) line,
+	.wm :global(svg) path,
+	.wm :global(svg) rect,
+	.wm :global(svg) polygon {
+		vector-effect: non-scaling-stroke;
+	}
+	.bore {
+		fill: var(--paper);
+		transition: fill 160ms ease;
+	}
+	.cement {
+		fill: var(--cement);
+	}
+	.oh {
+		stroke: var(--ink);
+		stroke-width: 1;
+		fill: none;
+	}
+	.csg {
+		stroke: var(--ink);
+		stroke-width: 2.25;
+		transition: stroke 160ms ease;
+	}
+	.tub {
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.wire {
+		stroke: var(--ink);
+		stroke-width: 1;
+		stroke-dasharray: 3 2;
+	}
+	.tool,
+	.packer,
+	.hanger,
+	.tree,
+	.shoe {
+		fill: var(--ink);
+	}
+	.tree {
+		fill: var(--paper);
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.perf {
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.plug {
+		fill: var(--cement);
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.plug-x {
+		stroke: var(--ink);
+		stroke-width: 1;
+		fill: none;
+	}
+
+	/* card */
+	.wm-card {
+		padding: 0.9rem 0.75rem 1rem;
+		display: grid;
+		gap: 0.6rem;
+		align-content: start;
+	}
+	@media (min-width: 50rem) {
+		.wm-card {
+			grid-template-columns: minmax(13rem, 1fr) minmax(0, 1.15fr);
+			grid-template-areas: 'meta meta' 'info labs';
+			column-gap: 1.5rem;
+			padding: 1rem 1.25rem 1.1rem;
+		}
+		.wm-meta {
+			grid-area: meta;
+		}
+		.wm-info {
+			grid-area: info;
+		}
+		.wm-labs {
+			grid-area: labs;
+		}
+	}
+	.wm-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.15rem 0.75rem;
+		margin: 0;
+		font-size: 0.68rem;
+	}
+	.wm-mid {
+		color: var(--ink);
+		font-weight: 700;
+	}
+	.wm-stage {
+		font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+		line-height: 1.2;
+		margin: 0;
+		font-weight: 700;
+	}
+	.wm-stretch {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.wm-stretch::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+	.wm-stretch:focus-visible {
+		outline: none;
+	}
+	.wm-stretch:focus-visible::after {
+		outline: 2px solid var(--accent);
+		outline-offset: -3px;
+	}
+	.wm-subtitle {
+		margin: 0.2rem 0 0;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+	.wm-facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.25rem;
+		margin: 0.6rem 0 0;
+	}
+	.wm-facts div {
+		margin: 0;
+	}
+	.wm-facts dt {
+		font-size: 0.62rem;
+	}
+	.wm-facts dd {
+		margin: 0;
+		font-weight: 600;
+		font-size: var(--sl-text-sm);
+	}
+
+	.wm-labs {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.3rem;
+		align-content: start;
+		font-size: var(--sl-text-sm);
+	}
+	.wm-labs li {
+		margin: 0;
+	}
+	.wm-labs a {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		grid-template-columns: 2.1rem 1fr;
+		gap: 0.4rem;
+		color: var(--ink);
+		text-decoration: none;
+		padding: 0.15rem 0;
+		line-height: 1.3;
+	}
+	.wm-labs a:hover,
+	.wm-labs a:focus-visible {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.wm-labs a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	.wm-lab-id {
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		color: var(--muted);
+		padding-top: 0.1rem;
+	}
+
+	/* reveal labs on hover / focus where hover exists; touch screens always show them */
+	@media (hover: hover) and (pointer: fine) {
+		.wm-labs {
+			opacity: 0;
+			transform: translateX(-0.4rem);
+		}
+		.wm-section:hover .wm-labs,
+		.wm-section:focus-within .wm-labs {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.wm-labs {
+			transition:
+				opacity 180ms ease,
+				transform 180ms ease;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bore,
+		.csg {
+			transition: none;
+		}
+	}
+
+	/* active section: the one under the pointer, focused, or at the middle of the screen */
+	.wm-section:is(:hover, :focus-within, [data-active]) .wm-slice .bore {
+		fill: var(--accent-soft);
+	}
+	.wm-section:is(:hover, :focus-within) .csg.own {
+		stroke: var(--accent);
+	}
+	.wm-section:is(:hover, :focus-within, [data-active]) .wm-depth-label {
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.wm-section:is(:hover, :focus-within) .wm-stretch {
+		color: var(--accent);
+	}
+
+	/* TD */
+	.wm-td {
+		height: 2.5rem;
+	}
+	.wm-td .wm-depth {
+		background: none;
+	}
+	.wm-well-td {
+		background:
+			repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 0.45rem),
+			var(--fm-a);
+	}
+	.wm-well-td svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* title block */
+	.wm-footer {
+		display: grid;
+		gap: 1rem;
+		margin-top: 1.5rem;
+	}
+	@media (min-width: 50rem) {
+		.wm-footer {
+			grid-template-columns: 1fr auto;
+			align-items: start;
+		}
+	}
+	.wm-titleblock {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		border: 1px solid var(--ink);
+		margin: 0;
+	}
+	@media (min-width: 40rem) {
+		.wm-titleblock {
+			grid-template-columns: 2fr 2fr 1.5fr 1fr;
+		}
+	}
+	.wm-titleblock div {
+		padding: 0.35rem 0.6rem;
+		border-right: 1px solid var(--rule);
+		border-bottom: 1px solid var(--rule);
+		margin: 0;
+	}
+	.wm-titleblock dt {
+		font-size: 0.6rem;
+	}
+	.wm-titleblock dd {
+		margin: 0;
+		font-family: var(--mono);
+		font-size: var(--sl-text-sm);
+	}
+	.wm-components {
+		border: 1px solid var(--ink);
+		padding: 0.5rem 0.75rem;
+	}
+	.wm-components .wm-small-title {
+		margin-bottom: 0.25rem;
+	}
+	.wm-components a {
+		color: var(--accent);
+		font-weight: 600;
+	}
+</style>

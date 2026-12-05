@@ -1,0 +1,38 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: En el ciclo del agente, ¿qué paso falta con más frecuencia cuando el agente dice "listo"?
+    en: In the agent loop, which step is most often missing when the agent says "done"?
+  options:
+    - {es: Leer, en: Read}
+    - {es: Planear, en: Plan}
+    - {es: Actuar, en: Act}
+    - {es: Comprobar, en: Check}
+  answer: 3
+  why:
+    es: El agente puede escribir código sin ejecutarlo ni mirar el resultado. "Listo" sin una comprobación en la transcripción no es evidencia.
+    en: The agent can write code without running it or looking at the result. "Done" with no check in the transcript is not evidence.
+- id: q2
+  q:
+    es: Un registro GR muestra un pico a -999.25 gAPI. ¿Qué es lo más probable?
+    en: A GR log shows a spike at -999.25 gAPI. What is most likely?
+  options:
+    - {es: Una capa con radiactividad negativa, en: A bed with negative radioactivity}
+    - {es: El valor nulo del LAS dibujado como dato, en: The LAS null value drawn as data}
+    - {es: Un error de calibración de la herramienta, en: A tool calibration error}
+  answer: 1
+  why:
+    es: El GR no puede ser negativo. -999.25 es el valor NULL más común en archivos LAS.
+    en: GR cannot be negative. -999.25 is the most common NULL value in LAS files.
+- id: q3
+  q:
+    es: ¿Qué nivel de la escalera de prompts escribe primero el criterio de aceptación?
+    en: Which level of the prompting ladder writes the acceptance criterion first?
+  options:
+    - {es: "Nivel 1: describirlo", en: "Level 1: describe it"}
+    - {es: "Nivel 2: brief estructurado", en: "Level 2: structured brief"}
+    - {es: "Nivel 3: la IA escribe el prompt", en: "Level 3: the AI writes the prompt"}
+  answer: 1
+  why:
+    es: El brief estructurado (nivel 2) usa la plantilla de spec, que empieza por el criterio de aceptación. En el nivel 3 lo revisas tú.
+    en: The structured brief (level 2) uses the spec template, which starts with the acceptance criterion. At level 3 you review it.

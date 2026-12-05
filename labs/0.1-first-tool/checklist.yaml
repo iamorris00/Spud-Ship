@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿El visor lee el archivo con un lector LAS probado, o con un parser escrito a mano?
+    en: Does the viewer read the file with a tested LAS reader, or a hand-written parser?
+  - es: Si el archivo está mal formado, ¿muestra un error en vez de una gráfica vacía?
+    en: If the file is malformed, does it show an error instead of an empty plot?
+ENG:
+  - es: ¿El valor NULL del encabezado aparece en algún lugar de la gráfica?
+    en: Does the header NULL value appear anywhere on the plot?
+  - es: ¿La profundidad crece hacia abajo?
+    en: Does depth increase downward?
+  - es: ¿Cada pista muestra su unidad y la gráfica muestra la referencia de profundidad?
+    en: Does every track show its unit, and does the plot show the depth reference?
+  - es: ¿La resistividad está en escala logarítmica?
+    en: Is resistivity on a log scale?
+STAT:
+  - es: No aplica en este lab (no hay modelo). Escribe por qué.
+    en: Not applicable in this lab (there is no model). Write down why.
+AI:
+  - es: Cuando el agente dijo "listo", ¿qué ejecutó para comprobarlo? Búscalo en la transcripción.
+    en: When the agent said "done", what did it run to check? Find it in the transcript.
