@@ -38,6 +38,27 @@ SEED = 42
 STRIP_BLOCKS = 40
 BANDS = ["Slow", "Medium", "Fast"]  # ROP terciles of all feet pooled
 ON_BOTTOM_TOL_FT = 0.5  # bit within half a foot of hole depth
+# Captions for the split simulator, replacing its lithology wording (see components/split-simulator/README.md).
+LABEL_OVERRIDES = {
+    "en": {
+        "accuracy": "Band accuracy",
+        "baseline": "Always the most common band",
+        "baselineHint": "score of a model that always answers the most common ROP band (slow, medium or fast)",
+        "calloutRandom": "Random split: feet from the same well land in both train and test. A test foot has a twin one foot away in the training set, with almost the same WOB, RPM and ROP, so the model is partly remembering the well, not learning to predict ROP.",
+        "calloutByWell": "By-well split: the test wells are never seen in training. This is what you face with a new well, so this is the score to trust.",
+        "calloutDepth": "Depth is a leak. With a random split it lets the model look up the neighbouring feet of the same well. With a by-well split that lookup is impossible.",
+        "wellsAria": "Wells as columns of coloured rows. Each row is a block of hole, shallow at the top, coloured by ROP band; the mark on the right shows train or test.",
+    },
+    "es": {
+        "accuracy": "Exactitud de banda",
+        "baseline": "Siempre la banda más común",
+        "baselineHint": "puntuación de un modelo que siempre responde la banda de ROP más común (lenta, media o rápida)",
+        "calloutRandom": "División aleatoria: pies del mismo pozo caen en entrenamiento y en prueba. Un pie de prueba tiene un gemelo a un pie de distancia en el entrenamiento, con casi el mismo WOB, RPM y ROP, así que el modelo en parte recuerda el pozo en vez de aprender a predecir la ROP.",
+        "calloutByWell": "División por pozo: los pozos de prueba nunca se ven en el entrenamiento. Es lo que enfrentas con un pozo nuevo, así que esta es la puntuación en la que confiar.",
+        "calloutDepth": "La profundidad es una fuga. Con división aleatoria deja al modelo buscar los pies vecinos del mismo pozo. Con división por pozo esa búsqueda es imposible.",
+        "wellsAria": "Pozos como columnas de filas de colores. Cada fila es un bloque de hueco, lo somero arriba, coloreado por banda de ROP; la marca de la derecha indica entrenamiento o prueba.",
+    },
+}
 
 
 def load_16a(on_bottom_mask: bool = True) -> pd.DataFrame:
@@ -206,6 +227,7 @@ def main() -> None:
             "strip_blocks": STRIP_BLOCKS,
             "acceptance": "median absolute error of stand-average ROP (28 m stands) <= 30% on each unseen well",
         },
+        "label_overrides": LABEL_OVERRIDES,
         "classes": [{"id": i, "code": i, "name": n, "share": round(float(np.mean(yb == i)), 4)} for i, n in enumerate(BANDS)],
         "wells": wells_out,
         "by_well_folds": by_well_folds,

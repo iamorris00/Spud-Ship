@@ -30,6 +30,8 @@ const sim = createSplitSimulator(el, resultsJson, { labels: { random: 'División
  "scenarios": {"random" | "by_well" | "random_depth" | "by_well_depth": {"folds": [Score, ...], "mean": Score}}}
 ```
 
+Optional `"label_overrides": {"en": {"baselineHint": "...", "calloutRandom": "..."}, "es": {...}}` replaces those captions for results that are not about lithology (lab 3.1 uses ROP bands). The language is the page's `<html lang>`; keys are `SimulatorLabels` names; files without it are unchanged.
+
 All scores are fractions in 0..1. `validateResults` (in `src/core.ts`) checks this shape.
 
 Tests: `node --test test/*.test.ts` (results JSON contract; toggle state and whole-well hold-out) (Node ≥ 22.18, built-in type stripping).

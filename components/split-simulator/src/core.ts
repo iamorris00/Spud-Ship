@@ -33,6 +33,8 @@ export interface SplitResults {
 	/** Wells held out in each by-well fold. */
 	by_well_folds: string[][];
 	scenarios: Record<ScenarioKey, Scenario>;
+	/** Optional per-language caption overrides, e.g. {"en": {"baselineHint": "..."}}. Applied over the labels passed in. */
+	label_overrides?: Record<string, Record<string, string>>;
 }
 
 export interface SimState {
@@ -93,4 +95,11 @@ export function validateResults(r: unknown): r is SplitResults {
 		x.by_well_folds.flat().every((n) => names.has(n)) &&
 		!!x.dataset?.attribution
 	);
+}
+
+/** Caption overrides a results file asks for in `lang` (only string values, only keys the simulator knows are used by the caller). */
+export function overridesFor(r: SplitResults, lang: string): Record<string, string> {
+	const o = r.label_overrides?.[lang.slice(0, 2).toLowerCase()];
+	if (!o || typeof o !== 'object') return {};
+	return Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'string'));
 }

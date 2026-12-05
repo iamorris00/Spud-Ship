@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { validateResults } from '../src/core.ts';
+import { overridesFor, validateResults } from '../src/core.ts';
 
 const file = fileURLToPath(new URL('../../../site/public/data/force2020/split_results.json', import.meta.url));
 
@@ -21,4 +21,14 @@ test('split_results.json matches the contract and is under 300 KB', () => {
 	const noFolds = structuredClone(r);
 	delete noFolds.scenarios.random_depth;
 	assert.equal(validateResults(noFolds), false, 'all four scenarios are required');
+});
+
+test('label_overrides are optional and picked by language', () => {
+	const r = JSON.parse(readFileSync(file, 'utf8'));
+	assert.deepEqual(overridesFor(r, 'en'), {}, 'existing results files have no overrides');
+	r.label_overrides = { en: { baselineHint: 'x', bad: 5 }, es: { baselineHint: 'y' } };
+	assert.ok(validateResults(r));
+	assert.deepEqual(overridesFor(r, 'en-US'), { baselineHint: 'x' });
+	assert.deepEqual(overridesFor(r, 'es'), { baselineHint: 'y' });
+	assert.deepEqual(overridesFor(r, 'fr'), {});
 });
