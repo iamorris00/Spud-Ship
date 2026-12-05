@@ -169,7 +169,7 @@ def main() -> int:
                           "KB is 32 ft (9.75 m) above ground level; ground level 5403.5 ft (1647.0 m) above MSL. "
                           "Logger casing shoe at 5110 ft (1557.5 m) MD: readings above it are inside 9-5/8 in casing."),
     )
-    out = HERE.parent / sample["local_path"]
+    out = fetch.repo_path(sample)  # rejects absolute paths and anything outside the repo
     size = write_json(doc, out)
     print(f"wrote {out} ({size} bytes, {len(doc['depth']['values'])} depth samples, "
           f"curves {[c['mnemonic'] for c in doc['curves']]})")

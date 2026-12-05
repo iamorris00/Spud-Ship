@@ -24,11 +24,12 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 try:  # optional
     import requests  # type: ignore
@@ -134,10 +135,52 @@ def data_dir() -> Path:
     return Path(os.environ.get("SPUDSHIP_DATA_DIR") or Path.home() / ".spudship" / "data").expanduser()
 
 
+REPO = HERE.parent
+
+
+def _check_rel(value, what: str, single: bool) -> str:
+    """Reject manifest strings that could point outside their folder.
+
+    Absolute paths, drive letters, "..", empty or "." parts, NUL and (for single
+    components) any separator are refused.
+    """
+    s = value if isinstance(value, str) else ""
+    bad = (
+        not s
+        or "\x00" in s
+        or ":" in s
+        or s.startswith(("/", "\\"))
+        or PurePosixPath(s).is_absolute()
+        or PureWindowsPath(s).is_absolute()
+    )
+    parts = re.split(r"[\\/]", s)
+    if bad or any(p in ("", ".", "..") for p in parts) or (single and len(parts) != 1):
+        raise SystemExit(f"refusing: manifest {what} {value!r} is not a safe relative path")
+    return s
+
+
+def _inside(path: Path, root: Path, what: str) -> Path:
+    resolved, base = path.resolve(), root.resolve()
+    if resolved != base and base not in resolved.parents:
+        raise SystemExit(f"refusing: {what} resolves to {resolved}, outside {base}")
+    return resolved
+
+
 def cache_path(entry: dict) -> Path:
-    # filename comes from the manifest, never from the remote server or zip
-    name = Path(entry["filename"]).name
-    return data_dir() / entry["id"] / name
+    """Cache location for an entry; names come from the manifest, never from the server or a zip."""
+    ds_id = _check_rel(entry.get("id"), "id", single=True)
+    name = _check_rel(entry.get("filename"), f"filename of '{ds_id}'", single=True)
+    path = data_dir() / ds_id / name
+    _inside(path, data_dir(), f"cache path of '{ds_id}'")
+    return path
+
+
+def repo_path(entry: dict) -> Path:
+    """Repo location for a git-tier entry (local_path), confined to the repo."""
+    rel = _check_rel(entry.get("local_path"), f"local_path of '{entry.get('id')}'", single=False)
+    path = REPO / rel
+    _inside(path, REPO, f"local_path of '{entry.get('id')}'")
+    return path
 
 
 def human(n) -> str:
@@ -157,9 +200,10 @@ def _get(url: str, headers: dict | None = None, stream: bool = True):
     """Return (status, headers, response-like with .read(n) and .close())."""
     h = {"User-Agent": USER_AGENT, **(headers or {})}
     if requests is not None:
-        r = requests.get(url, headers=h, stream=stream, timeout=120)
+        # raw bytes only: no transparent decompression, so byte counts are what the server sent
+        r = requests.get(url, headers={"Accept-Encoding": "identity", **h}, stream=stream, timeout=120)
         r.raise_for_status()
-        r.raw.decode_content = True
+        r.raw.decode_content = False
         return r.status_code, r.headers, r.raw
     req = urllib.request.Request(url, headers=h)
     r = urllib.request.urlopen(req, timeout=120)
@@ -213,7 +257,10 @@ class RangeReader(io.RawIOBase):
         try:
             if status != 206:
                 raise RuntimeError("server ignored the Range request; cannot extract a single member")
-            self._buf = r.read()
+            buf = r.read(length + 1)  # one extra byte to detect a server that over-delivers
+            if len(buf) > length:
+                raise RuntimeError(f"server returned more than the {length} bytes requested; aborting")
+            self._buf = buf
         finally:
             r.close()
         self._buf_start = self.pos
@@ -259,7 +306,7 @@ def verify(entry: dict, path: Path) -> tuple[bool | None, str]:
     if entry.get("md5"):
         ok = md5 == entry["md5"].lower()
         return ok, f"md5 {'ok' if ok else 'MISMATCH'} ({md5})"
-    return None, f"no checksum in manifest; computed sha256 {sha}"
+    return None, f"WARNING: no checksum, integrity not verified (computed sha256 {sha})"
 
 
 def check_budget(transfer: int | None, on_disk: int | None, yes: bool, dest: Path) -> None:
@@ -280,16 +327,34 @@ def check_budget(transfer: int | None, on_disk: int | None, yes: bool, dest: Pat
 
 # --------------------------------------------------------------------------- download
 
-def _download_whole(url: str, tmp: Path) -> int:
+def byte_cap(declared: int | None, yes: bool) -> int | None:
+    """Most bytes a download may deliver: declared size + 5%, and LIMIT_BYTES unless --yes."""
+    caps = []
+    if declared is not None:
+        caps.append(int(declared * 1.05))
+    if not yes:
+        caps.append(LIMIT_BYTES)
+    return min(caps) if caps else None
+
+
+def _download_whole(url: str, tmp: Path, cap: int | None = None) -> int:
+    """Stream url into tmp. If more than `cap` bytes arrive, stop and delete the partial file."""
     status, _, r = _get(url)
     n = 0
     try:
         with open(tmp, "wb") as out:
             for chunk in iter(lambda: r.read(CHUNK), b""):
-                out.write(chunk)
                 n += len(chunk)
-    finally:
+                if cap is not None and n > cap:
+                    raise SystemExit(f"error: server sent more than {human(cap)} (declared size + 5%"
+                                     f"{'' if cap != LIMIT_BYTES else ' or the 500 MB limit'}); "
+                                     "download aborted and the partial file deleted.")
+                out.write(chunk)
+    except BaseException:
         r.close()
+        tmp.unlink(missing_ok=True)
+        raise
+    r.close()
     return n
 
 
@@ -303,12 +368,19 @@ def _download_member(url: str, archive_size: int, members: list[str], tmp: Path,
         with zf.open(info) as src, open(tmp, "wb") as out:
             shutil.copyfileobj(src, out, CHUNK)
     else:
-        # nested zip (e.g. KGS yearly archive -> per-file zip -> .las); inner zip held in memory
+        # nested zip (e.g. KGS yearly archive -> per-file zip -> .las); inner zips held in memory.
+        # Every inner member is budget-checked from its header before it is read.
         inner = zf.read(info)
-        for name in members[1:-1]:
-            inner = zipfile.ZipFile(io.BytesIO(inner)).read(name)
-        with zipfile.ZipFile(io.BytesIO(inner)) as iz, iz.open(members[-1]) as src, open(tmp, "wb") as out:
-            shutil.copyfileobj(src, out, CHUNK)
+        for i, name in enumerate(members[1:], start=1):
+            iz = zipfile.ZipFile(io.BytesIO(inner))
+            ii = iz.getinfo(name)
+            say(f"  inner member {name}: {human(ii.compress_size)} compressed, {human(ii.file_size)} unpacked")
+            check_budget(ii.compress_size, ii.file_size, yes, tmp)
+            if i == len(members) - 1:
+                with iz.open(ii) as src, open(tmp, "wb") as out:
+                    shutil.copyfileobj(src, out, CHUNK)
+            else:
+                inner = iz.read(ii)
     return rr.transferred
 
 
@@ -331,6 +403,11 @@ def fetch(entry: dict, yes: bool = False, force: bool = False, quiet: bool = Fal
     members = entry.get("member") or []
     say(f"{entry['id']}: {entry['title']}")
     say(f"  source: {url}")
+    if not (entry.get("sha256") or entry.get("md5")):
+        print("WARNING: no checksum, integrity not verified", file=sys.stderr)
+        if not yes:
+            raise SystemExit(f"refusing: '{entry['id']}' has no checksum in the manifest. "
+                             "Re-run with --yes to download it without integrity verification.")
     remote = remote_size(url)
     tmp = dest.with_name(dest.name + ".part")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -344,7 +421,7 @@ def fetch(entry: dict, yes: bool = False, force: bool = False, quiet: bool = Fal
             size = remote if remote is not None else entry.get("size_bytes")
             say(f"  size: {human(size)}")
             check_budget(size, size, yes, dest)
-            transferred = _download_whole(url, tmp)
+            transferred = _download_whole(url, tmp, byte_cap(size, yes))
         ok, msg = verify(entry, tmp)
         if ok is False:
             tmp.unlink()
