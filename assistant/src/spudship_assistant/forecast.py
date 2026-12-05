@@ -351,14 +351,17 @@ def run_experiment(db: str | Path, n_boot: int = 30, step: int = 6) -> dict:
     return out
 
 
-def shut_in_effect(wells: list[Series], step: int = 6) -> dict:
+def shut_in_effect(wells: list[Series], step: int = 6, min_shut_in: int = 0) -> dict:
     """The planted ENG mistake, measured: Arps fitted through shut-in months vs excluding them, same wells and origins.
+    Only origins whose 36-month fit window holds at least `min_shut_in` shut-in months are used.
     Returns the median bias of the P50 (forecast / actual - 1) and the raw P10-P90 coverage for both."""
     res = {}
     for label, excl in (("excluded", True), ("through_shut_ins", False)):
         y, p50, lo, hi = [], [], [], []
         for wi, s in enumerate(wells):
             for T in origins(s, step):
+                if (~_window(s, T)[2]).sum() < min_shut_in:
+                    continue
                 f = forecast_arps(s, T, np.random.default_rng([SEED, wi, T]), 30, exclude_shut_ins=excl)
                 if f is None:
                     continue
@@ -422,7 +425,9 @@ def main(argv: list[str] | None = None) -> None:
     print("\nconformal widening per horizon (log units):", {k: v for k, v in res["widen_log"].items()})
     if args.shut_in_effect:
         _, _, test = split_wells(load_series(args.db))
-        print("\nshut-in effect on test wells:", json.dumps(shut_in_effect(test), indent=1))
+        print("\nshut-in effect on test wells, all origins:", json.dumps(shut_in_effect(test)))
+        print("shut-in effect, origins with >= 3 shut-in months in the fit window:",
+              json.dumps(shut_in_effect(test, min_shut_in=3)))
 
 
 if __name__ == "__main__":
