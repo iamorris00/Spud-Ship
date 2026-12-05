@@ -1,0 +1,121 @@
+---
+title: "5.2 · Atrapa el evento del pozo"
+description: Detección multivariada de anomalías en pozos reales de Petrobras 3W, evaluada por evento y usando solo el pasado.
+sidebar:
+  order: 2
+---
+
+import TimeSeriesChart from '../../../../components/TimeSeriesChart.astro';
+import LabChecklist from '../../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../../components/LabQuiz.astro';
+
+**Etapa del pozo:** Producción · **Paso del oficio:** Desplegar y vigilar · **Disciplina:** producción · **Tiempo:** 90–120 min
+
+**Criterio de aceptación:** en instancias reales el detector levanta el evento antes de la etiqueta del operador, con una tasa de falsas alarmas que un ingeniero de producción aceptaría, y nunca usa datos del futuro.
+
+## 1 · Historia de campo
+
+> "El detector nuevo tenía un historial perfecto en el notebook: ni una falsa alarma en cuatro meses. Lo pusimos en línea y nunca sonó. Ni con el hidrato, ni con la válvula que se cerró sola."
+>
+> *Historia ilustrativa, compuesta a partir de experiencias de campo comunes.*
+
+En el notebook, los datos de cada pozo se habían escalado con todo el registro, evento incluido. Escalado así, el evento parecía normal. En vivo el detector no ve el futuro, así que el notebook había probado un detector que no puede existir. En este laboratorio construyes un detector de eventos que corre sin supervisión en pozos costa afuera reales, y demuestras que en el minuto *t* solo conoce los minutos hasta *t*.
+
+## 2 · Tarjeta visual: trazas de sensores con el evento iluminado
+
+Una instancia real de Petrobras 3W: el pozo WELL-00011, un **cierre espurio de la válvula de seguridad de fondo (DHSV)**, seis horas de promedios de 1 minuto. Pasa el cursor por encima. Las líneas punteadas marcan cuándo termina el ajuste del escalador (60 min), cuándo empieza el evento (el transitorio, minuto 107), cuándo el detector levanta la alarma (minuto 116) y cuándo empieza la etiqueta del operador (minuto 301). Mientras el cursor está dentro del evento, la barra superior lo nombra.
+
+<TimeSeriesChart
+	lang="es"
+	src="/data/petrobras-3w/event_card_es.json"
+	lanes={[
+		{ channels: ['P-PDG'], colors: ['c1'] },
+		{ channels: ['P-TPT'], colors: ['c2'] },
+		{ channels: ['P-ANULAR'], colors: ['c4'] },
+		{ channels: ['T-TPT'], colors: ['c5'] },
+		{ channels: ['score_causal', 'score_leaky'], colors: ['accent', 'muted'], min: 0, max: 40, size: 1.4 },
+	]}
+/>
+
+| Traza | Qué te dice | Qué mirar |
+|---|---|---|
+| **Presión de fondo** (PDG, bar) | Presión en el sensor permanente cerca del yacimiento | Se mueve cuando se cierra la válvula de arriba |
+| **Presión en el árbol** (TPT, bar) | Presión en el árbol submarino | Cae cuando se corta el flujo desde abajo |
+| **Puntaje, escalador solo con el pasado** | Cuánto se aleja cada sensor de la primera hora, en dispersiones; el mayor | Cruza 8 en el minuto 112 y se queda arriba: alarma en el 116 |
+| **Puntaje, escalador con toda la serie** | Lo mismo, escalado con todos los minutos, evento incluido | Llega como máximo a 2.0: el evento parece normal |
+
+El detector levantó la alarma **185 minutos antes de la etiqueta del operador**. El puntaje con fuga, escalado con toda la serie, nunca sonó. Las presiones se convierten de Pa a bar (÷ 100,000) solo para mostrarlas.
+
+## 3 · Especifícalo
+
+Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+
+- **Sin futuro:** ¿qué minutos puede ver el escalador? ¿Cómo probará una prueba que el puntaje del minuto *t* ignora todo lo posterior a *t*?
+- **Unidades:** las presiones de 3W vienen en Pa y las temperaturas en °C. Toda constante que escribas (un piso de dispersión, un umbral sobre un valor crudo) debe decir para qué unidad es.
+- **Etiquetas:** `class` tiene 0 (normal), 100+n (transitorio del evento n) y n (estado estable). La etiqueta del operador es la primera fila de estado estable. Las etiquetas sirven para evaluar, nunca como entrada.
+- **El número que aceptaría un ingeniero de producción:** fijamos ≤ 0.5 falsas alarmas por día de operación normal. Elige el tuyo y escribe por qué.
+
+Pregúntate: si el agente dice "0 falsas alarmas", ¿cuántos eventos atrapó ese mismo detector?
+
+## 4 · Constrúyelo con tu agente
+
+1. **Instala las librerías:** `pip install pandas pyarrow huggingface_hub` (o `uv add pandas pyarrow huggingface_hub`).
+2. **Empieza con una instancia.** Ejecuta [`detect.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/starter/detect.py). Descarga la instancia de la tarjeta (unos 0.4 MB) y deja un `TODO(human)` en la decisión que importa: qué filas definen "normal" para el escalador.
+3. **Después, todas.** El script del curso descarga solo las 651 instancias reales que necesita (259 MB de los 1.87 GB del espejo) y puntúa cada una, por evento y por pozo. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/starter/README.md) y dale a tu agente la ficha del dataset y `dataset.ini` junto con tu spec.
+4. **Evalúalo como un operador.** Por evento: anticipación = etiqueta del operador − primera alarma dentro del transitorio; una alarma antes de que empiece el evento es falsa. Por día: falsas alarmas sobre tiempo normal, agrupadas y por pozo. Elige el umbral solo con instancias normales.
+
+| Ruta | Modo |
+|---|---|
+| 🟢 Campo | **Copiloto:** el agente construye, tú diriges y pides la prueba de "sin futuro" |
+| 🔵 Ingeniería y 🟣 Ciencia de datos | **Tutor:** escribe tú las filas del escalador (el `TODO(human)` de `detect.py`) y luego la prueba que destruye el futuro |
+
+## 5 · Checklist petrolero
+
+<LabChecklist lang="es" lab="5.2" />
+
+## 6 · Critica al agente
+
+Lee la sesión ["El detector que nunca sonó"](../../critiques/5-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/critique.json)). Es una reconstrucción: el código se ejecutó tal cual sobre las 651 instancias reales y su salida es real. Hay **3 errores plantados**, uno **STAT**, uno **ENG** y uno **AI**. Encuéntralos antes de abrir las pistas.
+
+<CritiqueViewer lang="es" lab="5.2" headingLevel={3} />
+
+Los números son reales. El detector del agente: **0.00 falsas alarmas por día y 0 de 40 eventos**. Escalador ajustado solo con la primera hora, pero un solo piso de 0.5 para Pa y °C: **5.74 por día, 22 de 40**. Las dos cosas corregidas: **0.51 por día, 27 de 40**.
+
+## 7 · Entrégalo
+
+Este detector es la guardia de producción del **Asistente Digital de Pozo**: `events.py` puntúa un pozo minuto a minuto y lleva su propio registro de cuándo sonó. La corrida de referencia, con el umbral elegido solo con instancias normales (8 dispersiones, 5 minutos):
+
+| | Escalador solo con el pasado | Escalador con toda la serie |
+|---|---|---|
+| Eventos levantados antes de la etiqueta del operador | **27 de 40** (anticipación mediana 173 min) | 0 de 40 |
+| Falsas alarmas por día de operación normal | **0.51** (64 en 126.5 días) | 0.00 |
+| Usa datos del futuro | No (probado) | Sí |
+
+Por clase: cierre espurio de la DHSV 9 de 11 (anticipación mediana 68 min), pérdida rápida de productividad 5 de 7, hidrato en la línea de producción 11 de 12, aumento abrupto del BSW 2 de 4, restricción rápida en el choke de producción **0 de 6**. Las falsas alarmas no son parejas: WELL-00006 da 1.10 por día (27 en 24.6 días) y WELL-00001 ninguna en 19.8 días. El criterio se cumple para la mayoría de los eventos y de los pozos, no para todos; di cuáles y por qué.
+
+Súbelo a tu repositorio y escribe un párrafo:
+
+> "Construí ___. Sé que funciona porque ___."
+
+La segunda oración debe nombrar algo que ejecutaste, como la prueba que reemplaza el futuro o la tabla de falsas alarmas por pozo.
+
+## 8 · Bitácora del agente
+
+La bitácora de cómo se construyó este laboratorio (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/5.2-catch-the-well-event/agent-log). Se grabó con un agente de referencia; el laboratorio se puede completar con cualquier agente que lea `AGENTS.md`.
+
+## 9 · Quiz + reflexión
+
+<LabQuiz lang="es" lab="5.2" />
+
+Después escribe tres líneas en `REFLECTION.md`: ¿por dónde se coló primero el futuro en tu detector (el escalador, la elección de columnas, el umbral) y qué prueba lo atrapó?
+
+## 10 · Bajo el capó
+
+🟣 *Opcional.*
+
+- **Por qué la fuga lo calló en vez de hacerlo gritar.** Un z-score divide entre la dispersión. Cuando la dispersión se calcula sobre un registro que contiene una caída de presión de 3 horas, la caída misma fija la dispersión, y nada se aleja mucho más de 2 dispersiones. Las fugas suelen hacer que un modelo se vea mejor; aquí la cifra "mejor" es la tasa de falsas alarmas, y es 0.00 porque el detector está sordo.
+- **La prueba que destruye el futuro.** Puntúa la serie, luego multiplica por 7 cada minuto posterior a *t*, súmale una constante y puntúa de nuevo. Un detector causal da puntajes idénticos hasta *t*; el escalador de serie completa no. `assistant/tests/test_events.py` hace exactamente eso.
+- **Elegir el umbral sin los eventos.** Barre el umbral solo en instancias normales: 4 dispersiones da 1.29 falsas alarmas por día, 6 da 0.58, 8 da 0.49, 10 da 0.37. Tomamos el menor por debajo de 0.5. Ajustarlo con los 40 eventos haría que las anticipaciones se vean mejor de lo que serán.
+- **Lo que una línea base fija en la primera hora no ve.** La línea base nunca se mueve, así que un pozo que deriva despacio durante una instancia normal larga termina pareciendo anormal. Una línea base móvil que se detiene unos minutos antes de *t* se adapta, pero también se adapta a eventos lentos como los hidratos. Las restricciones rápidas del choke (clase 6) duran de 9 a 43 minutos en estos archivos y no se atrapó ninguna: una persistencia de 5 minutos sobre promedios de 1 minuto es demasiado lenta para ellas.
+- **Pregunta de entrevista.** "Tu detector de anomalías tiene cero falsas alarmas en cuatro meses de datos. ¿Qué revisas antes de ponerlo en línea?" Respuesta esperada: cuántos eventos atrapó en esos mismos datos, si alguna estadística se calculó con datos posteriores al minuto puntuado, y las falsas alarmas por pozo, no solo agrupadas.

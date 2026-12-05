@@ -1,0 +1,121 @@
+---
+title: "5.2 · Catch the well event"
+description: Multivariate anomaly detection on real Petrobras 3W wells, scored per event, using only the past.
+sidebar:
+  order: 2
+---
+
+import TimeSeriesChart from '../../../components/TimeSeriesChart.astro';
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Production · **Craft step:** Deploy & monitor · **Discipline:** production · **Time:** 90–120 min
+
+**Acceptance criterion:** on real instances the detector raises the event before the operator's label, with a false-alarm rate a production engineer would accept, and it never uses data from the future.
+
+## 1 · Field story
+
+> "The new detector had a perfect record in the notebook: not one false alarm in four months. Then we switched it on, and it never rang. Not for the hydrate, not for the valve that closed by itself."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+In the notebook, each well's data had been scaled using the whole record, the event included. Scaled that way, the event looked normal. Live, the detector cannot see the future, so the notebook had tested a detector that could never exist. In this lab you build an event detector that runs unattended on real offshore wells, and you prove that at minute *t* it only knows minutes up to *t*.
+
+## 2 · Visual card: sensor traces with the event lighting up
+
+One real instance from Petrobras 3W: well WELL-00011, a **spurious closure of the downhole safety valve (DHSV)**, six hours of 1-minute means. Hover to move the cursor. The dashed lines mark when the scaler fit ends (60 min), when the event starts (the transient, minute 107), when the detector raises its alarm (minute 116), and when the operator's label begins (minute 301). While the cursor is inside the event, the bar at the top names it.
+
+<TimeSeriesChart
+	lang="en"
+	src="/data/petrobras-3w/event_card_en.json"
+	lanes={[
+		{ channels: ['P-PDG'], colors: ['c1'] },
+		{ channels: ['P-TPT'], colors: ['c2'] },
+		{ channels: ['P-ANULAR'], colors: ['c4'] },
+		{ channels: ['T-TPT'], colors: ['c5'] },
+		{ channels: ['score_causal', 'score_leaky'], colors: ['accent', 'muted'], min: 0, max: 40, size: 1.4 },
+	]}
+/>
+
+| Trace | What it tells you | What to watch |
+|---|---|---|
+| **Downhole pressure** (PDG, bar) | Pressure at the permanent gauge near the reservoir | Moves when the valve above it closes |
+| **Xmas-tree pressure** (TPT, bar) | Pressure at the subsea tree | Falls when flow from below stops |
+| **Score, scaler on the past only** | How far each sensor is from the first hour, in spreads; the largest one | Crosses 8 at minute 112 and stays above: alarm at 116 |
+| **Score, scaler on the whole series** | The same, scaled with every minute, event included | Peaks at 2.0: the event looks normal |
+
+The detector raised the alarm **185 minutes before the operator's label**. The leaky score, scaled with the whole series, never rang. Pressures are converted from Pa to bar (÷ 100,000) for display only.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/spec.md). The acceptance criterion comes first. Then, for this data:
+
+- **No future:** which minutes may the scaler see? How will a test prove the score at minute *t* ignores everything after *t*?
+- **Units:** 3W pressures are in Pa and temperatures in °C. Any constant you write (a spread floor, a threshold on a raw value) must say which unit it is for.
+- **Labels:** `class` holds 0 (normal), 100+n (transient of event n) and n (steady state). The operator's label is the first steady-state row. Labels are for scoring, never an input.
+- **The number a production engineer will accept:** we set ≤ 0.5 false alarms per day of normal operation. Choose your own, and write down why.
+
+Ask yourself: if the agent says "0 false alarms", how many events did that same detector catch?
+
+## 4 · Build it with your agent
+
+1. **Install the libraries:** `pip install pandas pyarrow huggingface_hub` (or `uv add pandas pyarrow huggingface_hub`).
+2. **Start with one instance.** Run [`detect.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/starter/detect.py). It downloads the instance on the card (about 0.4 MB) and leaves a `TODO(human)` at the decision that matters: which rows define "normal" for the scaler.
+3. **Then all of them.** The course script fetches only the 651 real instances it needs (259 MB, of the mirror's 1.87 GB) and scores every one, per event and per well. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/starter/README.md) and give the dataset card and `dataset.ini` to your agent with your spec.
+4. **Score it like an operator.** Per event: lead time = operator's label − first alarm inside the transient; an alarm before the event starts is a false alarm. Per day: false alarms over normal time, pooled and per well. Choose the threshold on normal instances only.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you steer, and you ask for the no-future test |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** write the scaler rows yourself (the `TODO(human)` in `detect.py`), then the test that destroys the future |
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="5.2" />
+
+## 6 · Critique the agent
+
+Read the session ["The detector that never rang"](../../critiques/5-2/) ([JSON](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.2-catch-the-well-event/critique.json)). It is a reconstruction: the code was run as shown on the 651 real instances, and its output is real. There are **3 planted mistakes**, one **STAT**, one **ENG** and one **AI**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="5.2" headingLevel={3} />
+
+The numbers are real. The agent's detector: **0.00 false alarms per day and 0 of 40 events**. Scaler fit on the first hour only, but one 0.5 floor for Pa and °C: **5.74 per day, 22 of 40**. Both fixed: **0.51 per day, 27 of 40**.
+
+## 7 · Ship it
+
+This detector is the **Digital Well Assistant**'s production watch: `events.py` scores a well minute by minute and keeps its own record of when it rang. The reference run, with the threshold chosen on normal instances only (8 spreads, 5 minutes):
+
+| | Scaler on the past only | Scaler on the whole series |
+|---|---|---|
+| Events raised before the operator's label | **27 of 40** (median lead 173 min) | 0 of 40 |
+| False alarms per day of normal operation | **0.51** (64 in 126.5 days) | 0.00 |
+| Uses data from the future | No (tested) | Yes |
+
+By class: spurious DHSV closure 9 of 11 (median lead 68 min), rapid productivity loss 5 of 7, hydrate in the production line 11 of 12, abrupt BSW increase 2 of 4, quick restriction in the production choke **0 of 6**. False alarms are not even: WELL-00006 gives 1.10 per day (27 in 24.6 days), WELL-00001 none in 19.8 days. So the criterion is met for most events and most wells, not for all; say which, and why.
+
+Push it to your repository and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran, such as the test that replaces the future, or the per-well false-alarm table.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/5.2-catch-the-well-event/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="5.2" />
+
+Then write three lines in `REFLECTION.md`: where did the future get into your detector first (the scaler, the column choice, the threshold), and what test caught it?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why the leak made it quiet, not loud.** A z-score divides by the spread. When the spread is computed over a record that contains a 3-hour pressure drop, the drop itself sets the spread, and nothing gets much more than 2 spreads away. Leaks usually make a model look better; here the "better" number is the false-alarm rate, and it is 0.00 because the detector is deaf.
+- **The test that destroys the future.** Score the series, then multiply every minute after *t* by 7 and add a constant, and score again. A causal detector gives identical scores up to *t*; the whole-series scaler does not. `assistant/tests/test_events.py` does exactly this.
+- **Choosing the threshold without the events.** Sweep it on normal instances only: 4 spreads gives 1.29 false alarms per day, 6 gives 0.58, 8 gives 0.49, 10 gives 0.37. We took the smallest under 0.5. Tuning it on the 40 events would make the lead times look better than they will be.
+- **What a fixed first-hour baseline misses.** The baseline never moves, so a well that drifts slowly through a long normal instance ends up looking abnormal. A rolling baseline that stops some minutes before *t* adapts, but it also adapts to slow events like hydrates. Quick choke restrictions (class 6) last 9 to 43 minutes in these files and none were caught: a 5-minute persistence on 1-minute means is too slow for them.
+- **Interview question.** "Your anomaly detector has zero false alarms on four months of data. What do you check before you switch it on?" Expected answer: how many events it caught on the same data, whether any statistic was computed with data after the scored minute, and the false alarms per well, not only pooled.
