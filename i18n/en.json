@@ -465,7 +465,7 @@
         "field": {
           "icon": "🟢",
           "name": "Field",
-          "summary": "Vibe code a working tool. Focus on the spec, the critique and the visuals. No theory required.",
+          "summary": "For petroleum engineers who have not coded before. Vibe code a working tool and focus on the spec, the critique and the visuals. No coding experience or theory required.",
           "includes": [
             "Steps 1–7: field story, visual card, spec, build, checklist, critique, ship",
             "Step 8: read the Agent Log",

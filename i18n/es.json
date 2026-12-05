@@ -465,7 +465,7 @@
         "field": {
           "icon": "🟢",
           "name": "Campo",
-          "summary": "Construye una herramienta que funcione a base de prompts. Céntrate en la especificación, la crítica y los visuales. No hace falta teoría.",
+          "summary": "Para ingenieros de petróleo que nunca han programado. Construye una herramienta que funcione a base de prompts y céntrate en la especificación, la crítica y los visuales. No hace falta saber programar ni teoría.",
           "includes": [
             "Pasos 1–7: historia de campo, tarjeta visual, especificación, construcción, lista de verificación, crítica, entrega",
             "Paso 8: lee la bitácora del agente",
