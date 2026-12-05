@@ -1,0 +1,109 @@
+---
+title: "5.3 · Ship it: the Digital Well Assistant"
+description: "Assemble the Assistant into one application: HTTP API and MCP server, Docker, CI and drift monitoring, ready for a cloud free tier."
+sidebar:
+  order: 3
+---
+
+import LabChecklist from '../../../components/LabChecklist.astro';
+import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import LabQuiz from '../../../components/LabQuiz.astro';
+
+**Well stage:** Production · **Craft step:** Deploy & monitor · **Discipline:** all · **Time:** 2–3 h
+
+**Acceptance criterion:** anyone can rebuild and redeploy the Assistant from the repo with one documented command, no secret is in the image or the repo, and a drift report runs on every new well.
+
+## 1 · Field story
+
+> "The porosity tool on the shared server gave us beautiful numbers for the new well. Two weeks later someone noticed the well was in basement rock. Nobody had told the tool."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A tool on your laptop answers to you. A deployed tool answers to anyone who uploads a file, on wells nobody checked, long after you stopped watching. In this lab the Digital Well Assistant leaves your laptop: one HTTP service, one image, one command to rebuild it. Two things must travel with it: no secrets, and a check that says when a well does not look like the wells behind the models.
+
+## 2 · Visual card: from commit to Space
+
+The deployment pipeline, stage by stage. Each stage has one thing that can go wrong and one piece of evidence that it did not.
+
+| Stage | What happens | What to watch | Evidence |
+|---|---|---|---|
+| **1 · Commit** | Code, `uv.lock`, `Dockerfile` and `.dockerignore` go to the repo | A `.env` or token committed by mistake | `git check-ignore -v .env`; no token-shaped string in the diff |
+| **2 · Test (CI)** | `uv run pytest` on every push that touches `assistant/` | Tests that pass without testing the API or the drift check | The workflow log: test count, all green |
+| **3 · Build** | `docker build` from a staged folder with only the files the image needs | `COPY . .`, `ENV HF_TOKEN=...`, running as root | `docker history --no-trunc` shows no secret |
+| **4 · Audit** | `audit_image.py` reads the image's env, history and files | A secret that is in the image but not in the Dockerfile | `PASSED: ... (0 problem(s))` |
+| **5 · Deploy** | Upload the staged folder to a Hugging Face Space (Docker SDK, free CPU) | The token used for the upload ending up anywhere else | The token is read from your shell at upload time, nowhere else |
+| **6 · Run** | Each uploaded well gets QC findings **and** a drift report | "ok" when nothing could be compared | `/health` shows the drift domain id; a foreign well comes back `alert` or `unassessed` |
+
+The stages light up in order; a red stage stops the line. The dangerous failures are the quiet ones: stage 3 builds fine with a token inside, and stage 6 answers fine on a well from another basin.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/5.3-ship-it/spec.md). The acceptance criterion comes first. Then decide:
+
+- **Endpoints and limits:** what goes in, what comes out, how big an upload may be (the reference: 20 MB, `.las` only, nothing stored).
+- **Secrets:** which ones exist, where each one lives at run time, and how you will prove none is in the image.
+- **Drift domain:** which wells are "the training domain", which curves you compare, and what happens when the units differ.
+- **Thresholds:** PSI and KS limits per curve, and what the service does on `alert` and on `unassessed`.
+
+Ask yourself: if a colleague asks "is my token in that image?", what will you show them in 30 seconds?
+
+## 4 · Build it with your agent
+
+1. **Run the reference** (`assistant/`): `uv sync`, `uv run pytest -q`, then `uv run spudship-api` and open `http://localhost:7860/docs`. Upload `tests/fixtures/synth_b_units.las` to `/qc`: 4 QC findings and a drift report with status `alert` (NPHI is in % in that file and in V/V in the domain, so it is not compared).
+2. **Build the image:** `docker build -t spudship-assistant assistant`, then `docker run --rm -p 7860:7860 spudship-assistant`. The reference image is 332 MB, runs as uid 1000 and reports `healthy`.
+3. **Audit it:** `python labs/5.3-ship-it/starter/audit_image.py spudship-assistant`.
+4. **Build a real drift domain** from FORCE 2020 wells with [`lab5_3_drift_numbers.py`](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/lab5_3_drift_numbers.py) and serve it with `SPUDSHIP_DOMAIN_FILE`.
+5. **Deploy to Hugging Face Spaces** (free CPU, Docker SDK) with one command. Without `--push` it only tests, stages, builds and audits:
+
+   ```bash
+   bash labs/5.3-ship-it/starter/deploy_space.sh YOUR_USER/spud-ship-assistant
+   HF_TOKEN=... bash labs/5.3-ship-it/starter/deploy_space.sh YOUR_USER/spud-ship-assistant --push
+   ```
+
+   The script creates the Space if needed (`hf repos create ... --type space --sdk docker`), uploads the staged folder (Dockerfile, `pyproject.toml`, `uv.lock`, `src/`, sample wells, and a README whose front matter says `sdk: docker` and `app_port: 7860`), and the Space builds the image itself. If you set `SPUDSHIP_API_KEY`, set it under the Space's **Settings → Variables and secrets**, never in a file.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent builds, you run the audit and read its output |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** decide the audit's allow-list (the `TODO(human)` in `audit_image.py`) and the drift thresholds yourself |
+
+## 5 · Oilfield checklist
+
+<LabChecklist lang="en" lab="5.3" />
+
+## 6 · Critique the agent
+
+The session below is a reconstruction of a common failure: an agent asked to "ship it" with a token in `.env`. The Dockerfile was built for real with an invented token. There are **3 planted mistakes**: two **CODE**, one **AI**. Find them before opening the hints.
+
+<CritiqueViewer lang="en" lab="5.3" headingLevel={3} />
+
+The numbers are real. Against a domain of 12 FORCE 2020 North Sea wells, the Utah FORGE 16A log has **0 of 13** curves with a matching name, so a name-based check returns `unassessed`. With an explicit mapping, DTC has a median of **52.6 us/ft** against **119** in the domain, and **98%** of its samples fall outside the domain's central 99% (PSI **8.14**, KS **0.98**).
+
+## 7 · Ship it
+
+This is the lab where the **Digital Well Assistant** goes live: capability 8 (API and MCP server, both in one image, MCP at `/mcp`) and capability 10 (deploy and monitor). Push your repo with the workflow, the Dockerfile and the deploy script, and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name something you ran on the artifact itself: the audit output on your image, the `/health` response of your Space, or a drift report on a well from outside your domain.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/5.3-ship-it/agent-log), with the commands behind every number. It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+<LabQuiz lang="en" lab="5.3" />
+
+Then write three lines in `REFLECTION.md`: which part of your deployment would you have trusted without evidence, and what command now proves it?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **PSI and KS.** PSI sums `(p_new − p_ref) · ln(p_new / p_ref)` over the domain's decile bins; an empty bin counts as 0.0001. KS is the largest gap between the two cumulative distributions. Hand check from the tests: a domain of 0…999 against a well of 100…1099 gives PSI 0.7594 and KS 0.10.
+- **Calibrate before you trust.** The usual PSI limits (0.10 / 0.25) come from credit scoring. On well logs they are far too tight: three North Sea wells held out of the domain reached PSI 0.09–3.27 and KS 0.08–0.58, mostly `alert`, because log samples are autocorrelated and each well has its own lithology mix. FORGE was worse (PSI 2.45–8.14, KS 0.54–0.98) but not separable on every curve. Run leave-one-well-out on your training wells and set limits from that.
+- **Why no p-value.** A KS p-value assumes independent samples. Thousands of log samples from one well are not independent, so the p-value would be tiny for any difference at all.
+- **Experiment tracking.** Lab 5.3 trains no model, so there is nothing to log in a tracker yet. Every drift report already carries what a run record needs: the domain id (a hash of its content), the well's sha256 and the thresholds. When you add models (labs 3.1, 4.2, 5.1), log the same three things with each model version, for example in MLflow.
+- **Other clouds.** The same image runs on AWS App Runner, Azure Container Apps or Google Cloud Run. Only stage 5 changes; the audit and the drift check stay.
+- **Interview question.** "Your service passed all its tests and the image deploys. How do you know it is safe to run on a well from a new field?" Expected answer: a drift report against the training domain on every well, `unassessed` treated as a stop, and thresholds calibrated on held-out wells.

@@ -5,7 +5,7 @@ module: 5
 wave: 2
 discipline: [all]
 title:
-  es: "Despliégalo: el Asistente Digital de Pozo"
+  es: "Despáchalo: el Asistente Digital de Pozo"
   en: "Ship it: the Digital Well Assistant"
 builds:
   es: Arma el Asistente en una sola aplicación (API HTTP + servidor MCP), empaquétalo en Docker, pruébalo en CI, agrégale un chequeo de deriva y déjalo listo para un nivel gratuito en la nube.
