@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Cada vez que pides al agente revisar un LAS, escribe un parser nuevo con errores distintos. ¿Qué cambio ataca la causa?
+    en: Every time you ask the agent to check a LAS file, it writes a new parser with different bugs. Which change attacks the cause?
+  options:
+    - {es: Escribir un prompt más largo cada vez, en: Write a longer prompt each time}
+    - {es: Darle una herramienta probada de lectura y QC y una skill que diga cuándo usarla, en: Give it a tested read-and-QC tool and a skill that says when to use it}
+    - {es: Pedirle que revise su propio parser dos veces, en: Ask it to review its own parser twice}
+  answer: 1
+  why:
+    es: El prompt se pierde en cada sesión; la herramienta y la skill se quedan. El agente deja de improvisar la parte que ya está resuelta y probada.
+    en: A prompt is lost every session; the tool and the skill stay. The agent stops improvising the part that is already solved and tested.
+- id: q2
+  q:
+    es: En el archivo de Kansas, CD es -999.25 de 3400 a 4230.5 ft. Un "arreglo" interpola cada curva sobre una malla regular de profundidad. ¿Qué pasa?
+    en: In the Kansas file, CD is -999.25 from 3400 to 4230.5 ft. A "fix" interpolates every curve onto a regular depth grid. What happens?
+  options:
+    - {es: Nada; la interpolación no toca los nulos al inicio del registro, en: Nothing; interpolation leaves nulls at the top of the log alone}
+    - {es: Los 1662 nulos se convierten en un valor constante de CD que nunca se midió, y el QC ya no los ve, en: All 1662 nulls become one constant CD value that was never measured, and the QC no longer sees them}
+    - {es: El archivo LAS se sobrescribe con los valores nuevos, en: The LAS file is overwritten with the new values}
+  answer: 1
+  why:
+    es: np.interp extiende el primer valor válido (16.9 pu) hacia arriba sobre los 1662 nulos. Son 253 m de densidad inventada, y como el control de nulos corre después, el archivo sale "limpio".
+    en: np.interp extends the first valid value (16.9 pu) upward over all 1662 nulls. That is 253 m of invented density, and because the null check runs afterwards, the file comes out "clean".
+- id: q3
+  q:
+    es: La herramienta de QC no puede leer un archivo (error de formato en la sección ~A). ¿Qué debe reportar?
+    en: The QC tool cannot read a file (a format error in the ~A section). What should it report?
+  options:
+    - {es: "Limpio: no encontró defectos", en: "Clean: no defects found"}
+    - {es: Nada; lo salta y sigue con el siguiente archivo, en: Nothing; it skips it and moves on to the next file}
+    - {es: Un error de lectura con el mensaje original y el archivo, en: A parse error with the original message and the file name}
+  answer: 2
+  why:
+    es: Un archivo que no se puede leer es el peor defecto posible. Callarlo o llamarlo "limpio" convierte un error de código en una decisión de ingeniería equivocada.
+    en: A file that cannot be read is the worst defect there is. Hiding it or calling it "clean" turns a code error into a wrong engineering decision.

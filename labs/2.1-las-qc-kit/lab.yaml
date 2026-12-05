@@ -1,0 +1,37 @@
+# Lab 2.1 — schema documented in labs/README.md
+id: "2.1"
+slug: las-qc-kit
+module: 2
+wave: 1
+discipline: [petrophysics, drilling]
+title:
+  es: "Skills y herramientas: el kit de QC de LAS"
+  en: "Skills and tools: the LAS QC kit"
+builds:
+  es: Conecta un servidor MCP que lee LAS y escribe una skill de "QC de LAS"; la herramienta marca picos, nulos y desfases de profundidad.
+  en: Connect a LAS-reading MCP server and write a "LAS QC" skill; the tool flags spikes, nulls and depth shifts.
+craft_focus:
+  es: Darle herramientas al agente en vez de volver a escribirle el prompt.
+  en: Giving the agent tools instead of re-prompting.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: La herramienta de QC reproduce una lista de defectos revisada a mano en cinco archivos y nunca modifica los datos que lee.
+  en: The QC tool reproduces a hand-checked list of defects on five files and never modifies the data it reads.
+datasets: [kgs-prouse-l1-35, forge16a-tcom-las, forge16a-mudlog-las, forge16a-spectral-las]   # ids in data/manifest.yaml
+visual_card:
+  component: pipeline-diagram
+  id: agent-tools
+  title: {es: "Agente + herramientas", en: "Agent + tools"}
+  beside: log-track-viewer
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  skill: starter/skills/las-qc/SKILL.md
+  worksheet: starter/hand-checked-defects.md
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m2/2-1.mdx
+  es: site/src/content/docs/es/m2/2-1.mdx

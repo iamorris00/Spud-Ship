@@ -1,0 +1,111 @@
+---
+title: "2.1 · Skills and tools: the LAS QC kit"
+description: "Connect a LAS-reading MCP server and write a \"LAS QC\" skill; the tool flags spikes, nulls and depth shifts."
+sidebar:
+  order: 1
+---
+
+**Well stage:** Spud · **Craft step:** Tool up · **Discipline:** petrophysics, drilling · **Time:** 60–90 min
+
+**Acceptance criterion:** the QC tool reproduces a hand-checked list of defects on five files and never modifies the data it reads.
+
+## 1 · Field story
+
+> "Every time I ask the agent to read a LAS file it writes a new parser, and each one is wrong in a different way."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+Monday's parser forgot the `NULL` value. Tuesday's handled nulls but assumed feet. Wednesday's "fixed" the gaps by drawing straight lines through them. Each time the engineer wrote a longer prompt, and each time the agent started from zero.
+
+The cure is not a better prompt. It is to give the agent a **tool** that already reads LAS correctly, and a **skill** that tells it when and how to use that tool. Then the agent stops improvising the part that is already solved.
+
+## 2 · Visual card: agent + tools
+
+<div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '0.5rem', margin: '1rem 0'}}>
+  <div style={{flex: '1 1 8rem', border: '2px solid var(--sl-color-gray-4)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>You</strong><br />"QC every LAS file in qc5/"
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 10rem', border: '2px solid var(--sl-color-accent)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>Agent</strong><br />loads the <strong>skill</strong> <code>las-qc</code>: when to QC, the oilfield rules, the report format
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 10rem', border: '2px solid var(--sl-color-accent)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>MCP tools</strong> (read-only)<br /><code>las_header</code><br /><code>las_qc</code><br /><code>las_curves</code>
+  </div>
+  <div style={{alignSelf: 'center'}} aria-hidden="true">→</div>
+  <div style={{flex: '1 1 8rem', border: '2px dashed var(--sl-color-gray-4)', borderRadius: '0.5rem', padding: '0.6rem'}}>
+    <strong>LAS files</strong><br />inside <code>SPUDSHIP_ALLOWED_ROOT</code>, never written
+  </div>
+</div>
+
+| Piece | What it is | What it replaces |
+|---|---|---|
+| **Tool** | Tested code the agent can call: read a header, run the QC, fetch values over an interval | A new parser in every session |
+| **Skill** | A folder with a `SKILL.md`: a name, a one-line description of when to use it, then the steps and rules | The long prompt you kept retyping |
+| **MCP server** | The standard plug between an agent and tools. The agent sees the tool names and arguments, not the code | Copy-pasting code into the chat |
+| **Allowed root** | The only folder the tools may open | Trusting the agent with your whole disk |
+
+The agent reads only the skill's name and description until a task matches, then loads the rest. The tools return evidence; the agent's job is to call them and report what they said.
+
+See the logs these tools read in the [log track viewer](../../components/log-viewer/): the TBIT resistivity ceiling at 1950 ohm.m and the cased-hole interval are two of the defects on today's list.
+
+## 3 · Spec it
+
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/spec.md). The acceptance criterion comes first, and this time it is concrete: a [hand-checked list of defects](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/hand-checked-defects.md) on five files, and a checksum that must not change.
+
+Before you start, read the list. For each defect, ask: what check would find it, and what would the evidence look like? Two of the files are designed to fool a careless QC: one is cut off mid-row, and one has repeated depths above the datum.
+
+## 4 · Build it with your agent
+
+1. **Get the five files** and record their checksums, following the worksheet.
+2. **Run the QC tool by hand**, `uv run spudship qc <file.las>` from `assistant/`, on all five. Know what the tool says before you read what the agent says.
+3. **Connect the MCP server.** The [starter README](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/README.md) has a generic client config. Where it goes depends on your agent: see its [setup page](https://github.com/iamorris00/Spud-Ship/tree/main/agents). Ask the agent to list its tools; it must name all three.
+4. **Write the skill.** Start from the [`las-qc` skill](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/starter/skills/las-qc/SKILL.md). Change at least one rule to match your own field practice, then install it.
+5. **Run the acceptance test** in a fresh session: "QC every LAS file in qc5/". Do not mention the skill or the tools. Compare row by row, then re-run the checksums.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent edits the skill, you review every rule against the worksheet |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** ask the agent to leave `TODO(human)` in the skill's oilfield rules and severity levels, and write those yourself |
+
+## 5 · Oilfield checklist
+
+Check your kit with the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/checklist.yaml):
+
+- **CODE:** does the truncated file give an error, or "clean"? Any `except` that catches everything? Checksums unchanged?
+- **ENG:** every null run reported as an interval, nothing filled across it? Intervals in metres and source unit, with the reference or "unknown"? Repeated depths flagged, not sorted away? TBIT10 reported as saturated?
+- **STAT:** no model, but thresholds: what spike window and threshold does the tool use, and how many of its spikes were artefacts?
+- **AI:** did the agent call the tools or write its own parser? Does every finding quote its evidence? Did it use the skill without being told?
+
+## 6 · Critique the agent
+
+Read the session in the [Critique Gallery](../../critiques/2-1/) (or the raw [critique.json](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/critique.json)): "The QC that found nothing". An agent is asked to stop writing new scripts and write one QC script. It reports every file clean. There are **2 planted mistakes**: one **CODE**, one **ENG**. Find them before opening the hints.
+
+The ENG mistake was run on the real Kansas file: it invents **1,662 density-porosity (CD) values**, 253 m of log that no tool ever measured, and then reports the file clean.
+
+## 7 · Ship it
+
+This kit is the **QC piece of the Digital Well Assistant**: every later lab that reads a log calls these tools first. Commit your edited `skills/las-qc/`, your MCP client config (with your local paths removed) and the filled worksheet. Then write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name the rows of the worksheet your tool reproduced, and the checksum command you ran before and after.
+
+## 8 · Agent Log
+
+The log of how this lab and its tools were built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/2.1-las-qc-kit/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that loads skills and connects MCP servers.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/2.1-las-qc-kit/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: which defect did the agent miss or invent, and what did the tool's evidence show?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Why a skill and not a longer AGENTS.md.** Standing instructions are loaded in every session. A skill costs only its name and description until a task matches, so you can keep many of them without crowding the context. Put house rules in `AGENTS.md`; put a procedure in a skill.
+- **Least privilege.** The MCP server is read-only and limited to one folder. A tool that cannot write cannot "fix" your data, whatever the agent decides. That is a stronger guarantee than any instruction.
+- **Spikes with median and MAD.** A rolling mean and standard deviation are pulled by the spike itself. The median and the median absolute deviation (MAD) are not, so a single bad sample stands out. The window and the threshold are still choices: write them in the report.
+- **Other LAS servers.** Open-source MCP servers for LAS and DLIS exist (for example petromcp, and petro-mcp from version 1.0; earlier versions were withdrawn for calculation errors). Whatever you connect, run it against the worksheet first.
+- **Interview question.** "Your QC says the file is clean. What would make you distrust that?" Expected answer: a clean result with no evidence of what was read (curve count, depth range, null count); any swallowed exception; any step that changes data before checking it.
