@@ -1,0 +1,34 @@
+# Lab 0.2 — schema documented in labs/README.md
+id: "0.2"
+slug: standing-orders
+module: 0
+wave: 1
+discipline: [all]
+title:
+  es: Órdenes permanentes y el reporte diario
+  en: Standing orders and the daily log
+builds:
+  es: Un AGENTS.md con convenciones de campo (unidades, referencia de profundidad, nulos, nunca modificar los datos de entrada, reportar cada comprobación con su comando y su salida); commit, rama y revertir lo que el agente rompió.
+  en: An AGENTS.md with oilfield conventions (units, depth reference, nulls, never modify input data, report checks with the command and its output); commit, branch, and revert what the agent broke.
+craft_focus:
+  es: Instrucciones permanentes; el control de versiones como botón de deshacer.
+  en: Persistent instructions; version control as the undo button.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: En una tarea nueva, el agente declara la referencia de profundidad y las unidades que usó sin que se lo pidan, y cada cambio que hace se puede deshacer con un solo comando de Git.
+  en: On a new task, the agent states the depth reference and units it used without being asked, and every change it makes can be undone with one Git command.
+datasets: [forge16a-web-logs, forge16a-hf-survey]        # ids in data/manifest.yaml
+visual_card:
+  component: side-by-side-transcript
+  id: agents-md-before-after
+  title: {es: "Antes y después: la misma tarea con y sin AGENTS.md", en: "Before/after: same task with and without AGENTS.md"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m0/0-2.mdx
+  es: site/src/content/docs/es/m0/0-2.mdx
