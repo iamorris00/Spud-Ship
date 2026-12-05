@@ -1,0 +1,49 @@
+---
+// Astro wrapper for components/ai-explainers/retrieval-map. Loads retrieval_<lang>.json (TF-IDF + PCA built
+// offline by site/scripts/ai_retrieval_map.py from the chunk texts in i18n `ai.retrieval.chunks`).
+import '../../../components/ai-explainers/shared/base.css';
+import '../../../components/ai-explainers/retrieval-map/src/retrieval-map.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang).ai.retrieval;
+const c = t(lang).ai.common;
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/ai/retrieval_${lang}.json`;
+const config = JSON.stringify({
+	lang,
+	labels: { ...s, invalid: c.invalid, illustrativeTag: c.illustrative, tag: t(lang).ai.grounding.tag },
+});
+---
+
+<figure class="aix-figure not-content" lang={lang}>
+	<div class="aix-mount aix-ret-mount" data-aix-src={url} data-aix-config={config} data-aix-error={c.error}>
+		<p class="aix-fallback">{c.loading}</p>
+	</div>
+	<figcaption class="aix-caption">
+		<span>{s.illustrative}</span>
+		<span>{s.methodNote}</span>
+	</figcaption>
+</figure>
+
+<script>
+	import { createRetrievalMap } from '../../../components/ai-explainers/retrieval-map/src/index.ts';
+
+	for (const el of document.querySelectorAll<HTMLElement>('.aix-ret-mount')) {
+		const { aixSrc, aixConfig, aixError } = el.dataset;
+		if (!aixSrc || !aixConfig) continue;
+		fetch(aixSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(`${r.status}`);
+				return r.json();
+			})
+			.then((data) => createRetrievalMap(el, data, JSON.parse(aixConfig)))
+			.catch((err) => {
+				console.error(err);
+				el.textContent = aixError ?? 'Error';
+			});
+	}
+</script>
