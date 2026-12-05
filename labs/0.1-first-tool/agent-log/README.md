@@ -1,0 +1,12 @@
+# Agent Log · Lab 0.1
+
+Step 8: how this lab was built with the reference agent.
+
+| File | Contents | Status |
+|---|---|---|
+| `spec.md` | The spec the agent was given | to record |
+| `prompts.md` | Every prompt, in order | to record |
+| `transcript.md` | The session, with tool calls and outputs | to record |
+| `diffs/` | The changes the agent made | to record |
+
+Recorded with one reference agent and labelled as such. The lab can be completed with any agent that reads `AGENTS.md`.
