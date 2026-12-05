@@ -64,7 +64,7 @@ def make_table(seed=0):
         wob = rng.uniform(50, 200, n)
         rpm = rng.uniform(30, 120, n)
         y = 2 + wob * rpm / 1500 + offset + rng.normal(0, 0.5, n)
-        parts.append(pd.DataFrame({"well": well, "depth_m": 500 + np.arange(n) * 0.3048, "wob_kn": wob, "rpm": rpm,
+        parts.append(pd.DataFrame({"well": well, "depth_m": 500 + 1000 * i + np.arange(n) * 0.3048, "wob_kn": wob, "rpm": rpm,
                                    "flow_lpm": 2000.0, "spp_kpa": 10000.0, "n_samples": 10, "rop_m_h": y}))
     return pd.concat(parts, ignore_index=True)
 
