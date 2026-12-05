@@ -1,0 +1,25 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: Para cada prueba, ¿la viste en rojo con su defecto sembrado? ¿Con cuál defecto?
+    en: For each test, did you see it go red on its planted defect? Which defect?
+  - es: ¿Alguna prueba compara la salida del código consigo misma o con un número copiado de una ejecución?
+    en: Does any test compare the code's output with itself, or with a number copied from a run?
+  - es: ¿El workflow aparece en la pestaña Actions de tu repositorio después de un push?
+    en: Does the workflow show up in your repository's Actions tab after a push?
+ENG:
+  - es: ¿Las pruebas de límites usan solo límites físicos, y solo cuando la unidad es conocida?
+    en: Do the bounds tests use physical limits only, and only when the unit is known?
+  - es: ¿Alguna prueba asigna una unidad o una referencia de profundidad que el archivo no declara?
+    en: Does any test assign a unit or a depth reference the file does not declare?
+  - es: ¿La prueba de profundidad comprueba la conversión a m con un valor calculado a mano?
+    en: Does the depth test check the conversion to m against a value worked out by hand?
+STAT:
+  - es: ¿Los valores esperados vienen del archivo y de la spec, no de la herramienta bajo prueba?
+    en: Do the expected values come from the file and the spec, not from the tool under test?
+  - es: Aún no hay modelo, así que no hay división por pozo que probar. Escribe qué prueba añadirías en la ola 2.
+    en: There is no model yet, so no by-well split to test. Write down which test you would add in wave 2.
+AI:
+  - es: De los hallazgos del revisor, ¿cuáles traen evidencia (archivo:línea, o comando y salida) y cuáles no?
+    en: Of the reviewer's findings, which carry evidence (file:line, or command and output) and which do not?
+  - es: Cuando el agente dijo "las pruebas pasan", ¿las había visto fallar alguna vez?
+    en: When the agent said "tests pass", had it ever seen them fail?

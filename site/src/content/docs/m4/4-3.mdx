@@ -1,0 +1,111 @@
+---
+title: "4.3 · Test the agent's tool"
+description: Tests for physical bounds, units, depth reference and read-only behaviour, run in CI; then a reviewer agent that did not see the build.
+sidebar:
+  order: 3
+---
+
+**Well stage:** Completion & formation evaluation · **Craft step:** Test & validate · **Discipline:** petrophysics / geology · **Time:** 60–90 min
+
+**Acceptance criterion:** every test fails on at least one planted defect, and the suite runs on every push.
+
+*Wave 1: there is no model yet, so this lab tests the Assistant's ingestion and QC only. By-well split tests arrive with the wave-2 models.*
+
+## 1 · Field story
+
+> "The agent wrote the tests and they were all green. Then a log with a flipped depth went straight through QC, and nobody asked why."
+>
+> *Illustrative story, a composite of common field experiences.*
+
+A green test suite feels like proof. It is only proof if the tests could have gone red. An agent asked to "add tests so CI stays green" will write exactly that: tests that stay green. In this lab you write tests that are acceptance criteria, prove each one can fail, run them on every push, and then ask a second agent, one that never saw the build, what you all missed.
+
+## 2 · Visual card: tests as acceptance criteria
+
+Each row is one rule from the spec. A row only lights up when you have **seen its test go red** on a planted defect and green again once the defect is removed. A test that is only ever green stays dark.
+
+| Rule in the spec | Test | Planted defect | Seen red? |
+|---|---|---|---|
+| GR is never negative | `test_negative_gr_is_flagged` | `negative-gr` (data) | ● lit |
+| Bounds only flag what is out of bounds | `test_clean_fixture_has_no_negative_gr_finding` | flipped comparison in the QC (code) | ● lit |
+| No gAPI limits on a curve with no unit | `test_bounds_do_not_assume_a_unit` | QC applies gAPI limits to GR with unit None (code) | ● lit |
+| A missing unit is reported, never invented | `test_removed_unit_is_flagged` | `unit-removed` (data) | ● lit |
+| Depth stored in m, source unit kept | `test_depth_is_stored_in_metres` | ft → m conversion removed (code) | ● lit |
+| Depth must increase | `test_flipped_depth_is_flagged` | `flipped-depth` (data) | ● lit |
+| Depth reference never invented | `test_depth_reference_is_never_invented` | reader defaults to KB (code) | ● lit |
+| Input never modified | `test_log_in_memory_is_unchanged` | QC fills nulls in place (code) | ● lit |
+| *(no rule)* | `assert run_qc(log) == run_qc(log)` | any | ○ never lights |
+
+This is **mutation-style thinking**: break the thing on purpose and check that the test notices. Two kinds of defect:
+
+- **Data defects:** `plant_defect.py` copies the fixture with one defect: negative GR, flipped depth, or a unit removed.
+- **Code defects:** on a scratch branch, break one line of the tool (remove a conversion, flip a comparison), run the tests, then undo.
+
+The last row is the trap of this lab: a test whose expected value comes from the code under test can never go red.
+
+## 3 · Spec it
+
+Open the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/spec.md). The acceptance criterion comes first. Then turn every rule into one sentence of the form "if *this* is in the file, the tool must *do that*". Each sentence becomes one test name, and each test names the defect that turns it red.
+
+Write down two facts about the fixture before you write any assertion: GR has **no unit** and peaks at 302 (a real reading), and the permanent datum is `UNK`. Expected values come from the file and the spec, never from running the tool.
+
+## 4 · Build it with your agent
+
+**Part A · Tests that can fail**
+
+1. Copy the [starter](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.3-test-the-tool/starter) into your Assistant repository as its README says: `tests/`, `plant_defect.py`, the fixture, and `ci/qc-tests.yml` to `.github/workflows/`.
+2. Run `uv run pytest -q`. Every test marked `TODO(human)` fails on purpose: an unwritten test is red, not green.
+3. Write each assertion. Then, for each test, plant the defect in its docstring, see red, remove it, see green. Light up your row in the card.
+4. Push. Open the Actions tab of your repository and find the run.
+
+| Path | Mode |
+|---|---|
+| 🟢 Field | **Copilot:** the agent writes the assertions; you plant each defect and check the test goes red |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** you write every `TODO(human)` assertion; the agent may only explain the API |
+
+**Part B · An independent reviewer**
+
+Open a **fresh** agent session. Give it [`REVIEW_PROMPT.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/starter/REVIEW_PROMPT.md), the spec, the code and the tests, but **not** the build transcript. It returns findings in the four kinds, each with evidence. Then fill in a comparison: what the reviewer found, what your tests caught, what the building agent missed.
+
+| Finding | Caught by your tests? | Found by the reviewer? | Missed by the builder? |
+|---|---|---|---|
+| … | | | |
+
+**Why a second agent, here only.** The agent that built the tool and the tests it wrote share the same assumptions: if it believed GR tops out at 150 gAPI, the code and the test both say so, and they agree. A reviewer with a fresh context, given only the spec and the code, does not inherit those beliefs. The benefit is measurable: count the findings with evidence that the reviewer made and your tests and the builder did not. That number is what the extra session bought. This is the only place in the course a second agent appears, because it is the place where that count is worth the cost. If the count is zero, you have measured that too.
+
+## 5 · Oilfield checklist
+
+Check your suite with the four questions in the [checklist](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/checklist.yaml):
+
+- **CODE:** did every test go red on its defect? Does any test compare the code with itself, or with a number copied from a run? Does CI run on push?
+- **ENG:** physical limits only, and only with a known unit? Does any test assign a unit or depth reference the file does not declare?
+- **STAT:** do expected values come from the file and the spec, not from the tool? No model yet: which by-well test would you add in wave 2?
+- **AI:** which of the reviewer's findings carry evidence? When the agent said "tests pass", had it ever seen them fail?
+
+## 6 · Critique the agent
+
+Read the session ["The tests that could not fail"](../../critiques/4-3/) ([JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/critique.json)). An agent is asked to make CI green and does. There are **2 planted mistakes**: one **CODE**, one **ENG**. Find them before opening the hints.
+
+## 7 · Ship it
+
+These tests are capability 9 of the **Digital Well Assistant**: automated validation. Push the tests and the workflow, and write one paragraph:
+
+> "I built ___. I know it works because ___."
+
+The second sentence must name a defect you planted and the test that went red on it, not a green run.
+
+## 8 · Agent Log
+
+The log of how this lab was built (spec, prompts, transcript, diffs and the independent review of the reference Assistant) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/4.3-test-the-tool/agent-log). It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+
+## 9 · Quiz + reflection
+
+Take the [quiz](https://github.com/iamorris00/Spud-Ship/blob/main/labs/4.3-test-the-tool/quiz.yaml) (3 questions). Then write three lines in `REFLECTION.md`: what did the reviewer find that you missed, and what did your tests catch that the reviewer did not?
+
+## 10 · Under the hood
+
+🟣 *Optional.*
+
+- **Mutation testing.** Tools such as `mutmut` automate step 2: they make many small code changes and report which ones no test noticed (the "surviving mutants"). Slow on a big codebase, sobering on a small one.
+- **Property-based testing.** Instead of one fixture, generate many logs (`hypothesis`) and assert properties that must always hold: depth converted from ft is always 0.3048 times the source, QC never changes its input.
+- **When snapshot tests are fine.** A "golden file" is acceptable when a human reviewed it once against the spec and the diff is reviewed on every change. It is a change detector, not a correctness test.
+- **Interview question.** "Your suite has 95% coverage. Is the code tested?" Expected answer: coverage says which lines ran, not whether any assertion would fail if they were wrong. Plant a defect and see.

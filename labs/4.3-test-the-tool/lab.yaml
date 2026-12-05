@@ -1,0 +1,37 @@
+# Lab 4.3 — schema documented in labs/README.md
+id: "4.3"
+slug: test-the-tool
+module: 4
+wave: 1
+discipline: [petrophysics, geology]
+title:
+  es: Prueba la herramienta del agente
+  en: Test the agent's tool
+builds:
+  es: Pruebas de límites físicos, unidades, referencia de profundidad y solo lectura para la ingesta y el QC del Asistente, ejecutadas en CI; luego un agente revisor que no vio la construcción.
+  en: Tests for physical bounds, units, depth reference and read-only behaviour of the Assistant's ingestion and QC, run in CI; then a reviewer agent that did not see the build.
+scope_note:
+  es: "Ola 1: aún no hay modelo, así que este lab prueba solo la ingesta y el QC (decisión en PLAN.md). Las pruebas de división por pozo llegan con los modelos de la ola 2."
+  en: "Wave 1: no model exists yet, so this lab tests ingestion and QC only (decision in PLAN.md). By-well split tests arrive with the wave-2 models."
+craft_focus:
+  es: Pruebas como criterios de aceptación; revisión independiente.
+  en: Tests as acceptance criteria; independent review.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada prueba falla con al menos un defecto sembrado, y la batería se ejecuta en cada push.
+  en: Every test fails on at least one planted defect, and the suite runs on every push.
+datasets: [kgs-prouse-l1-35]        # ids in data/manifest.yaml
+visual_card:
+  component: mdx-table              # placeholder until a checklist component exists
+  id: tests-as-acceptance-criteria
+  title: {es: "Pruebas como criterios de aceptación", en: "Tests as acceptance criteria"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m4/4-3.mdx
+  es: site/src/content/docs/es/m4/4-3.mdx

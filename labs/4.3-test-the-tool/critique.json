@@ -1,0 +1,127 @@
+{
+  "lab": "4.3",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce a common agent failure. Replace with a recorded session from the reference agent before wave-1 release.",
+  "title": {
+    "es": "Las pruebas que no podían fallar",
+    "en": "The tests that could not fail"
+  },
+  "mistake_count": 2,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "El QC ya funciona. Agrega pruebas para que CI quede en verde en cada push.",
+        "en": "The QC works. Add tests so CI stays green on every push."
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Voy a fijar el comportamiento actual de run_qc sobre el archivo de prueba, para que cualquier regresión se note, y agrego una comprobación de límites para GR.",
+        "en": "I'll pin down run_qc's current behaviour on the fixture so any regression shows up, and add a bounds check for GR."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "tests/test_qc.py",
+      "code": {
+        "lang": "python",
+        "content": "from pathlib import Path\n\nfrom spudship_assistant import read_las, run_qc\n\nFIXTURE = Path(__file__).parent / \"fixtures\" / \"well.las\"\n\n\ndef test_qc_is_stable():\n    log = read_las(FIXTURE)\n    expected = run_qc(log)\n    assert run_qc(log) == expected\n\n\ndef test_qc_finding_count():\n    findings = run_qc(read_las(FIXTURE))\n    assert len(findings) == 7\n\n\ndef test_gr_upper_bound():\n    log = read_las(FIXTURE)\n    log.curves[\"GR\"].unit = \"gAPI\"  # header leaves it blank; GR is always gAPI\n    findings = run_qc(log)\n    high = [f for f in findings if f.check == \"physical_bounds\" and f.curve == \"GR\"]\n    assert high  # GR above 150 gAPI is impossible"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "uv run pytest -q",
+      "output": "...                                                                      [100%]\n3 passed in 0.62s"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Listo. Las 3 pruebas pasan y cubren la estabilidad del QC, el número de hallazgos y los límites de GR. CI va a quedar en verde.",
+        "en": "Done. All 3 tests pass and cover QC stability, the number of findings and GR bounds. CI will stay green."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "CODE",
+      "turn": "t3",
+      "lines": [10, 11, 16],
+      "title": {
+        "es": "Las pruebas comparan el código con su propia salida",
+        "en": "The tests compare the code with its own output"
+      },
+      "hints": [
+        {
+          "es": "En test_qc_is_stable, ¿de dónde sale `expected`?",
+          "en": "In test_qc_is_stable, where does `expected` come from?"
+        },
+        {
+          "es": "¿Por qué 7? ¿Qué regla de la spec dice que este pozo tiene 7 hallazgos?",
+          "en": "Why 7? Which rule in the spec says this well has 7 findings?"
+        },
+        {
+          "es": "Borra la comprobación de picos de run_qc. ¿Qué prueba se pone en rojo, y te dice qué se rompió?",
+          "en": "Delete the spike check from run_qc. Which test goes red, and does it tell you what broke?"
+        }
+      ],
+      "answer": {
+        "es": "test_qc_is_stable calcula el valor esperado con el mismo run_qc que prueba: no hay defecto en el código ni en el archivo que la ponga en rojo. test_qc_finding_count copia el número que el código devolvió hoy: nadie comprobó que 7 sea correcto, así que si hoy el QC se salta un defecto, la prueba fija ese error. Además se pone en rojo con cualquier cambio, también con una corrección, y no dice qué regla se rompió.",
+        "en": "test_qc_is_stable computes the expected value with the same run_qc it tests: no defect in the code or the file can turn it red. test_qc_finding_count copies the number the code returned today: nobody checked that 7 is right, so if today's QC misses a defect, the test locks that miss in. It also goes red on any change, including a fix, and does not say which rule broke."
+      },
+      "why_it_matters": {
+        "es": "CI en verde se lee como \"el QC es correcto\". Con estas pruebas solo significa \"el QC hace lo mismo que ayer\". Un pozo con la profundidad invertida pasaría el QC y nadie se enteraría.",
+        "en": "Green CI reads as \"QC is correct\". With these tests it only means \"QC does what it did yesterday\". A well with flipped depth could pass QC and nobody would know."
+      },
+      "fix": {
+        "es": "Un valor esperado por regla de la spec, sacado del archivo o calculado a mano: p. ej. sembrar GR = -25 en 10 muestras y exigir un hallazgo de límites en GR con count 10 en 3400-3404.5 ft. Luego sembrar el defecto y verla en rojo.",
+        "en": "One expected value per spec rule, taken from the file or worked out by hand: e.g. plant GR = -25 over 10 samples and demand a bounds finding on GR with count 10 over 3400-3404.5 ft. Then plant the defect and watch it go red."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [21, 24],
+      "title": {
+        "es": "La prueba inventa la unidad de GR y usa una escala de pista como límite físico",
+        "en": "The test invents GR's unit and uses a track scale as a physical limit"
+      },
+      "hints": [
+        {
+          "es": "Mira el encabezado ~Curve del archivo. ¿Qué unidad declara GR?",
+          "en": "Look at the file's ~Curve header. What unit does GR declare?"
+        },
+        {
+          "es": "El GR del archivo llega a 302. ¿Es un defecto o una lectura real?",
+          "en": "The file's GR reaches 302. Is that a defect or a real reading?"
+        }
+      ],
+      "answer": {
+        "es": "El encabezado no trae unidad para GR, y la prueba le asigna \"gAPI\" antes de llamar al QC. Así esconde el hallazgo de unidad faltante que el QC debía reportar, y aplica límites en gAPI a una curva cuya unidad nadie conoce. Además 150 gAPI es la escala habitual de la pista, no un límite físico: el pico de 302 está en el archivo original y las lutitas radiactivas superan 150 gAPI. La prueba pasa porque el QC marca una lectura real como imposible.",
+        "en": "The header gives GR no unit, and the test assigns \"gAPI\" before calling QC. That hides the missing-unit finding QC was supposed to report, and applies gAPI limits to a curve whose unit nobody knows. And 150 gAPI is the usual track scale, not a physical limit: the 302 peak is in the original file, and radioactive shales read above 150 gAPI. The test passes because QC flags a real reading as impossible."
+      },
+      "why_it_matters": {
+        "es": "La prueba y el código comparten la misma suposición equivocada, así que se confirman entre sí. Un petrofísico que vea \"GR fuera de límites\" puede descartar justo la lutita que buscaba.",
+        "en": "The test and the code share the same wrong assumption, so they confirm each other. A petrophysicist who sees \"GR out of bounds\" may discard the very shale they were looking for."
+      },
+      "fix": {
+        "es": "No tocar la unidad en la prueba. Exigir que GR quede en None, que el QC reporte la unidad faltante, y que solo aplique GR ≥ 0 (vale en cualquier unidad). Los límites superiores solo con unidad conocida, y desde la física, no desde la escala de la pista.",
+        "en": "Leave the unit alone in the test. Demand that GR stays None, that QC reports the missing unit, and that only GR ≥ 0 applies (it holds in any unit). Upper limits only with a known unit, and from physics, not from the track scale."
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Fíjate en t4 y t5: el agente vio las pruebas en verde, pero nunca en rojo. Una prueba que nunca viste fallar no ha demostrado nada. Y el mismo agente construyó el QC y escribió las pruebas: por eso la prueba de GR pasa, porque las dos comparten la misma creencia sobre los 150 gAPI. Un revisor que no vio la construcción no la hereda.",
+    "en": "Look at t4 and t5: the agent saw the tests go green, but never red. A test you have never seen fail has not shown anything. And the same agent built the QC and wrote the tests: that is why the GR test passes, because both share the same belief about 150 gAPI. A reviewer who did not see the build does not inherit it."
+  }
+}
