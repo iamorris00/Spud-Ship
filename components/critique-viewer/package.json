@@ -1,0 +1,17 @@
+{
+  "name": "@spud-ship/critique-viewer",
+  "version": "0.1.0",
+  "description": "Find-the-mistakes transcript viewer for lab critiques (vanilla TypeScript, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./render": "./src/render.ts",
+    "./style.css": "./src/critique-viewer.css"
+  },
+  "scripts": {
+    "test": "node --test test/critique.test.ts"
+  }
+}

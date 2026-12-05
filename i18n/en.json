@@ -100,5 +100,54 @@
     "attribution": "Attribution",
     "outOfRange": "off scale",
     "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+  },
+  "critique": {
+    "sidebar": "Critique Gallery",
+    "gallery": {
+      "title": "Critique Gallery",
+      "description": "Agent sessions with planted mistakes, one per lab. Find them, then compare with the answer.",
+      "lede": "Every lab ends its build with a critique: a transcript of an agent session with planted mistakes. Pick one, read the turns, and flag the lines where the agent went wrong.",
+      "filterLabel": "Filter by kind of mistake",
+      "clear": "Show all",
+      "noMatches": "No critique has mistakes of the selected kinds yet.",
+      "lab": "Lab {id}",
+      "mistakes": { "one": "{n} mistake", "other": "{n} mistakes" }
+    },
+    "page": {
+      "eyebrow": "Lab {id} · Critique",
+      "description": "Critique exercise for lab {id}: find the planted mistakes in the agent session.",
+      "back": "All critiques",
+      "lesson": "Go to the lab: {title}",
+      "noscript": "This exercise needs JavaScript to flag lines and reveal hints."
+    },
+    "viewer": {
+      "transcript": "Transcript",
+      "findings": "Your findings",
+      "toFind": { "one": "{n} mistake to find", "other": "{n} mistakes to find" },
+      "found": "Found",
+      "remaining": "Remaining",
+      "instructions": "Click a line of code, or a turn, where you think the agent went wrong. Wrong guesses cost nothing.",
+      "mistake": "Mistake {n}",
+      "statusOpen": "Not found yet",
+      "statusFound": "Found",
+      "statusShown": "Answer shown",
+      "hint": "Hint {n}",
+      "showAnswer": "Show answer",
+      "answer": "What went wrong",
+      "whyItMatters": "Why it matters",
+      "fix": "Fix",
+      "whereLines": "Turn {turn}, lines {lines}",
+      "whereTurn": "Turn {turn}",
+      "notThisOne": "Not this one. Keep looking.",
+      "alreadyFound": "You already found this one.",
+      "foundIt": "Found: {title}",
+      "allDone": "Every mistake is found or shown. Read the discussion.",
+      "discussion": "Discussion",
+      "discussionLocked": "The discussion opens when every mistake is found or shown.",
+      "authoredNotice": "Reconstructed session: written to reproduce a common failure",
+      "roles": { "user": "You", "agent": "Agent", "tool": "Tool" },
+      "codeIn": "Code in {file}",
+      "reset": "Start again"
+    }
   }
 }

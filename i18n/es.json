@@ -100,5 +100,54 @@
     "attribution": "Atribución",
     "outOfRange": "fuera de escala",
     "depthNotIncreasing": "La profundidad no es creciente; el archivo no se puede mostrar"
+  },
+  "critique": {
+    "sidebar": "Galería de críticas",
+    "gallery": {
+      "title": "Galería de críticas",
+      "description": "Sesiones de agente con errores plantados, una por lab. Encuéntralos y compara con la respuesta.",
+      "lede": "Cada lab cierra su construcción con una crítica: la transcripción de una sesión de agente con errores plantados. Elige una, lee los turnos y marca las líneas donde el agente se equivocó.",
+      "filterLabel": "Filtrar por tipo de error",
+      "clear": "Mostrar todas",
+      "noMatches": "Todavía no hay críticas con errores de los tipos elegidos.",
+      "lab": "Lab {id}",
+      "mistakes": { "one": "{n} error", "other": "{n} errores" }
+    },
+    "page": {
+      "eyebrow": "Lab {id} · Crítica",
+      "description": "Ejercicio de crítica del lab {id}: encuentra los errores plantados en la sesión del agente.",
+      "back": "Todas las críticas",
+      "lesson": "Ir al lab: {title}",
+      "noscript": "Este ejercicio necesita JavaScript para marcar líneas y mostrar pistas."
+    },
+    "viewer": {
+      "transcript": "Transcripción",
+      "findings": "Tus hallazgos",
+      "toFind": { "one": "{n} error por encontrar", "other": "{n} errores por encontrar" },
+      "found": "Encontrados",
+      "remaining": "Pendientes",
+      "instructions": "Haz clic en una línea de código, o en un turno, donde creas que el agente se equivocó. Fallar no cuesta nada.",
+      "mistake": "Error {n}",
+      "statusOpen": "Sin encontrar",
+      "statusFound": "Encontrado",
+      "statusShown": "Respuesta mostrada",
+      "hint": "Pista {n}",
+      "showAnswer": "Ver respuesta",
+      "answer": "Qué salió mal",
+      "whyItMatters": "Por qué importa",
+      "fix": "Corrección",
+      "whereLines": "Turno {turn}, líneas {lines}",
+      "whereTurn": "Turno {turn}",
+      "notThisOne": "No es aquí. Sigue buscando.",
+      "alreadyFound": "Este ya lo encontraste.",
+      "foundIt": "Encontrado: {title}",
+      "allDone": "Todos los errores están encontrados o mostrados. Lee la discusión.",
+      "discussion": "Discusión",
+      "discussionLocked": "La discusión se abre cuando todos los errores estén encontrados o mostrados.",
+      "authoredNotice": "Sesión reconstruida: escrita para reproducir un fallo común",
+      "roles": { "user": "Tú", "agent": "Agente", "tool": "Herramienta" },
+      "codeIn": "Código en {file}",
+      "reset": "Empezar de nuevo"
+    }
   }
 }

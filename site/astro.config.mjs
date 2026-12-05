@@ -15,6 +15,8 @@ const sidebar = Object.keys(en.modules).map((id) => ({
 	collapsed: id !== '0',
 	items: [{ autogenerate: { directory: `m${id}` } }],
 }));
+// After the modules: the Critique Gallery (site/src/pages/critiques/, one critique per lab).
+sidebar.push({ label: en.critique.sidebar, translations: { es: es.critique.sidebar }, link: '/critiques/' });
 
 export default defineConfig({
 	// GitHub Pages project site: https://iamorris00.github.io/Spud-Ship/
