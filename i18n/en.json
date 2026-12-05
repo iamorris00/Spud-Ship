@@ -89,6 +89,7 @@
     "depth": "Depth",
     "reference": "Ref.",
     "noValue": "null",
+    "noUnit": "no unit",
     "linear": "linear",
     "log": "log",
     "loading": "Loading logs…",

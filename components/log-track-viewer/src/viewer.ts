@@ -1,23 +1,26 @@
-// DOM layer of the log track viewer: SVG tracks, depth axis, hover / keyboard readout.
+// DOM layer of the log track viewer: canvas tracks (crisp 1 px lines at devicePixelRatio),
+// SVG depth axis, hover / keyboard readout.
 import {
 	type CurveData,
 	type CurveStyle,
 	type LogsJson,
 	type TrackSpec,
-	curvePath,
 	defaultTracks,
+	drawableRuns,
 	formatValue,
 	isNull,
 	logTicks,
 	makeScale,
 	nearestIndex,
 	niceTicks,
+	unitLabel,
 } from './core.ts';
 
 export interface ViewerLabels {
 	depth: string;
 	reference: string;
 	noValue: string;
+	noUnit: string;
 	linear: string;
 	log: string;
 	ariaLabel: string;
@@ -40,6 +43,7 @@ const DEFAULT_LABELS: ViewerLabels = {
 	depth: 'Depth',
 	reference: 'Ref.',
 	noValue: 'null',
+	noUnit: 'no unit',
 	linear: 'linear',
 	log: 'log',
 	ariaLabel: 'Well logs by depth. Use the arrow keys to move the depth cursor.',
@@ -47,7 +51,7 @@ const DEFAULT_LABELS: ViewerLabels = {
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
-const W = 1000; // track viewBox width; tracks stretch horizontally, strokes do not scale
+const FAMILIES = new Set(['gr', 'res', 'neu', 'den', 'son', 'other']);
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
 	const el = document.createElementNS(SVG, tag);
@@ -62,10 +66,13 @@ function html<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?
 	return el;
 }
 
+/** CSS colour for a curve: a family token (--ltv-gr, --ltv-res, ...) or a literal colour. */
 function colorOf(style: CurveStyle): string {
-	const c = style.color ?? '2';
-	return /^[1-4]$/.test(c) ? `var(--ltv-c${c})` : c;
+	const c = style.color ?? 'other';
+	return FAMILIES.has(c) ? `var(--ltv-${c})` : c;
 }
+
+const scaleLabel = (v: number) => String(Number(v.toPrecision(4)));
 
 export function createLogTrackViewer(container: HTMLElement, data: LogsJson, options: ViewerOptions = {}): ViewerHandle {
 	const L = { ...DEFAULT_LABELS, ...options.labels };
@@ -78,7 +85,7 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 	const dMax = Math.max(...finiteDepths);
 	const yOf = (d: number) => ((d - dMin) / (dMax - dMin || 1)) * H;
 	const dOf = (y: number) => dMin + (y / H) * (dMax - dMin);
-	const depthUnit = data.depth.unit;
+	const depthUnit = unitLabel(data.depth.unit, L.noUnit);
 	const curveByName = new Map<string, CurveData>();
 	for (const c of data.curves) curveByName.set(c.mnemonic.toUpperCase(), c);
 
@@ -101,25 +108,27 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 		const head = html('div', 'ltv-head');
 		for (const style of track.curves) {
 			const curve = curveByName.get(style.mnemonic.toUpperCase());
+			const unit = unitLabel(curve?.unit, L.noUnit);
 			const row = html('div', 'ltv-curve-head');
 			row.style.setProperty('--ltv-color', colorOf(style));
 			if (style.dashed) row.classList.add('is-dashed');
+			// mnemonic may truncate (full name in the tooltip); the unit wraps but is never cut
 			const name = html('span', 'ltv-curve-name', style.mnemonic);
-			const unit = html('span', 'ltv-curve-unit', curve?.unit ?? '');
+			name.title = curve?.description ? `${style.mnemonic}: ${curve.description}` : style.mnemonic;
+			const unitEl = html('span', 'ltv-curve-unit', unit);
+			if (!curve?.unit?.trim()) unitEl.classList.add('is-missing');
 			const scale = html('span', 'ltv-curve-scale', style.scale === 'log' ? L.log : L.linear);
 			const line = html('span', 'ltv-curve-line');
-			const left = html('span', 'ltv-curve-left', String(Number(style.left.toPrecision(4))));
-			const right = html('span', 'ltv-curve-right', String(Number(style.right.toPrecision(4))));
-			if (curve?.description) row.title = curve.description;
-			row.append(name, unit, scale, left, line, right);
+			const left = html('span', 'ltv-curve-left', scaleLabel(style.left));
+			const right = html('span', 'ltv-curve-right', scaleLabel(style.right));
+			row.append(name, scale, unitEl, left, line, right);
 			head.append(row);
 		}
 		root.append(head);
 	}
 
-	// ---- depth axis ---------------------------------------------------------
+	// ---- depth axis (SVG, pixel geometry so the numbers never stretch) -------
 	const depthTicks = niceTicks(dMin, dMax, Math.max(4, Math.round(H / 70)));
-	// No viewBox: the axis keeps pixel geometry so its numbers are never stretched.
 	const axis = svg('svg', { class: 'ltv-axis', width: '100%', height: H, 'aria-hidden': 'true' });
 	for (const t of depthTicks) {
 		const y = yOf(t);
@@ -128,60 +137,104 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 		label.textContent = String(t);
 		axis.append(label);
 	}
-	const axisCursor = svg('line', { x1: 0, x2: '100%', y1: -10, y2: -10, class: 'ltv-cursor' });
-	axis.append(axisCursor);
 	const axisCell = html('div', 'ltv-plot ltv-plot-depth');
 	axisCell.append(axis);
 	root.append(axisCell);
 
-	// ---- tracks ---------------------------------------------------------------
-	const cursors: SVGLineElement[] = [axisCursor];
+	// ---- tracks (canvas) -------------------------------------------------------
+	const canvases: Array<{ canvas: HTMLCanvasElement; track: TrackSpec }> = [];
 	for (const track of tracks) {
-		const plot = svg('svg', {
-			class: 'ltv-track',
-			viewBox: `0 0 ${W} ${H}`,
-			preserveAspectRatio: 'none',
-			height: H,
-			'aria-hidden': 'true',
-		});
-		// grid: depth lines + scale lines of the first curve
-		const grid = svg('g', { class: 'ltv-grid' });
-		for (const t of depthTicks) grid.append(svg('line', { x1: 0, x2: W, y1: yOf(t), y2: yOf(t) }));
-		const first = track.curves[0];
-		if (first) {
-			const xOf = makeScale(first);
-			const ticks =
-				first.scale === 'log' ? logTicks(first.left, first.right) : niceTicks(first.left, first.right, 4);
-			for (const t of ticks) {
-				const x = xOf(t);
-				if (x === null || x <= 0.001 || x >= 0.999) continue;
-				grid.append(svg('line', { x1: x * W, x2: x * W, y1: 0, y2: H }));
-			}
-		}
-		plot.append(grid);
-		for (const style of track.curves) {
-			const curve = curveByName.get(style.mnemonic.toUpperCase());
-			if (!curve) continue;
-			const d = curvePath(depths, curve.values, makeScale(style, nullValue), yOf, W);
-			const path = svg('path', { d, class: 'ltv-curve' });
-			path.style.stroke = colorOf(style);
-			if (style.dashed) path.classList.add('is-dashed');
-			plot.append(path);
-		}
-		const cursor = svg('line', { x1: 0, x2: W, y1: -10, y2: -10, class: 'ltv-cursor' });
-		plot.append(cursor);
-		cursors.push(cursor);
 		const cell = html('div', 'ltv-plot');
-		cell.append(plot);
+		const canvas = html('canvas', 'ltv-canvas');
+		canvas.setAttribute('aria-hidden', 'true');
+		cell.append(canvas);
 		root.append(cell);
+		canvases.push({ canvas, track });
 	}
 
-	// ---- readout --------------------------------------------------------------
+	function draw() {
+		const dpr = window.devicePixelRatio || 1;
+		// resolve CSS tokens (var(), color-mix) to colours the canvas understands
+		const probe = html('span');
+		probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+		root.append(probe);
+		const resolve = (css: string) => {
+			probe.style.color = '';
+			probe.style.color = css;
+			return getComputedStyle(probe).color;
+		};
+		const gridColor = resolve('var(--ltv-grid)');
+		for (const { canvas, track } of canvases) {
+			const w = canvas.parentElement?.clientWidth ?? 0;
+			if (w <= 0) continue;
+			canvas.width = Math.round(w * dpr);
+			canvas.height = Math.round(H * dpr);
+			canvas.style.height = `${H}px`;
+			const ctx = canvas.getContext('2d');
+			if (!ctx) continue;
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			ctx.clearRect(0, 0, w, H);
+			// 1 device pixel wide, snapped to the pixel grid
+			const hair = 1 / dpr;
+			const snap = (v: number) => (Math.round(v * dpr) + 0.5) / dpr;
+			ctx.lineWidth = hair;
+			ctx.strokeStyle = gridColor;
+			ctx.beginPath();
+			for (const t of depthTicks) {
+				const y = snap(yOf(t));
+				ctx.moveTo(0, y);
+				ctx.lineTo(w, y);
+			}
+			const first = track.curves[0];
+			if (first) {
+				const xOf = makeScale(first);
+				const ticks = first.scale === 'log' ? logTicks(first.left, first.right) : niceTicks(first.left, first.right, 4);
+				for (const t of ticks) {
+					const x = xOf(t);
+					if (x === null || x <= 0.001 || x >= 0.999) continue;
+					ctx.moveTo(snap(x * w), 0);
+					ctx.lineTo(snap(x * w), H);
+				}
+			}
+			ctx.stroke();
+
+			for (const style of track.curves) {
+				const curve = curveByName.get(style.mnemonic.toUpperCase());
+				if (!curve) continue;
+				const xOf = makeScale(style, nullValue);
+				ctx.strokeStyle = resolve(colorOf(style));
+				ctx.fillStyle = ctx.strokeStyle;
+				ctx.lineWidth = hair;
+				ctx.setLineDash(style.dashed ? [4, 3] : []);
+				ctx.lineJoin = 'round';
+				ctx.beginPath();
+				for (const run of drawableRuns(depths, curve.values, xOf)) {
+					if (run.length === 1) {
+						const i = run[0];
+						ctx.fillRect((xOf(curve.values[i]) as number) * w - hair, yOf(depths[i]) - hair, 2 * hair, 2 * hair);
+						continue;
+					}
+					run.forEach((i, k) => {
+						const x = (xOf(curve.values[i]) as number) * w;
+						const y = yOf(depths[i]);
+						if (k === 0) ctx.moveTo(x, y);
+						else ctx.lineTo(x, y);
+					});
+				}
+				ctx.stroke();
+			}
+		}
+		probe.remove();
+	}
+
+	// ---- cursor + readout -------------------------------------------------------
+	const cursor = html('div', 'ltv-cursorline');
+	cursor.hidden = true;
 	const readout = html('div', 'ltv-readout');
 	readout.hidden = true;
 	const live = html('div', 'ltv-sr');
 	live.setAttribute('aria-live', 'polite');
-	root.append(readout, live);
+	root.append(cursor, readout, live);
 
 	root.tabIndex = 0;
 	root.setAttribute('role', 'group');
@@ -202,7 +255,7 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 				} else {
 					const x = makeScale(style)(v);
 					const off = x === null || x < 0 || x > 1;
-					rows.push([style.mnemonic, `${formatValue(v as number)} ${curve.unit}`, colorOf(style), off]);
+					rows.push([style.mnemonic, `${formatValue(v as number)} ${unitLabel(curve.unit, L.noUnit)}`, colorOf(style), off]);
 				}
 			}
 		}
@@ -213,11 +266,13 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 		current = i;
 		if (i < 0) {
 			readout.hidden = true;
-			for (const c of cursors) c.setAttribute('y1', '-10'), c.setAttribute('y2', '-10');
+			cursor.hidden = true;
 			return;
 		}
+		const headH = depthHead.offsetHeight;
 		const y = yOf(depths[i]);
-		for (const c of cursors) c.setAttribute('y1', String(y)), c.setAttribute('y2', String(y));
+		cursor.hidden = false;
+		cursor.style.top = `${headH + y}px`;
 		const { depth, rows } = describe(i);
 		readout.replaceChildren();
 		readout.append(html('div', 'ltv-readout-depth', depth));
@@ -229,9 +284,7 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 			readout.append(r);
 		}
 		readout.hidden = false;
-		const headH = depthHead.offsetHeight;
-		const top = headH + y;
-		readout.style.top = `${Math.min(Math.max(top + 12, headH), headH + H - readout.offsetHeight)}px`;
+		readout.style.top = `${Math.min(Math.max(headH + y + 12, headH), headH + H - readout.offsetHeight)}px`;
 		if (announce) live.textContent = `${depth}. ${rows.map(([n, v]) => `${n} ${v}`).join(', ')}`;
 	}
 
@@ -271,11 +324,41 @@ export function createLogTrackViewer(container: HTMLElement, data: LogsJson, opt
 
 	container.replaceChildren(root);
 
+	// redraw on resize, on devicePixelRatio change (zoom, moving screens) and on light/dark switch
+	let frame = 0;
+	const redraw = () => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(draw);
+	};
+	const ro = new ResizeObserver(redraw);
+	ro.observe(root);
+	const themeObserver = new MutationObserver(redraw);
+	themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+	const schemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+	schemeQuery.addEventListener('change', redraw);
+	let dprQuery: MediaQueryList | null = null;
+	const watchDpr = () => {
+		dprQuery?.removeEventListener('change', onDpr);
+		dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+		dprQuery.addEventListener('change', onDpr);
+	};
+	function onDpr() {
+		watchDpr();
+		redraw();
+	}
+	watchDpr();
+	draw();
+
 	return {
 		setCursor(depth) {
 			show(depth === null ? -1 : nearestIndex(depths, depth), false);
 		},
 		destroy() {
+			cancelAnimationFrame(frame);
+			ro.disconnect();
+			themeObserver.disconnect();
+			schemeQuery.removeEventListener('change', redraw);
+			dprQuery?.removeEventListener('change', onDpr);
 			root.removeEventListener('pointermove', onMove);
 			root.removeEventListener('pointerdown', onMove);
 			root.removeEventListener('pointerleave', onLeave);
