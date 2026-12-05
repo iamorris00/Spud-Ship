@@ -1,8 +1,8 @@
 # Spud & Ship 🛢️⚙️
 
-**ES** · Un curso gratuito, visual y bilingüe para ingenieros de petróleos, geólogos y petrofísicos que construyen herramientas de campo con agentes de programación con IA, y que necesitan saber cuándo el agente se equivoca.
-
 **EN** · A free, visual, bilingual course for petroleum engineers, geologists and petrophysicists who build oilfield tools with AI coding agents, and need to know when the agent is wrong.
+
+**ES** · Un curso gratuito, visual y bilingüe para ingenieros de petróleos, geólogos y petrofísicos que construyen herramientas de campo con agentes de programación con IA, y que necesitan saber cuándo el agente se equivoca.
 
 > **The map is the well. The spine is the craft.** 8 modules from pre-spud to P&A, 20 labs, one deployed Digital Well Assistant, and a gallery of agent mistakes to catch.
 

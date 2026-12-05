@@ -37,3 +37,4 @@ Ticked as steps land. Decisions log at the bottom.
 - 2026-12-05: Wave 1 lab 4.3 tests ingestion and QC only (no model exists until wave 2); 6.3 reviews the Assistant as it stands.
 - 2026-12-05: KGS LAS files may be committed (free use and redistribution with citation), per PROGRAM.md; confirm in the wave-1 licence pass.
 - 2026-12-05: Site URLs are /m0/0-1/ (ES) and /en/m0/0-1/ (EN). Astro pinned to 7.3.8 until Node ≥ 22.23.4.
+- 2026-12-05: English first, Spanish mirror (owner decision); site root is EN, Spanish under /es/.

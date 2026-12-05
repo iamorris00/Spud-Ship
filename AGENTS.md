@@ -4,11 +4,11 @@ Standing orders for any coding agent working in this repo. The course program is
 
 ## What this repo is
 
-A free, bilingual (ES first, EN mirror), visual course for petroleum engineers who build oilfield tools with AI coding agents. MIT code, CC BY 4.0 lesson content.
+A free, bilingual (EN first, ES mirror), visual course for petroleum engineers who build oilfield tools with AI coding agents. MIT code, CC BY 4.0 lesson content.
 
 | Folder | Contents |
 |---|---|
-| `site/` | Astro + Starlight course website. `src/content/docs/` holds lessons (Spanish at the root, English under `en/`) |
+| `site/` | Astro + Starlight course website. `src/content/docs/` holds lessons (English at the root, Spanish under `es/`) |
 | `components/` | The six visual components (see PROGRAM.md §6). Shared by the site and the Digital Well Assistant |
 | `i18n/` | `es.json`, `en.json`: every string a visual shows. Visuals carry no baked-in text |
 | `labs/<id>-<slug>/` | One folder per lab: `lab.yaml`, `spec.md`, `starter/`, `checklist.yaml`, `critique.json`, `quiz.yaml`, `agent-log/` |
@@ -30,7 +30,7 @@ A free, bilingual (ES first, EN mirror), visual course for petroleum engineers w
 - Never name a coding-agent product in a lesson body. Product-specific steps go in `agents/`.
 - Every lab follows the 10-step anatomy in PROGRAM.md §1. `scripts/check_labs.py` enforces it.
 - Every planted mistake is tagged CODE, ENG, STAT or AI.
-- Write Spanish first; keep the English mirror in step.
+- Write English first; keep the Spanish mirror in step.
 
 ## Data and disk budget
 

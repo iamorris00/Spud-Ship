@@ -58,7 +58,7 @@ Agent Logs (step 8) are recorded with one reference agent and labelled as such. 
 
 ### Two languages
 
-Lessons are written in Spanish first and mirrored in English. Visuals carry no baked-in text: all strings live in `i18n/es.json` and `i18n/en.json`, so one visual serves both languages.
+Lessons are written in English first and mirrored in Spanish. Visuals carry no baked-in text: all strings live in `i18n/es.json` and `i18n/en.json`, so one visual serves both languages.
 
 ---
 

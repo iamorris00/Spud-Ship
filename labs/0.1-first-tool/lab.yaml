@@ -30,5 +30,5 @@ files:
   starter: starter/
   agent_log: agent-log/
 lesson_pages:
-  es: site/src/content/docs/m0/0-1.mdx
-  en: site/src/content/docs/en/m0/0-1.mdx
+  en: site/src/content/docs/m0/0-1.mdx
+  es: site/src/content/docs/es/m0/0-1.mdx

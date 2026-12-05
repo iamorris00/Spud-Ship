@@ -40,11 +40,11 @@ export const MODULES: ModuleDef[] = [
 
 export const TAGS = ['CODE', 'ENG', 'STAT', 'AI'] as const;
 
-/** Locale-aware link inside the site. Spanish is the root locale. */
+/** Locale-aware link inside the site. English is the root locale; Spanish lives under /es/. */
 export function href(lang: Lang, path: string): string {
 	const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	const clean = path.replace(/^\//, '');
-	return `${base}${lang === 'en' ? '/en' : ''}/${clean}`;
+	return `${base}${lang === 'es' ? '/es' : ''}/${clean}`;
 }
 
 export function labSlug(labId: string): string {
