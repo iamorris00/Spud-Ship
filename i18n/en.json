@@ -1008,6 +1008,30 @@
       }
     }
   },
+  "tiles": {
+    "classes": ["Basement/other", "Slope mudstone A", "Mass transport deposit", "Slope mudstone B", "Slope valley", "Submarine canyon"],
+    "tabs": "Choose a query tile by its true facies",
+    "query": "Query tile (held-out area)",
+    "neighbours": "Most similar tiles in the training area",
+    "inline": "inline {n}",
+    "similarity": "similarity {s}",
+    "same": "same facies as the query",
+    "different": "different facies",
+    "mixTitle": "Facies mix of the tile",
+    "legend": "Facies",
+    "precision": "Over all held-out tiles of this facies, {p}% of the 5 answers show the same facies. Picking 5 tiles at random: {c}%.",
+    "alt": "Seismic tile from inline {n}, mostly {facies}",
+    "tileSize": "Each tile is 256 traces wide and 1,024 ms of two-way time tall (a 4 × 4 pooled grid, 64 × 64 cells), amplitude in grey. The bar under each tile is the share of its cells in each facies; the name is its largest share. Seismic: Parihaka 3D, labels from the SEAM AI / SEG 2020 challenge, CC BY 4.0.",
+    "chartTitle": "Score per facies on the held-out inlines (IoU, 0 to 1; higher is better)",
+    "chartNote": "IoU = cells right ÷ cells either the truth or the model calls this facies. 'All' is the mean over the facies (mIoU). Frozen features with 1, 5 or 20 labelled tiles per facies (mean of 10 random draws) against the U-Net from lab 1.2 trained on every training tile.",
+    "all": "All facies (mIoU)",
+    "series": {
+      "k1": "1 tile per facies",
+      "k5": "5 tiles per facies",
+      "k20": "20 tiles per facies",
+      "unet": "U-Net from lab 1.2"
+    }
+  },
   "frontier": {
     "sidebar": "Frontier AI in the oilfield"
   }
