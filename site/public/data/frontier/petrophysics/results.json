@@ -1,0 +1,391 @@
+{
+ "n_wells": 30,
+ "n_rows": 80400,
+ "eval_rows": 4022,
+ "eval_every": 20,
+ "seed": 42,
+ "threads": 4,
+ "cpu": "16 logical cores, torch 2.15.0+cpu",
+ "tabpfn_estimators": 2,
+ "many_class_redundancy": 2,
+ "versions": {
+  "tabpfn": "10.3.0",
+  "tabpfn_extensions": "0.6.3",
+  "lightgbm": "4.7.0"
+ },
+ "folds": [
+  [
+   "16_7-4",
+   "25_4-5",
+   "26_4-1",
+   "31_3-2",
+   "34_11-2 S",
+   "34_8-3"
+  ],
+  [
+   "15_9-14",
+   "16_2-11 A",
+   "34_10-21",
+   "34_3-2 S",
+   "35_11-6",
+   "35_9-7"
+  ],
+  [
+   "15_9-13",
+   "16_10-1",
+   "16_7-5",
+   "31_2-8",
+   "34_5-1 A",
+   "35_11-11"
+  ],
+  [
+   "15_9-15",
+   "16_4-1",
+   "17_11-1",
+   "31_3-3",
+   "33_9-1",
+   "35_9-6 S"
+  ],
+  [
+   "16_2-7",
+   "16_7-6",
+   "25_2-7",
+   "30_6-5",
+   "34_10-16 R",
+   "35_6-2 S"
+  ]
+ ],
+ "lightgbm_all_rows": {
+  "accuracy": 0.696,
+  "macro_f1": 0.332,
+  "recall": {
+   "Shale": 0.911,
+   "Sandstone": 0.639,
+   "Sandstone/Shale": 0.18,
+   "Limestone": 0.413,
+   "Marl": 0.217,
+   "Chalk": 0.052,
+   "Halite": 0.0,
+   "Tuff": 0.14,
+   "Coal": 0.499,
+   "Dolomite": 0.0,
+   "Anhydrite": 0.755,
+   "Basement": 0.0
+  },
+  "support": {
+   "Shale": 48699,
+   "Sandstone": 10393,
+   "Sandstone/Shale": 9417,
+   "Limestone": 4942,
+   "Marl": 3570,
+   "Chalk": 1169,
+   "Halite": 782,
+   "Tuff": 712,
+   "Coal": 357,
+   "Dolomite": 177,
+   "Anhydrite": 163,
+   "Basement": 19
+  }
+ },
+ "lightgbm": {
+  "accuracy": 0.6982,
+  "macro_f1": 0.3176,
+  "recall": {
+   "Shale": 0.908,
+   "Sandstone": 0.643,
+   "Sandstone/Shale": 0.181,
+   "Limestone": 0.43,
+   "Marl": 0.242,
+   "Chalk": 0.065,
+   "Halite": 0.0,
+   "Tuff": 0.111,
+   "Coal": 0.389,
+   "Dolomite": 0.0,
+   "Anhydrite": 0.625,
+   "Basement": 0.0
+  },
+  "support": {
+   "Shale": 2445,
+   "Sandstone": 532,
+   "Sandstone/Shale": 470,
+   "Limestone": 237,
+   "Marl": 165,
+   "Chalk": 62,
+   "Halite": 38,
+   "Tuff": 36,
+   "Coal": 18,
+   "Dolomite": 10,
+   "Anhydrite": 8,
+   "Basement": 1
+  }
+ },
+ "lightgbm_cpu_s": 17,
+ "runs": [
+  {
+   "context_rows": 1000,
+   "tabpfn": {
+    "accuracy": 0.6982,
+    "macro_f1": 0.2165,
+    "recall": {
+     "Shale": 0.911,
+     "Sandstone": 0.684,
+     "Sandstone/Shale": 0.162,
+     "Limestone": 0.451,
+     "Marl": 0.182,
+     "Chalk": 0.0,
+     "Halite": 0.0,
+     "Tuff": 0.028,
+     "Coal": 0.111,
+     "Dolomite": 0.0,
+     "Anhydrite": 0.0,
+     "Basement": 0.0
+    },
+    "support": {
+     "Shale": 2445,
+     "Sandstone": 532,
+     "Sandstone/Shale": 470,
+     "Limestone": 237,
+     "Marl": 165,
+     "Chalk": 62,
+     "Halite": 38,
+     "Tuff": 36,
+     "Coal": 18,
+     "Dolomite": 10,
+     "Anhydrite": 8,
+     "Basement": 1
+    }
+   },
+   "lightgbm_same_rows": {
+    "accuracy": 0.6892,
+    "macro_f1": 0.2038,
+    "recall": {
+     "Shale": 0.926,
+     "Sandstone": 0.555,
+     "Sandstone/Shale": 0.17,
+     "Limestone": 0.481,
+     "Marl": 0.097,
+     "Chalk": 0.016,
+     "Halite": 0.0,
+     "Tuff": 0.0,
+     "Coal": 0.111,
+     "Dolomite": 0.0,
+     "Anhydrite": 0.0,
+     "Basement": 0.0
+    },
+    "support": {
+     "Shale": 2445,
+     "Sandstone": 532,
+     "Sandstone/Shale": 470,
+     "Limestone": 237,
+     "Marl": 165,
+     "Chalk": 62,
+     "Halite": 38,
+     "Tuff": 36,
+     "Coal": 18,
+     "Dolomite": 10,
+     "Anhydrite": 8,
+     "Basement": 1
+    }
+   },
+   "cpu_s": 210,
+   "wall_s": 54,
+   "peak_memory_mb": 759,
+   "median_context_rows_per_class": {
+    "Shale": 596,
+    "Sandstone": 125,
+    "Sandstone/Shale": 123,
+    "Limestone": 61,
+    "Marl": 46,
+    "Chalk": 17,
+    "Halite": 12,
+    "Tuff": 8,
+    "Coal": 5,
+    "Dolomite": 3,
+    "Anhydrite": 2,
+    "Basement": 0
+   },
+   "classes_missing_from_some_context": [
+    "Anhydrite",
+    "Basement",
+    "Dolomite",
+    "Halite"
+   ]
+  },
+  {
+   "context_rows": 3000,
+   "tabpfn": {
+    "accuracy": 0.6942,
+    "macro_f1": 0.3061,
+    "recall": {
+     "Shale": 0.908,
+     "Sandstone": 0.626,
+     "Sandstone/Shale": 0.211,
+     "Limestone": 0.38,
+     "Marl": 0.2,
+     "Chalk": 0.048,
+     "Halite": 0.0,
+     "Tuff": 0.139,
+     "Coal": 0.222,
+     "Dolomite": 0.0,
+     "Anhydrite": 0.75,
+     "Basement": 0.0
+    },
+    "support": {
+     "Shale": 2445,
+     "Sandstone": 532,
+     "Sandstone/Shale": 470,
+     "Limestone": 237,
+     "Marl": 165,
+     "Chalk": 62,
+     "Halite": 38,
+     "Tuff": 36,
+     "Coal": 18,
+     "Dolomite": 10,
+     "Anhydrite": 8,
+     "Basement": 1
+    }
+   },
+   "lightgbm_same_rows": {
+    "accuracy": 0.6897,
+    "macro_f1": 0.2527,
+    "recall": {
+     "Shale": 0.915,
+     "Sandstone": 0.598,
+     "Sandstone/Shale": 0.164,
+     "Limestone": 0.426,
+     "Marl": 0.17,
+     "Chalk": 0.097,
+     "Halite": 0.0,
+     "Tuff": 0.083,
+     "Coal": 0.222,
+     "Dolomite": 0.0,
+     "Anhydrite": 0.125,
+     "Basement": 0.0
+    },
+    "support": {
+     "Shale": 2445,
+     "Sandstone": 532,
+     "Sandstone/Shale": 470,
+     "Limestone": 237,
+     "Marl": 165,
+     "Chalk": 62,
+     "Halite": 38,
+     "Tuff": 36,
+     "Coal": 18,
+     "Dolomite": 10,
+     "Anhydrite": 8,
+     "Basement": 1
+    }
+   },
+   "cpu_s": 1210,
+   "wall_s": 305,
+   "peak_memory_mb": 971,
+   "median_context_rows_per_class": {
+    "Shale": 1825,
+    "Sandstone": 381,
+    "Sandstone/Shale": 337,
+    "Limestone": 179,
+    "Marl": 137,
+    "Chalk": 48,
+    "Halite": 33,
+    "Tuff": 27,
+    "Coal": 14,
+    "Dolomite": 6,
+    "Anhydrite": 9,
+    "Basement": 1
+   },
+   "classes_missing_from_some_context": [
+    "Basement",
+    "Halite"
+   ]
+  }
+ ],
+ "big_context_probe": {
+  "context_rows": 10000,
+  "fold": 1,
+  "eval_rows": 814,
+  "accuracy_by_context": {
+   "1000": 0.7199,
+   "3000": 0.6867,
+   "10000": 0.7076
+  },
+  "macro_f1_by_context": {
+   "1000": 0.2566,
+   "3000": 0.2754,
+   "10000": 0.2662
+  },
+  "lightgbm_accuracy": 0.7076,
+  "lightgbm_macro_f1": 0.2423,
+  "cpu_s": 1983,
+  "wall_s": 498,
+  "peak_memory_mb": 2374
+ },
+ "random_split": {
+  "context_rows": 3000,
+  "eval_rows": 4022,
+  "tabpfn": {
+   "accuracy": 0.7837,
+   "macro_f1": 0.5313,
+   "recall": {
+    "Shale": 0.955,
+    "Sandstone": 0.738,
+    "Sandstone/Shale": 0.307,
+    "Limestone": 0.563,
+    "Marl": 0.384,
+    "Chalk": 0.459,
+    "Halite": 1.0,
+    "Tuff": 0.184,
+    "Coal": 0.35,
+    "Dolomite": 0.0,
+    "Anhydrite": 1.0,
+    "Basement": 0.0
+   },
+   "support": {
+    "Shale": 2436,
+    "Sandstone": 543,
+    "Sandstone/Shale": 446,
+    "Limestone": 231,
+    "Marl": 172,
+    "Chalk": 74,
+    "Halite": 34,
+    "Tuff": 49,
+    "Coal": 20,
+    "Dolomite": 10,
+    "Anhydrite": 7,
+    "Basement": 0
+   }
+  },
+  "lightgbm": {
+   "accuracy": 0.7879,
+   "macro_f1": 0.5875,
+   "recall": {
+    "Shale": 0.952,
+    "Sandstone": 0.77,
+    "Sandstone/Shale": 0.287,
+    "Limestone": 0.554,
+    "Marl": 0.372,
+    "Chalk": 0.595,
+    "Halite": 1.0,
+    "Tuff": 0.327,
+    "Coal": 0.55,
+    "Dolomite": 0.1,
+    "Anhydrite": 1.0,
+    "Basement": 0.0
+   },
+   "support": {
+    "Shale": 2436,
+    "Sandstone": 543,
+    "Sandstone/Shale": 446,
+    "Limestone": 231,
+    "Marl": 172,
+    "Chalk": 74,
+    "Halite": 34,
+    "Tuff": 49,
+    "Coal": 20,
+    "Dolomite": 10,
+    "Anhydrite": 7,
+    "Basement": 0
+   }
+  }
+ }
+}
