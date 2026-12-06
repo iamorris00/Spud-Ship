@@ -1,0 +1,80 @@
+---
+title: "Well integrity: machine learning on cement logs"
+description: Label-free clustering of a real cement evaluation log (VDL and ultrasonic impedance), next to the physics reading, and where it breaks.
+sidebar:
+  label: Well integrity
+  order: 5
+---
+
+import WaterfallViewer from '../../../components/WaterfallViewer.astro';
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
+
+## What it is
+
+A cement evaluation log tells you whether there is solid cement behind the casing. Reading it is expert work: the CBL amplitude, the VDL waveforms and the ultrasonic impedance map are read together, depth by depth. Published work trains models to do this reading:
+
+- **CNNs on VDL images.** A 2022 research paper trained convolutional networks on 5 500 labelled VDL samples from the Tarim oilfield and reports a multi-scale network that grades cement quality better than standard ones ([Fang et al., *Applied Sciences* 12(21):10997](https://doi.org/10.3390/app122110997)). A 2024 journal paper uses transfer learning on VDL images ([Abdollahian et al., *Geoenergy Science and Engineering*, 212960](https://doi.org/10.1016/j.geoen.2024.212960); we read only its bibliographic record, not the paper).
+- **Pattern matching on ultrasonic maps.** A 2021 SPWLA paper classifies bond quality and channelling from an azimuthal ultrasonic log plus the 5 ft CBL waveform, by matching against a library of interpreted responses ([Imrie, SPWLA 62nd Symposium](https://doi.org/10.30632/spwla-2021-0068)). A 2026 OTC paper describes a workflow that combines CBL and ultrasonic data ([Eltaher et al., OTC-36818-MS](https://doi.org/10.4043/36818-ms)).
+
+All of them need **labelled logs**: depths where an interpreter has already written "good bond", "channel", "free pipe". There are no public labels for any well in this course. So this page shows what you *can* do without labels, **unsupervised clustering**, on the real FORGE 16B(78)-32 cement log, and puts it next to the physics reading you learn in the course.
+
+## How it behaves: clusters next to the physics
+
+For every 2 ft of the 11.75 in casing (2 409 depths, 0 to 4 816 ft MD), the script computes four numbers: the VDL level in the casing-arrival window (460–600 µs), the VDL energy in a formation window (650–1 050 µs), and the median and the spread (P90 − P10) of the ultrasonic impedance around the pipe. A Gaussian mixture with four clusters groups the depths. No label, no threshold, no depth goes in.
+
+The window below is 500–1 300 ft, where the cement top and the collars are. Left: the ultrasonic map (72 bins of 5°, unoriented). Middle: the VDL. Right: column **1** is the model's cluster, column **2** is the physics call.
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))', gap: '0 1rem', alignItems: 'start' }}>
+<WaterfallViewer lang="en" src="/data/frontier/integrity/usit_zoom.json" height={560} title="Ultrasonic impedance" xLabel="Azimuth bin (unoriented)" zLabel="Impedance" />
+<WaterfallViewer lang="en" src="/data/frontier/integrity/vdl_zoom.json" height={560} title="VDL" xLabel="Time" zLabel="Amplitude" />
+<WaterfallViewer lang="en" src="/data/frontier/integrity/strip_zoom.json" height={560} title="1 model · 2 physics" xLabel="Column" />
+</div>
+
+**How to read the strip.** Column 1, model cluster (numbered by median impedance; the names are **our guess**, the model gives only numbers): **0** low impedance · **1** mixed · **2** high impedance, steady · **3** collar-like. Column 2, physics call: **0** no solid (< 1.0 Mrayl) · **1** below the 2.6 Mrayl cement threshold · **2** solid (≥ 2.6 Mrayl) · **3** collar (from the CCL).
+
+| Cluster (our name) | Depths | Median impedance | Impedance spread | VDL casing window | CBL | Physics calls in it |
+|---|---|---|---|---|---|---|
+| 0 "low impedance" | 604 | 1.90 Mrayl | 1.80 | 13.4 % | 45.5 mV | 200 no solid, 248 below 2.6, 150 solid, 6 collar |
+| 1 "mixed" | 896 | 3.20 Mrayl | 3.68 | 11.8 % | 44.0 mV | 9, 225, 566, 96 |
+| 2 "high, steady" | 822 | 4.95 Mrayl | 2.69 | 14.4 % | 46.4 mV | 0, 5, 809, 8 |
+| 3 "collar-like" | 87 | 7.75 Mrayl | 11.13 | 4.5 % | 21.1 mV | 13, 1, 2, 71 |
+
+What it gets right, on this well:
+
+- **It finds the cement top.** Cluster 0 covers 84 % of the depths above 450 ft and 72 % from 450 to 950 ft. It falls under 20 % of the next 50 ft at **948 ft**. The physics reading (solid on 80 % of the next 50 ft) starts at **926 ft**. Below that, cluster 2 holds 58 % of 950–3 500 ft, where the ultrasonic median is 4.80 Mrayl.
+- **It finds collars.** 71 of the 87 depths in cluster 3 sit on a collar from the CCL (82 %). Collars disturb both tools (VDL casing window 4.5 % instead of 12–14 %, impedance spread 11 Mrayl), so they stand out without anyone asking.
+- **It is stable to its own seed.** Four other seeds agree with seed 0 at an adjusted Rand index of 0.99 to 1.00.
+
+The whole string, with the features, both codes, the CBL and the collar locator, 0 to 4 816 ft:
+
+<LogTrackViewer lang="en" src="/data/frontier/integrity/tracks.json" height={720} />
+
+## Where it breaks
+
+Each failure below is on this real well, not a hypothetical:
+
+- **It cannot tell a microannulus from a channel or from free pipe.** The CBL reads 44.0 to 46.4 mV in clusters 0, 1 and 2, that is 94 to 99 % of the 47 mV free-pipe reference, including the "high, steady" cluster where the ultrasonic median is 4.95 Mrayl. High CBL over solid impedance is the textbook microannulus pattern, but a fluid channel and free pipe also give a high CBL. Telling them apart needs a pass with pressure on the casing (a microannulus closes, the CBL drops) or interpreted labels. This log has neither, and no clustering of these features can invent that information.
+- **Its clusters mix what an engineer separates.** Cluster 0 holds 200 depths the physics calls "no solid", 248 "below 2.6 Mrayl" and 150 "solid". Above 450 ft the ultrasonic median is −0.40 Mrayl (nothing solid, inside the 16 in casing); from 450 to 950 ft it is 2.15 Mrayl (something weak). The model puts both in one group, because together they differ from the rest.
+- **Its cluster names are our guess, not the model's.** The model returns 0, 1, 2, 3. "Collar-like" is our reading of the table. k-means on the same features agrees with the Gaussian mixture at an adjusted Rand index of only **0.34**, so a different method draws different boundaries on the same data. And the number of clusters is our choice too: the BIC keeps falling from 21 285 at two clusters to 18 558 at eight, with no clear best.
+- **It misses most collars.** Cluster 3 is mostly collars, but it holds only 71 of the 181 collar depths. 96 collar depths fall in cluster 1.
+- **It cannot give a channel's orientation.** The ultrasonic map in this file has no orientation reference: bin 0° is the tool's own frame, not the high side or north. The spread feature says that the impedance varies around the pipe, not where. A channel on the high side and one on the low side look the same.
+
+## Maturity
+
+**Research and service-company pilots.** The sources above are a 2022 research paper (data from one oilfield), a 2021 symposium paper (library matching), a 2024 journal paper and a 2026 conference paper. None of the abstracts we read reports accuracy on wells from a field the model was not trained on. The unsupervised clustering shown here is a standard exploratory method, not a product: it helps you look at a long log, it does not grade cement.
+
+## Cost
+
+- **Runs on a laptop.** The [script](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/frontier_integrity.py) (numpy and scikit-learn, CPU, seed 0) finishes in under a minute, including setting up the environment.
+- **Data:** FORGE 16B(78)-32, Utah FORGE, Geothermal Data Repository submission 1531, CC BY 4.0. The VDL time axis is inferred (10 µs per sample, from the digitiser interval); the file attaches none.
+- **The real cost is labels.** A supervised grader needs depths that an experienced interpreter has called, ideally confirmed by a pressure pass or a pressure test, from more than one field.
+
+## How to check it
+
+Use what you learn in [lab 6.2, the cement bond lab](../../m6/6-2/):
+
+1. **Compare with the free-pipe reference.** Divide the CBL by the 47 mV free-pipe reading of this run. If a cluster called "good" sits at 95 % of free pipe, the CBL disagrees, and you must say why.
+2. **Check the collars against the CCL.** A cluster that lines up with the CCL spikes is finding the casing, not the cement.
+3. **Check the top against the ultrasonic threshold.** The top of the solid by ultrasonic impedance (≥ 2.6 Mrayl) here starts near 926 ft. A model top that differs by more than a joint needs an explanation.
+4. **Ask what the features cannot see.** No pressure pass means no microannulus test. No orientation means no channel position. Write that in the report next to the clusters.
+5. **Hold out a well.** If labels ever exist, score the grader on a well, and a field, it never saw.
