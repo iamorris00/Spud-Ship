@@ -25,9 +25,9 @@ Los dos registros tienen razón, y miden cosas distintas. El CBL mide qué tan a
 
 ## 2 · Tarjeta visual: registros crudos → interpretación
 
-**Antes: los registros crudos.** Amplitud del CBL (mV) con tiempo de tránsito, rayos gamma, localizador de cuplas (CCLU) y la impedancia ultrasónica promedio (AIAV), cada 0.5 ft. La profundidad es m MD desde KB, 0–1,475 m (0–4,839 ft). El CBL está en 38–48 mV en todas las medianas de 250 ft, cerca de la referencia de tubería libre de 47 mV de la compañía de servicio. Pasa el cursor para ver valores.
+**Antes: los registros crudos.** Amplitud del CBL (mV) con tiempo de tránsito, rayos gamma, localizador de cuplas (CCLU) y la impedancia ultrasónica promedio (AIAV), cada 0.5 ft. La profundidad es m MD desde KB, 0–1,475 m (0–4,839 ft). El CBL está en 38–48 mV en todas las medianas de 250 ft, cerca de la referencia de tubería libre de 47 mV de la compañía de servicio. El carril de tiempo de tránsito tiene una escala fija de 370–400 us, para que unos pocos valores atípicos no lo aplanen: 56 de las 9,625 muestras válidas quedan fuera (47 por encima de 400 us, 41 de ellas en los primeros 25 ft; 9 por debajo de 370 us, todas en los primeros 5 ft). Se dibujan en el borde y la lectura las marca fuera de escala. Pasa el cursor para ver valores.
 
-<LogTrackViewer lang="es" src="/data/cement-bond/cbl_tracks.json" height={620} />
+<LogTrackViewer lang="es" src="/data/cement-bond/cbl_tracks.json" height={620} display={{ tracks: [{ curves: ['CBL'] }, { curves: [{ mnemonic: 'TT', left: 370, right: 400 }] }, { curves: ['GR_EDTC'] }, { curves: ['CCLU'] }, { curves: ['AIAV'] }] }} />
 
 **Las mismas profundidades, como formas de onda y como imagen.** El VDL (primera figura) muestra la forma de onda completa a cada profundidad: x es el tiempo después del disparo, 200–1,200 us (el eje de tiempo se **supone** de 10 us por muestra a partir del intervalo del digitalizador DSIN; el archivo no trae uno). El mapa ultrasónico muestra la impedancia detrás del revestidor en 72 celdas de 5° alrededor del tubo, en el marco de la herramienta, sin orientar. Bajo 2.6 Mrayl (el umbral de cemento de la compañía de servicio) es líquido o gas; sobre ese valor es sólido.
 

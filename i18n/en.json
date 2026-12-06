@@ -532,7 +532,12 @@
     "wellAgree": "{well}: the random-split prediction matches the true class in {r} of {n} blocks; the by-well prediction in {w} of {n}.",
     "predNote": "Predicted columns are out-of-fold. Random split: each block was predicted by a model trained on the other folds, which include its neighbours. By well: each well was predicted by a model that never saw it.",
     "errorTitle": "Error per well",
-    "errorLimit": "acceptance limit {v}"
+    "errorLimit": "acceptance limit {v}",
+    "classNames": {
+      "Slow": "Slow",
+      "Medium": "Medium",
+      "Fast": "Fast"
+    }
   },
   "waterfall": {
     "title": "Waterfall / image viewer",
