@@ -1,5 +1,15 @@
 {
-  "lab": "6.2",
+  "lab": "leak-classifier",
+  "extra": {
+    "label": {
+      "es": "Extra · antes lab 6.2",
+      "en": "Extra · formerly lab 6.2"
+    },
+    "about": {
+      "es": "Un clasificador acústico de fugas sobre hidrófonos de una red de agua de laboratorio (Mendeley Data xw44wv2g88, CC BY 4.0). La solución de referencia es assistant/src/spudship_assistant/leak_classifier.py.",
+      "en": "An acoustic leak classifier on hydrophones from a laboratory water network (Mendeley Data xw44wv2g88, CC BY 4.0). The reference solution is assistant/src/spudship_assistant/leak_classifier.py."
+    }
+  },
   "provenance": "authored",
   "provenance_note": "Written to reproduce a common agent failure on real hydrophone data. The code in t3 was run on Hydrophone.zip (Mendeley Data xw44wv2g88 v2, CC BY 4.0) and t4 is its real output. The held-out numbers in the answers come from the same features trained on one layout and tested on the other, and from assistant/src/spudship_assistant/leak_classifier.py. Replace with a recorded session from the reference agent before release.",
   "title": {

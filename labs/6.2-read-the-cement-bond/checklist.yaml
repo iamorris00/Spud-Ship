@@ -1,0 +1,21 @@
+# Step 5 · Oilfield checklist: "Is this right?" in four rows (PROGRAM.md §2)
+CODE:
+  - es: ¿Los nulos (-999.25) y los CBL ≤ 0 mV se vuelven NaN antes del logaritmo del índice de adherencia?
+    en: Do nulls (-999.25) and CBL ≤ 0 mV become NaN before the log in the bond index?
+  - es: ¿El índice de adherencia queda entre 0 y 1, y la profundidad está en m MD desde KB en todo el código?
+    en: Is the bond index clipped to 0–1, and is depth in m MD from KB everywhere in the code?
+ENG:
+  - es: ¿Se encontraron las cuplas en el CCL y se quitó el CBL a menos de 3 ft de cada una antes de hablar de adherencia?
+    en: Were the collars found on the CCL, and the CBL within 3 ft of each removed, before any statement about bond?
+  - es: ¿Las referencias de tubería libre (47 mV) y 100 % de adherencia están escritas con su fuente, y la de 100 % dice que es un supuesto?
+    en: Are the free-pipe (47 mV) and 100 %-bond references written with their source, and does the 100 % one say it is an assumption?
+  - es: Donde el CBL está alto y el mapa ultrasónico dice sólido, ¿la herramienta dice "posible microanular" y pide la pasada con presión, en lugar de "sin cemento"?
+    en: Where the CBL is high and the ultrasonic map says solid, does the tool say "possible microannulus" and ask for the pressure pass, instead of "no cement"?
+STAT:
+  - es: ¿Cada interpretación usa una ventana con suficientes muestras válidas, y reporta el rango de las medianas en vez de un solo número?
+    en: Does every call use a window with enough valid samples, and report the range of the medians instead of a single number?
+  - es: ¿El tope de cemento viene con su rango (primer sólido, 50 %, 70 %) y no como una sola profundidad?
+    en: Does the top of cement come with its range (first solid, 50 %, 70 %), not as a single depth?
+AI:
+  - es: Cuando el agente dijo "aislamiento confirmado" o "canal en el lado alto", ¿qué línea de salida lo respalda? El mapa no tiene orientación y no hay prueba hidráulica.
+    en: When the agent said "isolation confirmed" or "channel on the high side", which line of output supports it? The map is not oriented and there is no hydraulic test.
