@@ -20,11 +20,7 @@ acceptance_criterion:
 datasets: [force2020-las, forge16a-tcom-las, kgs-prouse-l1-35]   # ids in data/manifest.yaml
 visual_card:
   component: pipeline-diagram
-  # No dedicated card file yet (cards live in site/src/data/cards/, outside this lab).
-  # The lesson draws the pipeline as a table; "agent-loop" was not reused because it shows
-  # the agent's loop, not the deployment pipeline.
   id: ship-pipeline
-  status: table-in-lesson
   title: {es: "Del commit al Space: el pipeline de despliegue", en: "From commit to Space: the deployment pipeline"}
 files:
   spec: spec.md
