@@ -1147,5 +1147,36 @@
     "ariaLabel": "Resultados ordenados de cuatro recuperadores para la pregunta {query}, formulada en {lang}.",
     "provenance": "Procedencia",
     "licence": "Licencia"
+  },
+  "tiles": {
+    "classes": [
+      "Basamento/otro",
+      "Lodolita de talud A",
+      "Depósito de transporte en masa",
+      "Lodolita de talud B",
+      "Valle de talud",
+      "Cañón submarino"
+    ],
+    "tabs": "Elige un tile de consulta según su facies real",
+    "query": "Tile de consulta (área reservada)",
+    "neighbours": "Tiles más parecidos en el área de entrenamiento",
+    "inline": "inline {n}",
+    "similarity": "similitud {s}",
+    "same": "misma facies que la consulta",
+    "different": "otra facies",
+    "mixTitle": "Mezcla de facies del tile",
+    "legend": "Facies",
+    "precision": "Entre todos los tiles reservados de esta facies, {p}% de las 5 respuestas muestran la misma facies. Con 5 tiles al azar: {c}%.",
+    "alt": "Tile sísmico de la inline {n}, sobre todo {facies}",
+    "tileSize": "Cada tile mide 256 trazas de ancho y 1,024 ms de tiempo doble de alto (una malla promediada de 4 × 4, 64 × 64 celdas), con la amplitud en grises. La barra bajo cada tile es la fracción de sus celdas en cada facies; el nombre es la fracción mayor. Sísmica: Parihaka 3D, etiquetas del reto SEAM AI / SEG 2020, CC BY 4.0.",
+    "chartTitle": "Puntaje por facies en las inlines reservadas (IoU, de 0 a 1; más alto es mejor)",
+    "chartNote": "IoU = celdas acertadas ÷ celdas que la verdad o el modelo llaman de esta facies. 'Todas' es el promedio de las facies (mIoU). Rasgos congelados con 1, 5 o 20 tiles etiquetados por facies (promedio de 10 sorteos) frente a la U-Net del lab 1.2 entrenada con todos los tiles de entrenamiento.",
+    "all": "Todas las facies (mIoU)",
+    "series": {
+      "k1": "1 tile por facies",
+      "k5": "5 tiles por facies",
+      "k20": "20 tiles por facies",
+      "unet": "U-Net del lab 1.2"
+    }
   }
 }

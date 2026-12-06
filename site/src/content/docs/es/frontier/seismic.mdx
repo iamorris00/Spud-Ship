@@ -1,0 +1,102 @@
+---
+title: Rasgos de modelos fundacionales para sísmica
+description: "Un modelo de visión entrenado con fotos naturales, usado sobre tiles sísmicos sin entrenar nada: qué encuentra, qué no puede y cómo se compara con la U-Net del lab 1.2."
+sidebar:
+  order: 3
+---
+
+import TileGallery from '../../../../components/TileGallery.astro';
+
+**Área:** geología y geofísica · **Datos:** Parihaka 3D, el mismo cubo y las mismas inlines reservadas del [lab 1.2](../../m1/1-2/) · **Corrida:** solo CPU, 610 s en total (182 s para calcular los rasgos de los tiles).
+
+## 1 · Qué es
+
+Un *modelo fundacional* es una red grande entrenada una sola vez, con una colección enorme sin etiquetas, para convertir una imagen en un vector de números (sus **rasgos**). Luego reutilizas esos rasgos para muchas tareas sin volver a entrenar la red. Aquí el modelo es **DINOv2-small**: un transformer de visión entrenado por autosupervisión con una gran colección curada de fotografías ([Oquab et al., 2023](https://arxiv.org/abs/2304.07193)). Nunca ha visto sísmica.
+
+Lo usamos congelado, de dos maneras, sobre los tiles de 64 × 64 celdas del lab 1.2 (cada tile mide 256 trazas de ancho y 1,024 ms de tiempo doble de alto):
+
+- **Búsqueda por similitud.** Eliges un tile y buscas los tiles de entrenamiento con rasgos más cercanos (coseno). No se usa ninguna etiqueta.
+- **Facies con pocos ejemplos.** Le das al modelo 1, 5 o 20 tiles etiquetados por facies y ajustas un sondeo lineal (regresión logística) sobre los rasgos congelados. El *sondeo por tile* pinta una facies en todo el tile; el *sondeo por parche* asigna una facies a cada parche de 4 × 4 celdas, que es el tipo de mapa que dibuja la U-Net.
+
+Todo se califica en el bloque reservado del lab: inlines 100 a 139 (1,120 tiles), con un buffer de 20 inlines y la misma matriz de confusión sobre todas las celdas de prueba. El conjunto de entrenamiento es una de cada dos inlines del área de entrenamiento (58 secciones, 1,624 tiles) para que la corrida sea corta.
+
+## 2 · Cómo se comporta (demo)
+
+Cada pestaña es un tile reservado, nombrado por su facies real. Debajo van los cinco tiles más parecidos del área de entrenamiento (nunca dos de la misma inline; si no, las respuestas serían el mismo lugar en secciones vecinas). Cada respuesta lleva su facies **real** y dice con palabras si coincide.
+
+<TileGallery lang="es" src="/data/frontier/seismic/tiles.json" />
+
+Lo que muestra la demo, con números de los 1,120 tiles reservados:
+
+| Facies de la consulta | Tiles reservados que son al menos la mitad de esta facies | Respuestas con la misma facies (de 5) | Al azar |
+|---|---|---|---|
+| Lodolita de talud B | 160 | **95%** | 17% |
+| Cañón submarino | 24 | **93%** | 6% |
+| Lodolita de talud A | 595 | 83% | 61% |
+| Basamento/otro | 65 | 55% | 16% |
+| Depósito de transporte en masa | 0 | ningún tile califica | |
+| Valle de talud | 0 | ningún tile califica | |
+
+Los rasgos recuperan bien los paquetes grandes y coherentes. Un tile con relleno de cañón encuentra otros tiles de cañón sin ningún entrenamiento sísmico.
+
+### Facies con pocos ejemplos frente a la U-Net
+
+La gráfica de arriba los pone lado a lado. La U-Net es la del lab 1.2, entrenada con todos los tiles de entrenamiento (3,248, el doble de este conjunto); **no** se reentrenó para esta página y el lab 1.2 solo publica sus totales y el IoU del valle, así que sus demás barras están vacías. Los números con pocos ejemplos son el promedio de 10 sorteos al azar de los tiles etiquetados.
+
+| Método (bloque reservado, inlines 100 a 139) | Exactitud por píxel | mIoU |
+|---|---|---|
+| Pintar siempre la facies más común (lodolita de talud A) | 0.448 | 0.075 |
+| Sondeo por tile, 1 tile por facies | 0.489 ± 0.032 | 0.154 |
+| Sondeo por tile, 5 tiles por facies | 0.522 ± 0.024 | 0.222 |
+| Sondeo por tile, 20 tiles por facies | 0.547 ± 0.010 | 0.236 |
+| Sondeo por tile, con los 1,624 tiles etiquetados | 0.549 | 0.226 |
+| Sondeo por parche, 1 tile por facies | 0.437 ± 0.027 | 0.193 |
+| Sondeo por parche, 5 tiles por facies | 0.518 ± 0.027 | 0.269 |
+| Sondeo por parche, 20 tiles por facies | 0.578 ± 0.019 | 0.313 |
+| Sondeo por parche, 200 tiles etiquetados al azar | 0.641 | 0.363 |
+| **U-Net, lab 1.2 (división por bloques)** | **0.778** | **0.490** |
+
+Léelo sin adornos: con un puñado de etiquetas, los rasgos congelados superan una respuesta constante (0.58 frente a 0.45 de exactitud) pero quedan muy por debajo de la U-Net, y 20 tiles etiquetados por facies no alcanzan para cerrar la brecha. Más etiquetas ayudan, despacio: 200 tiles etiquetados llegan a 0.64. El sondeo por tile se estanca en 0.55 incluso con todas las etiquetas, porque pintar una facies por tile no puede seguir un contacto.
+
+## 3 · Dónde falla
+
+**Ve textura, no geología.** Dos pruebas con 200 tiles reservados, mediana de la similitud coseno del rasgo del tile:
+
+| Par | Similitud |
+|---|---|
+| Un tile y **su propia copia con la polaridad invertida** (amplitudes por −1) | 0.990 |
+| Un tile y **su propia copia volteada en el tiempo** (de cabeza, algo que ninguna sección real puede ser) | 0.957 |
+| Un tile y su mejor coincidencia entre los tiles de entrenamiento | 0.960 |
+
+Invertir la polaridad cambia el significado de cada reflexión, y una sección de cabeza es físicamente imposible, pero el modelo las considera más cercanas al original que el mejor vecino real. Los rasgos registran el patrón de franjas, no el signo de un contraste de impedancia ni el orden de depositación.
+
+**Las facies delgadas y raras fallan.** El valle de talud es 1.3% de las celdas reservadas y el depósito de transporte en masa 4.8%; entre los 1,624 tiles del conjunto, ninguno tiene una de esas facies en la mitad de su área. Mira las pestañas *Valle de talud* y *Depósito de transporte en masa*: las cinco respuestas son casi todas lodolita de talud A, porque eso es lo que ocupa la mayor parte de cada tile. Con 20 tiles etiquetados, el sondeo por parche saca IoU 0.07 en el valle y 0.13 en transporte en masa. Es mejor que el 0.00 de la U-Net en el valle, y aun así inservible como interpretación.
+
+**Dos paquetes parecidos cargan con el puntaje.** La lodolita de talud A y B se ven como reflectores continuos y estratificados. El sondeo por tile con 20 por facies llega a IoU 0.44 en A y 0.40 en B solo porque entre las dos cubren 73% de las celdas.
+
+## 4 · Qué tan madura es
+
+| Técnica | Estado | Fuente |
+|---|---|---|
+| Rasgos DINOv2 usados como aquí | Publicado y muy usado con fotografías. Pesos Apache-2.0, verificado en la [página del modelo](https://huggingface.co/facebook/dinov2-small) (campo de licencia: apache-2.0). En sísmica esta página es una demostración, no un flujo validado | [artículo](https://arxiv.org/abs/2304.07193) |
+| Segmentación por indicaciones (SAM) | Modelo general y código bajo Apache-2.0 (archivo de licencia abierto en el [repositorio](https://github.com/facebookresearch/segment-anything)). En sísmica es investigación: un artículo de 2024 agrega adaptadores y lo ajusta para fallas, y un preprint de junio de 2026 reporta resultados competitivos sin entrenamiento solo cuando los atributos, las paletas y las indicaciones se eligen para el objetivo | [SAM](https://arxiv.org/abs/2304.02643), [adaptadores para fallas](https://arxiv.org/abs/2407.14121), [indicaciones sin entrenamiento](https://arxiv.org/abs/2606.15786) |
+| Modelos fundacionales específicos de sísmica | Investigación. SFM (2023) se preentrenó con 2.3 millones de imágenes sísmicas de 192 volúmenes; su repositorio dice que fue aceptado en *Geophysics* y lista los checkpoints en Google Drive y Baidu. El README dice MIT, pero no encontré un archivo de licencia en el repositorio: verifícalo antes de depender de él. SeisDFE (noviembre de 2026, 7B parámetros, construido sobre un DINOv3 más grande) reporta ganancias con dos secciones anotadas; su manuscrito está en revisión, su código es MIT, y no verifiqué sus pesos ni su licencia | [artículo SFM](https://arxiv.org/abs/2309.02791), [repositorio SFM](https://github.com/shenghanlin/SeismicFoundationModel), [artículo SeisDFE](https://arxiv.org/abs/2611.20745), [repositorio SeisDFE](https://github.com/ProgrammerZXG/SeisDFE) |
+
+Ninguno de estos es algo para correr hoy sobre una interpretación de producción. Esos artículos también prueban con sus propios datos; esta página prueba un modelo de imágenes naturales en un solo levantamiento y no debe leerse como un ranking de modelos fundacionales sísmicos. Lo que afirman los artículos, y esta página no puede confirmar, es que un modelo preentrenado con sísmica rinde mucho mejor que uno entrenado con fotografías.
+
+## 5 · Qué te cuesta
+
+- **Cómputo:** solo CPU. Calcular los rasgos de 2,744 tiles tomó 182 s, y todo el experimento 610 s (Python 3.13, torch 2.10 CPU, 6 hilos, con otros procesos usando la misma máquina). Sin GPU.
+- **Descarga:** unos 85 MB del modelo, una sola vez.
+- **Licencia:** modelo Apache-2.0; datos y etiquetas de Parihaka CC BY 4.0.
+- **Etiquetas:** ninguna para la búsqueda; de 6 a 120 tiles etiquetados para los sondeos. Etiquetar es el costo real.
+- **Reproducir:** `python site/scripts/frontier_seismic.py` (con semilla; escribe en `site/public/data/frontier/seismic/`), tras `python data/fetch.py parihaka-hf-seismic` y `parihaka-hf-labels`.
+
+## 6 · Cómo verificarlo, con lo que aprendiste en el lab 1.2
+
+1. **Divide por área, con buffer.** Los números de arriba son de las inlines 100 a 139 con entrenamiento a 20 inlines o más. Si buscas al azar en todo el cubo, un tile encuentra a su vecino una inline más allá: las respuestas se ven perfectas y no significan nada.
+2. **Compara con una respuesta constante.** «Siempre lodolita A» saca 0.448 de exactitud y 0.075 de mIoU. Una exactitud de 0.55 es una ganancia pequeña, no un resultado.
+3. **Reporta el IoU por facies, no el total.** El promedio esconde que las facies raras, las que más quiere ver marcadas un intérprete, están cerca de cero.
+4. **Prueba lo que el modelo debería ignorar y lo que no.** Invierte la polaridad; voltea la sección. Si a los rasgos no les importa, no están leyendo la geología que te interesa.
+5. **Cuenta en las unidades del intérprete.** Un mapa sirve si corregirlo toma menos picks que dibujarlo desde cero. La U-Net del lab 1.2 todavía no llega ahí, y un sondeo peor en todos los números tampoco.
+6. **Mira las fallas, no el promedio.** Abre la pestaña de la facies que te importa antes de confiar en el puntaje.

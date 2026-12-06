@@ -1,0 +1,17 @@
+{
+  "name": "@spud-ship/tile-gallery",
+  "version": "0.1.0",
+  "description": "Query tile and its most similar tiles with their true labels, plus a grouped bar chart of scores per class (vanilla TypeScript, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./render": "./src/render.ts",
+    "./style.css": "./src/tile-gallery.css"
+  },
+  "scripts": {
+    "test": "node --test test/tile-gallery.test.ts"
+  }
+}
