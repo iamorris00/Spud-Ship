@@ -25,13 +25,13 @@ In the 30 North Sea wells used here, about six samples in ten are shale. A model
 
 ## 2 · Visual card: logs, lithology and SHAP on a well the model never saw
 
-The viewer below shows one real FORCE 2020 well, `16_4-1`, held out of training. Left to right: the five input curves, then `LITH_TRUE` (the label) and `LITH_PRED` (the model's prediction), then one SHAP track per curve.
+The viewer below shows one real FORCE 2020 well, `16_4-1`, held out of training. Left to right: the input logs, then the **true lithology** (the label), the **predicted** lithology and a **mismatch** strip that is red wherever the two differ. The prediction matches the label in 67.6% of the samples on this well (1,902 of 2,814); the red strip shows where the other 912 are. Switch on the SHAP tracks to see why.
 
 <LogTrackViewer lang="en" src="/data/force2020-lithology/logs.json" display="/data/force2020-lithology/display.json" height={760} />
 
 How to read it:
 
-- **Lithology as numbers.** The viewer draws curves, not colour blocks, so each lithology is a class number: 0 Shale, 1 Sandstone, 2 Sandstone/Shale, 3 Limestone, 4 Marl, 5 Chalk, 6 Halite, 7 Tuff, 8 Coal, 9 Dolomite, 10 Anhydrite, 11 Basement. Where `LITH_TRUE` and `LITH_PRED` sit on the same value, the model agrees with the label. A step in either track is a change of rock.
+- **Lithology as colour blocks.** Each colour is a named lithology (legend above the tracks). Read the two lithology columns side by side: where the model sees shale (grey-green) and the label says sandstone (yellow) or limestone (blue), the mismatch strip lights up. Most of the red sits in thin beds, where the model smooths a sand or a limestone into the shale around it.
 - **SHAP per depth.** Each `SHAP_*` track is that curve's push, in log-odds, toward the class the model chose at that depth. Positive pushes toward the prediction, negative pushes away. When GR drops and `SHAP_GR` goes positive on a sandstone call, the model is doing what a petrophysicist would do.
 - **A tree is a stack of questions.** "Is GR above a cut-off value? If yes, probably shale." A random forest votes over hundreds of such trees; gradient boosting adds trees one at a time, each fixing the previous ones' errors. SHAP splits every prediction into one contribution per curve.
 

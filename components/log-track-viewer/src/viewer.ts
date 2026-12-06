@@ -228,7 +228,7 @@ function buildLegend(legend: HTMLElement, data: LogsJson, tracks: ResolvedTrack[
 			const mm = mismatchValues(values(t.source[0]), values(t.source[1]), data.null_value);
 			const total = mm.filter((v) => v !== null).length;
 			const n = mm.filter((v) => v === 1).length;
-			const what = `${t.title ? `${t.title}, ` : ''}${L.differs}`;
+			const what = L.differs.charAt(0).toUpperCase() + L.differs.slice(1);
 			legend.append(legendItem(`${what}: ${fill(L.mismatchCount, { n, total, pct: percent(n, total) })}`, 'var(--ltv-mismatch)'));
 		}
 		if (t.kind === 'band' && t.band) {
@@ -426,11 +426,12 @@ function renderGrid(
 
 			// shaded intervals go under everything else
 			for (const iv of intervals) {
+				if (kind === 'intervals') break; // brackets only: an envelope fill would hide the labels
 				const spans = intervalSpansForTrack(iv, track);
 				if (!spans.length) continue;
 				const color = resolve(severityColor(iv.severity));
 				ctx.fillStyle = color;
-				ctx.globalAlpha = kind === 'intervals' ? 0.12 : 0.28;
+				ctx.globalAlpha = 0.28;
 				for (const [a, b] of spans) {
 					const y0 = yOf(a);
 					ctx.fillRect(0, y0, w, Math.max(yOf(b) - y0, 2 * hair));
@@ -499,7 +500,7 @@ function renderGrid(
 				const xOf = makeScale(style, nullValue);
 				ctx.strokeStyle = resolve(colorOf(style));
 				ctx.fillStyle = ctx.strokeStyle;
-				ctx.lineWidth = track.band && !style.dashed ? Math.max(hair, 1) : hair;
+				ctx.lineWidth = hair;
 				ctx.setLineDash(style.dashed ? [4, 3] : []);
 				ctx.lineJoin = 'round';
 				ctx.beginPath();
@@ -549,7 +550,7 @@ function renderGrid(
 		const both = lo.map((v, i) => (xOf(v) === null || xOf(hi[i]) === null ? null : 1));
 		const clamp = (x: number) => Math.min(Math.max(x, 0), 1) * w;
 		ctx.fillStyle = resolve('var(--ltv-band)');
-		ctx.globalAlpha = 0.3;
+		ctx.globalAlpha = 0.45;
 		for (const run of drawableRuns(depths, both, (v) => (v === null || v === undefined ? null : 0))) {
 			ctx.beginPath();
 			run.forEach((i, k) => {

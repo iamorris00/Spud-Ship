@@ -26,7 +26,7 @@ Predicting a log that was not run is a normal job. The danger is not the model; 
 
 <LogTrackViewer lang="en" src="/data/missing-log/heldout_rhob_logs.json" display="/data/missing-log/display.json" height={720} />
 
-Well 25/4-5 of FORCE 2020, which the model never saw. The viewer draws one track per curve, so the band is shown as two extra curves: **RHOB_P10** and **RHOB_P90** sit either side of **RHOB_P50**, next to the measured **RHOB**. Read it like this:
+Well 25/4-5 of FORCE 2020, which the model never saw. The blue band is the model's P10 to P90 range for density, the dashed blue line its P50, and the red line the measured **RHOB** drawn on top. Pink dots mark measured samples outside the band. Read it like this:
 
 - The measured density should fall between the P10 and P90 tracks about 80% of the time. On this well it does 82.8% of the time (mean absolute error 0.074 g/cm³).
 - Where the band is wide, the model is telling you it does not know. A wide band is information, not a defect.

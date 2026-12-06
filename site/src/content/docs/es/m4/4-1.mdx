@@ -25,13 +25,13 @@ En los 30 pozos del Mar del Norte que se usan aquí, unas seis de cada diez mues
 
 ## 2 · Tarjeta visual: registros, litología y SHAP en un pozo que el modelo nunca vio
 
-El visor muestra un pozo real de FORCE 2020, `16_4-1`, que se dejó fuera del entrenamiento. De izquierda a derecha: las cinco curvas de entrada, luego `LITH_TRUE` (la etiqueta) y `LITH_PRED` (la predicción del modelo), y después una pista SHAP por curva.
+El visor muestra un pozo real de FORCE 2020, `16_4-1`, que se dejó fuera del entrenamiento. De izquierda a derecha: los registros de entrada, luego la **litología real** (la etiqueta), la litología **predicha** y una franja de **diferencia** que se pone roja donde las dos no coinciden. La predicción coincide con la etiqueta en el 67.6% de las muestras de este pozo (1902 de 2814); la franja roja muestra dónde están las otras 912. Activa las pistas SHAP para ver por qué.
 
 <LogTrackViewer lang="es" src="/data/force2020-lithology/logs.json" display="/data/force2020-lithology/display.json" height={760} />
 
 Cómo leerlo:
 
-- **Litología como números.** El visor dibuja curvas, no bloques de color, así que cada litología es un número de clase: 0 Lutita (Shale), 1 Arenisca (Sandstone), 2 Arenisca/Lutita, 3 Caliza (Limestone), 4 Marga (Marl), 5 Creta (Chalk), 6 Halita, 7 Toba (Tuff), 8 Carbón (Coal), 9 Dolomita, 10 Anhidrita, 11 Basamento. Donde `LITH_TRUE` y `LITH_PRED` están en el mismo valor, el modelo coincide con la etiqueta. Un escalón en cualquiera de las pistas es un cambio de roca.
+- **Litología como bloques de color.** Cada color es una litología con nombre (leyenda arriba de las pistas). Lee las dos columnas de litología lado a lado: donde el modelo ve lutita (gris verdoso) y la etiqueta dice arenisca (amarillo) o caliza (azul), la franja de diferencia se enciende. Casi todo el rojo está en capas delgadas, donde el modelo suaviza una arena o una caliza dentro de la lutita que la rodea.
 - **SHAP por profundidad.** Cada pista `SHAP_*` es el empuje de esa curva, en log-odds, hacia la clase que el modelo eligió a esa profundidad. Positivo empuja hacia la predicción, negativo la aleja. Cuando el GR baja y `SHAP_GR` se vuelve positivo en una arenisca, el modelo hace lo que haría un petrofísico.
 - **Un árbol es una pila de preguntas.** "¿El GR está sobre un valor de corte? Si sí, probablemente lutita." Un bosque aleatorio vota entre cientos de árboles así; el gradient boosting agrega árboles uno por uno, cada uno corrigiendo los errores de los anteriores. SHAP separa cada predicción en una contribución por curva.
 

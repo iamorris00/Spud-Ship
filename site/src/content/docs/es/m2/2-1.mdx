@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
+
 **Etapa del pozo:** Spud · **Paso del oficio:** Equiparse · **Disciplina:** petrofísica, perforación · **Tiempo:** 60–90 min
 
 **Criterio de aceptación:** la herramienta de QC reproduce una lista de defectos revisada a mano en cinco archivos y nunca modifica los datos que lee.
@@ -48,7 +50,16 @@ La cura no es un mejor prompt. Es darle al agente una **herramienta** que ya lee
 
 El agente solo lee el nombre y la descripción de la skill hasta que una tarea coincide; entonces carga el resto. Las herramientas devuelven evidencia; el trabajo del agente es llamarlas y reportar lo que dijeron.
 
-Mira los registros que leen estas herramientas en el [visor de pistas de registro](../../components/log-viewer/): el techo de resistividad TBIT en 1950 ohm.m y el intervalo entubado son dos de los defectos de la lista de hoy.
+**Lo que encuentra la herramienta de QC, dibujado sobre el registro.** Abajo está el archivo 3 de la prueba de aceptación, el registro a hoyo abierto de FORGE 16A tal como se entregó. Cada intervalo sombreado es un hallazgo que devolvió la herramienta de QC del Asistente (`run_qc`, el código detrás de `las_qc`) sobre este archivo; el script que los dibuja es [`site/scripts/lab2_1_qc_intervals.py`](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/lab2_1_qc_intervals.py).
+
+<LogTrackViewer lang="es" src="/data/lab2-1/logs.json" height={680} />
+
+- **La línea discontinua es el techo de la herramienta, 1950 ohm.m.** TBIT10 se queda en él en 9286 de 11894 muestras (78.1%): esos valores son un límite de la herramienta, no de la roca. TBIT20, 30, 60 y 90 lo tocan en 139 a 279 muestras cada una.
+- **Los últimos 34 m:** 8 curvas repiten su última lectura (valor plano). Los sensores que van más arriba en la sarta dejaron de ver roca nueva antes de que la herramienta llegara al fondo.
+- **ATCO90** se queda en 0.5 mmho/m (= 2000 ohm.m) en 3 tramos cortos: el mismo techo, visto como piso de conductividad.
+- **El intervalo gris de arriba** es el pozo entubado sobre la zapata de 1557.5 m. El archivo no puede decirte esto; viene del inventario del pozo, por eso se dibuja como contexto y no como hallazgo.
+
+El reporte de tu skill sobre este archivo debería nombrar lo mismo. Pasa el cursor sobre el registro, o enfócalo y usa las flechas, para leer cada hallazgo en su profundidad.
 
 ## 3 · Escribe la spec
 

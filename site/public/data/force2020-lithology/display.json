@@ -26,7 +26,7 @@
     { "curves": ["DTC"], "group": "sonic" },
     { "type": "categorical", "curve": "LITH_TRUE", "classes": "lith", "title": { "en": "True lithology", "es": "Litología real" }, "width": 1.2 },
     { "type": "categorical", "curve": "LITH_PRED", "classes": "lith", "title": { "en": "Predicted", "es": "Predicha" }, "width": 1.2 },
-    { "type": "mismatch", "curves": ["LITH_TRUE", "LITH_PRED"], "title": { "en": "Miss", "es": "Error" }, "width": 0.7 },
+    { "type": "mismatch", "curves": ["LITH_TRUE", "LITH_PRED"], "title": { "en": "Mismatch", "es": "Diferencia" }, "width": 0.7 },
     { "curves": [{ "mnemonic": "SHAP_GR", "left": -2, "right": 8 }], "group": "shap" },
     { "curves": [{ "mnemonic": "SHAP_RDEP", "left": -2, "right": 8 }], "group": "shap" },
     { "curves": [{ "mnemonic": "SHAP_RHOB", "left": -2, "right": 8 }], "group": "shap" },

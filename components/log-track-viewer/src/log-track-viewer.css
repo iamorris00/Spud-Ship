@@ -426,16 +426,17 @@
 	left: 14px;
 	right: 4px;
 	padding: 0.1rem 0.3rem;
-	border-left: 3px solid var(--ltv-color);
-	background: var(--ltv-paper);
+	border: 1px solid color-mix(in srgb, var(--ltv-color) 60%, transparent);
+	background: color-mix(in srgb, var(--ltv-color) 14%, var(--ltv-paper));
 	font-size: 0.68rem;
 	line-height: 1.2;
 	overflow-wrap: anywhere;
 	pointer-events: none;
 }
 .ltv-readout-row.is-interval .ltv-readout-value {
-	border-left: 3px solid var(--ltv-color);
-	padding-left: 0.35rem;
+	padding: 0 0.3rem;
+	border: 1px solid color-mix(in srgb, var(--ltv-color) 60%, transparent);
+	background: color-mix(in srgb, var(--ltv-color) 14%, transparent);
 }
 
 @media (max-width: 30rem) {
@@ -446,5 +447,33 @@
 	.ltv-interval-label {
 		left: 9px;
 		font-size: 0.62rem;
+	}
+}
+
+/* curve colours for legend swatches, which sit outside the .ltv grid */
+.ltv-x {
+	--ltv-gr: #1d7a3e;
+	--ltv-res: #c2410c;
+	--ltv-den: #b42318;
+	--ltv-neu: #1d5fb0;
+	--ltv-son: #6b3fa0;
+	--ltv-other: #4a5058;
+}
+:root[data-theme='dark'] .ltv-x {
+	--ltv-gr: #5cc97f;
+	--ltv-res: #ff8a4c;
+	--ltv-den: #ff6b6b;
+	--ltv-neu: #6fa8ff;
+	--ltv-son: #b48cf0;
+	--ltv-other: #b8bcc2;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .ltv-x {
+		--ltv-gr: #5cc97f;
+		--ltv-res: #ff8a4c;
+		--ltv-den: #ff6b6b;
+		--ltv-neu: #6fa8ff;
+		--ltv-son: #b48cf0;
+		--ltv-other: #b8bcc2;
 	}
 }
