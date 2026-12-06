@@ -25,9 +25,9 @@ Daily drilling reports hold the best record of what happened on a well, as PDF t
 
 ## 2 · Visual card: from PDF to structured events
 
-Start with the result. On the left is the time log of the 10 Nov 2020 report of Utah FORGE well 16A(78)-32, line by line as the text extractor reads it. On the right are events extracted from it: the five hand-checked gold events, then the three events the agent wrote in this lab's critique. Select an event to see the line it cites and the depth as the report writes it. Every verdict comes from `verify_events`, the kind of checker you build in this lab: it accepts all five gold events and rejects all three agent events.
+Start with the result. On the left is the time log of the 10 Nov 2020 report of Utah FORGE well 16A(78)-32, line by line as the text extractor reads it. On the right are the five hand-checked gold events extracted from it: this is what a correct extraction looks like. Select an event to see the line it cites and the depth as the report writes it. Every verdict comes from `verify_events`, the kind of checker you build in this lab: it accepts all five.
 
-<EvidenceView lang="en" src="/data/evidence/lab3-3_ddr_20201110.json" />
+<EvidenceView lang="en" src="/data/evidence/lab3-3_ddr_20201110.json" groups={['gold']} />
 
 Now the pipeline that produces those events. Click through the five stages, or press Play:
 
@@ -84,7 +84,9 @@ Read the session "The cutter nobody lost". It is a reconstruction of a common fa
 
 <CritiqueViewer lang="en" lab="3.3" headingLevel={3} />
 
-The numbers are real. On the 10 Nov 2020 report, the checker rejects all three agent events: two because the report writes the depth in feet and the agent said metres, and one because 22:00-22:30 and 4,920 are not in the report at all.
+The numbers are real. On the 10 Nov 2020 report, the checker rejects all three agent events: two because the report writes the depth in feet and the agent said metres, and one because 22:00-22:30 and 4,920 are not in the report at all. Check your answers: select each agent event to see the line it cites and the checker's reason.
+
+<EvidenceView lang="en" src="/data/evidence/lab3-3_ddr_20201110.json" groups={['agent']} />
 
 ## 7 · Ship it
 

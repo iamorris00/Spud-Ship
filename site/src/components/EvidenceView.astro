@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import '../../../components/evidence-view/src/evidence-view.css';
-import { type EvidenceDoc, validate } from '../../../components/evidence-view/src/core.ts';
+import { type EvidenceDoc, subset, validate } from '../../../components/evidence-view/src/core.ts';
 import { renderEvidence, type RenderOptions } from '../../../components/evidence-view/src/render.ts';
 import { t, type Lang } from '../data/course';
 
@@ -17,13 +17,16 @@ interface Props {
 	headingLevel?: 2 | 3 | 4 | 5;
 	/** Claim selected on load. Default: the first one. */
 	selected?: string;
+	/** Show only these claim groups (by id) and the sources they cite, e.g. ['gold']. Default: all groups. */
+	groups?: string[];
 }
 
-const { lang, src, headingLevel = 3, selected } = Astro.props;
+const { lang, src, headingLevel = 3, selected, groups } = Astro.props;
 const file = join(process.cwd(), 'public', src.replace(/^\/+/, ''));
-const doc: EvidenceDoc = JSON.parse(readFileSync(file, 'utf8'));
-const errors = validate(doc);
+const full: EvidenceDoc = JSON.parse(readFileSync(file, 'utf8'));
+const errors = validate(full);
 if (errors.length) throw new Error(`EvidenceView ${src}: ${errors.join('; ')}`);
+const doc = groups ? subset(full, groups) : full;
 
 const s = t(lang).evidence;
 const { noscript, ...labels } = s;

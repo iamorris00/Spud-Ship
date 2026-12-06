@@ -94,6 +94,15 @@ export function allClaims(doc: EvidenceDoc): Claim[] {
 	return doc.groups.flatMap((g) => g.claims);
 }
 
+/** The document cut down to the named groups, keeping only the sources their claims cite. Throws on an unknown id. */
+export function subset(doc: EvidenceDoc, groupIds: string[]): EvidenceDoc {
+	const groups = doc.groups.filter((g) => groupIds.includes(g.id));
+	const missing = groupIds.filter((id) => !doc.groups.some((g) => g.id === id));
+	if (missing.length) throw new Error(`no group ${missing.join(', ')} in ${doc.id}`);
+	const cited = new Set(groups.flatMap((g) => g.claims.flatMap((c) => c.spans.map((s) => s.source))));
+	return { ...doc, id: `${doc.id}-${groupIds.join('-')}`, groups, sources: doc.sources.filter((s) => cited.has(s.id)) };
+}
+
 /** Problems with a document, as messages; empty when it is usable. */
 export function validate(doc: EvidenceDoc): string[] {
 	const errs: string[] = [];

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type EvidenceDoc, type Span, allClaims, foldSource, lineRoles, segmentLine, step, tally, validate, whereOf } from '../src/core.ts';
+import { type EvidenceDoc, type Span, allClaims, foldSource, lineRoles, segmentLine, step, subset, tally, validate, whereOf } from '../src/core.ts';
 import { renderEvidence, renderLineText } from '../src/render.ts';
 
 const load = (name: string): EvidenceDoc =>
@@ -121,4 +121,16 @@ test('lab 7.1 data: grounded claims pass check_citations, the agent co8 answer c
 	const line = doc.sources.find((s) => s.id === quote.source)!.lines.find((l) => l.n === quote.line)!;
 	assert.equal(line.text.slice(quote.start, quote.end), 'A pipe weight of at least 15,000 pounds on the plug');
 	assert.ok(doc.sources.every((s) => foldSource(s, claims).some((p) => p.kind === 'line')));
+});
+
+test('subset keeps the named groups and only the sources they cite; unknown ids throw', () => {
+	const doc = load('lab7-1_co8.json');
+	const grounded = subset(doc, ['grounded']);
+	assert.deepEqual(grounded.groups.map((g) => g.id), ['grounded']);
+	assert.deepEqual(grounded.sources.map((s) => s.id), ['Resolucion 40164 de 2026 articulo 59']);
+	assert.equal(grounded.id, 'lab7-1-co8-grounded');
+	assert.deepEqual(validate(grounded), []);
+	const gold = subset(load('lab3-3_ddr_20201110.json'), ['gold']);
+	assert.ok(allClaims(gold).every((c) => c.verdict === 'supported'));
+	assert.throws(() => subset(doc, ['nope']), /no group nope/);
 });

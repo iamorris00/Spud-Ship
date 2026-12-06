@@ -36,9 +36,9 @@ Click each stage. The first four are the usual retrieval-augmented generation (R
 | Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | Spanish |
 | Brazil | ANP Res. 46/2016 and 817/2020 | pending | Portuguese |
 
-Here is the fifth stage at work on golden question `co8`, an English question about Colombia. On the left are the clauses the two answers cite; on the right, the answers, one claim per citation. Select a claim to see the words it quotes. The grounded answer quotes article 59 of Resolución 40164. The ungrounded one is the agent's answer from this lab's critique: its quote is word for word, but from the US rule, because the English question pulls up the English text. The verdicts come from `check_citations` in the reference solution.
+Here is the fifth stage at work on golden question `co8`, an English question about Colombia. On the left is the clause the answer cites; on the right, the answer, one claim per citation. Select a claim to see the words it quotes. The grounded answer quotes article 59 of Resolución 40164, and `check_citations` in the reference solution accepts both claims.
 
-<EvidenceView lang="en" src="/data/evidence/lab7-1_co8.json" />
+<EvidenceView lang="en" src="/data/evidence/lab7-1_co8.json" groups={['grounded']} />
 
 ## 3 · Spec it
 
@@ -72,6 +72,10 @@ Ask yourself: if the agent gives me a number with a citation, how will I know in
 <CritiqueViewer lang="en" lab="7.1" headingLevel={3} />
 
 The retrieval output in the session is real. With BM25 over whole clauses and no filter, `co8`, `co9` and `co10` (English questions about Colombia) all return 30 CFR 250.1715 first. For `co4` retrieval never brings article 64, the one that actually sets the five-business-day notice.
+
+Check your answers: here is the agent's `co8` answer next to the clauses it cites, with the verdict from `check_citations`.
+
+<EvidenceView lang="en" src="/data/evidence/lab7-1_co8.json" groups={['ungrounded']} />
 
 ## 7 · Ship it
 

@@ -36,9 +36,9 @@ Haz clic en cada etapa. Las cuatro primeras son el flujo habitual de generación
 | Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | español |
 | Brasil | ANP Res. 46/2016 y 817/2020 | pendiente | portugués |
 
-Así trabaja la quinta etapa con la pregunta de referencia `co8`, una pregunta en inglés sobre Colombia. A la izquierda están las cláusulas que citan las dos respuestas; a la derecha, las respuestas, con una afirmación por cita. Selecciona una afirmación para ver las palabras que cita. La respuesta fundamentada cita el artículo 59 de la Resolución 40164. La que no tiene fundamento es la respuesta del agente en la crítica de este laboratorio: la cita es textual, pero de la norma de EE. UU., porque la pregunta en inglés trae el texto en inglés. Los veredictos salen de `check_citations` de la solución de referencia.
+Así trabaja la quinta etapa con la pregunta de referencia `co8`, una pregunta en inglés sobre Colombia. A la izquierda está la cláusula que cita la respuesta; a la derecha, la respuesta, una afirmación por cita. Selecciona una afirmación para ver las palabras que cita. La respuesta fundamentada cita el artículo 59 de la Resolución 40164, y `check_citations` de la solución de referencia acepta las dos afirmaciones.
 
-<EvidenceView lang="es" src="/data/evidence/lab7-1_co8.json" />
+<EvidenceView lang="es" src="/data/evidence/lab7-1_co8.json" groups={['grounded']} />
 
 ## 3 · Escribe la spec
 
@@ -72,6 +72,10 @@ Pregúntate: si el agente me da un número con una cita, ¿cómo sé en 30 segun
 <CritiqueViewer lang="es" lab="7.1" headingLevel={3} />
 
 La salida de búsqueda de la sesión es real. Con BM25 sobre cláusulas completas y sin filtro, `co8`, `co9` y `co10` (preguntas en inglés sobre Colombia) traen primero 30 CFR 250.1715. Para `co4` la búsqueda nunca trae el artículo 64, el que de verdad fija el aviso en cinco días hábiles.
+
+Revisa tus respuestas: aquí está la respuesta del agente a `co8` junto a las cláusulas que cita, con el veredicto de `check_citations`.
+
+<EvidenceView lang="es" src="/data/evidence/lab7-1_co8.json" groups={['ungrounded']} />
 
 ## 7 · Publícalo
 
