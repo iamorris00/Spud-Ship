@@ -20,6 +20,19 @@ export interface PipelineEdge {
 	label?: string;
 }
 
+export type VerdictStatus = 'pass' | 'fail' | 'refused';
+
+/** Optional footer: one status line with a badge, e.g. what the pipeline decided on a real input. */
+export interface PipelineVerdict {
+	status: VerdictStatus;
+	/** The status line (plain text). */
+	text: string;
+	/** Badge text; default: the `verdictPass` / `verdictFail` / `verdictRefused` label. */
+	badge?: string;
+	/** Small heading before the badge; default: the `verdict` label. */
+	title?: string;
+}
+
 /** The input contract. All strings arrive already translated. */
 export interface PipelineSpec {
 	id: string;
@@ -27,6 +40,25 @@ export interface PipelineSpec {
 	stages: PipelineStage[];
 	/** Defaults to consecutive stages, plus last → first for "loop". Only neighbour edges are drawn. */
 	edges?: PipelineEdge[];
+	/** Stage id selected when the diagram opens, so the panel starts filled. Unknown ids are ignored. */
+	defaultStage?: string;
+	/** Optional footer under the diagram and panel. */
+	verdict?: PipelineVerdict;
+}
+
+/** Index of `spec.defaultStage`, or -1 when it is absent or names no stage. */
+export function defaultIndex(spec: Pick<PipelineSpec, 'stages' | 'defaultStage'>): number {
+	if (spec.defaultStage === undefined) return -1;
+	return spec.stages.findIndex((s) => s.id === spec.defaultStage);
+}
+
+const VERDICTS: readonly VerdictStatus[] = ['pass', 'fail', 'refused'];
+
+/** The verdict to draw, or null: an unknown status or an empty text draws nothing. */
+export function resolveVerdict(spec: Pick<PipelineSpec, 'verdict'>): PipelineVerdict | null {
+	const v = spec.verdict;
+	if (!v || !VERDICTS.includes(v.status) || !v.text?.trim()) return null;
+	return v;
 }
 
 export interface ResolvedEdge extends PipelineEdge {
@@ -110,8 +142,10 @@ export type PlayEvent =
 	| { type: 'select'; index: number }
 	| { type: 'clear' };
 
-export function initialState(n: number): PlayState {
-	return { mode: 'stopped', index: -1, n };
+/** Stopped, with `index` selected (-1 = none; out-of-range values become -1). */
+export function initialState(n: number, index = -1): PlayState {
+	const i = Number.isInteger(index) && index >= 0 && index < n ? index : -1;
+	return { mode: 'stopped', index: i, n };
 }
 
 /**

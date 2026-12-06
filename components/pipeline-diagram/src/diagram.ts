@@ -1,6 +1,7 @@
 // DOM layer of the pipeline diagram: HTML stage buttons over an SVG of arrows, a detail panel,
 // Play / Pause, roving-tabindex keyboard navigation.
 import {
+	defaultIndex,
 	type Half,
 	type PipelineSpec,
 	type PlayEvent,
@@ -13,7 +14,9 @@ import {
 	navigate,
 	reduce,
 	resolveEdges,
+	resolveVerdict,
 	tabStop,
+	type VerdictStatus,
 } from './core.ts';
 
 export interface PipelineLabels {
@@ -28,6 +31,12 @@ export interface PipelineLabels {
 	stageOf: string;
 	/** Accessible name of the stage group. */
 	stages: string;
+	/** Heading of the verdict footer. */
+	verdict: string;
+	/** Badge text per verdict status (a verdict's own `badge` wins). */
+	verdictPass: string;
+	verdictFail: string;
+	verdictRefused: string;
 }
 
 export interface PipelineOptions {
@@ -55,6 +64,16 @@ const DEFAULT_LABELS: PipelineLabels = {
 	hint: 'Select a stage to see what happens there, or press Play to step through them.',
 	stageOf: 'Stage {n} of {total}',
 	stages: 'Stages. Use the arrow keys to move between them.',
+	verdict: 'Verdict',
+	verdictPass: 'Pass',
+	verdictFail: 'Fail',
+	verdictRefused: 'Refused',
+};
+
+const BADGE_LABEL: Record<VerdictStatus, keyof PipelineLabels> = {
+	pass: 'verdictPass',
+	fail: 'verdictFail',
+	refused: 'verdictRefused',
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -229,11 +248,25 @@ export function createPipelineDiagram(container: HTMLElement, spec: PipelineSpec
 	live.setAttribute('aria-live', 'polite');
 
 	body.append(canvas, panel);
-	root.append(bar, body, live);
+	root.append(bar, body);
+
+	// ---- verdict footer (optional): heading, badge, one status line ------------------------------
+	const verdict = resolveVerdict(spec);
+	if (verdict) {
+		const foot = html('p', `pd-verdict pd-verdict--${verdict.status}`);
+		foot.append(
+			html('span', 'pd-verdict-title', verdict.title ?? L.verdict),
+			html('span', 'pd-verdict-badge', verdict.badge ?? L[BADGE_LABEL[verdict.status]]),
+			html('span', 'pd-verdict-text', verdict.text),
+		);
+		root.append(foot);
+	}
+	root.append(live);
 	container.replaceChildren(root);
 
 	// ---- state ---------------------------------------------------------------------------------
-	let state = initialState(n);
+	// a default stage opens the panel filled; it is not announced (nothing changed for the reader)
+	let state = initialState(n, defaultIndex(spec));
 	let timer = 0;
 	let stepStarted = 0;
 	let remaining = dwell;
