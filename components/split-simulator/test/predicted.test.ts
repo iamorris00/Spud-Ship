@@ -57,12 +57,13 @@ test('lab 3.1 file carries true and predicted strips and stand errors for every 
 			assert.equal(w.predicted?.[k]?.length, w.strip.length, `${w.name} ${k} strip`);
 			assert.equal(typeof w.error?.[k], 'number', `${w.name} ${k} error`);
 		}
-		assert.equal(w.error?.by_well, (w as unknown as { rop: { stand_median_abs_pct_err: number } }).rop.stand_median_abs_pct_err);
+		const quoted = (w as unknown as { rop: { stand_median_abs_pct_err: number } }).rop.stand_median_abs_pct_err;
+		assert.ok(Math.abs(w.error!.by_well! - quoted) <= 0.05, `${w.name}: error matches rop.stand_median_abs_pct_err`);
 	}
-	// Numbers the lab page quotes (median stand error, %): 16A 11 vs 140.
-	const a16 = r.wells[0];
-	assert.equal(Math.round(a16.error!.random!), 11);
-	assert.equal(Math.round(a16.error!.by_well!), 140);
+	// Numbers the lab page, critique and quiz quote (median stand error, %), as the chart prints them (0 decimals).
+	const shown = (k: 'random' | 'by_well') => r.wells.map((w) => w.error![k]!.toFixed(0));
+	assert.deepEqual(shown('random'), ['11', '6', '10', '13']);
+	assert.deepEqual(shown('by_well'), ['140', '52', '52', '418']);
 	assert.equal(r.error_figure?.threshold, 30);
 	assert.ok(r.classes.every((c) => /^#[0-9a-f]{6}$/i.test(c.color ?? '')));
 	// The random split looks right on nearly every block; by well it does not.

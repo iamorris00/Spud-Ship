@@ -24,14 +24,16 @@ El conjunto de prueba eran pies escogidos al azar de pozos que el modelo ya hab�
 
 ## 2 · Tarjeta visual: división aleatoria contra división por pozo
 
-Alterna entre **División aleatoria** y **División por pozo** y mira cómo cae la puntuación. Después marca **Agregar profundidad como variable**.
+Cada pozo muestra la banda de ROP real junto a la banda que predijo el modelo con división aleatoria y con división por pozo. Compara las dos columnas predichas, después presiona **División por pozo** y mira cómo cae la puntuación. Luego marca **Añadir la profundidad como variable**.
 
 <SplitSimulator lang="es" src="/data/forge-rop/split_results.json" />
 
 Cómo leerla en este lab:
 
-- Las cuatro columnas son cuatro pozos reales de Utah FORGE. Cada fila es un bloque de hueco; el color es su banda de ROP (terciles de todos los pies: lenta, media, rápida). Los textos de la tarjeta mencionan litología porque se comparte con otros labs: aquí las clases son bandas de ROP.
-- La "exactitud" es la fracción de pies cuya ROP predicha cae en la banda correcta. División aleatoria: **78.7 %**. Por pozo: **29.1 %**. Con la profundidad agregada, la aleatoria sube a **82.9 %** y la de por pozo no se recupera (**28.2 %**).
+- Un panel por cada pozo real de Utah FORGE, con su nombre arriba. Cada fila es un bloque de hueco, lo somero arriba: una cuadragésima parte de los pies del pozo, unos 55 a 72 m. **Real** es la banda de ROP que perforó el equipo (terciles de todos los pies: lenta por debajo de 12.4 m/h, rápida desde 31.1 m/h). **Al azar** y **Por pozo** son las bandas que predijo el modelo. Los bloques rayados están errados; el número bajo cada columna cuenta los bloques acertados.
+- Con división aleatoria la predicción coincide casi en todo: 37, 38, 31 y 39 de 40 bloques (16A, 16B, 56-32, 58-32). Por pozo: 3, 15, 25 y 5. Mismo modelo, mismas entradas; solo cambió la división.
+- Las barras bajo los pozos son la medida de aceptación de este lab, la mediana del error de la ROP promedio por parada en cada pozo. 16A: **11 %** con división aleatoria, **140 %** por pozo. La línea punteada es el límite de 30 %: por pozo, ningún pozo lo cumple.
+- La "exactitud de banda" es la fracción de pies cuya ROP predicha cae en la banda correcta. División aleatoria: **78.7 %**. Por pozo: **29.1 %**. Con la profundidad agregada, la aleatoria sube a **82.9 %** y la de por pozo no se recupera (**28.2 %**).
 - Los números por pozo son los que verá un pozo nuevo. La brecha es toda la lección.
 
 ## 3 · Escribe la spec

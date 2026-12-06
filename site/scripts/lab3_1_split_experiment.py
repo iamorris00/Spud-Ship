@@ -14,7 +14,9 @@ Fetch the data first (about 72 MB transferred, 175 MB on disk):
   $SPUDSHIP_DATA_DIR/hf/forge16a/drilling_10s.parquet if present, else streamed from hf://.
 Run from the repo root:
   uv run --with pandas --with pyarrow --with scikit-learn --with huggingface_hub python site/scripts/lab3_1_split_experiment.py
-Writes site/public/data/forge-rop/split_results.json (scores and ROP-band strips only, no raw data).
+Writes site/public/data/forge-rop/split_results.json (scores and ROP-band strips only, no raw data): per well, the
+true band strip, the predicted band strip of each scenario (out-of-fold predictions; by well = the well held out),
+and the median stand error of each scenario, which the simulator draws as true vs predicted and an error chart.
 Deterministic: fixed seeds, no sampling.
 """
 
@@ -37,6 +39,8 @@ HF_16A = "hf://datasets/KoopaK/spud-ship-forge16a/drilling_10s.parquet"
 SEED = 42
 STRIP_BLOCKS = 40
 BANDS = ["Slow", "Medium", "Fast"]  # ROP terciles of all feet pooled
+BAND_COLORS = ["#d55e00", "#f0e442", "#56b4e9"]  # Okabe-Ito vermillion, yellow, sky blue: distinct for colour-blind readers
+ACCEPT_PCT = 30.0
 ON_BOTTOM_TOL_FT = 0.5  # bit within half a foot of hole depth
 # Captions for the split simulator, replacing its lithology wording (see components/split-simulator/README.md).
 LABEL_OVERRIDES = {
@@ -47,7 +51,11 @@ LABEL_OVERRIDES = {
         "calloutRandom": "Random split: feet from the same well land in both train and test. A test foot has a twin one foot away in the training set, with almost the same WOB, RPM and ROP, so the model is partly remembering the well, not learning to predict ROP.",
         "calloutByWell": "By-well split: the test wells are never seen in training. This is what you face with a new well, so this is the score to trust.",
         "calloutDepth": "Depth is a leak. With a random split it lets the model look up the neighbouring feet of the same well. With a by-well split that lookup is impossible.",
-        "wellsAria": "Wells as columns of coloured rows. Each row is a block of hole, shallow at the top, coloured by ROP band; the mark on the right shows train or test.",
+        "wellsAria": "One panel per well. Each row is a block of hole, shallow at the top. First column: the true ROP band, with a mark for train or test. Then the band predicted with a random split and with a by-well split; hatched blocks are wrong.",
+        "mismatch": "predicted band ≠ true band",
+        "wellAgree": "{well}: the random-split prediction gets the ROP band right in {r} of {n} blocks; the by-well prediction in {w} of {n}.",
+        "errorTitle": "Median error of stand-average ROP (28 m stands), per well",
+        "errorLimit": "acceptance limit {v}",
     },
     "es": {
         "accuracy": "Exactitud de banda",
@@ -56,7 +64,11 @@ LABEL_OVERRIDES = {
         "calloutRandom": "División aleatoria: pies del mismo pozo caen en entrenamiento y en prueba. Un pie de prueba tiene un gemelo a un pie de distancia en el entrenamiento, con casi el mismo WOB, RPM y ROP, así que el modelo en parte recuerda el pozo en vez de aprender a predecir la ROP.",
         "calloutByWell": "División por pozo: los pozos de prueba nunca se ven en el entrenamiento. Es lo que enfrentas con un pozo nuevo, así que esta es la puntuación en la que confiar.",
         "calloutDepth": "La profundidad es una fuga. Con división aleatoria deja al modelo buscar los pies vecinos del mismo pozo. Con división por pozo esa búsqueda es imposible.",
-        "wellsAria": "Pozos como columnas de filas de colores. Cada fila es un bloque de hueco, lo somero arriba, coloreado por banda de ROP; la marca de la derecha indica entrenamiento o prueba.",
+        "wellsAria": "Un panel por pozo. Cada fila es un bloque de hueco, lo somero arriba. Primera columna: la banda de ROP real, con una marca de entrenamiento o prueba. Después, la banda predicha con división aleatoria y con división por pozo; los bloques rayados están errados.",
+        "mismatch": "banda predicha ≠ banda real",
+        "wellAgree": "{well}: la predicción con división aleatoria acierta la banda de ROP en {r} de {n} bloques; la predicción por pozo, en {w} de {n}.",
+        "errorTitle": "Error mediano de la ROP promedio por parada (paradas de 28 m), por pozo",
+        "errorLimit": "límite de aceptación {v}",
     },
 }
 
@@ -140,6 +152,11 @@ def scenario(t: pd.DataFrame, pred: np.ndarray, fold: np.ndarray, edges: np.ndar
     return {"folds": folds, "mean": mean}
 
 
+def block_strip(bands: np.ndarray, blocks: list[np.ndarray]) -> list[int]:
+    """Most common band in each block of consecutive feet (ties go to the slower band)."""
+    return [int(np.bincount(bands[b], minlength=3).argmax()) for b in blocks]
+
+
 def print_scores(title: str, scores: dict) -> None:
     print(f"\n{title}")
     print("| well | feet | mean ROP (m/h) | MAE (m/h) | stands | median stand error (%) |")
@@ -186,7 +203,8 @@ def main() -> None:
         mk = (t["well"] == w).to_numpy()
         d = t[mk]
         blocks = np.array_split(np.arange(len(d)), STRIP_BLOCKS)
-        strip = [int(np.bincount(yb[mk][b], minlength=3).argmax()) for b in blocks]
+        strip = block_strip(yb[mk], blocks)
+        predicted = {k: block_strip(band(pred[mk], edges), blocks) for k, (pred, _) in runs.items()}
         s = per_well["by_well"][w]
         wells_out.append({
             "name": w, "n_rows": int(len(d)),
@@ -197,7 +215,13 @@ def main() -> None:
             "rop": {"mean_m_h": round(s["mean_rop_m_h"], 2), "mae_m_h": round(s["mae_m_h"], 2),
                     "stand_median_abs_pct_err": round(s["stand_median_abs_pct_err"], 1), "n_stands": s["n_stands"],
                     "random_stand_median_abs_pct_err": round(per_well["random"][w]["stand_median_abs_pct_err"], 1)},
+            "predicted": predicted,
+            # two decimals so the chart's whole-number rounding agrees with the tables (52.46 -> 52, not 52.5 -> 53)
+            "error": {k: round(per_well[k][w]["stand_median_abs_pct_err"], 2) for k in runs},
         })
+        agree = {k: f"{sum(a == b for a, b in zip(strip, v))}/{STRIP_BLOCKS}" for k, v in predicted.items()}
+        print(f"{w}: blocks where predicted band = true band {agree}; median stand error % "
+              f"{ {k: round(per_well[k][w]['stand_median_abs_pct_err'], 1) for k in runs} }")
     by_well_folds = [sorted(t.loc[fold_bw == k, "well"].unique().tolist()) for k in sorted(set(fold_bw))]
     out = {
         "schema": 1,
@@ -208,7 +232,7 @@ def main() -> None:
             "licence": "CC-BY-4.0",
             "licence_url": "https://creativecommons.org/licenses/by/4.0/",
             "attribution": "Utah FORGE drilling data, Geothermal Data Repository, Energy and Geoscience Institute at the University of Utah, licensed CC BY 4.0: Well 16A(78)-32 Drilling Data (McLennan et al. 2021, https://doi.org/10.15121/1776602); Well 16B(78)-32 Drilling Data (https://gdr.openei.org/submissions/1516); Well 56-32 Drilling Data and Logs (https://gdr.openei.org/submissions/1295); Drilling Data for Student Competition, well 58-32 (https://gdr.openei.org/submissions/1113).",
-            "changes": f"10 s rig data aggregated to one row per foot of new hole, on-bottom samples only (58-32 published per foot); units converted to SI; feet outside physical bounds dropped. Classes are ROP bands (terciles of all feet: slow < {edges[0]:.1f} m/h <= medium < {edges[1]:.1f} m/h <= fast), not lithologies. Only scores and a {STRIP_BLOCKS}-block ROP-band strip per well are published.",
+            "changes": f"10 s rig data aggregated to one row per foot of new hole, on-bottom samples only (58-32 published per foot); units converted to SI; feet outside physical bounds dropped. Classes are ROP bands (terciles of all feet: slow < {edges[0]:.1f} m/h <= medium < {edges[1]:.1f} m/h <= fast), not lithologies. Only scores, per-well stand errors and {STRIP_BLOCKS}-block true and predicted ROP-band strips per well are published.",
         },
         "settings": {
             "model": "HistGradientBoostingRegressor (scored as ROP bands for this card)",
@@ -228,7 +252,10 @@ def main() -> None:
             "acceptance": "median absolute error of stand-average ROP (28 m stands) <= 30% on each unseen well",
         },
         "label_overrides": LABEL_OVERRIDES,
-        "classes": [{"id": i, "code": i, "name": n, "share": round(float(np.mean(yb == i)), 4)} for i, n in enumerate(BANDS)],
+        "well_labels": "name",
+        "error_figure": {"unit": "%", "threshold": ACCEPT_PCT, "decimals": 0},
+        "classes": [{"id": i, "code": i, "name": n, "share": round(float(np.mean(yb == i)), 4), "color": BAND_COLORS[i]}
+                    for i, n in enumerate(BANDS)],
         "wells": wells_out,
         "by_well_folds": by_well_folds,
         "scenarios": scen,
