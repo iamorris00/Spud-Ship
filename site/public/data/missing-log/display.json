@@ -1,0 +1,17 @@
+{
+  "tracks": [
+    { "curves": ["GR"], "title": { "en": "Input", "es": "Entrada" } },
+    { "curves": ["DTC"], "title": { "en": "Input", "es": "Entrada" } },
+    {
+      "type": "band",
+      "low": "RHOB_P10",
+      "high": "RHOB_P90",
+      "mid": "RHOB_P50",
+      "measured": "RHOB",
+      "left": 1.4,
+      "right": 3.0,
+      "width": 3,
+      "title": { "en": "Density: predicted band against the measured log", "es": "Densidad: banda predicha contra el registro medido" }
+    }
+  ]
+}

@@ -24,9 +24,9 @@ Predecir un registro que no se corrió es trabajo normal. El peligro no es el mo
 
 ## 2 · Tarjeta visual: predicho contra medido, con banda
 
-<LogTrackViewer lang="es" src="/data/missing-log/heldout_rhob_logs.json" height={620} />
+<LogTrackViewer lang="es" src="/data/missing-log/heldout_rhob_logs.json" display="/data/missing-log/display.json" height={720} />
 
-Pozo 25/4-5 de FORCE 2020, que el modelo nunca vio. El visor dibuja una pista por curva, así que la banda aparece como dos curvas extra: **RHOB_P10** y **RHOB_P90** quedan a cada lado de **RHOB_P50**, junto a la **RHOB** medida. Léela así:
+Pozo 25/4-5 de FORCE 2020, que el modelo nunca vio. La banda azul es el rango P10 a P90 de densidad del modelo, la línea azul discontinua su P50 y la línea roja la **RHOB** medida, dibujada encima. Los puntos rosados marcan las muestras medidas que caen fuera de la banda. Léelo así:
 
 - La densidad medida debería caer entre las pistas P10 y P90 cerca del 80% de las veces. En este pozo lo hace el 82.8% (error absoluto medio de 0.074 g/cm³).
 - Donde la banda es ancha, el modelo te dice que no sabe. Una banda ancha es información, no un defecto.

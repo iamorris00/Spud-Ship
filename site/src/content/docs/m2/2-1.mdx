@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
+
 **Well stage:** Spud · **Craft step:** Tool up · **Discipline:** petrophysics, drilling · **Time:** 60–90 min
 
 **Acceptance criterion:** the QC tool reproduces a hand-checked list of defects on five files and never modifies the data it reads.
@@ -48,7 +50,16 @@ The cure is not a better prompt. It is to give the agent a **tool** that already
 
 The agent reads only the skill's name and description until a task matches, then loads the rest. The tools return evidence; the agent's job is to call them and report what they said.
 
-See the logs these tools read in the [log track viewer](../../components/log-viewer/): the TBIT resistivity ceiling at 1950 ohm.m and the cased-hole interval are two of the defects on today's list.
+**What the QC tool finds, drawn on the log.** Below is file 3 of the acceptance test, the FORGE 16A open-hole log as delivered. Every shaded interval is a finding the Assistant's QC tool (`run_qc`, the code behind `las_qc`) returned on this file; the script that draws them is [`site/scripts/lab2_1_qc_intervals.py`](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/lab2_1_qc_intervals.py).
+
+<LogTrackViewer lang="en" src="/data/lab2-1/logs.json" height={680} />
+
+- **The dashed line is the 1,950 ohm.m tool ceiling.** TBIT10 sits on it for 9,286 of 11,894 samples (78.1%): those values are a limit of the tool, not the rock. TBIT20, 30, 60 and 90 touch it in 139 to 279 samples each.
+- **The bottom 34 m:** 8 curves repeat their last reading (a flatline). Sensors higher on the tool string stopped seeing new rock before the logger reached bottom.
+- **ATCO90** sits at 0.5 mmho/m (= 2,000 ohm.m) in 3 short runs: the same ceiling, seen as a conductivity floor.
+- **The grey interval at the top** is the cased hole above the 1,557.5 m shoe. The file cannot tell you this; it comes from the well inventory, so it is drawn as context, not as a finding.
+
+Your skill's report on this file should name the same things. Hover the log, or focus it and use the arrow keys, to read each finding at its depth.
 
 ## 3 · Spec it
 
