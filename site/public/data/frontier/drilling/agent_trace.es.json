@@ -1,0 +1,128 @@
+{
+ "title": "Un agente responde: ¿qué causó el NPT del 10 nov 2020?",
+ "source": {
+  "name": "Utah FORGE 16A(78)-32 daily drilling reports (WellEz)",
+  "licence": "CC BY 4.0",
+  "url": "https://gdr.openei.org/submissions/1283",
+  "attribution": "McLennan, J. et al. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data. Geothermal Data Repository, https://doi.org/10.15121/1776602"
+ },
+ "steps": [
+  {
+   "kind": "question",
+   "text": "¿Qué causó el NPT del 10 nov 2020?"
+  },
+  {
+   "kind": "narration",
+   "text": "Buscar el reporte diario de esa fecha antes de afirmar nada. La respuesta tiene que salir del reporte, con una línea que la respalde."
+  },
+  {
+   "kind": "tool",
+   "call": "find_reports(\"11102020\")",
+   "result": [
+    "(78)-32_Drilling-C_11102020_11102020_8_reporttmp.pdf",
+    "[78]-32_Drilling-C_1110202011102020_8_reporttmp.pdf",
+    "2 files"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "tool",
+   "call": "read_reports(files)  # ddr.pdf_pages + ddr.build_index",
+   "result": [
+    "(78)-32_Drilling-C_11102020_11102020_8_reporttmp.pdf: 1 page(s), 89 lines",
+    "[78]-32_Drilling-C_1110202011102020_8_reporttmp.pdf: 1 page(s), 89 lines",
+    "identical text: True"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "narration",
+   "text": "Convertir la tabla TIME BREAKDOWN de cada reporte en eventos con el extractor del lab 3.3, para que las horas y los códigos de NPT se lean y no se adivinen."
+  },
+  {
+   "kind": "tool",
+   "call": "extract_events(\"(78)-32_Drilling-C_11102020_11102020_8_reporttmp.pdf\")",
+   "result": [
+    "06:00-10:00  4.0 h | Trips       | NPT: -                 | p.1 l.59",
+    "10:00-18:00  8.0 h | Repair Rig  | NPT: Equipment Failure | p.1 l.68",
+    "18:00-20:00  2.0 h | Repair Rig  | NPT: Equipment Failure | p.1 l.72",
+    "20:00-22:30  2.5 h | Trips       | NPT: -                 | p.1 l.76",
+    "22:30-06:00  7.5 h | Drilling    | NPT: -                 | p.1 l.82",
+    "5 events, NPT hours 10.0"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "tool",
+   "call": "extract_events(\"[78]-32_Drilling-C_1110202011102020_8_reporttmp.pdf\")",
+   "result": [
+    "06:00-10:00  4.0 h | Trips       | NPT: -                 | p.1 l.59",
+    "10:00-18:00  8.0 h | Repair Rig  | NPT: Equipment Failure | p.1 l.68",
+    "18:00-20:00  2.0 h | Repair Rig  | NPT: Equipment Failure | p.1 l.72",
+    "20:00-22:30  2.5 h | Trips       | NPT: -                 | p.1 l.76",
+    "22:30-06:00  7.5 h | Drilling    | NPT: -                 | p.1 l.82",
+    "5 events, NPT hours 10.0"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "draft",
+   "text": "Borrador: \"El equipo perdió 20.0 h por NPT el 10 nov.\" (suma las horas de NPT de todos los eventos que devolvió la búsqueda)"
+  },
+  {
+   "kind": "tool",
+   "call": "total_hours_check(events_from_both_files)",
+   "result": [
+    "2020-11-10: 2 reports, event hours 48.0, TOTAL HRS 24.0 -> FAIL"
+   ],
+   "status": "caught"
+  },
+  {
+   "kind": "narration",
+   "text": "La búsqueda devolvió el mismo reporte dos veces con dos nombres de archivo. Quedarse con un reporte por fecha y volver a revisar."
+  },
+  {
+   "kind": "tool",
+   "call": "total_hours_check(extract_events(\"(78)-32_Drilling-C_11102020_11102020_8_reporttmp.pdf\"))",
+   "result": [
+    "2020-11-10: 1 report, event hours 24.0, TOTAL HRS 24.0 -> OK",
+    "NPT rows: 2, NPT hours 10.0"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "draft",
+   "text": "Borrador de la causa: \"Se rompió el perno del cojinete principal de la bomba de lodo 1\", citado a la línea 69, en la fila de reparación, porque esa fila lleva el código de NPT."
+  },
+  {
+   "kind": "tool",
+   "call": "verify_events([{\"start\": \"10:00\", \"end\": \"18:00\", \"quote\": \"the bolt for main bearing broke\", \"line\": 69}])",
+   "result": [
+    "line 69 reads: Work on pump 1 repairing bolt for main bearing",
+    "REJECTED: quote not on p.1 l.69",
+    "accepted 0, rejected 1"
+   ],
+   "status": "caught"
+  },
+  {
+   "kind": "narration",
+   "text": "Citar la línea que lo dice, dentro de la fila a la que pertenece (la fila de viaje de 06:00-10:00), y verificar también las filas de NPT."
+  },
+  {
+   "kind": "tool",
+   "call": "verify_events([cause l.61 06:00-10:00] + 2 NPT rows)",
+   "result": [
+    "line 61 reads: Pick up off bottom, investigate the problem, the bolt for main bearing broke",
+    "accepted: 06:00-10:00 l.61 \"the bolt for main bearing broke\"",
+    "accepted: 10:00-18:00 l.68 \"Replace module on Pump 2.\"",
+    "accepted: 18:00-20:00 l.72 \"PJSM (pre job safety meeting) with FORGE DSM's and Frontier Drilling\"",
+    "accepted 3, rejected 0"
+   ],
+   "status": "ok"
+  },
+  {
+   "kind": "answer",
+   "text": "10.0 h de NPT, con código Repair Rig / Equipment Failure, en dos filas (10:00-18:00, 18:00-20:00). Causa: al iniciar la circulación después de bajar la sarta, la bomba de lodo 1 falló; \"the bolt for main bearing broke\" (p.1 l.61). La cuadrilla cambió un módulo de la bomba 2 y trabajó en la bomba 1; la bomba 2 quedó lista para operar a las 20:00 (l.73). Punto abierto para el ingeniero: la línea 65 de la fila de 06:00-10:00 dice \"Frontier Rig on NPT\", pero esa fila tiene código Trips y ningún código de NPT, así que no entra en las 10.0 h."
+  }
+ ]
+}

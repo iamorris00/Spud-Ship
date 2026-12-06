@@ -1230,5 +1230,19 @@
     "invalid": "Los datos de la matriz no tienen la forma esperada.",
     "loading": "Cargando matrices…",
     "error": "No se pudieron cargar las matrices."
+  },
+  "trace": {
+    "question": "Pregunta",
+    "narration": "Narración (escrita para el curso, no es salida de un modelo)",
+    "draft": "Borrador del agente (escrito para el curso)",
+    "tool": "Llamada a herramienta (ejecutada de verdad)",
+    "result": "Salida real",
+    "answer": "Respuesta (escrita para el curso a partir de la salida verificada)",
+    "ok": "verificación aprobada",
+    "caught": "detectado por la verificación",
+    "summary": "{tools} llamadas a herramientas, todas ejecutadas sobre los reportes reales; {caught} borradores detectados por una verificación",
+    "steps": "Pasos del agente, en orden",
+    "source": "Fuente",
+    "licence": "Licencia"
   }
 }
