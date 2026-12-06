@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/retrieval-compare",
+  "version": "0.1.0",
+  "description": "Side-by-side ranked results from BM25, dense, hybrid and dense+rerank retrievers for one question, plus a hit@k table (vanilla TypeScript, no dependencies, precomputed data).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/retrieval-compare.css"
+  },
+  "scripts": {
+    "test": "node --test test/core.test.ts"
+  }
+}

@@ -1,0 +1,117 @@
+---
+title: "Regulaciones: búsqueda multilingüe con embeddings y un reranker"
+description: Recuperación densa multilingüe y un reranker (cross-encoder) sobre el corpus real de P&A y el conjunto dorado del lab 7.1, frente a BM25. Qué encuentra, dónde falla y cuánto cuesta.
+sidebar:
+  label: Regulaciones
+  order: 6
+---
+
+import RetrievalCompare from '../../../../components/RetrievalCompare.astro';
+
+**Área:** taponamiento y abandono (P&A), regulaciones · **Técnica:** embeddings multilingües + reranker cross-encoder · **Datos:** el corpus del lab 7.1 (US 30 CFR 250 Subparte Q, regulaciones de Havtil de Noruega, Resolución 40164 de 2026 de Colombia) y su conjunto dorado de preguntas · **Corre en:** la CPU de un portátil
+
+## Qué es
+
+En el lab 7.1 buscaste en las normas con **BM25**: puntúa una cláusula según las palabras que comparte con la pregunta. Funciona cuando pregunta y norma usan las mismas palabras, y falla cuando no. La resolución colombiana está en español, así que una pregunta en inglés casi no comparte palabras con ella, y el lab tuvo que dar a BM25 una consulta de palabras clave en español.
+
+Dos piezas más nuevas intentan quitar ese problema:
+
+- **Recuperación densa.** Un modelo neuronal pequeño convierte cada cláusula, y la pregunta, en una lista de 384 números (un *embedding*). Textos con significado parecido reciben números parecidos, sea cual sea el idioma. La búsqueda devuelve las cláusulas cuyos números están más cerca de los de la pregunta (similitud coseno). Modelo: [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small), 118 M de parámetros, entrenado en unos 100 idiomas.
+- **Un reranker.** Un segundo modelo, un *cross-encoder*, lee la pregunta y una cláusula **juntas** y da un puntaje de relevancia. Es más lento, así que solo reordena las 20 primeras del modelo denso. Modelo: [`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1), entrenado con una traducción automática de MS MARCO a 14 idiomas.
+
+También probamos la búsqueda **híbrida**: las listas de BM25 y del modelo denso se funden por fusión de rangos recíprocos (cada cláusula suma 1/(60 + puesto) en cada lista).
+
+Todo lo demás es del lab 7.1, sin cambios: las mismas 123 cláusulas cortadas en los mismos 225 fragmentos, el mismo filtro de jurisdicción, las mismas 23 preguntas doradas calificadas (US 7, Noruega 6, Colombia 10; las de Brasil siguen pendientes) y la misma regla: una pregunta es un **hit@k** cuando uno de los *k* primeros fragmentos pertenece a una cláusula esperada.
+
+## Cómo se comporta
+
+Elige una pregunta y un idioma. Cada columna es el top 5 de un recuperador, con su puntaje; la fila verde es la cláusula que espera el conjunto dorado. La página abre en el caso más difícil del lab: una pregunta en inglés sobre la prueba de peso colombiana.
+
+<RetrievalCompare lang="es" src="/data/frontier/regulations/retrieval_compare.json" initialQuery="co8" initialLang="en" />
+
+**Cómo leerlo.** En inglés y sin filtro, BM25, el denso y el híbrido ponen primero la cláusula de EE. UU. 30 CFR 250.1715: la norma estadounidense que pide 15.000 lb de peso de tubería. La colombiana pide 10.000 lb. Solo el reranker lleva el artículo 59 colombiano al top 3 (en el puesto 2, debajo del artículo 62). Con el filtro activado el denso lo encuentra en el puesto 3; BM25 sigue sin hacerlo.
+
+Cada pregunta se hizo dos veces. El archivo dorado mezcla idiomas (EE. UU. y Noruega en inglés, Colombia casi toda en español), así que cada pregunta tiene además una traducción al otro idioma, escrita para esta página y marcada bajo la pregunta en la demo. La redacción original del lab reproduce exactamente los números de BM25 del lab 7.1 (hit@3: US 7/7, Noruega 6/6, Colombia 6/10; hit@5 Colombia 7/10).
+
+Todos los resultados, sin filtro de jurisdicción, hit@3 / hit@5 (preguntas encontradas; por idioma: US 7, Noruega 6, Colombia 10 preguntas):
+
+| Recuperador | Inglés: US | Inglés: NO | Inglés: CO | Español: US | Español: NO | Español: CO |
+|---|---|---|---|---|---|---|
+| BM25 (lab 7.1) | 7 / 7 | 6 / 6 | 0 / 0 | 0 / 0 | 0 / 1 | 9 / 10 |
+| Denso | 6 / 7 | 6 / 6 | 3 / 5 | 0 / 0 | 1 / 1 | 10 / 10 |
+| Híbrido | 7 / 7 | 6 / 6 | 0 / 0 | 0 / 0 | 0 / 0 | 10 / 10 |
+| Denso + reranker | 7 / 7 | 6 / 6 | 9 / 9 | 0 / 0 | 1 / 1 | 10 / 10 |
+
+La tabla de la demo muestra los mismos números, y también los del filtro activado.
+
+**La pregunta central: ¿el modelo denso encuentra la cláusula colombiana desde una pregunta en inglés, donde BM25 necesitó una traducción?** En parte.
+
+| Colombia, preguntas en inglés (10) | BM25 | Denso | Híbrido | Denso + reranker |
+|---|---|---|---|---|
+| hit@3 / hit@5, sin filtro | 0 / 0 | 3 / 5 | 0 / 0 | 9 / 9 |
+| hit@3 / hit@5, filtro de jurisdicción activado | 0 / 1 | 8 / 9 | 2 / 2 | 9 / 9 |
+
+- **El denso solo**, con el filtro, encuentra 8 de 10 en su top 3. Sin filtro ganan las normas de EE. UU. y Noruega sobre el mismo tema, porque están en el idioma de la pregunta.
+- **Denso + reranker** encuentra 9 de 10 con o sin filtro. Es el único ajuste que supera a BM25-con-traducción sin que nadie traduzca.
+- En las tres preguntas que el archivo dorado ya hace en inglés (co8 a co10), BM25 encuentra 0 de 3; BM25 con las consultas de palabras clave en español del lab encuentra 3 de 3 en su top 3. El denso con filtro encuentra 2 de 3 en su top 3 y 3 de 3 en su top 5; denso + reranker encuentra 2 de 3.
+- **El híbrido no ayudó aquí.** Cuando BM25 no tiene ninguna señal (pregunta en otro idioma), fundir su lista con la densa arrastra hacia abajo el resultado denso: el híbrido sacó 0 de 10 donde el denso solo sacó 3.
+
+En español el cuadro se invierte. Las preguntas colombianas son fáciles para todos (BM25 9/10 en hit@3, los tres neuronales 10/10). Las preguntas de EE. UU. y Noruega hechas en español fallan casi por completo sin el filtro (hit@5 de a lo sumo 1 de 13 para cualquier recuperador), porque el texto colombiano es el único en español del corpus. Con el filtro, denso + reranker recupera US 6/7 y Noruega 6/6; BM25 se queda en US 0/7 y Noruega 2/6.
+
+## Dónde falla
+
+**1. Un casi acierto en el primer puesto, con un puntaje igual a todos los demás.** *"Under BSEE rules, what test verifies the integrity of a permanent abandonment plug on the OCS?"* (filtro activado). El denso pone primero **30 CFR 250.1723** con coseno 0,838. Esa sección trata de terminar el abandono temporal; menciona el taponamiento permanente y remite al §250.1715, así que habla de lo correcto, pero no contiene la prueba. La cláusula correcta, 250.1715, está en el puesto 5 con 0,819. BM25 la tenía en el puesto 1.
+
+El coseno no avisa. En las 46 preguntas (23 × 2 idiomas, sin filtro), los primeros puestos del denso que eran **correctos** puntuaron desde 0,818 hacia arriba (media 0,885, 24 casos); los **incorrectos** llegaron hasta 0,894 (media 0,860, 22 casos). Los rangos se solapan: ningún umbral sobre el puntaje separa una buena respuesta de una mala.
+
+**2. Primer puesto de otro país sin el filtro.** *"Según la regulación noruega, ¿por cuánto tiempo puede estar un pozo exploratorio en abandono temporal?"* El denso pone primero el artículo 16 de Colombia (sobre abandono temporal), con 0,894, el puntaje más alto que obtuvo una respuesta equivocada. La cláusula noruega no está en su top 5. Primeros puestos de otro país, de 23 preguntas sin filtro:
+
+| Primer puesto de otro país | BM25 | Denso | Híbrido | Denso + reranker |
+|---|---|---|---|---|
+| Preguntas en inglés | 10 | 7 | 10 | 3 |
+| Preguntas en español | 12 | 13 | 13 | 11 |
+
+El filtro lleva estas cifras a 0 en inglés y a 1 como máximo en español (la pregunta que dice *noruegas*, palabra que la lista de claves del lab 7.1 no reconoce como Noruega). Un modelo multilingüe no sabe de qué país es la norma que buscas. El idioma es lo que mejor mide, y el idioma es un mal sustituto de la jurisdicción.
+
+**3. La verificación de citas sigue siendo necesaria, y sola no basta.** Armamos una respuesta con cada falla anterior: la cita textual dorada, atribuida a la cláusula que el modelo denso puso primero. Luego le pasamos el `check_citations` del lab 7.1.
+
+- Casi acierto: `"A pipe weight of at least 15,000 pounds on the plug" [30 CFR 250.1723]` → **falla**: la cita no está en la cláusula citada.
+- País equivocado: `"shall not be temporarily abandoned beyond two years" [Resolucion 40164 de 2026 articulo 16]` → **falla dos veces**: jurisdicción equivocada y la cita no está en la cláusula.
+- Pero: *"BSEE: ¿qué debo presentar, y quién debe certificar el diseño, antes de taponar permanentemente un pozo?"* El denso pone primero 30 CFR 250.1721 (abandono temporal), por encima de la esperada 250.1712. La 250.1721 repite la frase de la certificación, así que `"Certification by a Registered Professional Engineer of the well abandonment design and procedures" [30 CFR 250.1721]` **pasa**. La verificación prueba que la cita está en la cláusula citada. No prueba que esa cláusula sea la que rige tu caso.
+
+## Qué tan madura es
+
+- **Los modelos son establecidos, abiertos y pequeños.** Multilingual E5 se publicó a mediados de 2023 y se describió en un informe técnico de febrero de 2024 ([Wang et al., arXiv:2402.05672](https://arxiv.org/abs/2402.05672)). El reranker viene del trabajo mMARCO, que tradujo MS MARCO automáticamente y encontró que los rerankers multilingües ajustados con él superan al entrenamiento solo en inglés en otros idiomas ([Bonifacio et al., arXiv:2108.13897](https://arxiv.org/abs/2108.13897)).
+- **Fuera de su dominio, BM25 es una línea base fuerte.** El benchmark BEIR (18 conjuntos de datos) halló que BM25 es robusto, que el reranking es lo mejor en promedio pero costoso, y que los recuperadores densos suelen quedar atrás fuera de su dominio de entrenamiento ([Thakur et al., arXiv:2104.08663](https://arxiv.org/abs/2104.08663)). Nuestro resultado encaja: en su propio idioma BM25 es tan bueno como cualquiera aquí.
+- **En petróleo y gas: pilotos y despliegues tempranos, casi siempre sobre documentos privados.** Un estudio de 2026 sobre documentos empresariales de petróleo y gas comparó estrategias de fragmentación para recuperación y halló mejor la fragmentación según la estructura, con todos los métodos débiles en P&IDs ([arXiv:2603.24556](https://arxiv.org/abs/2603.24556)); su corpus es propietario. ATHENA, un asistente de recuperación para una comunidad de práctica de la SPE, se evaluó con 75 profesionales en tareas de planeación de pozos y se reporta integrado a un recurso de la SPE ([arXiv:2608.19199](https://arxiv.org/abs/2608.19199)).
+- **Para regulaciones de P&A entre países no encontramos una evaluación pública.** Por eso esta página usa el conjunto dorado del lab 7.1; con 23 preguntas en borrador, toma cada número como resultado de muestra pequeña, no como benchmark.
+
+## Cuánto cuesta
+
+Medido con `site/scripts/frontier_regs.py` en una CPU de escritorio, 4 hilos, sin GPU, con otros procesos corriendo en la misma máquina (mediana de 92 llamadas cada uno):
+
+| | BM25 | Denso (e5-small) | Reranker |
+|---|---|---|---|
+| Descarga del modelo | ninguna | 471 MB | 471 MB |
+| Licencia (verificada en la página del modelo) | (rank_bm25: Apache-2.0) | MIT | Apache-2.0 |
+| Construir el índice (225 fragmentos) | instantáneo | 26 s reales, 54 s de CPU | ninguno |
+| Tamaño del índice | 202 KB (pickle) | 346 KB (225 × 384 float32) | ninguno |
+| Por pregunta | 1,2 ms | 59 ms (78 ms de CPU) | 2,9 s reales (7,0 s de CPU) para 20 fragmentos |
+
+El índice denso es diminuto; el costo es el reranker, unos 3 s por pregunta en una CPU de portátil. Ambos modelos son de pesos abiertos y corren sin conexión, así que el texto de la norma nunca sale de la máquina. No verificamos las condiciones de los datos con que se entrenó el reranker (MS MARCO y su traducción), solo la licencia de los pesos publicados.
+
+## Cómo verificarlo con lo que aprendiste en el lab 7.1
+
+El mismo arnés del lab 7.1 juzga a cualquier recuperador, viejo o nuevo:
+
+1. **Corre el conjunto dorado por jurisdicción, nunca como un solo promedio.** Los cuatro recuperadores sacan 13/13 en US y Noruega en inglés; todas las diferencias están en Colombia. Un número global lo escondería.
+2. **Córrelo en los dos idiomas.** Un recuperador que solo es bueno en el idioma de la norma parecerá perfecto hasta que un ingeniero hispanohablante pregunte por una norma de EE. UU.
+3. **Mantén el filtro de jurisdicción.** Es código simple que lee el país de la pregunta, y corrigió más resultados de país equivocado que cualquier modelo.
+4. **Nunca tomes el puntaje como confianza.** Mira el solapamiento de arriba: un coseno de 0,89 fue la peor respuesta equivocada.
+5. **Conserva `check_citations` y añade la lectura humana de la cláusula citada.** La verificación de citas atrapa una cita atribuida a la cláusula equivocada. No atrapa una cita correcta en una cláusula que no rige la pregunta. Lo que lo atrapó aquí fue `expected_clauses` del conjunto dorado.
+
+Para reproducirlo, desde la raíz del repo (descarga unos 0,9 GB de pesos una sola vez en `SPUDSHIP_DATA_DIR`):
+
+```bash
+uv run --with sentence-transformers --with rank_bm25 --with numpy python site/scripts/frontier_regs.py
+```
