@@ -421,7 +421,7 @@ export function resolveDisplay(data: LogsJson, display: DisplaySpec, lang = 'en'
 			const auto = curveStyle(ref, data.null_value);
 			const style: CurveStyle = { ...auto, scale: t.scale ?? auto.scale, left: t.left ?? auto.left, right: t.right ?? auto.right };
 			const curves: CurveStyle[] = [];
-			if (has(t.mid)) curves.push({ ...style, mnemonic: t.mid, dashed: true });
+			if (has(t.mid)) curves.push({ ...style, mnemonic: t.mid, dashed: true, color: 'band' });
 			if (has(t.measured)) curves.push({ ...style, mnemonic: t.measured, dashed: false });
 			tracks.push({
 				...common,
@@ -561,6 +561,17 @@ export function layoutLabels(wanted: ReadonlyArray<number>, heights: ReadonlyArr
 	if (n) y[0] = Math.max(0, y[0]);
 	for (let i = 1; i < n; i++) y[i] = Math.max(y[i], y[i - 1] + heights[i - 1] + gap);
 	return y;
+}
+
+/** Side-by-side lanes for interval brackets: overlapping intervals never share a lane. Input sorted by top. */
+export function assignLanes(items: ReadonlyArray<{ top: number; base: number }>): number[] {
+	const laneEnds: number[] = [];
+	return items.map(({ top, base }) => {
+		let lane = laneEnds.findIndex((end) => end < top);
+		if (lane < 0) lane = laneEnds.push(base) - 1;
+		else laneEnds[lane] = base;
+		return lane;
+	});
 }
 
 /** Fill "{n} of {total}" style templates. Unknown keys stay as written. */

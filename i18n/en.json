@@ -214,7 +214,22 @@
     "licence": "Licence",
     "attribution": "Attribution",
     "outOfRange": "off scale",
-    "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+    "depthNotIncreasing": "Depth is not increasing; the file cannot be shown",
+    "tracks": "Show",
+    "legend": "Legend",
+    "noClass": "unknown class",
+    "match": "matches the label",
+    "differs": "differs from the label",
+    "mismatchCount": "{n} of {total} samples ({pct})",
+    "band": "P10–P90 band",
+    "median": "P50",
+    "measured": "measured",
+    "outOfBand": "outside the band",
+    "outOfBandCount": "outside the band: {n} of {total} samples ({pct})",
+    "severityError": "QC error",
+    "severityWarning": "QC warning",
+    "severityInfo": "QC note",
+    "severityContext": "Context (not from the file)"
   },
   "critique": {
     "sidebar": "Critique Gallery",

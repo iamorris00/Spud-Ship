@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+	assignLanes,
 	bandPosition,
 	bandStats,
 	categoricalBlocks,
@@ -157,4 +158,15 @@ test('interval labels never overlap and stay inside the plot', () => {
 	assert.ok(y[0] >= 0 && y[3] + heights[3] <= H, 'inside the plot');
 	// labels with room keep their place
 	assert.deepEqual(layoutLabels([0, 50], [10, 10], 100), [0, 50]);
+});
+
+test('overlapping interval brackets get their own lanes', () => {
+	const lanes = assignLanes([
+		{ top: 1524, base: 1557 }, // cased hole
+		{ top: 1524, base: 3331 }, // TBIT20-90 ceiling
+		{ top: 1530, base: 3336 }, // TBIT10 ceiling
+		{ top: 1765, base: 1790 }, // ATCO90
+		{ top: 3302, base: 3336 }, // bottom flatlines
+	]);
+	assert.deepEqual(lanes, [0, 1, 2, 0, 0]);
 });
