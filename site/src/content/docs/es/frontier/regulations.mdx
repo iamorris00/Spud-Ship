@@ -52,7 +52,7 @@ La tabla de la demo muestra los mismos números, y también los del filtro activ
 | hit@3 / hit@5, filtro de jurisdicción activado | 0 / 1 | 8 / 9 | 2 / 2 | 9 / 9 |
 
 - **El denso solo**, con el filtro, encuentra 8 de 10 en su top 3. Sin filtro ganan las normas de EE. UU. y Noruega sobre el mismo tema, porque están en el idioma de la pregunta.
-- **Denso + reranker** encuentra 9 de 10 con o sin filtro. Es el único ajuste que supera a BM25-con-traducción sin que nadie traduzca.
+- **Denso + reranker** encuentra 9 de 10 con o sin filtro. Supera a BM25-con-traducción (6 de 10 en hit@3) sin que nadie traduzca, y no necesita el filtro. El denso solo con el filtro también lo logra sin traducción (hit@3 8 de 10, hit@5 9 de 10).
 - En las tres preguntas que el archivo dorado ya hace en inglés (co8 a co10), BM25 encuentra 0 de 3; BM25 con las consultas de palabras clave en español del lab encuentra 3 de 3 en su top 3. El denso con filtro encuentra 2 de 3 en su top 3 y 3 de 3 en su top 5; denso + reranker encuentra 2 de 3.
 - **El híbrido no ayudó aquí.** Cuando BM25 no tiene ninguna señal (pregunta en otro idioma), fundir su lista con la densa arrastra hacia abajo el resultado denso: el híbrido sacó 0 de 10 donde el denso solo sacó 3.
 
@@ -104,7 +104,7 @@ El índice denso es diminuto; el costo es el reranker, unos 3 s por pregunta en 
 
 El mismo arnés del lab 7.1 juzga a cualquier recuperador, viejo o nuevo:
 
-1. **Corre el conjunto dorado por jurisdicción, nunca como un solo promedio.** Los cuatro recuperadores sacan 13/13 en US y Noruega en inglés; todas las diferencias están en Colombia. Un número global lo escondería.
+1. **Corre el conjunto dorado por jurisdicción, nunca como un solo promedio.** En hit@5, los cuatro recuperadores sacan 13/13 en US y Noruega en inglés (en hit@3, el denso solo saca US 6/7); todas las diferencias están en Colombia. Un número global lo escondería.
 2. **Córrelo en los dos idiomas.** Un recuperador que solo es bueno en el idioma de la norma parecerá perfecto hasta que un ingeniero hispanohablante pregunte por una norma de EE. UU.
 3. **Mantén el filtro de jurisdicción.** Es código simple que lee el país de la pregunta, y corrigió más resultados de país equivocado que cualquier modelo.
 4. **Nunca tomes el puntaje como confianza.** Mira el solapamiento de arriba: un coseno de 0,89 fue la peor respuesta equivocada.

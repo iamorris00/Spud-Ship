@@ -52,7 +52,7 @@ The demo's table shows the same numbers, and the same with the filter on.
 | hit@3 / hit@5, jurisdiction filter on | 0 / 1 | 8 / 9 | 2 / 2 | 9 / 9 |
 
 - **Dense alone**, with the filter on, finds 8 of 10 in its top 3. Without the filter, the US and Norwegian rules on the same subject win, because they are in the question's language.
-- **Dense + rerank** finds 9 of 10 with or without the filter. This is the only setting that beats BM25-with-a-translation without anyone translating.
+- **Dense + rerank** finds 9 of 10 with or without the filter. It beats BM25-with-a-translation (6 of 10 at hit@3) without anyone translating, and it does not need the filter. Dense alone with the filter also gets there without translation (hit@3 8 of 10, hit@5 9 of 10).
 - On the three questions the golden file itself asks in English (co8 to co10), BM25 finds 0 of 3; BM25 with the lab's Spanish keyword queries finds 3 of 3 in its top 3. Dense with the filter finds 2 of 3 in its top 3 and 3 of 3 in its top 5; dense + rerank finds 2 of 3.
 - **Hybrid did not help here.** When BM25 has no signal at all (a cross-language question), fusing its list with the dense list pulls the dense result down: hybrid got 0 of 10 where dense alone got 3.
 
@@ -104,7 +104,7 @@ The dense index is tiny; the cost is the reranker, about 3 s per question on a l
 
 The same harness from lab 7.1 judges any retriever, old or new:
 
-1. **Run the golden set per jurisdiction, never as one average.** All four retrievers score 13/13 on US and Norway in English; the differences are all in Colombia. One overall number would hide that.
+1. **Run the golden set per jurisdiction, never as one average.** At hit@5, all four retrievers score 13/13 on US and Norway in English (at hit@3, dense alone gets US 6/7); the differences are all in Colombia. One overall number would hide that.
 2. **Run it in both languages.** A retriever that is good only in the question's own language will look perfect until a Spanish-speaking engineer asks about a US rule.
 3. **Keep the jurisdiction filter.** It is plain code that reads the country from the question, and it fixed more wrong-country results than any model did.
 4. **Never trust the score as a confidence.** Look at the overlap above: a cosine of 0.89 was the best wrong answer.
