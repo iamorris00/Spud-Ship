@@ -183,8 +183,8 @@
       "builds": "DTS warmback / flow-zone detection and DAS event detection."
     },
     "6.2": {
-      "title": "Leak or no leak?",
-      "builds": "An acoustic leak classifier on stand-in data, with spectrograms."
+      "title": "Read the cement bond",
+      "builds": "A cement log interpreter that combines CBL, CCL and the ultrasonic map, with the evidence for every interval."
     },
     "6.3": {
       "title": "Critique the agent (core lab)",
@@ -214,7 +214,34 @@
     "licence": "Licence",
     "attribution": "Attribution",
     "outOfRange": "off scale",
-    "depthNotIncreasing": "Depth is not increasing; the file cannot be shown"
+    "depthNotIncreasing": "Depth is not increasing; the file cannot be shown",
+    "tracks": "Show",
+    "legend": "Legend",
+    "noClass": "unknown class",
+    "match": "matches the label",
+    "differs": "differs from the label",
+    "mismatchCount": "{n} of {total} samples ({pct})",
+    "band": "P10–P90 band",
+    "median": "P50",
+    "measured": "measured",
+    "outOfBand": "outside the band",
+    "outOfBandCount": "outside the band: {n} of {total} samples ({pct})",
+    "severityError": "QC error",
+    "severityWarning": "QC warning",
+    "severityInfo": "QC note",
+    "severityContext": "Context (not from the file)",
+    "curveDescriptions": {
+      "frontierIntegrity": {
+        "CLUS": "Gaussian-mixture cluster 0-3 (0 = lowest median impedance), unsupervised",
+        "PHYS": "Physics call: 0 no solid, 1 below 2.6 Mrayl, 2 solid, 3 collar",
+        "AI": "Median ultrasonic impedance over 72 bins",
+        "AISP": "P90 - P10 of impedance over 72 bins",
+        "VDLC": "VDL mean, 460-600 us (casing arrivals)",
+        "VDLF": "VDL RMS, 650-1050 us (formation window)",
+        "CBL": "CBL amplitude, median within 1 ft (free pipe 47 mV)",
+        "CCL": "max |CCLU| within 1 ft (collar locator)"
+      }
+    }
   },
   "critique": {
     "sidebar": "Critique Gallery",
@@ -438,6 +465,53 @@
           "example": "art. 59   exists  CO  quote found     ok\n250.1715  exists  US  wrong country   x"
         }
       }
+    },
+    "shipPipeline": {
+      "title": "From commit to Space: the deployment pipeline",
+      "caption": "A green build is not a safe service. The last stage is the one that has to say no.",
+      "verdict": {
+        "title": "Verdict on a real well",
+        "badge": "Refused: out of domain",
+        "text": "Utah FORGE 16A (granite) against 12 FORCE 2020 North Sea wells: none of its 13 curve names matches the domain, so the drift check returns unassessed and the gate stops the well. Renamed by hand it is still far out: DTC median 52.6 us/ft against 119, PSI 8.14, KS 0.98."
+      },
+      "stages": {
+        "tests": {
+          "title": "Tests",
+          "body": "Before anything is built, the deploy script runs the whole Assistant test suite against the locked dependencies (uv.lock) and stops at the first failure.",
+          "watch": "Do the tests reach the API and the drift check, or only the helpers?",
+          "example": "$ uv run --frozen pytest -q\n181 passed in 75.25s\n  API 38 · drift 17 · deploy hygiene 9"
+        },
+        "build": {
+          "title": "Image build",
+          "body": "Only git-tracked files are copied into an empty folder, and the image is built from there: a build stage resolves uv.lock into a virtual environment, and a slim Python 3.12 runtime gets that environment and the sample wells.",
+          "watch": "COPY . ., an ENV or ARG holding a token, or a container that runs as root.",
+          "example": "spudship-assistant   332 MB on disk\nuser          assistant (uid 1000)\nHEALTHCHECK   GET /health every 30 s"
+        },
+        "audit": {
+          "title": "Secret audit",
+          "body": "audit_image.py reads what anyone who pulls the image can read: its environment, every build step in its history, and its files. It also fails a root user or a missing HEALTHCHECK. The staged folder is scanned before the build and again before the upload.",
+          "watch": "A token that is in the image but not in the Dockerfile. Only the history and the files show it.",
+          "example": "$ python audit_image.py spudship-assistant\nPASSED: spudship-assistant (0 problem(s))"
+        },
+        "deploy": {
+          "title": "Deploy",
+          "body": "With --push, the scanned folder goes to a Hugging Face Space (Docker SDK, free CPU, port 7860), which builds the image itself. HF_TOKEN is read at the moment of the upload, never written to a file or passed to docker build.",
+          "watch": "Uploads stay closed until SPUDSHIP_API_KEY is set as a Space secret. Never set SPUDSHIP_ALLOW_ANONYMOUS on a public Space.",
+          "example": "auth_mode   POST /qc without a token\nlocked      401   no key set (the default)\nkey         401   Bearer <key> required\nanonymous   200   your laptop only"
+        },
+        "health": {
+          "title": "/health",
+          "body": "The first call after a deploy. It says which version runs, who may upload, the limits, and which drift domain new wells are compared with. The limits hold: a 22 MB upload gets 413 before it is parsed, and a third upload at once gets 503.",
+          "watch": "Which domain is that id? The image default is one synthetic well (synth-a), a stand-in until you serve your own.",
+          "example": "\"auth_mode\": \"key\",\n\"max_upload_bytes\": 5242880,          5 MB\n\"limits\": {\"max_curves\": 200, \"max_rows\": 200000,\n           \"max_values\": 1000000, \"concurrent_uploads\": 2},\n\"drift_domain\": {\"id\": \"59876d41f32e\",\n                 \"name\": \"FORCE 2020, 12 wells, seed 42\"}"
+        },
+        "drift": {
+          "title": "Drift check",
+          "body": "Every uploaded well is compared, curve by curve, with the wells behind the models: PSI over the domain's deciles (alert above 0.25) and KS distance (alert above 0.20). Curves are matched by name and unit, never guessed. If no curve could be compared, the status is unassessed, never ok.",
+          "watch": "Calibrate first: three held-out North Sea wells also reach alert (PSI 0.09 to 3.27). The status asks a person to look; it does not prove a well is fine.",
+          "example": "Utah FORGE 16A vs FORCE 2020 (12 wells)\nraw names    0 of 13 curves match    unassessed\nmapped DTC   median 52.6 vs 119 us/ft\n             PSI 8.14  KS 0.98  98% outside   alert"
+        }
+      }
     }
   },
   "split": {
@@ -461,7 +535,21 @@
     "source": "Source",
     "licence": "Licence",
     "attribution": "Attribution",
-    "changes": "Changes"
+    "changes": "Changes",
+    "trueStrip": "True",
+    "predRandom": "Random",
+    "predByWell": "By well",
+    "mismatch": "predicted ≠ true",
+    "matchLabel": "match",
+    "wellAgree": "{well}: the random-split prediction matches the true class in {r} of {n} blocks; the by-well prediction in {w} of {n}.",
+    "predNote": "Predicted columns are out-of-fold. Random split: each block was predicted by a model trained on the other folds, which include its neighbours. By well: each well was predicted by a model that never saw it.",
+    "errorTitle": "Error per well",
+    "errorLimit": "acceptance limit {v}",
+    "classNames": {
+      "Slow": "Slow",
+      "Medium": "Medium",
+      "Fast": "Fast"
+    }
   },
   "waterfall": {
     "title": "Waterfall / image viewer",
@@ -476,6 +564,16 @@
     "clear": "Clear profiles",
     "invalid": "This data cannot be shown ({codes}).",
     "colorbar": "Colour scale",
+    "legend": "Legend",
+    "agree": "agree",
+    "differ": "differ",
+    "comparison": "Comparison",
+    "mismatchTitle": "{z} vs {ref}",
+    "differenceTitle": "{z} minus {ref}",
+    "agreement": "{pct}% of cells agree ({n} of {total})",
+    "profilePairV": "{z} (left) and {ref} (right) at {axis} = {value}",
+    "profilePairH": "{z} (upper) and {ref} (lower) at {axis} = {value}",
+    "profileLines": "{z} (solid) and {ref} (dashed) at {axis} = {value}",
     "provenance": "Provenance",
     "syntheticNote": "Synthetic data: not a real well.",
     "licence": "Licence"
@@ -515,7 +613,7 @@
     "unknown": "Unknown",
     "offBottomBand": "Bit off bottom",
     "reset": "Reset zoom",
-    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: 5 min), + − zoom, 0 resets.",
+    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: {shift}), + − zoom, 0 resets.",
     "ariaLabel": "Drilling channels over time, one lane per channel. Use the left and right arrow keys to move the time cursor.",
     "offScale": "off scale",
     "forecast": "Forecast",
@@ -530,7 +628,20 @@
     "events": {
       "slips_set": "Slips set"
     },
-    "months": "months"
+    "months": "months",
+    "excluded": "Excluded",
+    "flagOn": "on",
+    "flagOff": "off",
+    "marks": {
+      "offBottomExcluded": "Bit off bottom: left out of the on-bottom mean",
+      "ropMeanAll": "Mean ROP, all rows",
+      "ropMeanOnBottom": "Mean ROP, on bottom only",
+      "kickWindow": "Kick: onset to shut-in",
+      "naiveLimit": "Naive alarm limit (30 s mean, no mask)",
+      "layer1Limit": "Alarm 1 limit (60 s mean, masked)",
+      "eventWindow": "Event: start to operator label",
+      "scoreThreshold": "Alarm threshold"
+    }
   },
   "start": {
     "sidebar": "Start here",
@@ -1007,5 +1118,131 @@
         "s8": "Mud weight 1.32 SG, unchanged all day."
       }
     }
+  },
+  "frontier": {
+    "sidebar": "Frontier AI in the oilfield"
+  },
+  "evidence": {
+    "source": "Source",
+    "claims": "Claims",
+    "verdicts": {
+      "supported": "Supported",
+      "not_in_source": "Not in source",
+      "wrong_value": "Wrong value"
+    },
+    "rejected": "Rejected",
+    "roles": {
+      "quote": "Text the claim cites",
+      "value": "What the source actually writes",
+      "context": "Rest of the cited block"
+    },
+    "legend": "Legend",
+    "hint": "Hover over or select a claim to highlight the source text it rests on. Arrow keys move between claims.",
+    "status": "Highlighted in the source: {where}",
+    "checker": "Checker output",
+    "line": "l.",
+    "fold": {
+      "one": "Show {n} more line",
+      "other": "Show {n} more lines"
+    },
+    "ariaSource": "Source text",
+    "ariaClaims": "Claims, each with the checker verdict",
+    "provenance": "Verdicts from {checker}, run by {script}.",
+    "noscript": "Turn on JavaScript to select other claims. The first claim and its source span are shown."
+  },
+  "retrieval_compare": {
+    "loading": "Loading results…",
+    "error": "Could not load the results.",
+    "query": "Question",
+    "language": "Question language",
+    "langEn": "English",
+    "langEs": "Spanish",
+    "filter": "Only search the country named in the question",
+    "expected": "Right clause",
+    "translatedNote": "this wording was translated for the page",
+    "rank": "Rank",
+    "clause": "Clause",
+    "country": "Country",
+    "score": "Score",
+    "bm25": "BM25 (lab 7.1)",
+    "dense": "Dense (e5-small)",
+    "hybrid": "Hybrid (BM25 + dense)",
+    "rerank": "Dense + rerank",
+    "meaningBm25": "BM25 score",
+    "meaningDense": "cosine",
+    "meaningHybrid": "rank fusion",
+    "meaningRerank": "reranker logit",
+    "right": "right clause",
+    "wrongCountry": "wrong country",
+    "notFound": "Right clause not in the top 5",
+    "foundAt": "Right clause at rank {rank}",
+    "hitTitle": "Questions answered (hit@k) by country",
+    "hit3": "hit@3",
+    "hit5": "hit@5",
+    "all": "All",
+    "questions": "{n} questions",
+    "invalid": "This data cannot be shown.",
+    "invalidDetail": "This data cannot be shown ({codes}).",
+    "ariaLabel": "Ranked results of four retrievers for question {query}, asked in {lang}.",
+    "provenance": "Provenance",
+    "licence": "Licence"
+  },
+  "tiles": {
+    "classes": [
+      "Basement/other",
+      "Slope mudstone A",
+      "Mass transport deposit",
+      "Slope mudstone B",
+      "Slope valley",
+      "Submarine canyon"
+    ],
+    "tabs": "Choose a query tile by its true facies",
+    "query": "Query tile (held-out area)",
+    "neighbours": "Most similar tiles in the training area",
+    "inline": "inline {n}",
+    "similarity": "similarity {s}",
+    "same": "same facies as the query",
+    "different": "different facies",
+    "mixTitle": "Facies mix of the tile",
+    "legend": "Facies",
+    "precision": "Over all held-out tiles of this facies, {p}% of the 5 answers show the same facies. Picking 5 tiles at random: {c}%.",
+    "alt": "Seismic tile from inline {n}, mostly {facies}",
+    "tileSize": "Each tile is 256 traces wide and 1,024 ms of two-way time tall (a 4 × 4 pooled grid, 64 × 64 cells), amplitude in grey. The bar under each tile is the share of its cells in each facies; the name is its largest share. Seismic: Parihaka 3D, labels from the SEAM AI / SEG 2020 challenge, CC BY 4.0.",
+    "chartTitle": "Score per facies on the held-out inlines (IoU, 0 to 1; higher is better)",
+    "chartNote": "IoU = cells right ÷ cells either the truth or the model calls this facies. 'All' is the mean over the facies (mIoU). Frozen features with 1, 5 or 20 labelled tiles per facies (mean of 10 random draws) against the U-Net from lab 1.2 trained on every training tile.",
+    "all": "All facies (mIoU)",
+    "series": {
+      "k1": "1 tile per facies",
+      "k5": "5 tiles per facies",
+      "k20": "20 tiles per facies",
+      "unet": "U-Net from lab 1.2"
+    }
+  },
+  "confusion": {
+    "truth": "True lithology",
+    "predicted": "Predicted lithology",
+    "rows": "rows",
+    "accuracy": "Accuracy",
+    "macroRecall": "Mean recall",
+    "hint": "Each row adds up to 100%: the share of that true lithology that was predicted as each column. The diagonal is recall. Hover a cell for the row count.",
+    "cell": "true {truth}, predicted {predicted}: {count} rows ({share} of the true {truth})",
+    "ariaLabel": "Confusion matrix: {title}",
+    "invalid": "The matrix data does not have the expected shape.",
+    "loading": "Loading matrices…",
+    "error": "Could not load the matrices."
+  },
+  "trace": {
+    "question": "Question",
+    "narration": "Narration (written for the course, not model output)",
+    "draft": "Agent draft (written for the course)",
+    "tool": "Tool call (really executed)",
+    "result": "Real output",
+    "answer": "Answer (written for the course from the checked output)",
+    "ok": "check passed",
+    "caught": "caught by the check",
+    "summary": "{tools} tool calls, all executed on the real reports; {caught} drafts caught by a check",
+    "steps": "Agent steps, in order",
+    "source": "Source",
+    "licence": "Licence"
   }
 }

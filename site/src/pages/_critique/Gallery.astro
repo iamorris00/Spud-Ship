@@ -44,7 +44,7 @@ const cards = CRITIQUES.map((e) => ({
 				cards.map((c) => (
 					<li data-cv-card data-tags={c.tags.join(' ')}>
 						<a class="cvg-card" href={c.url}>
-							<span class="cvg-lab">{fill(g.lab, { id: c.id })}</span>
+							<span class="cvg-lab">{c.extra ? c.extra.label[lang] : fill(g.lab, { id: c.id })}</span>
 							<span class="cvg-title">{c.critique.title[lang]}</span>
 							{c.labTitle && <span class="cvg-labtitle">{c.labTitle}</span>}
 							<span class="cvg-meta">

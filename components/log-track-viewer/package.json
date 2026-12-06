@@ -11,6 +11,6 @@
     "./style.css": "./src/log-track-viewer.css"
   },
   "scripts": {
-    "test": "node --test test/nulls.test.ts"
+    "test": "node --test test/nulls.test.ts test/display.test.ts"
   }
 }

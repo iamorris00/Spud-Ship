@@ -24,7 +24,7 @@ In the notebook, each well's data had been scaled using the whole record, the ev
 
 ## 2 · Visual card: sensor traces with the event lighting up
 
-One real instance from Petrobras 3W: well WELL-00011, a **spurious closure of the downhole safety valve (DHSV)**, six hours of 1-minute means. Hover to move the cursor. The dashed lines mark when the scaler fit ends (60 min), when the event starts (the transient, minute 107), when the detector raises its alarm (minute 116), and when the operator's label begins (minute 301). While the cursor is inside the event, the bar at the top names it.
+One real instance from Petrobras 3W: well WELL-00011, a **spurious closure of the downhole safety valve (DHSV)**, six hours of 1-minute means. The shaded window runs from the start of the event to the operator's label: the time a detector can buy. In the score lane, the dashed horizontal line is the alarm threshold (8). The score scaled on the past crosses it inside the window; the score scaled on the whole series never gets near it. Hover to move the cursor. The dashed vertical lines mark when the scaler fit ends (60 min), when the event starts (the transient, minute 107), when the detector raises its alarm (minute 116), and when the operator's label begins (minute 301). While the cursor is inside the event, the bar at the top names it.
 
 <TimeSeriesChart
 	lang="en"
@@ -34,8 +34,16 @@ One real instance from Petrobras 3W: well WELL-00011, a **spurious closure of th
 		{ channels: ['P-TPT'], colors: ['c2'] },
 		{ channels: ['P-ANULAR'], colors: ['c4'] },
 		{ channels: ['T-TPT'], colors: ['c5'] },
-		{ channels: ['score_causal', 'score_leaky'], colors: ['accent', 'muted'], min: 0, max: 40, size: 1.4 },
+		{
+			channels: ['score_causal', 'score_leaky'],
+			colors: ['accent', 'muted'],
+			min: 0,
+			max: 40,
+			size: 1.6,
+			thresholds: [{ value: 'threshold', label: 'scoreThreshold', color: 'ink' }],
+		},
 	]}
+	bands={[{ from: 'event_start', to: 'operator_label', label: 'eventWindow', color: 'c6' }]}
 />
 
 | Trace | What it tells you | What to watch |

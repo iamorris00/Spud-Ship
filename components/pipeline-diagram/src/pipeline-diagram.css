@@ -12,6 +12,9 @@
 	--pd-code-bg: color-mix(in srgb, var(--pd-ink) 6%, var(--pd-paper));
 	--pd-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
 	--pd-dim: 0.38;
+	--pd-pass: #1f7a3a;
+	--pd-fail: #b42318;
+	--pd-refused: #9a5b00;
 
 	container: pd / inline-size;
 	position: relative;
@@ -32,7 +35,15 @@
 		--pd-rule: #3a4046;
 		--pd-paper: #121518;
 		--pd-accent: #f07a32;
+		--pd-pass: #5cc77a;
+		--pd-fail: #ff7b6b;
+		--pd-refused: #f2b84b;
 	}
+}
+:root[data-theme='dark'] .pd {
+	--pd-pass: #5cc77a;
+	--pd-fail: #ff7b6b;
+	--pd-refused: #f2b84b;
 }
 
 .pd button {
@@ -436,6 +447,71 @@
 		border-left: 1px solid var(--pd-ink);
 		padding: 1rem 1.1rem;
 	}
+}
+
+/* ---------- verdict footer: heading, badge, one status line ---------- */
+.pd-verdict {
+	--pd-verdict: var(--pd-muted);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.35rem 0.6rem;
+	margin: 0;
+	padding: 0.6rem 0.9rem 0.7rem;
+	border-top: 1px solid var(--pd-ink);
+	border-left: 4px solid var(--pd-verdict);
+	background: color-mix(in srgb, var(--pd-verdict) 7%, var(--pd-paper));
+	min-width: 0;
+}
+.pd-verdict--pass {
+	--pd-verdict: var(--pd-pass);
+}
+.pd-verdict--fail {
+	--pd-verdict: var(--pd-fail);
+}
+.pd-verdict--refused {
+	--pd-verdict: var(--pd-refused);
+}
+.pd-verdict-title {
+	font-family: var(--pd-mono);
+	font-size: 0.65rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--pd-muted);
+	font-weight: 600;
+}
+.pd-verdict-badge {
+	font-family: var(--pd-mono);
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	padding: 0.1rem 0.45rem;
+	border: 1.5px solid var(--pd-verdict);
+	color: var(--pd-verdict);
+	background: var(--pd-paper);
+	white-space: nowrap;
+}
+/* a glyph as well as a colour, so the status never rests on colour alone */
+.pd-verdict--pass .pd-verdict-badge::before {
+	content: '\2713';
+	margin-right: 0.35em;
+}
+.pd-verdict--fail .pd-verdict-badge::before {
+	content: '\2715';
+	margin-right: 0.35em;
+}
+.pd-verdict--refused .pd-verdict-badge::before {
+	content: '\2298';
+	margin-right: 0.35em;
+}
+.pd-verdict-text {
+	/* its own line under the heading and badge: a long badge never squeezes the sentence */
+	flex: 1 1 100%;
+	min-width: 0;
+	font-size: 0.9rem;
+	color: var(--pd-ink);
+	overflow-wrap: anywhere;
 }
 
 /* ---------- motion: only when the user has not asked for less ---------- */

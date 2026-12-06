@@ -1,10 +1,11 @@
 ---
-title: "6.2 · Leak or no leak?"
-description: "An acoustic leak classifier on stand-in data, with spectrograms."
+title: "6.2 · Read the cement bond"
+description: "A cement log interpreter that combines CBL, CCL and the ultrasonic map, and gives the evidence for every interval and for the top of cement."
 sidebar:
   order: 2
 ---
 
+import LogTrackViewer from '../../../components/LogTrackViewer.astro';
 import WaterfallViewer from '../../../components/WaterfallViewer.astro';
 import LabChecklist from '../../../components/LabChecklist.astro';
 import CritiqueViewer from '../../../components/CritiqueViewer.astro';
@@ -12,108 +13,116 @@ import LabQuiz from '../../../components/LabQuiz.astro';
 
 **Well stage:** Intervention & well integrity · **Craft step:** Debug & critique · **Discipline:** integrity · **Time:** 90–120 min
 
-**Acceptance criterion:** on recordings from a site or device the model never heard, it still finds leaks, and you can show which frequencies it used.
+**Acceptance criterion:** every interval call the tool makes states the log evidence behind it, and collars, a microannulus or an unoriented map are never reported as bond or as a channel without that evidence.
 
 ## 1 · Field story
 
-> "The vendor's slide said 98% accuracy. We put the sensor on our line and it called a leak on every single run, including the ones after we fixed the joint."
+> "The CBL reads like free pipe from top to bottom. The ultrasonic log says there is cement. Which one do I tell the regulator?"
 >
 > *Illustrative story, a composite of common field experiences.*
 
-The 98% was real, on the vendor's own test rig. The model had learned that rig: its pump, its pipe, its sensor. On a new line, none of that was there. In this lab you build an acoustic leak classifier on stand-in data (hydrophones on a laboratory water network, not a well) and you learn to ask the question that vendor never asked: **what did the model actually learn?**
+Both logs are right, and they measure different things. The CBL measures how well the pipe is coupled to what is behind it; the ultrasonic log measures the impedance of what is behind it. In this lab you read a real cement evaluation, Utah FORGE 16B(78)-32, 11.75 in intermediate casing (08 May 2023, CC BY 4.0), and you build an interpreter that never makes a call without saying which log supports it. Two honest limits come with this data: it has **no interval of good CBL bond**, and its ultrasonic map has **no orientation**.
 
-## 2 · Visual card: sound → spectrogram → class
+## 2 · Visual card: raw logs → interpretation
 
-Sound is pressure over time. A **spectrogram** cuts it into short windows and shows how much power sits at each frequency in each window: time runs right, frequency runs up, colour is power. The classifier never hears the sound. It sees numbers taken from this picture: the share of power in 24 bands between 4 and 200 Hz, for each 2 s window.
+**Before: the raw logs.** CBL amplitude (mV) with transit time, gamma ray, casing collar locator (CCLU) and the ultrasonic average impedance (AIAV), every 0.5 ft. Depth is m MD from KB, 0–1,475 m (0–4,839 ft). The CBL sits at 38–48 mV in every 250 ft median, close to the vendor's 47 mV free-pipe reference. The transit-time track has a fixed scale of 370–400 us, so a few outliers do not flatten it: 56 of the 9,625 valid samples fall outside it (47 above 400 us, 41 of them in the top 25 ft; 9 below 370 us, all in the top 5 ft). They are drawn at the edge, and the readout marks them off scale. Hover for values.
 
-Same layout (looped), same hydrophone (H1), no flow demand, no background noise. Only the leak changes:
+<LogTrackViewer lang="en" src="/data/cement-bond/cbl_tracks.json" height={620} display={{ tracks: [{ curves: ['CBL'] }, { curves: [{ mnemonic: 'TT', left: 370, right: 400 }] }, { curves: ['GR_EDTC'] }, { curves: ['CCLU'] }, { curves: ['AIAV'] }] }} />
 
-<WaterfallViewer lang="en" src="/data/leak-acoustics/leak.json" height={300} title="Orifice leak (LO_OL_ND_NN_H1)" />
+**The same depths, as waveforms and as an image.** The VDL (first figure) shows the full waveform at each depth: x is time after firing, 200–1,200 us (the time axis is **assumed** at 10 us per sample from the digitizer interval DSIN; the file does not attach one). The ultrasonic map shows impedance behind the casing in 72 bins of 5° around the pipe, in the tool frame, not oriented. Below 2.6 Mrayl (the vendor cement threshold) is liquid or gas; above it is solid.
 
-<WaterfallViewer lang="en" src="/data/leak-acoustics/no_leak.json" height={300} title="No leak (LO_NL_ND_NN_H1)" />
+<WaterfallViewer lang="en" src="/data/cement-bond/vdl.json" height={420} />
 
-| Step | What it is | What to ask |
+<WaterfallViewer lang="en" src="/data/cement-bond/usit_ai.json" height={420} />
+
+**After: the interpretation** (same depth axis, 2 ft). `CBL_XC` is the CBL with every collar removed, `BI` the bond index (free pipe 47 mV from the vendor print; 100 % bond 1 mV **assumed**, because no interval here can calibrate it), `SOLID` the share of ultrasonic bins above 2.6 Mrayl, `SOLID_100FT` its running median over 100 ft (what the top-of-cement pick uses) and `LIQ_SECTOR` the widest contiguous liquid sector, in degrees.
+
+<LogTrackViewer lang="en" src="/data/cement-bond/interpretation.json" height={620} />
+
+| Depth (ft) | Call | Evidence (CBL, ultrasonic map) |
 |---|---|---|
-| **Sound** | 30 s at 8 000 samples per second, 32-bit, no header | Where does the 8 000 come from? Not from the file |
-| **Spectrogram** | Power per frequency per window, in dB | In this pair the leak is 12 to 13 dB louder between 60 and 200 Hz. Is that the leak, or this run? |
-| **Features** | Share of power in 24 bands of 8.2 Hz, per 2 s window | Would they change if the sensor's gain changed? |
-| **Class** | Leak or no leak, from a logistic regression | Which bands did it use, measured on recordings it never saw? |
+| 0–700 | free pipe | CBL 43–51 mV (BI 0.00–0.02); 0–27 % solid |
+| 700–900 | possible channel | CBL 40–43 mV; 37–48 % solid, liquid sector 80–88° |
+| 900–1,000 | unknown | CBL 39 mV; 64 % solid, no liquid sector of 60°: borderline |
+| 1,000–1,200 | possible microannulus | CBL 38–39 mV (BI 0.05); 82–92 % solid |
+| 1,300–1,900 and 2,000–3,300 | possible microannulus | CBL 42–50 mV (BI 0.00–0.03); 74–97 % solid |
+| 3,600–4,200 | possible channel | CBL 48–51 mV; 35–53 % solid, liquid sector 60–98° |
+| 4,700–4,800 | possible microannulus | CBL 30 mV (BI 0.11); 83 % solid |
+| 4,800–4,839 | unknown | no valid samples in the window |
 
-Two spectrograms are an anecdote. A model trained on 120 recordings learns whatever separates them best, and on this testbed the easiest thing to separate is the installation: the same band levels tell which layout was recorded with 95.7% accuracy, and which hydrophone with 96.3%.
+The 19 calls add up to: free pipe 243.8 m, **bonded 0 m**, possible microannulus 701.0 m, possible channel 365.8 m, unknown 164.3 m. **Top of cement: 235 m (770 ft), between 163 and 291 m (534–954 ft)**, from the ultrasonic solid fraction; the CBL cannot place it. Above 1,100 ft this string sits inside the 16 in casing, so the "annulus" is between two casings.
+
+The calls are a hypothesis, not a finding: the files record no pressure pass, so a microannulus cannot be confirmed, and the map has no orientation, so a channel has a width and no side.
 
 ## 3 · Spec it
 
-Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/spec.md). The acceptance criterion comes first. Then, for this data:
+Fill in the [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/spec.md). The acceptance criterion comes first. Then, for this data:
 
-- **Sample rate:** the `.raw` files have no header. The dataset page says 8 000 Hz. Write it down, with its source.
-- **Site and device:** a site is a layout (branched BR, looped LO); a device is a hydrophone (H1, H2). H1 and H2 heard the same run at the same time.
-- **Split:** which windows may never be on both sides of the split?
-- **Score:** 80% of the windows are leaks. What does a model that always says "leak" score?
-- **Frequencies:** how will you show which bands the model used, and on which data?
+- **References:** the free-pipe amplitude (47 mV, CBRA on the vendor print) and the 100 %-bond amplitude. This well has no good-bond interval, so the second is an assumption: write it down and show how little it moves the answer near free pipe (a 40 mV reading gives BI 0.04 with 1 mV and 0.06 with 3 mV).
+- **Collars:** how do you find them (CCL peaks), and how far around each do you blank the CBL?
+- **Threshold:** which solid fraction means "solid behind casing", which "liquid", and what do you call the cases in between?
+- **What the data cannot say:** a side of the hole for a channel, and a microannulus as a fact.
 
-Ask yourself: if the agent shows me 98%, how will I know in 30 seconds whether it found leaks or recognised the pipe?
+Ask yourself: if the tool says "bonded" or "channel", can I name in 30 seconds the log lines that say so?
 
 ## 4 · Build it with your agent
 
-1. **Install the libraries:** `pip install numpy scipy scikit-learn` (or `uv add numpy scipy scikit-learn`).
-2. **Get the data** (64 MB, CC BY 4.0): `python data/fetch.py leak-hydrophone-acoustic`. Read the [starter notes](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/starter/README.md): the traps in this data are listed there.
-3. **Run the starter.** [`leak_starter.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/starter/leak_starter.py) reads the recordings straight from the zip, builds the band features and stops at a `TODO(human)`: the split.
-4. **Score it on what it never heard.** Hold out one layout, then one hydrophone. Report ROC AUC for each held-out group next to the random-split AUC.
-5. **Show the frequencies.** Permutation importance by band: shuffle one band in the held-out windows and measure how far the AUC falls.
+1. **Install:** `pip install numpy`. The data is already in the repository (about 2 MB under `site/public/data/cement-bond/`); the 490 MB source archive is only needed to rebuild it (`python data/fetch.py forge16b-intcasing-cbl`, then `site/scripts/lab6_2_cement_extract.py`).
+2. **Read the starter notes:** [`starter/README.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/starter/README.md) lists the traps in this data.
+3. **Run the starter.** [`cement_starter.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/starter/cement_starter.py) finds the collars (117, median spacing 41.5 ft), removes the CBL around them, computes the bond index and the solid fraction, and stops at a `TODO(human)`: the rule that turns evidence into a call.
+4. **Write the reason first.** For each call the tool prints the numbers behind it. Decide the wording for the microannulus and the channel before you let the agent write it.
+5. **Pick the top of cement** from the ultrasonic solid fraction, with a range (first solid, 50 %, 70 %), not one depth.
 
 | Path | Mode |
 |---|---|
-| 🟢 Field | **Copilot:** the agent builds; you choose the split and read every held-out number |
-| 🔵 Engineer and 🟣 Data scientist | **Tutor:** fill the `TODO(human)` yourself, and write the band importance before the agent explains anything |
+| 🟢 Field | **Copilot:** the agent builds; you read every call against the three logs |
+| 🔵 Engineer and 🟣 Data scientist | **Tutor:** fill the `TODO(human)` yourself, then compare with the reference rule |
 
 ## 5 · Oilfield checklist
 
-Check your classifier, not the agent's summary of it:
-
-<LabChecklist lang="en" lab="6.2-leak-or-no-leak" />
+<LabChecklist lang="en" lab="6.2" />
 
 ## 6 · Critique the agent
 
-Read the session ["The classifier that recognised the pipe"](../../critiques/6-2/) ([JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/critique.json)). An agent builds this classifier from a two-line prompt. There are **3 planted mistakes**: **STAT**, **ENG** and **AI**. Find them before opening the hints.
+Read the session ["The cement rings every 40 feet"](../../critiques/6-2/) ([JSON on GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/critique.json)). An agent asked for the top of cement and zonal isolation answers from the CBL alone. There are **3 planted mistakes**: two **ENG** and one **AI**. Find them before opening the hints.
 
 <CritiqueViewer lang="en" lab="6.2" headingLevel={3} />
 
-The numbers are real. The agent's random split scores **98.3%**. Trained on one layout and tested on the other, the same model scores **80.0%** on BR (exactly the "always leak" baseline) and **73.1%** on LO (below it).
+The numbers are real. The agent's "good bond" rule (CBL under 10 mV) finds 55 samples below 25 ft; 53 of them are within 3 ft of a collar, and 2 (at 3,679 ft) are not. Every 500 ft block has median BI 0.00–0.04, so the agent calls all of it "no cement", while 81–92 % of the ultrasonic bins are solid from 1,000 to 3,500 ft.
+
+*The leak classifier that used to be this lab is still in the [Critique Gallery](../../critiques/) as an extra.*
 
 ## 7 · Ship it
 
-This lab stands alone: the Digital Well Assistant has no acoustic data of its own yet (a synthetic well will provide it later). The reference solution is in [`leak_classifier.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/leak_classifier.py). Its honest result:
+This is the Digital Well Assistant's integrity reader. The reference solution is [`cement.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/cement.py): `bond_index` takes its two references as arguments, `find_collars` and `collar_mask` keep collar dips out of every statistic, `solid_fraction` and `liquid_sector_deg` read the map, `classify_intervals` returns each call with its reason, and `top_of_cement` returns the pick with its range. Run it:
 
-| Held out | ROC AUC (band shares) | ROC AUC (absolute levels) |
-|---|---|---|
-| Nothing (random windows) | 0.93 | 0.94 |
-| Layout BR | **0.57** | 0.58 |
-| Layout LO | 0.92 | 0.83 |
-| Hydrophone H1 | 0.72 | 0.64 |
-| Hydrophone H2 | 0.73 | 0.52 |
+```
+cd assistant && uv run --frozen python -m spudship_assistant.cement ../site/public/data/cement-bond
+```
 
-The bands it used on held-out recordings: **4–12 Hz** and **37–45 Hz** (AUC drop 0.13 and 0.12), then 118–126 Hz and 143–151 Hz (0.09 and 0.08). Against an AUC ≥ 0.7 on every held-out group, it **fails on BR**. Say so in your report. Push your classifier to your repository and write one paragraph:
+It reports 117 collars, 107 CBL samples under 10 mV (58 within 3 ft of a collar, 47 in the top 25 ft, 2 elsewhere), and the calls above. Push yours and write one paragraph:
 
-> "I built ___. I know it works (or where it does not) because ___."
+> "I built ___. I know it works because ___."
 
-The second sentence must name a held-out AUC you ran, not a number the agent told you.
+The second sentence must name a call you checked against the logs, such as one interval's CBL and solid fraction, not a summary the agent gave you.
 
 ## 8 · Agent Log
 
-The log of how this lab was built (spec, prompts, transcript and diffs) will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.2-leak-or-no-leak/agent-log), with the commands behind every number on this page. It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
+The log of how this lab was built will be in [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.2-read-the-cement-bond/agent-log), with the commands behind every number on this page. It was recorded with one reference agent; the lab can be completed with any agent that reads `AGENTS.md`.
 
 ## 9 · Quiz + reflection
 
-<LabQuiz lang="en" lab="6.2-leak-or-no-leak" />
+<LabQuiz lang="en" lab="6.2" />
 
-Then write three lines in `REFLECTION.md`: what did your model learn that was not the leak, and which run showed you?
+Then write three lines in `REFLECTION.md`: which call would you not sign, and what measurement would change it?
 
 ## 10 · Under the hood
 
 🟣 *Optional.*
 
-- **Shortcut learning.** A model takes the easiest route to the labels. If the site, sensor or recording day separates the classes better than the physics does, it learns those. The only test is a split that takes them away: hold out whole sites and whole devices, never random windows.
-- **Why band shares.** Dividing each window's bands by their total removes the sensor's gain. It helps (hydrophone held out: 0.72 and 0.73, against 0.64 and 0.52 with absolute levels) but does not remove everything that differs between sites.
-- **A raw file does not know its sample rate.** Declaring 44 100 Hz instead of 8 000 Hz moves every frequency up by 5.51 times with no error. Check one known fact: 240 000 samples must last 30 s.
-- **Optimism.** The reference features were chosen after trying about a dozen sets on these same held-out groups, so its held-out AUCs are optimistic. A clean test needs a third site.
-- **Interview question.** "Your leak model scores 98%. What do you check before it goes on a new line?" Expected answer: how the split was made (whole sites and devices held out?), the always-leak baseline, and which frequencies it used on held-out data.
+- **Bond index.** BI = ln(A_free / A) / ln(A_free / A_100), clipped to 0–1. With 47 mV free pipe and an assumed 1 mV for 100 % bond, the CBL median away from collars (46.1 mV, P10–P90 36.8–51.3 mV) gives BI 0.01.
+- **Why the CBL is flat here.** TT is flat at 382.6–384.1 us (250 ft medians): no cycle skipping and no eccentering signal, so the high CBL is not a tool artefact. The near-surface 0 mV (top 25 ft) is the ultrasonic map seeing no solid; it is not a perfect bond.
+- **Microannulus.** A thin gap between pipe and cement keeps the CBL high with cement present. The usual test is a second CBL pass with pressure on the casing: if the amplitude falls, the gap closes. This run records none, so the call stays "possible".
+- **Channel and orientation.** The widest contiguous sector below 2.6 Mrayl is a width in the tool frame. Putting it on the high side or north needs the tool's relative bearing applied to the map; the file has the channel but the lab does not apply it.
+- **Choices, not fits.** 70 % and 30 % solid, BI 0.6, a 60° sector and 100 ft windows are engineering choices. With 50 ft windows the same evidence gives 36 intervals instead of 19. There is no core, pressure pass or hydraulic test here to score them against.
+- **Interview question.** "The CBL reads free pipe and the ultrasonic log says solid. What do you tell the regulator?" Expected answer: possible microannulus, with the numbers from both logs, what is not known (no pressure pass, no orientation) and the test that would settle it.

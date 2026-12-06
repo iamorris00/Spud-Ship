@@ -122,6 +122,29 @@
 	background: color-mix(in srgb, var(--tsc-ink) 20%, transparent);
 	border-style: dashed;
 }
+/* labelled time windows, excluded spans and threshold lines (additive options) */
+.tsc-key-window .tsc-key-swatch {
+	background: color-mix(in srgb, var(--tsc-color) 22%, transparent);
+	border-color: var(--tsc-color);
+}
+.tsc-key-excluded .tsc-key-swatch {
+	background:
+		repeating-linear-gradient(135deg, color-mix(in srgb, var(--tsc-muted) 60%, transparent) 0 1px, transparent 1px 4px),
+		var(--tsc-band);
+}
+.tsc-mark {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	color: var(--tsc-color);
+	font-weight: 700;
+}
+.tsc-mark-swatch {
+	display: inline-block;
+	width: 1rem;
+	height: 0;
+	border-top: 2px dashed var(--tsc-color);
+}
 .tsc-reset {
 	font: inherit;
 	color: var(--tsc-ink);

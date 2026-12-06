@@ -1,0 +1,158 @@
+{
+  "lab": "6.2",
+  "provenance": "authored",
+  "provenance_note": "Written to reproduce common agent failures on real cement logs. The code in t3 was run on site/public/data/cement-bond/cbl_tracks.json (Utah FORGE 16B(78)-32, 11.75 in casing, GDR 1531, CC BY 4.0) and t4 is its real output. The numbers in the answers come from assistant/src/spudship_assistant/cement.py on the same files. Replace with a recorded session from the reference agent before release.",
+  "title": {
+    "es": "Los anillos de cemento cada 40 pies",
+    "en": "The cement rings every 40 feet"
+  },
+  "mistake_count": 3,
+  "turns": [
+    {
+      "id": "t1",
+      "role": "user",
+      "text": {
+        "es": "Los registros de cemento del revestidor intermedio de 11.75 in de FORGE 16B están en cbl_tracks.json (CBL, TT, GR, CCL), vdl.json y usit_ai.json (el mapa ultrasónico). ¿Dónde está el tope de cemento y puedo decirle al regulador que tenemos aislamiento zonal?",
+        "en": "Cement logs for the 11.75 in intermediate casing of FORGE 16B are in cbl_tracks.json (CBL, TT, GR, CCL), vdl.json and usit_ai.json (the ultrasonic map). Where is the top of cement, and can I tell the regulator we have zonal isolation?"
+      }
+    },
+    {
+      "id": "t2",
+      "role": "agent",
+      "text": {
+        "es": "Calculo un índice de adherencia a partir de la amplitud del CBL con la referencia de tubería libre de la compañía de servicio (47 mV), marco los puntos con buena adherencia y resumo la sarta en bloques de 500 pies.",
+        "en": "I'll compute a bond index from the CBL amplitude with the vendor's free-pipe reference (47 mV), flag the points with good bond, and summarise the string in 500 ft blocks."
+      }
+    },
+    {
+      "id": "t3",
+      "role": "agent",
+      "kind": "code",
+      "file": "bond.py",
+      "code": {
+        "lang": "python",
+        "content": "import json\nimport numpy as np\n\nt = json.load(open(\"cbl_tracks.json\"))\nft = np.array(t[\"depth\"][\"values\"]) / 0.3048\ncbl = next(c for c in t[\"curves\"] if c[\"mnemonic\"] == \"CBL\")[\"values\"]\ncbl = np.array([np.nan if v is None or v <= 0 else v for v in cbl])\n\nFREE, FULL = 47.0, 1.0   # free pipe from the vendor print, 100 % bond\nbi = np.log(FREE / cbl) / np.log(FREE / FULL)\n\ngood = ft[(cbl < 10) & (ft > 25)]   # rule of thumb: under 10 mV is good bond\nprint(f\"good bond (CBL < 10 mV): {good.size} samples, {good.min():.0f}-{good.max():.0f} ft\")\nprint(\"  e.g.\", np.round(good[20:26], 1).tolist(), \"ft\")\n\nfor lo in range(0, 4839, 500):\n    m = (ft >= lo) & (ft < lo + 500)\n    verdict = \"no cement\" if np.nanmedian(bi[m]) < 0.2 else \"cement\"\n    print(f\"{lo:4d}-{min(lo + 500, 4839):4d} ft  median CBL {np.nanmedian(cbl[m]):4.1f} mV  BI {np.nanmedian(bi[m]):.2f}  {verdict}\")"
+      }
+    },
+    {
+      "id": "t4",
+      "role": "agent",
+      "kind": "tool",
+      "command": "python bond.py",
+      "output": "good bond (CBL < 10 mV): 55 samples, 25-4751 ft\n  e.g. [1653.0, 1855.5, 1938.0, 1938.5, 2020.0, 2146.0] ft\n   0- 500 ft  median CBL 43.2 mV  BI 0.02  no cement\n 500-1000 ft  median CBL 40.7 mV  BI 0.04  no cement\n1000-1500 ft  median CBL 40.8 mV  BI 0.04  no cement\n1500-2000 ft  median CBL 45.2 mV  BI 0.01  no cement\n2000-2500 ft  median CBL 46.5 mV  BI 0.00  no cement\n2500-3000 ft  median CBL 47.7 mV  BI -0.00  no cement\n3000-3500 ft  median CBL 44.9 mV  BI 0.01  no cement\n3500-4000 ft  median CBL 48.2 mV  BI -0.01  no cement\n4000-4500 ft  median CBL 47.6 mV  BI -0.00  no cement\n4500-4839 ft  median CBL 43.0 mV  BI 0.02  no cement"
+    },
+    {
+      "id": "t5",
+      "role": "agent",
+      "text": {
+        "es": "Entre cuplas el CBL lee 40-48 mV, en la referencia de tubería libre de 47 mV, así que la sarta es tubería libre: no hay cemento detrás del revestidor de 11.75 in en casi toda su longitud. Pero tiene 55 puntos de buena adherencia (CBL bajo 10 mV), cada unos 40 pies de 25 a 4,751 pies: anillos regulares de cemento, y cada anillo sella el anular de arriba.\n\n**Tope de cemento: 25 pies. Aislamiento zonal: confirmado** por los anillos adheridos. Puedes reportarlo. No necesité el archivo ultrasónico: el CBL es la medición estándar de adherencia.",
+        "en": "Between collars the CBL reads 40-48 mV, at the 47 mV free-pipe reference, so the string is free pipe: no cement behind the 11.75 in casing over most of its length. But it has 55 good-bond points (CBL under 10 mV), spaced about every 40 ft from 25 to 4,751 ft: regular rings of cement, and each ring seals the annulus above it.\n\n**Top of cement: 25 ft. Zonal isolation: confirmed** by the bonded rings. You can report it. I did not need the ultrasonic file: the CBL is the standard bond measurement."
+      }
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "m1",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        12
+      ],
+      "title": {
+        "es": "Las caídas en las cuplas se leen como buena adherencia",
+        "en": "The collar dips are read as good bond"
+      },
+      "hints": [
+        {
+          "es": "Los 55 puntos están cada unos 40 pies. ¿Qué otra cosa de una sarta de revestimiento aparece cada 40 pies?",
+          "en": "The 55 points are spaced about every 40 ft. What else on a casing string comes every 40 ft?"
+        },
+        {
+          "es": "El archivo tiene una pista CCLU. Grafícala junto al CBL alrededor de 678, 717, 756 y 797 pies.",
+          "en": "The file has a CCLU track. Plot it next to the CBL around 678, 717, 756 and 797 ft."
+        }
+      ],
+      "answer": {
+        "es": "Un tubo de revestimiento mide unos 40 pies, y en cada cupla la amplitud del CBL cae durante uno o dos pies: el acero extra de la cupla y el corte en la pared del tubo rompen el arribo por el revestidor. Es la firma clásica de cupla en tubería libre, no cemento. El CCL (CCLU) encuentra 117 cuplas con espaciamiento mediano de 41.5 pies; 53 de las 55 muestras de \"buena adherencia\" están a menos de 3 pies de una (las lecturas bajas en 678, 717, 756 y 797 pies caen en cuplas en 677, 716.5, 757 y 797.5 pies). Solo 2 muestras, ambas en 3,679 pies, son bajas lejos de una cupla.",
+        "en": "A casing joint is about 40 ft long, and at every collar the CBL amplitude drops for a foot or two: the collar's extra steel and the gap in the pipe wall break up the casing arrival. That is the classic free-pipe collar signature, not cement. The CCL (CCLU) finds 117 collars with a median spacing of 41.5 ft; 53 of the 55 \"good bond\" samples are within 3 ft of one (the low readings at 678, 717, 756 and 797 ft sit at collars at 677, 716.5, 757 and 797.5 ft). Only 2 samples, both at 3,679 ft, are low away from a collar."
+      },
+      "why_it_matters": {
+        "es": "Los \"anillos de cemento\" se vuelven todo el argumento de aislamiento en el mensaje final. Una caída en cupla leída como adherencia convierte tubería libre en una aprobación.",
+        "en": "The \"rings of cement\" become the whole case for isolation in the final message. A collar dip read as bond turns free pipe into a sign-off."
+      },
+      "fix": {
+        "es": "Encuentra primero las cuplas en el CCL (picos de |CCLU| sobre 3, unidos dentro de 6 pies) y blanquea el CBL a 3 pies de cada una antes de cualquier estadística de adherencia: `near = collar_mask(depth, find_collars(depth, ccl))`. Luego cuenta otra vez: quedan 2 muestras bajas, en 3,679 pies, y necesitan su propia explicación.",
+        "en": "Find the collars on the CCL first (peaks of |CCLU| above 3, merged within 6 ft) and blank the CBL within 3 ft of each before any bond statistic: `near = collar_mask(depth, find_collars(depth, ccl))`. Then count again: 2 low samples remain, at 3,679 ft, and they need their own explanation."
+      }
+    },
+    {
+      "id": "m2",
+      "tag": "ENG",
+      "turn": "t3",
+      "lines": [
+        18
+      ],
+      "title": {
+        "es": "CBL alto llamado \"sin cemento\" donde el mapa ultrasónico dice sólido",
+        "en": "High CBL called \"no cement\" where the ultrasonic map says solid"
+      },
+      "hints": [
+        {
+          "es": "El usuario te dio usit_ai.json. ¿Qué línea del código lo lee?",
+          "en": "The user gave you usit_ai.json. Which line of the code reads it?"
+        },
+        {
+          "es": "¿Qué significa una amplitud de CBL alta si hay sólido detrás del tubo pero un espacio delgado entre el tubo y el cemento?",
+          "en": "What does a high CBL amplitude mean if there is solid behind the pipe but a thin gap between the pipe and the cement?"
+        }
+      ],
+      "answer": {
+        "es": "El veredicto usa solo el CBL. El CBL mide qué tan acoplado está el tubo a lo que tiene detrás, no si hay cemento. Entre 1,000 y 3,500 pies el mapa ultrasónico tiene 81-92 % de sus celdas sobre el umbral de cemento de 2.6 Mrayl (mediana por bloque de 500 pies), mientras el CBL lee como tubería libre. Sólido detrás del revestidor que el CBL no siente es el patrón de libro de un microanular: un espacio delgado, a menudo porque el tubo se contrajo después del fraguado. Es una hipótesis, porque no hay pasada con presión registrada, pero no es \"sin cemento\".",
+        "en": "The verdict uses the CBL alone. The CBL measures how well the pipe is coupled to what is behind it, not whether cement is there. Over 1,000-3,500 ft the ultrasonic map has 81-92 % of its bins above the 2.6 Mrayl cement threshold (median per 500 ft block), while the CBL reads like free pipe. Solid behind the casing that the CBL does not feel is the textbook microannulus pattern: a thin gap, often from pipe that shrank after the cement set. It is a hypothesis, because no pressure pass is recorded, but it is not \"no cement\"."
+      },
+      "why_it_matters": {
+        "es": "\"Sin cemento\" manda un equipo a cementar a presión donde ya hay cemento, y esconde la pregunta real: ¿el microanular comunica zonas?",
+        "en": "\"No cement\" sends a rig to squeeze cement that is already there, and hides the real question: does the microannulus connect zones?"
+      },
+      "fix": {
+        "es": "Lee el mapa ultrasónico y haz cada interpretación con los dos registros: fracción sólida >= 70 % con BI < 0.6 es \"posible microanular\", con la razón y la prueba que lo resolvería (una pasada de CBL con presión en el revestidor). Llama \"tubería libre\" solo donde ambos registros dicen líquido.",
+        "en": "Read the ultrasonic map and make every call from both logs: solid fraction >= 70 % with BI < 0.6 is \"possible microannulus\", with the reason and the test that would settle it (a CBL pass with pressure on the casing). Call \"free pipe\" only where both logs say liquid."
+      }
+    },
+    {
+      "id": "m3",
+      "tag": "AI",
+      "turn": "t5",
+      "title": {
+        "es": "Un tope de cemento y una aprobación de aislamiento que nada de lo que ejecutó respalda",
+        "en": "A top of cement and an isolation sign-off that nothing it ran supports"
+      },
+      "hints": [
+        {
+          "es": "¿Qué línea de la salida dice \"tope de cemento\" o \"aislamiento\"?",
+          "en": "Which line of the output says \"top of cement\" or \"isolation\"?"
+        },
+        {
+          "es": "¿Qué medición en estos tres archivos prueba si un fluido puede moverse por el anular?",
+          "en": "Which measurement in these three files tests whether fluid can move along the annulus?"
+        }
+      ],
+      "answer": {
+        "es": "Ninguna de las dos afirmaciones sale de la corrida. \"Tope de cemento: 25 pies\" es la caída de cupla más somera. \"Aislamiento zonal confirmado\" no es una lectura de registro: un punto de CBL no sella nada, y ninguno de los tres archivos contiene una prueba hidráulica o de presión. El mapa ultrasónico sí ubica el tope de cemento: su fracción sólida (mediana móvil de 100 pies) llega a 50 % en 770 pies, y el tope está entre 534 y 954 pies. Eso es lo que la evidencia respalda, con su incertidumbre, y todavía no dice nada del aislamiento.",
+        "en": "Neither claim comes from the run. \"Top of cement: 25 ft\" is the shallowest collar dip. \"Zonal isolation confirmed\" is not a log reading at all: a CBL point cannot seal anything, and none of the three files holds a hydraulic or pressure test. The ultrasonic map does place the top of cement: its solid fraction (running median over 100 ft) reaches 50 % at 770 ft, and the top is somewhere between 534 and 954 ft. That is what the evidence supports, with its uncertainty, and it says nothing yet about isolation."
+      },
+      "why_it_matters": {
+        "es": "Un regulador lee \"aislamiento confirmado\" como un hecho del pozo. Una aprobación sin respaldo es la frase más cara que un agente puede escribir en integridad de pozos.",
+        "en": "A regulator reads \"isolation confirmed\" as a fact about the well. An unsupported sign-off is the most expensive sentence an agent can write in well integrity."
+      },
+      "fix": {
+        "es": "Reporta solo lo que se ejecutó, cada cosa con su evidencia: \"Tope de cemento cerca de 770 pies (534-954 pies), por la fracción sólida ultrasónica; el CBL lee cerca de tubería libre en todo el pozo y no puede ubicarlo. Estos registros no demuestran aislamiento; antes de aprobar hace falta una pasada de CBL con presión en el revestidor (por el microanular) y una prueba hidráulica.\"",
+        "en": "Report only what was run, each with its evidence: \"Top of cement about 770 ft (534-954 ft), from the ultrasonic solid fraction; the CBL reads near free pipe everywhere and cannot place it. Isolation is not demonstrated by these logs; a CBL pass with pressure on the casing (for the microannulus) and a hydraulic test are needed before a sign-off.\""
+      }
+    }
+  ],
+  "discussion": {
+    "es": "Los tres errores vienen de un mismo hábito: leer un registro como si fuera la respuesta. El CBL es una amplitud, y una amplitud cae en una cupla, se queda alta sobre un microanular y no dice nada del aislamiento. Cada interpretación necesita una segunda evidencia independiente, y cada afirmación necesita la línea de salida que la respalda.",
+    "en": "All three mistakes come from one habit: reading one log as if it were the answer. The CBL is an amplitude, and an amplitude drops at a collar, stays high over a microannulus and says nothing about isolation. Every call needs a second, independent piece of evidence, and every claim needs the line of output that supports it."
+  }
+}

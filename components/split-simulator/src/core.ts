@@ -22,19 +22,39 @@ export interface WellResult {
 	strip: number[];
 	/** Score of the by-well model on this well when it was held out. */
 	by_well: Score;
+	/** Optional short display name, used when `well_labels` is "name" (falls back to `name`). */
+	label?: string;
+	/** Optional predicted class per block for each scenario (out-of-fold; by well = this well held out). Same length as `strip`. */
+	predicted?: Partial<Record<ScenarioKey, number[]>>;
+	/** Optional error of each scenario on this well, in `error_figure.unit` (e.g. median stand error in %). */
+	error?: Partial<Record<ScenarioKey, number>>;
+}
+
+export interface ErrorFigure {
+	/** Unit printed after each value, e.g. "%". */
+	unit?: string;
+	/** Optional acceptance limit, drawn as a line. */
+	threshold?: number;
+	/** Decimals shown (default 0). */
+	decimals?: number;
 }
 
 export interface SplitResults {
 	schema: number;
 	dataset: { title: string; attribution: string; licence: string; licence_url: string; source_url: string; changes: string };
 	settings: Record<string, unknown>;
-	classes: { id: number; name: string; share: number }[];
+	/** `color` (optional, CSS colour) replaces the default palette entry for that class. */
+	classes: { id: number; name: string; share: number; color?: string }[];
 	wells: WellResult[];
 	/** Wells held out in each by-well fold. */
 	by_well_folds: string[][];
 	scenarios: Record<ScenarioKey, Scenario>;
 	/** Optional per-language caption overrides, e.g. {"en": {"baselineHint": "..."}}. Applied over the labels passed in. */
 	label_overrides?: Record<string, Record<string, string>>;
+	/** Optional: "name" labels each well column with its label or name instead of its number (default "index"). */
+	well_labels?: 'index' | 'name';
+	/** Optional: draws the per-well `error` values as a bar chart. */
+	error_figure?: ErrorFigure;
 }
 
 export interface SimState {
@@ -81,6 +101,37 @@ export function assignRows(r: SplitResults, mode: SplitMode, fold: number, seed 
 	return r.wells.map((w) => w.strip.map(() => next() < testFraction));
 }
 
+/** The two predicted strips shown for a state: the random-split one and the by-well one (with depth if ticked). */
+export function predictedKeys(s: SimState): { random: ScenarioKey; byWell: ScenarioKey } {
+	return s.depth ? { random: 'random_depth', byWell: 'by_well_depth' } : { random: 'random', byWell: 'by_well' };
+}
+
+/** True when every well carries predicted strips for the random and by-well scenarios (switches on the true-vs-predicted layout). */
+export function hasPredictions(r: SplitResults): boolean {
+	return r.wells.every((w) => Array.isArray(w.predicted?.random) && Array.isArray(w.predicted?.by_well));
+}
+
+/** Predicted strip for a scenario, falling back to the scenario without depth when the depth one is missing. */
+export function predictedStrip(w: WellResult, key: ScenarioKey): number[] | undefined {
+	return w.predicted?.[key] ?? w.predicted?.[key === 'random_depth' ? 'random' : key === 'by_well_depth' ? 'by_well' : key];
+}
+
+/** Per-well error for a scenario, same fallback as `predictedStrip`. */
+export function wellError(w: WellResult, key: ScenarioKey): number | undefined {
+	return w.error?.[key] ?? w.error?.[key === 'random_depth' ? 'random' : key === 'by_well_depth' ? 'by_well' : key];
+}
+
+/** Blocks where the predicted class differs from the true class. */
+export function mismatches(truth: number[], pred: number[]): boolean[] {
+	return truth.map((c, i) => pred[i] !== c);
+}
+
+/** Text shown under a well column: its number (default) or its label/name when the file asks for names. */
+export function wellLabel(r: SplitResults, wi: number): string {
+	const w = r.wells[wi];
+	return r.well_labels === 'name' ? (w.label ?? w.name) : String(wi + 1);
+}
+
 export function validateResults(r: unknown): r is SplitResults {
 	const x = r as SplitResults;
 	if (!x || typeof x !== 'object' || !Array.isArray(x.wells) || !x.wells.length || !x.scenarios || !Array.isArray(x.classes)) return false;
@@ -90,6 +141,14 @@ export function validateResults(r: unknown): r is SplitResults {
 		if (!sc || !Array.isArray(sc.folds) || !sc.folds.length || !okScore(sc.mean) || !sc.folds.every(okScore)) return false;
 	}
 	const names = new Set(x.wells.map((w) => w.name));
+	const okStrip = (w: WellResult, p: unknown) => Array.isArray(p) && p.length === w.strip.length && p.every((c) => Number.isInteger(c) && c >= 0 && c < x.classes.length);
+	const okOptional = (w: WellResult) =>
+		(w.label === undefined || typeof w.label === 'string') &&
+		(w.predicted === undefined || (typeof w.predicted === 'object' && Object.values(w.predicted).every((p) => okStrip(w, p)))) &&
+		(w.error === undefined || (typeof w.error === 'object' && Object.values(w.error).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)));
+	if (x.well_labels !== undefined && x.well_labels !== 'index' && x.well_labels !== 'name') return false;
+	if (x.error_figure !== undefined && (typeof x.error_figure !== 'object' || (x.error_figure.threshold !== undefined && typeof x.error_figure.threshold !== 'number'))) return false;
+	if (!x.wells.every(okOptional)) return false;
 	return (
 		x.wells.every((w) => w.strip.length > 0 && w.strip.every((c) => c >= 0 && c < x.classes.length) && okScore(w.by_well)) &&
 		x.by_well_folds.flat().every((n) => names.has(n)) &&

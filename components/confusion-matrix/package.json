@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/confusion-matrix",
+  "version": "0.1.0",
+  "description": "One or more confusion matrices side by side, row-normalised, with class names (vanilla TypeScript, HTML table, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/confusion-matrix.css"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}

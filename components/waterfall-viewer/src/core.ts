@@ -21,6 +21,24 @@ export interface Provenance {
 	licence: string;
 }
 
+/** One class of a categorical image: the value stored in z, its display name and a fixed colour (#rrggbb). */
+export interface Category {
+	value: number;
+	name: string;
+	color: string;
+}
+
+/** "mismatch": cells where z and the reference differ (categorical). "difference": z minus the reference (numeric). */
+export type CompareMode = 'mismatch' | 'difference';
+
+/** A second matrix on the same grid as z. When present, the image shows z compared with it. */
+export interface CompareSpec {
+	mode: CompareMode;
+	/** What the reference is, e.g. "Interpreted facies". */
+	label: string;
+	values: Array<Array<number | null>>;
+}
+
 /** The waterfall.json contract. `z.values[i][j]` is the value at y[i], x[j] (row-major, one row per y). */
 export interface WaterfallJson {
 	title: string;
@@ -29,6 +47,14 @@ export interface WaterfallJson {
 	z: { label: string; unit: string; values: Array<Array<number | null>> };
 	colormap: ColormapName;
 	provenance: Provenance;
+	/** Optional: z holds class values; the image uses these colours and a legend of names instead of the colour bar. */
+	categories?: Category[];
+	/** Optional: show z against a second matrix (mismatch or difference panel). */
+	compare?: CompareSpec;
+	/** Optional: profiles drawn on load at this slice, in axis values (nearest cell). */
+	initial?: { x?: number; y?: number };
+	/** Optional: colour limits [lo, hi] (clip outliers); values beyond show at the end colours. Readout and profiles stay true. */
+	range?: [number, number];
 }
 
 export type RGB = [number, number, number];
@@ -63,7 +89,84 @@ export function validateWaterfall(data: WaterfallJson): string[] {
 	else if (Array.isArray(ys) && rows.length !== ys.length) errors.push('z-rows');
 	else if (Array.isArray(xs) && rows.some((r) => !Array.isArray(r) || r.length !== xs.length)) errors.push('z-cols');
 	else if (zRange(rows, 'thermal') === null) errors.push('z-all-gaps');
+	const shapeOk = !errors.some((e) => e.startsWith('z-') || e.startsWith('x-') || e.startsWith('y-'));
+	if (data?.categories !== undefined) {
+		if (!validCategories(data.categories)) errors.push('categories');
+		else if (shapeOk) {
+			const known = new Set(data.categories.map((c) => c.value));
+			const outside = (m: ReadonlyArray<ReadonlyArray<number | null>>) => m.some((r) => r.some((v) => !isGap(v) && !known.has(v as number)));
+			if (outside(rows)) errors.push('z-not-category');
+			if (data.compare?.mode === 'mismatch' && Array.isArray(data.compare.values) && sameShape(data.compare.values, rows) && outside(data.compare.values)) {
+				errors.push('compare-not-category');
+			}
+		}
+	}
+	if (data?.compare !== undefined) {
+		const c = data.compare;
+		if (c?.mode !== 'mismatch' && c?.mode !== 'difference') errors.push('compare-mode');
+		if (shapeOk && (!Array.isArray(c?.values) || !sameShape(c.values, rows))) errors.push('compare-shape');
+	}
+	if (data?.range !== undefined) {
+		const r = data.range;
+		if (!Array.isArray(r) || r.length !== 2 || isGap(r[0]) || isGap(r[1]) || !(r[1] > r[0])) errors.push('range');
+	}
+	if (data?.initial !== undefined) {
+		const i = data.initial;
+		const bad = (v: unknown) => v !== undefined && isGap(v);
+		if (typeof i !== 'object' || i === null || bad(i.x) || bad(i.y)) errors.push('initial');
+	}
 	return errors;
+}
+
+function sameShape(a: ReadonlyArray<ReadonlyArray<unknown>>, b: ReadonlyArray<ReadonlyArray<unknown>>): boolean {
+	return a.length === b.length && a.every((r, i) => Array.isArray(r) && r.length === b[i].length);
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Non-empty list, finite unique values, a name and a #rrggbb colour for each. */
+export function validCategories(cats: unknown): cats is Category[] {
+	if (!Array.isArray(cats) || cats.length === 0) return false;
+	const seen = new Set<number>();
+	for (const c of cats) {
+		if (!c || isGap(c.value) || seen.has(c.value) || typeof c.name !== 'string' || typeof c.color !== 'string' || !HEX.test(c.color)) return false;
+		seen.add(c.value);
+	}
+	return true;
+}
+
+/**
+ * The matrix the image shows for a comparison of `a` (z) with `b` (the reference), cell by cell.
+ * "mismatch": 0 where the two agree, 1 where they differ. "difference": a − b.
+ * A gap in either matrix is a gap in the result: nothing is compared against a missing value.
+ */
+export function compareRows(
+	a: ReadonlyArray<ReadonlyArray<number | null>>,
+	b: ReadonlyArray<ReadonlyArray<number | null>>,
+	mode: CompareMode,
+): Array<Array<number | null>> {
+	return a.map((row, i) =>
+		row.map((v, j) => {
+			const w = b[i]?.[j];
+			if (isGap(v) || isGap(w)) return null;
+			return mode === 'mismatch' ? ((v as number) === (w as number) ? 0 : 1) : (v as number) - (w as number);
+		}),
+	);
+}
+
+/** Cells where both matrices hold a real value, and how many of those agree exactly. */
+export function agreement(a: ReadonlyArray<ReadonlyArray<number | null>>, b: ReadonlyArray<ReadonlyArray<number | null>>): { agree: number; total: number } {
+	let agree = 0;
+	let total = 0;
+	a.forEach((row, i) =>
+		row.forEach((v, j) => {
+			const w = b[i]?.[j];
+			if (isGap(v) || isGap(w)) return;
+			total++;
+			if (v === w) agree++;
+		}),
+	);
+	return { agree, total };
 }
 
 /** Colour range: finite min/max (gaps ignored). Diverging maps are centred on 0: [-m, m] with m = max |z|. */
@@ -179,6 +282,70 @@ export function renderPixels(
 		}
 	}
 	return out;
+}
+
+/**
+ * Categorical image: each pixel shows the most common class among the cells it covers (ties go to the
+ * higher class value, so in a mismatch image (0 agree, 1 differ) a half-and-half pixel shows "differ").
+ * Classes are never averaged. As in renderPixels, a pixel touching any gap is a gap (alpha 0), and so
+ * is a value with no colour.
+ */
+export function renderCategories(
+	rows: ReadonlyArray<ReadonlyArray<number | null>>,
+	xCells: ReadonlyArray<[number, number] | null>,
+	yCells: ReadonlyArray<[number, number] | null>,
+	colors: ReadonlyMap<number, RGB>,
+): Uint8ClampedArray {
+	const W = xCells.length;
+	const H = yCells.length;
+	const out = new Uint8ClampedArray(W * H * 4);
+	const counts = new Map<number, number>();
+	for (let py = 0; py < H; py++) {
+		const yc = yCells[py];
+		if (!yc) continue;
+		for (let px = 0; px < W; px++) {
+			const xc = xCells[px];
+			if (!xc) continue;
+			counts.clear();
+			let gap = false;
+			for (let i = yc[0]; i <= yc[1] && !gap; i++) {
+				const row = rows[i];
+				for (let j = xc[0]; j <= xc[1]; j++) {
+					const v = row?.[j];
+					if (isGap(v)) {
+						gap = true;
+						break;
+					}
+					counts.set(v as number, (counts.get(v as number) ?? 0) + 1);
+				}
+			}
+			if (gap || counts.size === 0) continue;
+			let best = 0;
+			let bestN = -1;
+			for (const [v, n] of counts) {
+				if (n > bestN || (n === bestN && v > best)) {
+					best = v;
+					bestN = n;
+				}
+			}
+			const c = colors.get(best);
+			if (!c) continue;
+			const p = (py * W + px) * 4;
+			out[p] = c[0];
+			out[p + 1] = c[1];
+			out[p + 2] = c[2];
+			out[p + 3] = 255;
+		}
+	}
+	return out;
+}
+
+/** "#rrggbb" or "rgb(r, g, b)" / "rgba(...)" (as getComputedStyle returns) → RGB; null if unreadable. */
+export function parseColor(css: string): RGB | null {
+	const s = (css ?? '').trim();
+	if (HEX.test(s)) return hex(s);
+	const m = s.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+	return m ? ([Number(m[1]), Number(m[2]), Number(m[3])].map((v) => Math.round(Math.min(255, Math.max(0, v)))) as RGB) : null;
 }
 
 /** Values along x at row i (horizontal profile). Gaps stay null. */

@@ -2,18 +2,24 @@
 // SVG axes, hover / keyboard readout, and profile slices (under and right of the image) on click.
 import {
 	type AxisMap,
+	type Category,
+	type RGB,
 	type WaterfallJson,
+	agreement,
 	axisMap,
 	axisTitle,
 	colSlice,
 	colorAt,
+	compareRows,
 	fill,
 	formatValue,
 	isColormap,
 	isGap,
 	nearestIndex,
 	niceTicks,
+	parseColor,
 	pixelCells,
+	renderCategories,
 	renderPixels,
 	rowSlice,
 	runs,
@@ -34,16 +40,38 @@ export interface WaterfallLabels {
 	/** {codes} */
 	invalid: string;
 	colorbar: string;
+	/** Legend of a categorical or mismatch image. */
+	legend: string;
+	/** Mismatch image: the two classes. */
+	agree: string;
+	differ: string;
+	/** Readout key of the mismatch / difference cell. */
+	comparison: string;
+	/** {z}, {ref} */
+	mismatchTitle: string;
+	/** {z}, {ref} */
+	differenceTitle: string;
+	/** {pct}, {n}, {total} */
+	agreement: string;
+	/** {z}, {ref}, {axis}, {value}: two class strips side by side (vertical profile) */
+	profilePairV: string;
+	/** {z}, {ref}, {axis}, {value}: two class strips one above the other (horizontal profile) */
+	profilePairH: string;
+	/** {z}, {ref}, {axis}, {value}: two lines on one scale */
+	profileLines: string;
 }
 
 export interface WaterfallOptions {
 	/** Image height in CSS pixels. */
 	height?: number;
 	labels?: Partial<WaterfallLabels>;
-	/** Slice to show on load, in axis values (nearest cell is used). */
+	/** Slice to show on load, in axis values (nearest cell is used). Overrides the file's `initial`. */
 	initial?: { x?: number; y?: number };
-	/** Display text that replaces the file's title and axis labels (e.g. a translation). Units are never replaced. */
-	text?: Partial<{ title: string; x: string; y: string; z: string }>;
+	/**
+	 * Display text that replaces the file's title and axis labels (e.g. a translation). Units are never replaced.
+	 * `categories`: class names in the order of the file's `categories`; `compare`: the reference's label.
+	 */
+	text?: Partial<{ title: string; x: string; y: string; z: string; categories: string[]; compare: string }>;
 }
 
 export interface WaterfallHandle {
@@ -62,6 +90,16 @@ const DEFAULT_LABELS: WaterfallLabels = {
 	clear: 'Clear profiles',
 	invalid: 'This data cannot be shown ({codes}).',
 	colorbar: 'Colour scale',
+	legend: 'Legend',
+	agree: 'agree',
+	differ: 'differ',
+	comparison: 'Comparison',
+	mismatchTitle: '{z} vs {ref}',
+	differenceTitle: '{z} minus {ref}',
+	agreement: '{pct}% of cells agree ({n} of {total})',
+	profilePairV: '{z} (left) and {ref} (right) at {axis} = {value}',
+	profilePairH: '{z} (upper) and {ref} (lower) at {axis} = {value}',
+	profileLines: '{z} (solid) and {ref} (dashed) at {axis} = {value}',
 };
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -92,6 +130,10 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 				x: { ...source.x, label: tx.x ?? source.x.label },
 				y: { ...source.y, label: tx.y ?? source.y.label },
 				z: { ...source.z, label: tx.z ?? source.z.label },
+				...(Array.isArray(source.categories)
+					? { categories: source.categories.map((c, k) => ({ ...c, name: tx.categories?.[k] ?? c?.name })) }
+					: {}),
+				...(source.compare ? { compare: { ...source.compare, label: tx.compare ?? source.compare.label } } : {}),
 			}
 		: source;
 	const H = options.height ?? 420;
@@ -103,20 +145,44 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		return { select() {}, destroy() {} };
 	}
 
-	const cmap = isColormap(data.colormap) ? data.colormap : 'thermal';
 	const xs = data.x.values;
 	const ys = data.y.values;
 	const rows = data.z.values;
-	const range = zRange(rows, cmap) as [number, number];
+	const ref = data.compare?.values ?? null;
+	const refLabel = data.compare?.label ?? '';
+	const categories: Category[] | null = data.categories ?? null;
+	const catName = new Map((categories ?? []).map((c) => [c.value, c.name]));
+	const catColor = new Map((categories ?? []).map((c) => [c.value, c.color]));
+	/** continuous: one value through a colour map (the original viewer). categorical: classes and a legend. */
+	const mode: 'continuous' | 'categorical' | 'mismatch' | 'difference' = data.compare ? data.compare.mode : categories ? 'categorical' : 'continuous';
+	const legendMode = mode === 'categorical' || mode === 'mismatch';
+	// what the image paints: z itself, or z compared with the reference
+	const shown = ref && data.compare ? compareRows(rows, ref, data.compare.mode) : rows;
+	const cmap = mode === 'difference' ? 'diverging' : isColormap(data.colormap) ? data.colormap : 'thermal';
+	// the file's colour limits (clipped outliers) win over the data range; classes ignore them
+	const range = (data.range && !legendMode ? [data.range[0], data.range[1]] : (zRange(shown, cmap) ?? [-1, 1])) as [number, number];
+	const agreed = mode === 'mismatch' && ref ? agreement(rows, ref) : null;
 	const xMap: AxisMap = axisMap(xs, false);
 	const yMap: AxisMap = axisMap(ys, data.y.direction === 'up');
 	const unit = (u: string) => (u?.trim() ? u.trim() : L.noUnit);
 	const xTitle = axisTitle(data.x, L.noUnit);
 	const yTitle = axisTitle(data.y, L.noUnit);
-	const zTitle = axisTitle(data.z, L.noUnit);
+	const pair = { z: data.z.label, ref: refLabel };
+	// the title of what the image shows (classes have no unit)
+	const zTitle =
+		mode === 'categorical'
+			? data.z.label
+			: mode === 'mismatch'
+				? fill(L.mismatchTitle, pair)
+				: mode === 'difference'
+					? axisTitle({ label: fill(L.differenceTitle, pair), unit: data.z.unit }, L.noUnit)
+					: axisTitle(data.z, L.noUnit);
 	const fmtX = (j: number) => `${formatValue(xs[j])} ${unit(data.x.unit)}`;
 	const fmtY = (i: number) => `${formatValue(ys[i])} ${unit(data.y.unit)}`;
-	const fmtZ = (v: number | null | undefined) => (isGap(v) ? L.gap : `${formatValue(v as number)} ${unit(data.z.unit)}`);
+	const fmtZ = (v: number | null | undefined) =>
+		isGap(v) ? L.gap : categories ? (catName.get(v as number) ?? String(v)) : `${formatValue(v as number)} ${unit(data.z.unit)}`;
+	const fmtShown = (v: number | null | undefined) =>
+		isGap(v) ? L.gap : mode === 'mismatch' ? (v === 0 ? L.agree : L.differ) : fmtZ(v);
 	// +1 when a higher index sits further right / further down on screen
 	const xStep = xMap.frac(xs[xs.length - 1]) >= xMap.frac(xs[0]) ? 1 : -1;
 	const yStep = yMap.frac(ys[ys.length - 1]) >= yMap.frac(ys[0]) ? 1 : -1;
@@ -131,33 +197,70 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 	if (data.provenance?.synthetic) head.append(html('span', 'wfv-badge', L.synthetic));
 	root.append(head);
 
-	// ---- colour bar (CSS gradient from the same colour map) -----------------------
+	// ---- colour bar (CSS gradient from the same colour map), or a legend of classes ------
 	const scale = html('div', 'wfv-scale');
-	scale.setAttribute('role', 'img');
-	scale.setAttribute('aria-label', `${L.colorbar}: ${zTitle}, ${formatValue(range[0])} – ${formatValue(range[1])}`);
-	const stops = Array.from({ length: 11 }, (_, k) => `rgb(${colorAt(cmap, k / 10).join(' ')}) ${k * 10}%`);
-	const bar = html('div', 'wfv-scale-bar');
-	bar.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
-	const ticks = html('div', 'wfv-scale-ticks');
-	ticks.setAttribute('aria-hidden', 'true');
-	for (const t of niceTicks(range[0], range[1], 5)) {
-		const f = (t - range[0]) / (range[1] - range[0]);
-		if (f < -1e-9 || f > 1 + 1e-9) continue;
-		const tick = html('span', 'wfv-scale-tick', String(t));
-		tick.style.left = pct(f);
-		ticks.append(tick);
-	}
-	const gapKey = html('span', 'wfv-gap-key');
-	gapKey.append(html('span', 'wfv-gap-swatch'), html('span', '', L.gap));
-	const scaleHead = html('div', 'wfv-scale-head');
-	scaleHead.append(html('span', 'wfv-scale-title', zTitle), gapKey);
-	scale.append(scaleHead, bar, ticks);
+	if (legendMode) buildLegend();
+	else buildBar();
 	root.append(scale);
+
+	function buildLegend() {
+		scale.classList.add('is-legend');
+		scale.setAttribute('role', 'group');
+		scale.setAttribute('aria-label', `${L.legend}: ${zTitle}`);
+		const list = html('ul', 'wfv-legend');
+		const items: Array<[string, string, string]> =
+			mode === 'mismatch'
+				? [
+						[L.agree, 'var(--wfv-agree)', 'is-agree'],
+						[L.differ, 'var(--wfv-differ)', 'is-differ'],
+					]
+				: (categories ?? []).map((c) => [c.name, c.color, ''] as [string, string, string]);
+		for (const [name, color, cls] of items) {
+			const li = html('li', 'wfv-legend-item');
+			const sw = html('span', `wfv-legend-swatch ${cls}`.trim());
+			sw.style.background = color;
+			sw.setAttribute('aria-hidden', 'true');
+			li.append(sw, html('span', '', name));
+			list.append(li);
+		}
+		const gk = html('li', 'wfv-legend-item wfv-gap-key');
+		gk.append(html('span', 'wfv-gap-swatch'), html('span', '', L.gap));
+		list.append(gk);
+		scale.append(html('div', 'wfv-scale-title', zTitle), list);
+		if (agreed && agreed.total > 0) {
+			const share = ((100 * agreed.agree) / agreed.total).toFixed(1);
+			scale.append(
+				html('p', 'wfv-agreement', fill(L.agreement, { pct: share, n: agreed.agree.toLocaleString('en-US'), total: agreed.total.toLocaleString('en-US') })),
+			);
+		}
+	}
+
+	function buildBar() {
+		scale.setAttribute('role', 'img');
+		scale.setAttribute('aria-label', `${L.colorbar}: ${zTitle}, ${formatValue(range[0])} – ${formatValue(range[1])}`);
+		const stops = Array.from({ length: 11 }, (_, k) => `rgb(${colorAt(cmap, k / 10).join(' ')}) ${k * 10}%`);
+		const bar = html('div', 'wfv-scale-bar');
+		bar.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
+		const ticks = html('div', 'wfv-scale-ticks');
+		ticks.setAttribute('aria-hidden', 'true');
+		for (const t of niceTicks(range[0], range[1], 5)) {
+			const f = (t - range[0]) / (range[1] - range[0]);
+			if (f < -1e-9 || f > 1 + 1e-9) continue;
+			const tick = html('span', 'wfv-scale-tick', String(t));
+			tick.style.left = pct(f);
+			ticks.append(tick);
+		}
+		const gapKey = html('span', 'wfv-gap-key');
+		gapKey.append(html('span', 'wfv-gap-swatch'), html('span', '', L.gap));
+		const scaleHead = html('div', 'wfv-scale-head');
+		scaleHead.append(html('span', 'wfv-scale-title', zTitle), gapKey);
+		scale.append(scaleHead, bar, ticks);
+	}
 
 	// ---- plot grid ----------------------------------------------------------------
 	const grid = html('div', 'wfv-grid');
 	const yTitleEl = html('div', 'wfv-ytitle', `${yTitle} ${data.y.direction === 'down' ? '↓' : '↑'}`);
-	const vTitleEl = html('div', 'wfv-vtitle', unit(data.z.unit));
+	const vTitleEl = html('div', 'wfv-vtitle', categories && mode !== 'difference' ? '' : unit(data.z.unit));
 
 	const yAxis = svg('svg', { class: 'wfv-axis', width: '100%', height: H, 'aria-hidden': 'true' });
 	for (const t of niceTicks(yMap.lo, yMap.hi, Math.max(4, Math.round(H / 60)))) {
@@ -248,13 +351,20 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		vl.style.left = pct(xFrac(cell[1]));
 	}
 
-	function describe([i, j]: [number, number]) {
-		return [
+	/** Readout rows: x, y, z, then for a comparison the reference and the result (highlighted: row `zRow`). */
+	function describe([i, j]: [number, number]): Array<[string, string]> {
+		const out: Array<[string, string]> = [
 			[data.x.label, fmtX(j)],
 			[data.y.label, fmtY(i)],
 			[data.z.label, fmtZ(rows[i][j])],
-		] as const;
+		];
+		if (ref) {
+			out.push([refLabel, fmtZ(ref[i]?.[j])]);
+			out.push([mode === 'difference' ? fill(L.differenceTitle, pair) : L.comparison, fmtShown(shown[i][j])]);
+		}
+		return out;
 	}
+	const zRow = ref ? 4 : 2;
 
 	function showHover(cell: [number, number] | null, announce: boolean) {
 		hover = cell;
@@ -264,8 +374,8 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		if (!cell) return;
 		readout.replaceChildren();
 		describe(cell).forEach(([k, v], n) => {
-			const row = html('div', n === 2 ? 'wfv-readout-row is-z' : 'wfv-readout-row');
-			if (n === 2 && isGap(rows[cell[0]][cell[1]])) row.classList.add('is-gap');
+			const row = html('div', n === zRow ? 'wfv-readout-row is-z' : 'wfv-readout-row');
+			if (n === zRow && isGap(shown[cell[0]][cell[1]])) row.classList.add('is-gap');
 			row.append(html('span', 'wfv-readout-key', k), html('span', 'wfv-readout-val', v));
 			readout.append(row);
 		});
@@ -284,15 +394,18 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		placeLines(selH, selV, cell);
 		clear.hidden = !cell;
 		hint.hidden = !!cell;
-		capV.textContent = cell ? fill(L.profileAt, { z: data.z.label, axis: data.x.label, value: fmtX(cell[1]) }) : '';
-		capH.textContent = cell ? fill(L.profileAt, { z: data.z.label, axis: data.y.label, value: fmtY(cell[0]) }) : '';
+		const strips = !!categories && mode !== 'difference';
+		const tV = ref ? (strips ? L.profilePairV : L.profileLines) : L.profileAt;
+		const tH = ref ? (strips ? L.profilePairH : L.profileLines) : L.profileAt;
+		capV.textContent = cell ? fill(tV, { ...pair, axis: data.x.label, value: fmtX(cell[1]) }) : '';
+		capH.textContent = cell ? fill(tH, { ...pair, axis: data.y.label, value: fmtY(cell[0]) }) : '';
 		capV.hidden = capH.hidden = !cell;
 		drawProfiles();
 		if (announce) live.textContent = cell ? `${capV.textContent}. ${capH.textContent}.` : '';
 	}
 
 	// ---- drawing -----------------------------------------------------------------------
-	let colors = { line: '#000', grid: '#ccc', accent: '#b8460b', muted: '#777' };
+	let colors = { line: '#000', grid: '#ccc', accent: '#b8460b', muted: '#777', agree: '#c9ccd1', differ: '#c62828' };
 
 	function resolveColors() {
 		const probe = html('span');
@@ -303,7 +416,14 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 			probe.style.color = css;
 			return getComputedStyle(probe).color;
 		};
-		colors = { line: resolve('var(--wfv-ink)'), grid: resolve('var(--wfv-grid)'), accent: resolve('var(--wfv-accent)'), muted: resolve('var(--wfv-muted)') };
+		colors = {
+			line: resolve('var(--wfv-ink)'),
+			grid: resolve('var(--wfv-grid)'),
+			accent: resolve('var(--wfv-accent)'),
+			muted: resolve('var(--wfv-muted)'),
+			agree: resolve('var(--wfv-agree)'),
+			differ: resolve('var(--wfv-differ)'),
+		};
 		probe.remove();
 	}
 
@@ -327,8 +447,37 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		canvas.style.height = `${H}px`;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
-		const px = renderPixels(rows, pixelCells(xMap.edges, canvas.width), pixelCells(yMap.edges, canvas.height), cmap, range);
+		const xc = pixelCells(xMap.edges, canvas.width);
+		const yc = pixelCells(yMap.edges, canvas.height);
+		const px = legendMode ? renderCategories(shown, xc, yc, classColors()) : renderPixels(shown, xc, yc, cmap, range);
 		ctx.putImageData(new ImageData(px, canvas.width, canvas.height), 0, 0);
+	}
+
+	/** Class -> RGB for the image: the file's fixed colours, or agree / differ from the theme. */
+	function classColors(): Map<number, RGB> {
+		if (mode === 'mismatch') {
+			return new Map<number, RGB>([
+				[0, parseColor(colors.agree) ?? [201, 204, 209]],
+				[1, parseColor(colors.differ) ?? [198, 40, 40]],
+			]);
+		}
+		return new Map((categories ?? []).map((c) => [c.value, parseColor(c.color) ?? ([128, 128, 128] as RGB)]));
+	}
+
+	/**
+	 * A class profile is a strip of colours (like a facies log): one rect per cell, spanning that cell's
+	 * extent along the profile axis. `span(k)` gives [start, end] in pixels; `band` is [from, to] across.
+	 */
+	function fillStrip(ctx: CanvasRenderingContext2D, values: Array<number | null>, span: (k: number) => [number, number], band: [number, number], vertical: boolean) {
+		values.forEach((v, k) => {
+			if (isGap(v)) return;
+			const color = catColor.get(v as number);
+			if (!color) return;
+			const [a, b] = span(k);
+			ctx.fillStyle = color;
+			if (vertical) ctx.fillRect(band[0], Math.min(a, b), band[1] - band[0], Math.max(1, Math.abs(b - a)));
+			else ctx.fillRect(Math.min(a, b), band[0], Math.max(1, Math.abs(b - a)), band[1] - band[0]);
+		});
 	}
 
 	/** One stroke per run of real values: a profile never bridges a gap. */
@@ -357,7 +506,16 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 		return (v: number) => (r ? (v - r[0]) / (r[1] - r[0] || 1) : 0.5);
 	}
 
+	/** Two slices on one scale (z and the reference), so the lines can be compared directly. */
+	function pairScale(a: Array<number | null>, b: Array<number | null>, lo: HTMLElement, hi: HTMLElement) {
+		const r = zRange([a, b], 'thermal');
+		lo.textContent = r ? formatValue(r[0]) : '';
+		hi.textContent = r ? formatValue(r[1]) : '';
+		return (v: number) => (r ? (v - r[0]) / (r[1] - r[0] || 1) : 0.5);
+	}
+
 	function drawProfiles() {
+		if (mode !== 'continuous') return drawProfilesExtra();
 		const pad = 4;
 		const vValues = sel ? colSlice(rows, sel[1]) : [];
 		const hValues = sel ? rowSlice(rows, sel[0]) : [];
@@ -404,6 +562,78 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 				hctx.lineJoin = 'round';
 				strokeRuns(hctx, hValues, (j, v) => [xFrac(j) * hw, PROFILE_H - pad - hf(v) * (PROFILE_H - 2 * pad)]);
 			}
+		}
+	}
+
+	/** Profiles for classes (colour strips) and comparisons (two strips or two lines). */
+	function drawProfilesExtra() {
+		const pad = 4;
+		const strips = !!categories && mode !== 'difference';
+		const vA = sel ? colSlice(rows, sel[1]) : [];
+		const hA = sel ? rowSlice(rows, sel[0]) : [];
+		const vB = sel && ref ? colSlice(ref, sel[1]) : [];
+		const hB = sel && ref ? rowSlice(ref, sel[0]) : [];
+		let vf = (v: number) => v;
+		let hf = (v: number) => v;
+		if (strips) for (const el of [vLo, vHi, hLo, hHi]) el.textContent = '';
+		else {
+			vf = pairScale(vA, vB, vLo, vHi);
+			hf = pairScale(hA, hB, hLo, hHi);
+		}
+		const yEdge = (k: number): [number, number] => [yMap.edges[k] * H, yMap.edges[k + 1] * H];
+		const frame = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+			ctx.lineWidth = 1;
+			ctx.strokeStyle = colors.grid;
+			ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+		};
+		const lines = (ctx: CanvasRenderingContext2D, a: Array<number | null>, b: Array<number | null>, at: (k: number, v: number) => [number, number]) => {
+			ctx.lineWidth = 1.25;
+			ctx.lineJoin = 'round';
+			if (b.length) {
+				ctx.strokeStyle = colors.accent;
+				ctx.setLineDash([4, 3]);
+				strokeRuns(ctx, b, at);
+				ctx.setLineDash([]);
+			}
+			ctx.strokeStyle = colors.line;
+			strokeRuns(ctx, a, at);
+		};
+		const cross = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) => {
+			ctx.lineWidth = 1;
+			ctx.strokeStyle = colors.muted;
+			ctx.beginPath();
+			ctx.moveTo(x0, y0);
+			ctx.lineTo(x1, y1);
+			ctx.stroke();
+		};
+		// vertical profile at the selected column
+		const vw = vProf.clientWidth;
+		const vctx = vw > 0 ? sizeCanvas(vCanvas, vw, H) : null;
+		if (vctx) {
+			frame(vctx, vw, H);
+			if (sel && strips) {
+				const mid = vw / 2;
+				if (ref) {
+					fillStrip(vctx, vA, yEdge, [pad, mid - 1], true);
+					fillStrip(vctx, vB, yEdge, [mid + 1, vw - pad], true);
+				} else fillStrip(vctx, vA, yEdge, [pad, vw - pad], true);
+			} else if (sel) lines(vctx, vA, vB, (i, v) => [pad + vf(v) * (vw - 2 * pad), yFrac(i) * H]);
+			if (hover) cross(vctx, 0, yFrac(hover[0]) * H, vw, yFrac(hover[0]) * H);
+		}
+		// horizontal profile at the selected row
+		const hw = hProf.clientWidth;
+		const hctx = hw > 0 ? sizeCanvas(hCanvas, hw, PROFILE_H) : null;
+		if (hctx) {
+			frame(hctx, hw, PROFILE_H);
+			const xEdge = (k: number): [number, number] => [xMap.edges[k] * hw, xMap.edges[k + 1] * hw];
+			if (sel && strips) {
+				const mid = PROFILE_H / 2;
+				if (ref) {
+					fillStrip(hctx, hA, xEdge, [pad, mid - 1], false);
+					fillStrip(hctx, hB, xEdge, [mid + 1, PROFILE_H - pad], false);
+				} else fillStrip(hctx, hA, xEdge, [pad, PROFILE_H - pad], false);
+			} else if (sel) lines(hctx, hA, hB, (j, v) => [xFrac(j) * hw, PROFILE_H - pad - hf(v) * (PROFILE_H - 2 * pad)]);
+			if (hover) cross(hctx, xFrac(hover[1]) * hw, 0, xFrac(hover[1]) * hw, PROFILE_H);
 		}
 	}
 
@@ -491,7 +721,7 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 
 	container.replaceChildren(root);
 
-	const init = options.initial;
+	const init = options.initial ?? data.initial;
 	if (init && (init.x !== undefined || init.y !== undefined)) {
 		const j = init.x !== undefined ? nearestIndex(xs, init.x) : Math.floor(xs.length / 2);
 		const i = init.y !== undefined ? nearestIndex(ys, init.y) : Math.floor(ys.length / 2);

@@ -1,0 +1,81 @@
+---
+title: "Producción: modelos fundacionales de series de tiempo"
+description: Un modelo de pronóstico preentrenado, usado sin ajuste, contra Arps y la línea base estadística del lab 5.1 en los mismos 30 pozos de prueba de la ANP. Dónde ayuda, dónde falla y cómo verificarlo.
+sidebar:
+  order: 1
+---
+
+import FrontierFan from '../../../../components/FrontierFan.astro';
+
+## Qué es
+
+Un **modelo fundacional de series de tiempo** es una red neuronal preentrenada con una cantidad enorme de series de tiempo de muchos dominios (energía, comercio, tráfico, clima y curvas sintéticas). Le das la historia de una serie y devuelve cuantiles para los próximos pasos. No se ajusta nada a tu pozo: a esto se le llama pronóstico **zero-shot** (sin entrenamiento).
+
+Aquí usamos **Chronos-Bolt-small** (Amazon, 48 M de parámetros, 191 MB de pesos). Entrega P10, P50 y P90 directamente. Le dimos la tasa mensual de petróleo de cada pozo igual que en el lab 5.1 y lo evaluamos con el mismo protocolo: los mismos 30 pozos de prueba, los mismos orígenes móviles cada 6 meses, el mismo horizonte de 12 meses, y solo se califican los meses objetivo publicados y en producción. Para la columna calibrada, sus bandas se ensancharon con los 20 pozos de calibración del lab 5.1 (conformal dividido, por horizonte), igual que Arps.
+
+Probamos dos entradas:
+
+- **cruda:** la serie tal como se publica, con los ceros de los pozos cerrados. Es lo que obtienes si pegas la columna tal cual.
+- **enmascarada:** los meses cerrados (definición del lab 5.1) se quitan y se rellenan con interpolación lineal.
+
+## Cómo se comporta
+
+La figura abre en el pozo 7-GC-8-RN a mediados de 2018. El pozo tiene solo 51 meses de historia, tres ceros por cierre, un pico corto de 30 bbl/d y huecos. Arps, ajustado a esa ventana, pone su P50 en 22.8 bbl/d. Chronos pone su P50 en 11.0 bbl/d. El pozo produjo entre 10.4 y 12.6 bbl/d el año siguiente: la banda cruda de Chronos contuvo 12 de 12 meses, la de Arps 0 de 12. Mueve el deslizador, cambia las bandas entre crudas y calibradas, y elige otros pozos.
+
+<FrontierFan lang="es" src="/data/frontier/production/demo.json" well="7-GC-8-RN" />
+
+En todos los pozos de prueba:
+
+| Método (30 pozos de prueba, horizonte de 12 meses) | Cobertura cruda de P10–P90 | Cobertura calibrada (1–3 / 4–6 / 7–12 meses) | Error mediano del P50 | Sesgo mediano del P50 | P90/P10 mediano, calibrado |
+|---|---|---|---|---|---|
+| Chronos-Bolt-small, entrada cruda | 81.0 % | 82.2 % (82 / 81 / 83) | 33.6 % | +4.2 % | 5.77 |
+| Chronos-Bolt-small, cierres enmascarados | 78.5 % | 83.0 % (83 / 82 / 83) | 32.1 % | +7.8 % | 4.86 |
+| Arps, bootstrap de residuos (lab 5.1) | 54.8 % | 81.0 % (82 / 81 / 81) | 35.6 % | −11.2 % | 5.46 |
+| Línea base estadística (lab 5.1) | 71.4 % | 79.8 % (80 / 80 / 80) | 33.9 % | +1.4 % | 4.80 |
+
+Chronos calificó 9,122 puntos, Arps 8,859 (Arps omite orígenes con menos de 12 meses productivos en su ventana) y la línea base 9,088. La banda promete 80 %. Las filas de Arps y de la línea base son los números del lab 5.1, corridos de nuevo con el mismo script.
+
+Lo que hace bien:
+
+- **Sin ajuste, y bandas crudas honestas en promedio.** Su P10–P90 crudo contuvo el 81 % de los meses productivos sin calibración. Arps contuvo el 55 % antes de calibrar.
+- **Pozos ruidosos.** Comparando punto por punto en los mismos 8,859 puntos, su P50 quedó más cerca del real que el de Arps en el 53.7 % (56.1 % con cierres enmascarados). La simple línea base estadística también logra 53.7 %.
+- **No es magia.** Su error mediano (33.6 %) es casi el de la línea base (33.9 %). Un modelo preentrenado que "conoce" millones de series no le gana por mucho a "mantener el nivel reciente" en tasas mensuales de campo.
+
+## Dónde falla
+
+Los promedios esconden los casos que le importan a un ingeniero. Cobertura de la banda cruda y error mediano del P50, separados por tipo de origen:
+
+| Tipo de origen (puntos de prueba) | Cobertura Chronos | Error P50 Chronos | Cobertura Arps (cruda) | Error P50 Arps |
+|---|---|---|---|---|
+| Cambio de escalón: la mediana del año siguiente difiere del nivel reciente en más de 1.5× (3,090) | **67 %** (88 % en el resto) | **63 %** (25 % en el resto) | 41 % | 63 % |
+| Mes cerrado en los últimos 12 meses de historia (2,112) | 82 % | **48 %** (30 % en el resto) | 49 % | 45 % |
+| Historia corta, 48 meses o menos (970) | 76 % (82 % en el resto) | 31 % | 46 % | 40 % |
+
+**Ceros por cierre.** Elige el pozo 7-TQ-141-BA. Su historia hasta enero de 2019 termina en tres meses casi muertos: 0.28, 0 y 0 bbl/d. Chronos no sabe que un cero significa "el pozo estuvo cerrado". Lo lee como el nuevo nivel: P50 de 0.0 bbl/d el primer mes, 1.8 bbl/d en el mes 12, P90 de 11.3 bbl/d como máximo. Tras un mes más cerrado, el pozo volvió a 9.8–14.0 bbl/d. **Ninguno de los 11 meses productivos cayó dentro de la banda de Chronos.** Arps, que excluye los cierres de su ajuste (lab 5.1), tenía su P50 en 7.4 bbl/d y su banda calibrada contuvo los 11. Enmascarar los cierres baja el error de Chronos después de cierres de 48 % a 41 %, pero es una decisión de ingeniería que el modelo no toma por ti.
+
+**Cambios de escalón tras un workover o una intervención.** Elige 9-CP-866-SE, mediados de 2016. La tasa había subido a 49 bbl/d; al mes siguiente el pozo cayó a 34 bbl/d y luego a 11–18 bbl/d. Chronos extrapoló el nivel reciente (P50 de 45 bbl/d, P10 de 36 a 22 bbl/d): **0 de 12 meses dentro**. Arps tampoco previó la caída, pero su banda era ancha (P10 calibrado de 4.8 bbl/d) y contuvo los 12. Ningún modelo pronostica un evento que no está en la historia; lo que importa es si la banda lo admite.
+
+**Bandas demasiado seguras donde importa.** En promedio las bandas crudas de Chronos son honestas (81 %). En los casos difíciles no lo son: 67 % después de un cambio de escalón, 76 % con historias cortas. La calibración en pozos reservados sigue siendo necesaria. Llevó la cobertura total a 82–83 %, pero un solo ensanchamiento por horizonte no arregla una banda que es angosta justo en los pozos que te importan.
+
+## Madurez
+
+- **Los modelos son resultados de investigación con herramientas de producción.** Chronos se publicó en 2024 ([arXiv 2403.07815](https://arxiv.org/abs/2403.07815)): en 42 conjuntos de datos superó a los modelos clásicos en los que estaban en su corpus de entrenamiento y fue "comparable y ocasionalmente superior" sin entrenamiento en los nuevos. Chronos-2 (octubre de 2025, [arXiv 2510.15821](https://arxiv.org/abs/2510.15821)) agrega covariables y varias series. TimesFM (Google, ICML 2024, [arXiv 2310.10688](https://arxiv.org/abs/2310.10688)) reporta una precisión sin entrenamiento "cercana" a la de modelos supervisados. La ficha del modelo dice que Chronos-Bolt está disponible en Amazon SageMaker JumpStart; la de TimesFM dice que el checkpoint "no es un producto con soporte oficial de Google".
+- **Los benchmarks son generales, no de campo.** GIFT-Eval ([arXiv 2410.10393](https://arxiv.org/abs/2410.10393)) cubre 23 conjuntos de datos en siete dominios; ninguno es producción de pozos. Un estudio con datos de la nube ([arXiv 2502.12944](https://arxiv.org/abs/2502.12944)) encontró que muchos modelos fundacionales conocidos fueron "superados de forma consistente por líneas base lineales simples" en ese dominio.
+- **En pronóstico de producción sigue siendo investigación.** Un artículo de 2026 con más de 35,000 pozos ([arXiv 2609.22643](https://arxiv.org/abs/2609.22643)) encontró que su modelo de difusión era "competitivo con, pero no superior a" los pronosticadores transformer en ensamble, con intervalos calibrados solo después de ajustar un factor de dispersión por jurisdicción. En las fuentes que abrimos no encontramos ningún despliegue de campo publicado de un modelo fundacional sin entrenamiento para pronósticos de producción de pozos.
+
+## Costo
+
+- **Tiempo en una laptop (esta corrida, CPU de escritorio de 16 hilos, 4 hilos usados, sin GPU):** Chronos-Bolt-small corrió los 1,568 pronósticos de los pozos de calibración y prueba en 11.9 s (7.6 ms por pronóstico; 9.5 ms enmascarado) tras 14 s de carga. El bootstrap de Arps más la línea base del lab 5.1 tardó 37.8 s para los mismos orígenes (24 ms por origen). Con la máquina ocupada, la misma corrida de Chronos tardó unos 4 minutos. La primera corrida descarga 191 MB.
+- **TimesFM 2.5 (200 M de parámetros, 925 MB, unos 2 minutos de descarga)** no entró en el presupuesto: en esta CPU, sin `torch.compile`, 64 pronósticos tardaron 545 s (8.5 s cada uno) con otros trabajos corriendo. El backtest completo tomaría horas, así que no está en la tabla.
+- **Licencia:** Chronos-Bolt-small, Chronos-2 y TimesFM 2.5 son Apache-2.0 en sus fichas de Hugging Face (`amazon/chronos-bolt-small`, `amazon/chronos-2`, `google/timesfm-2.5-200m-pytorch`): pesos abiertos, uso comercial permitido. Software usado: `chronos-forecasting` 3.0.0, `timesfm` 3.0.2, PyTorch 2.15 CPU.
+- **Reproducir:** `site/scripts/frontier_production.py` (con semilla; usa el código del lab 5.1 para la división, los orígenes, Arps, la línea base y el ensanchamiento conforme). Los números están en `site/public/data/frontier/production/results.json`.
+
+## Cómo verificarlo con el lab 5.1
+
+Un modelo fundacional es un método más en el backtest del [lab 5.1](../../m5/5-1/), no un reemplazo:
+
+1. **Misma división, mismos orígenes.** Califícalo en pozos reservados, por pozo, con orígenes móviles. Un abanico que se ve bien (como 7-GC-8-RN arriba) no prueba nada.
+2. **Cobertura, no apariencia.** Cuenta cuántas veces el real cae dentro de P10–P90, por horizonte, y después calibra con pozos aparte.
+3. **Separa los casos difíciles.** Reporta la cobertura después de cierres, después de cambios de escalón y con historias cortas, no solo el promedio. Ahí es donde Chronos bajó a 67 %.
+4. **Decide qué significa un cero.** El modelo trata un cierre como producción. Enmascáralo, o pronostica la tasa productiva y el riesgo de cierre por separado, como hace el lab 5.1.
+5. **Gánale a la línea base.** Si no supera con claridad a "mantener el nivel reciente", la dependencia extra no vale la pena.

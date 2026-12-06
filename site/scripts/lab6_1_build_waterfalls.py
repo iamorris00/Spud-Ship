@@ -8,7 +8,9 @@ Inputs (never committed):
   $SPUDSHIP_DATA_DIR/forge16b-dts/forge16b_dts_5min.npz   site/scripts/lab6_1_fetch_forge16b_dts.py
 Outputs (committed, each < 1.5 MB):
   site/public/data/lab6-1/sw1_dts_departure.json   SYNTHETIC: T minus the stated geothermal baseline (TVD), degC
-  site/public/data/lab6-1/forge16b_dts.json        REAL: FORGE 16B(78)-32 temperature, degC, first 79 h
+  site/public/data/lab6-1/forge16b_dts.json        REAL: FORGE 16B(78)-32, change in temperature since the first
+                                                   trace (T - T at t=0), degC, first 79 h, cropped to the interval
+                                                   with the events (CROP_TOP_M to the bottom of the down leg)
 
 Deterministic: no randomness; numbers rounded to 0.01 degC. Detection uses the reference solution
 assistant/src/spudship_assistant/dts.py (imported from the repository, not installed).
@@ -31,6 +33,8 @@ from spudship_assistant.dts import BaselineError, check_waterfall, confirm_zones
 DATA = Path(os.environ.get("SPUDSHIP_DATA_DIR", Path.home() / ".spudship" / "data"))
 OUT = ROOT / "site" / "public" / "data" / "lab6-1"
 FT = 0.3048
+EVENT_DT_C = 15.0     # a "cold event": at least this much below the first trace (the single-trace scatter is ~1 degC)
+CROP_TOP_M = 2700.0   # top of the FORGE panel: the events start at 2,975 m; ~275 m of quiet fibre stay above for contrast
 
 
 def rows(values: np.ndarray) -> list:
@@ -130,19 +134,45 @@ def real() -> None:
                         for q, ok in res) or "none"
         print(f"  t={hours[j]:.1f} h: {txt}")
 
+    # Waterfall: the change since the first trace, on the 20-min grid, every depth sample, cropped to the events.
     tcols = np.arange(0, hours.size, 4)
-    keep = np.arange(0, md.size, 4)
+    dT = V[:, tcols] - V[:, [0]]
+    cold = np.nonzero((dT <= -EVENT_DT_C).any(axis=1))[0]
+    print(f"  change since the first trace (20-min grid): cells >= {EVENT_DT_C:.0f} degC colder lie in "
+          f"{md[cold].min():.1f}-{md[cold].max():.1f} m MD ({md[cold].min() / FT:,.0f}-{md[cold].max() / FT:,.0f} ft)")
+    quiet = (md >= CROP_TOP_M) & (md < md[cold].min())
+    print(f"  {CROP_TOP_M:.0f}-{md[cold].min():.0f} m MD (shown above the events): change {np.nanmin(dT[quiet]):+.1f} to "
+          f"{np.nanmax(dT[quiet]):+.1f} degC; whole fibre above the events: {np.nanmin(dT[md < md[cold].min()]):+.1f} to "
+          f"{np.nanmax(dT[md < md[cold].min()]):+.1f} degC")
+    keep = md >= CROP_TOP_M
+    D = dT[keep]
+    i, j = np.unravel_index(int(np.nanargmin(D)), D.shape)
+    zc, tc_h = float(md[keep][i]), float(hours[tcols][j])
+    print(f"  coldest event: {D[i, j]:+.2f} degC at {zc:.1f} m MD, t={tc_h:.2f} h "
+          f"({V[keep][i, 0]:.2f} -> {V[keep][i, tcols[j]]:.2f} degC); largest rise {np.nanmax(D):+.2f} degC; "
+          f"panel {md[keep][0]:.1f}-{md[keep][-1]:.1f} m MD, {int(keep.sum())} depths x {tcols.size} traces")
+    # Colour limits: a few glitch cells (up to +122 degC) would set a +/-122 degC scale and wash the event out.
+    # Clip symmetrically at the 98th percentile of |change| in the event zone, rounded to 10 degC.
+    ev = np.abs(D[md[keep] >= md[cold].min()])
+    clip = float(np.round(np.nanpercentile(ev, 98) / 10.0) * 10.0)
+    print(f"  colour limits: 98th percentile of |change| at {md[cold].min():.0f}-{md[-1]:.0f} m MD = "
+          f"{np.nanpercentile(ev, 98):.1f} degC -> +/-{clip:.0f} degC; {int((np.abs(D) > clip).sum())} of {D.size} cells beyond")
     doc = {
-        "title": "Utah FORGE 16B(78)-32 DTS, from 2 April 2024 17:57 UTC",
+        "title": "Utah FORGE 16B(78)-32 DTS: change since the first trace (2 April 2024 17:57 UTC)",
         "x": {"label": "Time since 2024-04-02 17:57 UTC", "unit": "h", "values": [round(float(h), 3) for h in hours[tcols]]},
         "y": {"label": "Depth MD from KB (fibre)", "unit": "m", "values": [round(float(z), 1) for z in md[keep]], "direction": "down"},
-        "z": {"label": "Temperature", "unit": "°C", "values": rows(V[keep][:, tcols])},
-        "colormap": "thermal",
+        "z": {"label": "T minus first trace", "unit": "°C", "values": rows(D)},
+        "colormap": "diverging",
+        "initial": {"x": round(tc_h, 3), "y": round(zc, 1)},
+        "range": [-clip, clip],
         "provenance": {"synthetic": False, "licence": "CC-BY-4.0",
                        "note": ("Jurick, D., & Guzik, A. (2024). Utah FORGE: Well 16B(78)-32 Distributed Temperature Sensing Data "
                                 "from April and May 2024 [Data set]. Geothermal Data Repository. https://doi.org/10.15121/2407047. "
-                                "CC BY 4.0. Changes: first 79 h of the first HDF5 file, every 40th 30 s trace (20 min) and every "
-                                "4th depth sample, degF to degC, ft to m, down leg of the fibre only (0-10,050 ft).")},
+                                "CC BY 4.0. Changes: first 79 h of the first HDF5 file, every 40th 30 s trace (20 min), degF to "
+                                f"degC, ft to m, down leg of the fibre only, cropped to {CROP_TOP_M:,.0f}-{md[-1]:,.0f} m MD; each "
+                                f"trace minus the first trace (t = 0). Colour scale clipped at +/-{clip:.0f} degC (98th percentile "
+                                f"of |change| below {md[cold].min():,.0f} m MD); larger changes show at full colour, the readout "
+                                "and the profiles keep the true values.")},
     }
     write(doc, "forge16b_dts.json")
 

@@ -1,0 +1,97 @@
+---
+title: "IA de frontera · Perforación"
+description: Un modelo de base para series de tiempo, sin entrenamiento, como detector de influjos y comparado con las capas del lab 3.2; y un agente con herramientas sobre reportes diarios, paso a paso.
+sidebar:
+  label: Perforación
+  order: 4
+---
+
+import TimeSeriesChart from '../../../../components/TimeSeriesChart.astro';
+import AgentTrace from '../../../../components/AgentTrace.astro';
+
+Dos técnicas de los últimos dos años, ambas corridas aquí sobre datos que ya conoces de los labs 3.2 y 3.3.
+
+## 1 · Qué es
+
+**Un modelo de base para series de tiempo** es un pronosticador preentrenado con una enorme colección de series sin relación entre sí, que se usa sin entrenarlo con tus datos ("zero-shot"). Usamos Chronos-Bolt (Small), 48 M de parámetros, Apache-2.0. Le damos los últimos 64 minutos de una señal y devuelve P10, P50 y P90 del minuto siguiente. El **puntaje de anomalía** es qué tan lejos cae el valor real del pronóstico: `(observado - P50) / (P90 - P10)`. Positivo significa más de lo que el modelo esperaba. La alarma suena cuando el puntaje se mantiene sobre un límite durante 60 s. No se ajusta nada con datos de perforación; solo se calibra el límite en los pozos de validación, con la regla del lab 3.2.
+
+**Un agente con herramientas** es un modelo de lenguaje que decide qué función llamar, lee el resultado y vuelve a llamar hasta responder. Aquí las herramientas son las funciones de reportes del lab 3.3.
+
+> **Datos sintéticos en la parte 1.** Los pozos son los pozos `synthwell` del lab 3.2 (CC BY 4.0). Misma partición, misma máscara de conexión, misma regla: máximo 0.5 falsas alarmas por turno de 12 h (cota del 95 % en los pozos de validación), y el adelanto en minutos antes que la cuadrilla. Pozos de prueba 42 43 44; pozos nuevos 101 a 104. No se calibró nada más.
+
+## 2 · Cómo se comporta (demo 1: la ventana del influjo)
+
+Pozo SW-1 (semilla 42), 14:45 a 19:45 UTC, en intervalos de 30 s. Los carriles muestran la señal observada con el pronóstico del modelo, el puntaje de anomalía con y sin máscara de conexión, la ventana del influjo (0/1, desde el inicio hasta el cierre) y tres alarmas. Arrastra para acercar.
+
+<TimeSeriesChart
+	lang="es"
+	src="/data/frontier/drilling/fm_kick_window.es.json"
+	lanes={[
+		{ channels: ['dq', 'dq_p50'], colors: ['muted', 'accent'], size: 1.3 },
+		{ channels: ['pit', 'pit_p50'], colors: ['muted', 'accent'], size: 1.3 },
+		{ channels: ['z_nomask', 'z_masked'], colors: ['c3', 'c1'], size: 1.3 },
+		{ channels: ['kick_window'], min: 0, max: 1, colors: ['c5'], size: 0.5 },
+		{ channels: ['alarm_fm_nomask'], min: 0, max: 1, colors: ['c3'], size: 0.5 },
+		{ channels: ['alarm_fm_masked'], min: 0, max: 1, colors: ['c1'], size: 0.5 },
+		{ channels: ['alarm_cusum'], min: 0, max: 1, colors: ['c2'], size: 0.5 },
+	]}
+/>
+
+Cómo leerlo: el naranja es el pronóstico del modelo; el gris, lo que pasó. El carril del puntaje sin máscara (morado) salta en cada conexión, porque el caudal de salida sí supera al de entrada durante dos minutos después de apagar las bombas y el modelo no tiene cómo saber que es normal. El puntaje con máscara (verde) tiene huecos ahí. Los carriles de alarma usan los límites calibrados en los pozos de validación.
+
+### Resultados por pozo, contra las capas del lab 3.2
+
+Primero falsas alarmas por turno de 12 h y adelanto, como en el lab. El adelanto son los minutos antes de que la cuadrilla detecte el influjo; los influjos detectados se cuentan sobre los de esos pozos.
+
+| Detector | Prueba 42 43 44 | Nuevos 101-104 |
+|---|---|---|
+| Lab 3.2 umbral | 0.00 FA/turno, 3/3, adelanto 5.7-5.8 min | 0.06 FA/turno, 4/4, adelanto 5.7-6.0 min |
+| Lab 3.2 CUSUM | 0.16 FA/turno, 3/3, adelanto 6.0-6.2 min | 0.34 FA/turno, 4/4, adelanto 6.2-6.3 min |
+| Lab 3.2 novedad (ML) | 0.00 FA/turno, 3/3, adelanto 5.3-6.3 min | 0.00 FA/turno, 4/4, adelanto 5.3-5.5 min |
+| Modelo de base, solo desbalance de caudal, con máscara (límite 1.0) | 0.08 FA/turno, **2/3**, adelanto 6.0-6.2 min | 0.06 FA/turno, **3/4**, adelanto 5.8-6.0 min |
+| Modelo de base, caudal + tanque, con máscara (límite 6.0) | 0.08 FA/turno, **0/3** | 0.11 FA/turno, **0/4** |
+
+Lo que detecta sin ajuste: el puntaje del desbalance de caudal encuentra 5 de los 7 influjos, unos 6 minutos antes que la cuadrilla, sin etiquetas de influjo y sin diseñar variables. Su límite solo se fijó para cumplir la tasa de falsas alarmas en los pozos de validación. Las tres capas del lab 3.2 encontraron 7 de 7 y una de ellas (novedad ML) no tuvo falsas alarmas en unos 30 turnos (prueba más nuevos), así que el modelo de base no es mejor aquí. Está en el mismo rango con menos trabajo, y pierde influjos que ellas no pierden.
+
+Lo que no hace: al añadir el puntaje del volumen del tanque (tomando el mayor de los dos puntajes) perdió todos los influjos. Con el límite que mantiene bajas las falsas alarmas, el puntaje del tanque solo detecta 0 de 7 influjos y sus únicas alarmas (3 en 30 turnos) caen sobre adiciones de lodo. No investigué por qué ni lo ajusté más; es una falla que se reporta, no que se esconde.
+
+## 3 · Dónde falla: sin máscara de conexión
+
+Mismo límite con máscara (6.0), los mismos 7 pozos de prueba y nuevos, quitando la máscara de la alarma:
+
+| Límite | Falsas alarmas (30.2 turnos) | por turno | En conexiones | En adiciones de lodo | Otras | Influjos detectados |
+|---|---|---|---|---|---|---|
+| 6.0 (calibrado con máscara) | 85 | 2.82 | 79 | 3 | 3 | 0/7 |
+| 3.0 (más sensible) | 173 | 5.74 | 144 | 25 | 4 | 0/7 |
+
+Ambos están muy por encima del límite de 0.5: 2.82 alarmas por turno es una cada 4 horas, la bocina a la que el chango le puso un trapo en el lab 3.2. Un modelo de base no sabe qué es una conexión. La máscara es conocimiento del estado del equipo que hay que aportar; en este experimento 79 de las 85 alarmas caen en conexiones y 3 en adiciones de lodo. Con el límite más bajo las adiciones de lodo (un escalón de 3 m³ que el modelo no puede pronosticar) pesan mucho más: 25 alarmas.
+
+Tampoco "aprendió" que una adición de lodo es normal. Con la máscara puesta, las únicas falsas alarmas del puntaje combinado fueron sobre esas adiciones (1 en los 3 pozos de prueba y 2 en los 4 nuevos).
+
+## 4 · Qué tan madura es
+
+- **Pronóstico:** el artículo de Chronos (Ansari et al., arXiv 2403.07815, marzo de 2024, que abrí) reporta una precisión zero-shot "comparable y a veces superior" a modelos entrenados con cada conjunto, sobre 42 conjuntos de referencia. La ficha del modelo Chronos-Bolt (Hugging Face, `amazon/chronos-bolt-small`) dice que se entrenó con casi 100 mil millones de observaciones y remite a un modelo más nuevo, Chronos-2 (arXiv 2510.15821, octubre de 2025). O sea, el modelo usado aquí ya no es el más reciente.
+- **Detección de anomalías y perforación:** esas fuentes evalúan pronóstico, no detección de anomalías ni influjos. No encontré una evaluación publicada de un modelo de base para detectar influjos, y no busqué de forma exhaustiva. Trátalo como investigación. Los números de arriba vienen de pozos sintéticos con un influjo cada uno.
+- **Agentes con herramientas:** el patrón de razonar y actuar de forma intercalada viene del artículo ReAct (Yao et al., arXiv 2210.03629, octubre de 2022, que abrí). En reportes diarios, el lab 3.3 es la evidencia propia del curso de hasta dónde llegan un extractor por reglas y un verificador.
+
+## 5 · Cuánto cuesta
+
+- **Licencia:** Apache-2.0 para los pesos (según la ficha del modelo) y para el código `chronos-forecasting` (archivo LICENSE de su repositorio). Verificado el 5 dic 2026.
+- **Cómputo (solo CPU, 4 hilos):** 68,288 pronósticos (11 pozos, dos señales, uno por minuto) tomaron 756.7 s de CPU, 193.5 s de reloj, 11.1 ms de CPU por pronóstico. El script completo, con las capas del lab 3.2 y la calibración, tomó 770.3 s de CPU. Las capas del lab 3.2 necesitan 12.2 s para los mismos pozos. En vivo sobre un pozo, un pronóstico por señal por minuto es trivial; el costo pesa cuando re-evalúas muchos pozos o muchas señales.
+- **Instalación:** `torch` y `chronos-forecasting`, una descarga de pesos; script `site/scripts/frontier_drilling.py`.
+
+## 6 · Demo 2: un agente con herramientas sobre los reportes diarios
+
+La pregunta: **¿qué causó el NPT del 10 nov 2020?** Los datos son los reportes diarios de Utah FORGE 16A(78)-32. Aquí no se llama a ningún modelo de lenguaje. Cada llamada a herramienta de abajo se **ejecutó de verdad** con el script `site/scripts/frontier_agent_trace.py` y las funciones del lab 3.3 (`ddr.py`), y la salida es lo que devolvieron. La narración y los borradores del agente entre llamadas están **escritos para el curso** para mostrar los dos lugares donde un agente suele equivocarse, y una verificación real atrapa cada uno.
+
+<AgentTrace lang="es" src="/data/frontier/drilling/agent_trace.es.json" />
+
+Qué llevarse: el agente solo acertó porque un programa lo revisó. El primer borrador sumó horas de dos copias del mismo reporte (20.0 h en vez de 10.0 h; la verificación de balance mostró 48.0 h de eventos contra 24.0 h del reporte). El segundo citó una línea que no dice la causa (`verify_events` la rechaza, "quote not on p.1 l.69"). Ninguna verificación prueba que el significado sea correcto: la línea 65 dice "Frontier Rig on NPT" dentro de una fila con código Trips y sin código de NPT, y la respuesta se lo deja al ingeniero.
+
+## 7 · Cómo verificarla, con lo aprendido en los labs 3.2 y 3.3
+
+1. **Particiona por pozo y guarda un conjunto nuevo.** Calibra el límite solo en los pozos de validación; lee los de prueba una vez; genera pozos nuevos después de congelar la regla.
+2. **Cuenta primero las falsas alarmas por turno.** Un detector callado en esta ventana puede dar 2.8 alarmas por turno sin la máscara. Desglosa la atribución: conexiones, adiciones de lodo, otras.
+3. **Adelanto frente a la cuadrilla, no exactitud.** Reporta los influjos perdidos por pozo. Combinar dos puntajes escondió una pérdida que cada puntaje por separado no tenía.
+4. **Pregunta qué no puede saber el modelo.** El estado del equipo (bombas apagadas), las adiciones de lodo y los cambios de sensor los tienes que aportar tú.
+5. **Para agentes:** cada línea citada pasa por `verify_events`; cada total pasa por el TOTAL HRS del propio reporte; y el ingeniero lee los puntos abiertos.

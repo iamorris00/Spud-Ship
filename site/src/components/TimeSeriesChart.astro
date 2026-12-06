@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import '../../../components/timeseries-chart/src/timeseries-chart.css';
-import type { LaneSpec } from '../../../components/timeseries-chart/src/index.ts';
+import type { BandSpec, LaneSpec } from '../../../components/timeseries-chart/src/index.ts';
 import { t, type Lang } from '../data/course';
 
 interface Props {
@@ -15,10 +15,24 @@ interface Props {
 	lanes?: LaneSpec[];
 	/** Lane plot height in CSS px (phones get 70 %). */
 	laneHeight?: number;
+	/** Labelled time windows, by time or by event kind (`from`/`to`). A `label` that is a key of
+	 *  i18n `timeseries.marks` is translated; any other text is shown as given. */
+	bands?: BandSpec[];
+	/** Spans greyed out over the data; `offBottom: true` greys out the off-bottom runs. `label` as for bands. */
+	excluded?: { spans?: BandSpec[]; offBottom?: boolean; label?: string };
 }
 
-const { lang, src, lanes, laneHeight = 56 } = Astro.props;
+const { lang, src, laneHeight = 56 } = Astro.props;
 const s = t(lang).timeseries;
+const marks: Record<string, string> = s.marks ?? {};
+const tr = (label?: string) => (label === undefined ? undefined : (marks[label] ?? label));
+const lanes = Astro.props.lanes?.map((l) => (l.thresholds ? { ...l, thresholds: l.thresholds.map((th) => ({ ...th, label: tr(th.label) })) } : l));
+const bands = Astro.props.bands?.map((b) => ({ ...b, label: tr(b.label) }));
+const excluded = Astro.props.excluded && {
+	...Astro.props.excluded,
+	label: tr(Astro.props.excluded.label),
+	spans: Astro.props.excluded.spans?.map((b) => ({ ...b, label: tr(b.label) })),
+};
 // `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
 const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
 const sitePath = src.replace(/^\/+/, '');
@@ -47,8 +61,12 @@ const labels = {
 	p10p90: s.p10p90,
 	p50: s.p50,
 	timeNotIncreasing: s.timeNotIncreasing,
+	months: s.months,
+	excluded: s.excluded,
+	flagOn: s.flagOn,
+	flagOff: s.flagOff,
 };
-const config = { labels, eventLabels: s.events, lanes, laneHeight, locale: lang };
+const config = { labels, eventLabels: s.events, lanes, laneHeight, locale: lang, bands, excluded };
 ---
 
 <figure class="tsc-figure not-content">

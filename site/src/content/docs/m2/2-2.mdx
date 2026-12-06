@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import TimeSeriesChart from '../../../components/TimeSeriesChart.astro';
+
 **Well stage:** Spud · **Craft step:** Tool up · **Discipline:** drilling · **Time:** 60–90 min
 
 **Acceptance criterion:** the dashboard shows every channel with its unit (or "unit not stated"), greys out off-bottom time, and never averages a drilling parameter over off-bottom rows.
@@ -19,7 +21,29 @@ They were both reading the same data. The report averaged ROP over every row, in
 
 ## 2 · Visual card: the rig's heartbeat
 
-Open the [streaming chart](../../components/timeseries-chart/): WOB, RPM, torque and ROP moving together.
+Real 10-second data from Utah FORGE 16A(78)-32: 24 November 2020, 13:00 to 20:45 on the rig clock. Two stands are drilled, then the bit comes off bottom to circulate and trip out. Hatched grey marks the time the bit is off bottom (the rig's own On Bottom flag). The two dashed lines in the ROP lane are the same channel averaged two ways.
+
+<TimeSeriesChart
+	lang="en"
+	src="/data/forge-16a78-32/drilling_window.json"
+	lanes={[
+		{ channels: ['wob'], colors: ['c1'] },
+		{ channels: ['rpm'], colors: ['c2'] },
+		{ channels: ['torque'], colors: ['c3'] },
+		{
+			channels: ['rop'],
+			colors: ['c4'],
+			min: 0,
+			max: 80,
+			size: 1.8,
+			thresholds: [
+				{ value: 'rop_mean_all_rows_ft_h', label: 'ropMeanAll', color: 'ink' },
+				{ value: 'rop_mean_on_bottom_ft_h', label: 'ropMeanOnBottom', color: 'accent' },
+			],
+		},
+	]}
+	excluded={{ offBottom: true, label: 'offBottomExcluded' }}
+/>
 
 | Channel | What it tells you | What to watch |
 |---|---|---|
@@ -29,6 +53,8 @@ Open the [streaming chart](../../components/timeseries-chart/): WOB, RPM, torque
 | **ROP** (ft/h) | How fast the hole gets deeper | Zero whenever the bit is off bottom |
 
 When all four rise and fall together, the rig is drilling. When they all go flat, the bit is off bottom: a connection, a survey or a trip. That flat time is real and costly, but it is not drilling speed. Grey it out, and keep it out of every drilling average.
+
+In this window, ROP averaged over every row is **14.4 ft/h**. Averaged only while the bit is on bottom (1,673 of 2,769 rows, 60.4%), it is **23.8 ft/h**. Every off-bottom row reads 0 ft/h, so counting them cuts the average by about 40%. The ROP lane is fixed at 0–80 ft/h, so a few on-bottom spikes (up to 211 ft/h) run off the top; the readout marks them "off scale". Hover over the chart, or focus it and use ← →, to read every channel at one moment. The [chart's own page](../../components/timeseries-chart/) shows the same window with depth, hookload, pump pressure, flow and pit volume.
 
 ## 3 · Spec it
 

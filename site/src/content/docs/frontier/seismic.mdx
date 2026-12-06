@@ -1,0 +1,102 @@
+---
+title: Foundation-model features for seismic
+description: "A vision model trained on natural photos, used on seismic tiles with no training: what it finds, what it cannot, and how it compares with the U-Net from lab 1.2."
+sidebar:
+  order: 3
+---
+
+import TileGallery from '../../../components/TileGallery.astro';
+
+**Field:** geology and geophysics · **Data:** Parihaka 3D, the same cube and the same held-out inlines as [lab 1.2](../../m1/1-2/) · **Run:** CPU only, 610 s in total (182 s of it embedding the tiles).
+
+## 1 · What it is
+
+A *foundation model* is a large network trained once, on a huge unlabelled collection, to turn an image into a vector of numbers (its **features**). You then reuse those features for many tasks without training the network again. Here the model is **DINOv2-small**: a vision transformer trained by self-supervision on a large curated collection of photographs ([Oquab et al., 2023](https://arxiv.org/abs/2304.07193)). It has never seen seismic.
+
+We use it frozen, in two ways, on the 64 × 64-cell tiles of lab 1.2 (each tile is 256 traces wide and 1,024 ms of two-way time tall):
+
+- **Similarity search.** Pick a tile, find the training tiles whose features are closest (cosine). No labels are used.
+- **Few-shot facies.** Give the model 1, 5 or 20 labelled tiles per facies and fit a linear probe (logistic regression) on the frozen features. The *tile probe* paints one facies on the whole tile; the *patch probe* gives each 4 × 4-cell patch its own facies, which is the kind of map the U-Net draws.
+
+Everything is scored on the lab's held-out block: inlines 100 to 139 (1,120 tiles), with a 20-inline buffer, and the lab's confusion-matrix scoring over all test cells. The training pool is every second training inline (58 sections, 1,624 tiles) to keep the run short.
+
+## 2 · How it behaves (demo)
+
+Each tab is a held-out tile, named by its true facies. Under it are the five most similar tiles from the training area (never two from the same inline, otherwise the answers would be one place on neighbouring sections). Each answer carries its **true** facies name and says in words whether it matches.
+
+<TileGallery lang="en" src="/data/frontier/seismic/tiles.json" />
+
+What the demo shows, with numbers from all 1,120 held-out tiles:
+
+| Query facies | Held-out tiles that are at least half this facies | Answers with the same facies (of 5) | Picking at random |
+|---|---|---|---|
+| Slope mudstone B | 160 | **95%** | 17% |
+| Submarine canyon | 24 | **93%** | 6% |
+| Slope mudstone A | 595 | 83% | 61% |
+| Basement/other | 65 | 55% | 16% |
+| Mass transport deposit | 0 | no tile qualifies | |
+| Slope valley | 0 | no tile qualifies | |
+
+The features retrieve big, coherent packages well. A tile with a canyon fill finds other canyon tiles with no seismic training at all.
+
+### Few-shot facies against the U-Net
+
+The chart above puts them side by side. The U-Net is lab 1.2's, trained on every training tile (3,248, twice as many as this pool); it was **not** retrained for this page, and lab 1.2 publishes only its totals and the valley IoU, so its other bars are empty. The few-shot numbers are the mean of 10 random draws of the labelled tiles.
+
+| Method (held-out block, inlines 100 to 139) | Pixel accuracy | mIoU |
+|---|---|---|
+| Always paint the most common facies (slope mudstone A) | 0.448 | 0.075 |
+| Tile probe, 1 tile per facies | 0.489 ± 0.032 | 0.154 |
+| Tile probe, 5 tiles per facies | 0.522 ± 0.024 | 0.222 |
+| Tile probe, 20 tiles per facies | 0.547 ± 0.010 | 0.236 |
+| Tile probe, all 1,624 pool tiles labelled | 0.549 | 0.226 |
+| Patch probe, 1 tile per facies | 0.437 ± 0.027 | 0.193 |
+| Patch probe, 5 tiles per facies | 0.518 ± 0.027 | 0.269 |
+| Patch probe, 20 tiles per facies | 0.578 ± 0.019 | 0.313 |
+| Patch probe, 200 random labelled tiles | 0.641 | 0.363 |
+| **U-Net, lab 1.2 (blocked split)** | **0.778** | **0.490** |
+
+Read it plainly: with a handful of labels the frozen features beat a constant guess (0.58 against 0.45 in accuracy) but sit well under the U-Net, and 20 labelled tiles per facies is not enough to close the gap. More labels help, slowly: 200 labelled tiles reach 0.64. The tile probe stops improving at 0.55 even with every label, because painting one facies per tile cannot follow a boundary.
+
+## 3 · Where it breaks
+
+**It sees texture, not geology.** Two checks on 200 held-out tiles, median cosine similarity of the tile feature:
+
+| Pair | Similarity |
+|---|---|
+| A tile and **its own polarity-reversed copy** (amplitudes multiplied by −1) | 0.990 |
+| A tile and **its own copy flipped in time** (upside down, which no real section can be) | 0.957 |
+| A tile and its best match among the training tiles | 0.960 |
+
+A polarity reversal changes the meaning of every reflection, and an upside-down section is physically impossible, yet the model rates the polarity-reversed copy (0.990) as nearer to the original than the best real neighbour (0.960), and the time flip (0.957) is about as near as that neighbour. The features record the pattern of stripes, not the sign of an impedance contrast or the order of deposition.
+
+**Thin and rare facies fail.** Slope valley is 1.3% of the held-out cells and mass transport deposit 4.8%; across the 1,624 pool tiles, none has either facies filling half of it. Look at the *Slope valley* and *Mass transport deposit* tabs: the five answers are almost all slope mudstone A, because that is what most of each tile is. With 20 labelled tiles the patch probe scores IoU 0.07 on the valley and 0.13 on mass transport. That is better than the U-Net's 0.00 on the valley, and still useless as an interpretation.
+
+**Two look-alike packages carry the score.** Slope mudstone A and B both look like layered, continuous reflectors. The tile probe at 20 per facies reaches IoU 0.44 on A and 0.40 on B only because they cover 73% of the cells between them.
+
+## 4 · How mature it is
+
+| Technique | Status | Source |
+|---|---|---|
+| DINOv2 features used as here | Released and widely used on photographs. Apache-2.0 weights, checked on the [model page](https://huggingface.co/facebook/dinov2-small) (licence field: apache-2.0). On seismic this page is a demonstration, not a validated workflow | [paper](https://arxiv.org/abs/2304.07193) |
+| Promptable segmentation (SAM) | General model and code under Apache-2.0 (licence file opened in the [repository](https://github.com/facebookresearch/segment-anything)). On seismic, research: a 2024 paper adds adapters and fine-tunes it for faults, and a June 2026 preprint reports competitive zero-shot results only when attributes, colour maps and prompts are chosen for the target | [SAM](https://arxiv.org/abs/2304.02643), [fault adapters](https://arxiv.org/abs/2407.14121), [zero-shot prompting](https://arxiv.org/abs/2606.15786) |
+| Seismic-specific foundation models | Research. SFM (2023) is pre-trained on 2.3 million seismic images from 192 volumes; its repository says it was accepted by *Geophysics* and lists checkpoints on Google Drive and Baidu. Its README says MIT but I could not find a licence file in the repository, so check before you rely on it. SeisDFE (November 2026, 7B parameters, built on a larger DINOv3 model) reports gains with two annotated sections; its manuscript is under review, its code is MIT, and I did not verify its weights or their licence | [SFM paper](https://arxiv.org/abs/2309.02791), [SFM repository](https://github.com/shenghanlin/SeismicFoundationModel), [SeisDFE paper](https://arxiv.org/abs/2611.20745), [SeisDFE repository](https://github.com/ProgrammerZXG/SeisDFE) |
+
+None of these is something to run on a production interpretation today. Those papers also test on their own datasets; this page tests one natural-image model on one survey, and it should not be read as a ranking of seismic foundation models. What the papers claim, and this page cannot confirm, is that a model pre-trained on seismic does much better than one trained on photographs.
+
+## 5 · What it costs
+
+- **Compute:** CPU only. Embedding 2,744 tiles took 182 s, and the whole experiment 610 s (Python 3.13, torch 2.10 CPU, 6 threads, while other jobs shared the machine). No GPU.
+- **Download:** about 85 MB for the model, once.
+- **Licence:** model Apache-2.0; Parihaka data and labels CC BY 4.0.
+- **Labels:** none for the search; 6 to 120 labelled tiles for the probes. Labelling is the real cost.
+- **Reproduce:** `python site/scripts/frontier_seismic.py` (seeded; writes `site/public/data/frontier/seismic/`), after `python data/fetch.py parihaka-hf-seismic` and `parihaka-hf-labels`.
+
+## 6 · How to check it, with what you learned in lab 1.2
+
+1. **Split by area, with a buffer.** The numbers above are on inlines 100 to 139 with training at least 20 inlines away. Search the whole cube at random and a query tile finds its own neighbour one inline over: the answers look perfect and mean nothing.
+2. **Compare with a constant answer.** "Always mudstone A" scores 0.448 accuracy and 0.075 mIoU. An accuracy of 0.55 is a small gain, not a result.
+3. **Report IoU per facies, not the total.** The mean hides that the rare facies, the ones an interpreter most wants flagged, are near zero.
+4. **Test what the model should be blind to, and what it should not.** Reverse the polarity; flip the section. If the features do not care, they are not reading the geology you care about.
+5. **Count in the interpreter's units.** A map is useful if correcting it takes fewer picks than drawing it from scratch. Lab 1.2's U-Net does not reach that yet, and a probe that is worse on every number will not either.
+6. **Look at the failures, not the average.** Open the tab of the facies you care about before you trust the score.

@@ -22,6 +22,13 @@ sidebar.push({
 	collapsed: true,
 	items: [{ autogenerate: { directory: 'how-ai-works' } }],
 });
+// Then "Frontier AI in the oilfield": one page per field, each with a demo of how a current technique behaves.
+sidebar.push({
+	label: en.frontier.sidebar,
+	translations: { es: es.frontier.sidebar },
+	collapsed: true,
+	items: [{ autogenerate: { directory: 'frontier' } }],
+});
 // Then the Critique Gallery (site/src/pages/critiques/, one critique per lab).
 sidebar.push({ label: en.critique.sidebar, translations: { es: es.critique.sidebar }, link: '/critiques/' });
 // Before everything: the front door (site/src/content/docs/start.mdx).

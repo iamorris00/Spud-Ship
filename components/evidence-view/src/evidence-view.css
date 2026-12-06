@@ -1,0 +1,452 @@
+/* Evidence view. Theme with the --ev-* variables; falls back to Starlight's palette when present.
+   Two columns (source | claims) when the view itself is at least 40rem wide, else the source stacks on top
+   and stays pinned while the claims scroll under it. */
+.ev {
+	--ev-ink: var(--sl-color-white, #15181b);
+	--ev-text: var(--sl-color-gray-2, #2a2f34);
+	--ev-muted: var(--sl-color-gray-3, #5b6168);
+	--ev-line: var(--sl-color-gray-5, #c9ccd1);
+	--ev-paper: var(--sl-color-black, #fbfaf6);
+	--ev-sunk: color-mix(in srgb, var(--ev-ink) 5%, var(--ev-paper));
+	--ev-accent: var(--sl-color-accent, #b8460b);
+	--ev-ok: #1d7a3e;
+	--ev-bad: #b42318;
+	--ev-warn: #9a6200;
+	--ev-quote-bg: color-mix(in srgb, #f2c94c 55%, var(--ev-paper));
+	--ev-value: #1f5fbf;
+	--ev-context-bg: color-mix(in srgb, var(--ev-ink) 7%, var(--ev-paper));
+	--ev-cited-bg: color-mix(in srgb, var(--ev-accent) 16%, var(--ev-paper));
+	--ev-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	--ev-sticky-top: calc(var(--sl-nav-height, 3.5rem) + 0.5rem);
+	color: var(--ev-ink);
+	container-type: inline-size;
+	margin: 1.5rem 0;
+}
+:root[data-theme='dark'] .ev {
+	--ev-ok: #5cc97f;
+	--ev-bad: #ff8a80;
+	--ev-warn: #f0b429;
+	--ev-quote-bg: color-mix(in srgb, #f2c94c 32%, var(--ev-paper));
+	--ev-value: #7cb4ff;
+	--ev-context-bg: color-mix(in srgb, var(--ev-ink) 9%, var(--ev-paper));
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .ev {
+		--ev-ink: #e8e6e1;
+		--ev-text: #c9ccd1;
+		--ev-muted: #9aa0a6;
+		--ev-line: #3a4046;
+		--ev-paper: #121518;
+		--ev-accent: #f07a32;
+		--ev-ok: #5cc97f;
+		--ev-bad: #ff8a80;
+		--ev-warn: #f0b429;
+		--ev-quote-bg: color-mix(in srgb, #f2c94c 32%, #121518);
+		--ev-value: #7cb4ff;
+	}
+}
+
+.ev * {
+	box-sizing: border-box;
+}
+.ev p,
+.ev ul,
+.ev ol {
+	margin: 0;
+}
+.ev-head {
+	display: grid;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+.ev .ev-title {
+	margin: 0;
+	font-size: var(--sl-text-h4, 1.25rem);
+	line-height: 1.25;
+}
+.ev-prompt {
+	font-size: var(--sl-text-sm, 0.9rem);
+	color: var(--ev-text);
+}
+.ev-prompt-label {
+	display: block;
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.ev-prompt q {
+	font-style: italic;
+}
+.ev-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.9rem;
+	align-items: center;
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-text);
+}
+.ev-key {
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+}
+.ev-swatch {
+	display: inline-block;
+	width: 1.1rem;
+	height: 0.85rem;
+	border-radius: 2px;
+}
+.ev-swatch--quote {
+	background: var(--ev-quote-bg);
+}
+.ev-swatch--value {
+	border-bottom: 3px solid var(--ev-value);
+	background: transparent;
+	height: 0.85rem;
+}
+.ev-swatch--context {
+	background: var(--ev-context-bg);
+	border: 1px solid var(--ev-line);
+}
+.ev-swatch--cited {
+	background: var(--ev-cited-bg);
+	border: 1px solid var(--ev-accent);
+}
+.ev-hint {
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-muted);
+}
+
+/* Verdict badges: colour plus icon plus word, never colour alone. */
+.ev-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.05rem 0.45rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-size: var(--sl-text-xs, 0.78rem);
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+.ev-badge--supported {
+	color: var(--ev-ok);
+}
+.ev-badge--not_in_source {
+	color: var(--ev-bad);
+}
+.ev-badge--wrong_value {
+	color: var(--ev-warn);
+}
+.ev-count {
+	font-variant-numeric: tabular-nums;
+}
+.ev-rejected {
+	display: inline-block;
+	padding: 0.05rem 0.45rem;
+	border-radius: 3px;
+	background: var(--ev-bad);
+	color: var(--ev-paper);
+	font-size: var(--sl-text-xs, 0.72rem);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	line-height: 1.5;
+}
+
+/* Layout */
+.ev-body {
+	display: grid;
+	gap: 1rem;
+}
+.ev-srcwrap {
+	position: sticky;
+	top: var(--ev-sticky-top);
+	z-index: 2;
+	background: var(--ev-paper);
+	padding-bottom: 0.35rem;
+	min-width: 0;
+}
+.ev-panel-label {
+	font-size: var(--sl-text-xs, 0.78rem);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--ev-muted);
+	margin-bottom: 0.25rem !important;
+}
+.ev-status {
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-text);
+	margin-bottom: 0.35rem !important;
+	min-height: 1.2em;
+}
+.ev-src {
+	border: 1px solid var(--ev-line);
+	border-radius: 6px;
+	background: var(--ev-sunk);
+	max-height: min(15rem, 38vh);
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 0.5rem 0;
+}
+.ev-src:focus-visible {
+	outline: 2px solid var(--ev-accent);
+	outline-offset: 2px;
+}
+.ev-claims {
+	min-width: 0;
+}
+@container (min-width: 40rem) {
+	.ev-body {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		align-items: start;
+		gap: 1.25rem;
+	}
+	.ev-src {
+		max-height: min(36rem, calc(100vh - var(--ev-sticky-top) - 5rem));
+	}
+}
+
+/* Source */
+.ev-doc + .ev-doc {
+	margin-top: 0.75rem;
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--ev-line);
+}
+.ev-doc-label {
+	padding: 0 0.75rem;
+	font-weight: 700;
+	font-size: var(--sl-text-sm, 0.88rem);
+}
+.ev-doc-meta {
+	padding: 0 0.75rem;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--ev-muted);
+	overflow-wrap: anywhere;
+	margin-bottom: 0.35rem !important;
+}
+.ev-lines {
+	list-style: none;
+	padding: 0 !important;
+	font-size: var(--sl-text-sm, 0.875rem);
+	line-height: 1.5;
+}
+.ev-lines--mono {
+	font-family: var(--ev-mono);
+	font-size: var(--sl-text-xs, 0.8rem);
+}
+.ev .ev-line {
+	display: grid;
+	grid-template-columns: 1fr;
+	padding: 0.05rem 0.75rem;
+	margin: 0;
+	color: var(--ev-text);
+}
+.ev .ev-line[hidden] {
+	display: none;
+}
+.ev-lines--numbered .ev-line {
+	grid-template-columns: 2.6ch 1fr;
+	column-gap: 0.75ch;
+}
+.ev-ln {
+	color: var(--ev-muted);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+}
+.ev-lt {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+.ev-lines:not(.ev-lines--mono) .ev-line + .ev-line {
+	margin-top: 0.3rem;
+}
+.ev .ev-line--context {
+	background: var(--ev-context-bg);
+}
+.ev .ev-line--cited {
+	background: var(--ev-cited-bg);
+	color: var(--ev-ink);
+}
+.ev-line--cited .ev-ln {
+	color: var(--ev-accent);
+	font-weight: 700;
+}
+.ev-m {
+	color: inherit;
+	background: transparent;
+	padding: 0;
+	border-radius: 2px;
+}
+.ev-m--quote {
+	background: var(--ev-quote-bg);
+}
+.ev-m--value {
+	font-weight: 700;
+	text-decoration: underline 3px var(--ev-value);
+	text-underline-offset: 0.18em;
+	text-decoration-skip-ink: none;
+}
+.ev .ev-fold {
+	padding: 0.1rem 0.75rem;
+	margin: 0.15rem 0;
+}
+.ev-fold-btn {
+	font: inherit;
+	font-family: var(--sl-font, inherit);
+	font-size: var(--sl-text-xs, 0.78rem);
+	color: var(--ev-accent);
+	background: none;
+	border: 1px dashed var(--ev-line);
+	border-radius: 4px;
+	padding: 0.1rem 0.5rem;
+	cursor: pointer;
+}
+.ev-fold-btn:focus-visible {
+	outline: 2px solid var(--ev-accent);
+	outline-offset: 1px;
+}
+
+/* Claims */
+.ev-group + .ev-group {
+	margin-top: 1rem;
+}
+.ev .ev-group-label {
+	margin: 0 0 0.15rem;
+	font-size: var(--sl-text-base, 1rem);
+}
+.ev-group-note {
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-muted);
+	margin-bottom: 0.4rem !important;
+}
+.ev-list {
+	list-style: none;
+	padding: 0 !important;
+	display: grid;
+	gap: 0.4rem;
+}
+.ev .ev-item {
+	margin: 0;
+}
+.ev-claim {
+	display: grid;
+	gap: 0.25rem;
+	width: 100%;
+	text-align: left;
+	font: inherit;
+	color: var(--ev-text);
+	background: var(--ev-paper);
+	border: 1px solid var(--ev-line);
+	border-radius: 6px;
+	padding: 0.5rem 0.7rem;
+	cursor: pointer;
+	transition: background-color 0.12s, border-color 0.12s;
+}
+/* Full 1px border and a light background in the verdict tint; the badge carries icon and word. */
+.ev-claim--supported {
+	border-color: color-mix(in srgb, var(--ev-ok) 45%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-ok) 5%, var(--ev-paper));
+}
+.ev-claim--not_in_source {
+	border-color: color-mix(in srgb, var(--ev-bad) 55%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-bad) 7%, var(--ev-paper));
+}
+.ev-claim--wrong_value {
+	border-color: color-mix(in srgb, var(--ev-warn) 55%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-warn) 7%, var(--ev-paper));
+}
+.ev-claim:hover {
+	background: var(--ev-sunk);
+}
+.ev-claim[aria-pressed='true'] {
+	background: var(--ev-sunk);
+	border-color: var(--ev-accent);
+	box-shadow: inset 0 0 0 1px var(--ev-accent);
+}
+.ev-claim:focus-visible {
+	outline: 2px solid var(--ev-accent);
+	outline-offset: 2px;
+}
+.ev-claim > span {
+	display: block;
+	min-width: 0;
+}
+.ev .ev-claim-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.3rem 0.6rem;
+}
+.ev-claim-head {
+	font-family: var(--ev-mono);
+	font-size: var(--sl-text-sm, 0.85rem);
+	font-weight: 700;
+	color: var(--ev-ink);
+}
+.ev-badges {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	align-items: center;
+}
+.ev-claim-text {
+	color: var(--ev-ink);
+	font-size: var(--sl-text-sm, 0.9rem);
+	overflow-wrap: anywhere;
+}
+.ev .ev-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.15rem 0.8rem;
+	font-size: var(--sl-text-xs, 0.78rem);
+}
+.ev-field-label {
+	color: var(--ev-muted);
+}
+.ev-field-value {
+	font-family: var(--ev-mono);
+	color: var(--ev-ink);
+}
+.ev-reason {
+	font-size: var(--sl-text-xs, 0.8rem);
+	color: var(--ev-text);
+}
+.ev-claim--not_in_source .ev-reason,
+.ev-claim--wrong_value .ev-reason {
+	color: var(--ev-ink);
+}
+.ev-checker {
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--ev-muted);
+	overflow-wrap: anywhere;
+}
+.ev-checker code {
+	font-family: var(--ev-mono);
+	font-size: inherit;
+	background: none;
+	padding: 0;
+	color: var(--ev-text);
+	white-space: normal;
+}
+.ev-claim[aria-pressed='false'] .ev-checker {
+	display: none;
+}
+.ev-foot {
+	margin-top: 0.75rem !important;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--ev-muted);
+	overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ev-claim {
+		transition: none;
+	}
+}

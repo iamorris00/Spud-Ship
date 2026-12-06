@@ -1,0 +1,97 @@
+---
+title: "Frontier AI · Drilling"
+description: A zero-shot time-series foundation model as a kick detector, scored against lab 3.2's layers, and an agent with tools over daily reports, traced step by step.
+sidebar:
+  label: Drilling
+  order: 4
+---
+
+import TimeSeriesChart from '../../../components/TimeSeriesChart.astro';
+import AgentTrace from '../../../components/AgentTrace.astro';
+
+Two techniques from the last two years, both run here on data you already know from labs 3.2 and 3.3.
+
+## 1 · What it is
+
+**A time-series foundation model** is a forecaster pre-trained on a very large pile of unrelated series, then used with no training on your data ("zero-shot"). We use Chronos-Bolt (Small), 48 M parameters, Apache-2.0. We give it the last 64 minutes of a signal and it returns P10, P50 and P90 for the next minute. The **anomaly score** is how far the real value lands from the forecast: `(observed - P50) / (P90 - P10)`. Positive means more than the model expected. An alarm sounds when the score stays above a limit for 60 s. Nothing is fitted on drilling data; only the limit is tuned, on the validation wells, with lab 3.2's rule.
+
+**An agent with tools** is a language model that decides which function to call, reads the result, and calls again until it answers. Here the tools are the lab 3.3 report functions.
+
+> **Synthetic data for part 1.** The wells are lab 3.2's `synthwell` wells (CC BY 4.0). Same split, same connection mask, same rule: at most 0.5 false alarms per 12 h tour (95 % bound on validation wells), lead time in minutes before the crew. Test wells 42 43 44; fresh wells 101 to 104. Nothing else was tuned.
+
+## 2 · How it behaves (demo 1: the kick window)
+
+Well SW-1 (seed 42), 14:45 to 19:45 UTC, in 30 s bins. The lanes show the observed signal with the model's forecast, the anomaly score with and without the connection mask, the kick window (0/1, onset to shut-in) and three alarms. Drag to zoom.
+
+<TimeSeriesChart
+	lang="en"
+	src="/data/frontier/drilling/fm_kick_window.en.json"
+	lanes={[
+		{ channels: ['dq', 'dq_p50'], colors: ['muted', 'accent'], size: 1.3 },
+		{ channels: ['pit', 'pit_p50'], colors: ['muted', 'accent'], size: 1.3 },
+		{ channels: ['z_nomask', 'z_masked'], colors: ['c3', 'c1'], size: 1.3 },
+		{ channels: ['kick_window'], min: 0, max: 1, colors: ['c5'], size: 0.5 },
+		{ channels: ['alarm_fm_nomask'], min: 0, max: 1, colors: ['c3'], size: 0.5 },
+		{ channels: ['alarm_fm_masked'], min: 0, max: 1, colors: ['c1'], size: 0.5 },
+		{ channels: ['alarm_cusum'], min: 0, max: 1, colors: ['c2'], size: 0.5 },
+	]}
+/>
+
+Read it like this: orange is the model's forecast, grey is what happened. The score lane without the mask (purple) jumps at every connection, because flow out really does exceed flow in for two minutes after the pumps stop and the model has no way to know that is normal. The masked score (green) has gaps there. The alarm lanes are at the limits tuned on the validation wells.
+
+### Results, by well, against lab 3.2's layers
+
+False alarms per 12 h tour and lead time first, as in the lab. Lead time is minutes before the crew detects the kick; kicks detected is out of the kicks in those wells.
+
+| Detector | Test 42 43 44 | Fresh 101-104 |
+|---|---|---|
+| Lab 3.2 threshold | 0.00 FA/tour, 3/3, lead 5.7-5.8 min | 0.06 FA/tour, 4/4, lead 5.7-6.0 min |
+| Lab 3.2 CUSUM | 0.16 FA/tour, 3/3, lead 6.0-6.2 min | 0.34 FA/tour, 4/4, lead 6.2-6.3 min |
+| Lab 3.2 ML novelty | 0.00 FA/tour, 3/3, lead 5.3-6.3 min | 0.00 FA/tour, 4/4, lead 5.3-5.5 min |
+| Foundation model, flow imbalance only, masked (limit 1.0) | 0.08 FA/tour, **2/3**, lead 6.0-6.2 min | 0.06 FA/tour, **3/4**, lead 5.8-6.0 min |
+| Foundation model, flow + pit, masked (limit 6.0) | 0.08 FA/tour, **0/3** | 0.11 FA/tour, **0/4** |
+
+What it catches without tuning: the flow-imbalance score finds 5 of the 7 kicks, about 6 minutes before the crew, with no kick labels and no feature design. Its limit was set only to meet the false-alarm rule on the validation wells. The three lab 3.2 layers found 7 of 7 and one of them (ML novelty) had no false alarms in about 30 tours (test plus fresh), so the foundation model is not better here. It is in the same range with less work, and it misses kicks they do not.
+
+What it does not do: adding the pit-volume score (taking the larger of the two scores) made it miss every kick. At the limit that keeps false alarms down, the pit score alone detects 0 of 7 kicks and its only alarms (3 in 30 tours) are on mud additions. I did not investigate why or tune it further; it is a failure to report, not to hide.
+
+## 3 · Where it breaks: no connection mask
+
+Same masked limit (6.0), same 7 test and fresh wells, mask removed from the alarm:
+
+| Limit | False alarms (30.2 tours) | per tour | On connections | On mud additions | Other | Kicks detected |
+|---|---|---|---|---|---|---|
+| 6.0 (tuned with the mask) | 85 | 2.82 | 79 | 3 | 3 | 0/7 |
+| 3.0 (more sensitive) | 173 | 5.74 | 144 | 25 | 4 | 0/7 |
+
+Both are far above the 0.5 limit: 2.82 alarms per tour is one every 4 hours, the horn the derrickman taped a rag over in lab 3.2. A foundation model does not know what a connection is. The mask is rig-state knowledge that has to be supplied; in this experiment 79 of the 85 alarms sit on connections and 3 on mud additions. The lower limit makes the mud additions (a 3 m³ step the model cannot forecast) much more visible, 25 alarms.
+
+The model also never "learned" that a mud addition is normal. With the mask on, the only false alarms it raised were on those additions (1 in the 3 test wells and 2 in the 4 fresh wells for the combined score).
+
+## 4 · How mature is it
+
+- **Forecasting:** the Chronos paper (Ansari et al., arXiv 2403.07815, March 2024, which I opened) reports zero-shot accuracy "comparable and occasionally superior" to models trained on each dataset, over 42 benchmark datasets. The Chronos-Bolt model card (Hugging Face, `amazon/chronos-bolt-small`) says it was trained on nearly 100 billion observations, and points to a newer model, Chronos-2 (arXiv 2510.15821, October 2025). So the model used here is already not the newest.
+- **Anomaly detection and drilling:** those sources evaluate forecasting, not anomaly detection and not kicks. I did not find a published kick-detection evaluation of a foundation model, and I did not search exhaustively. Treat it as research. The numbers above are from synthetic wells with one kick each.
+- **Agents with tools:** the interleaved reason-and-act pattern comes from the ReAct paper (Yao et al., arXiv 2210.03629, October 2022, which I opened). In daily reports, lab 3.3 is the course's own evidence of how far a rule-based extractor and a checker get.
+
+## 5 · What it costs
+
+- **Licence:** Apache-2.0 for the weights (stated on the model card) and for the `chronos-forecasting` code (LICENSE file in its repository). Checked on 5 Dec 2026.
+- **Compute (CPU only, 4 threads):** 68,288 forecasts (11 wells, two signals, one forecast a minute) took 756.7 s of CPU, 193.5 s on the clock, 11.1 ms of CPU per forecast. The whole script, including lab 3.2's layers and the tuning, took 770.3 s CPU. Lab 3.2's layers need 12.2 s for the same wells. Live on one well, one forecast per signal per minute is trivial; the cost matters when you rescore many wells or many signals.
+- **Setup:** `torch` and `chronos-forecasting`, one weights download; script `site/scripts/frontier_drilling.py`.
+
+## 6 · Demo 2: an agent with tools over the daily reports
+
+The question: **what caused the NPT on 10 Nov 2020?** The data are the Utah FORGE 16A(78)-32 daily reports. No language model is called here. Every tool call below was **really executed** by the script `site/scripts/frontier_agent_trace.py` with the lab 3.3 functions (`ddr.py`), and the output is what they returned. The narration and the agent's drafts between calls are **written for the course** to show the two places an agent typically goes wrong, and each is caught by a real check.
+
+<AgentTrace lang="en" src="/data/frontier/drilling/agent_trace.en.json" />
+
+What to take from it: the agent only got it right because a program checked it. The first draft summed hours over two copies of the same report (20.0 h instead of 10.0 h; the balance check showed 48.0 h of events against 24.0 h in the report). The second cited a line that does not say the cause (`verify_events` rejects it, "quote not on p.1 l.69"). Neither check proves the meaning is right: line 65 says "Frontier Rig on NPT" inside a row coded Trips with no NPT code, and the answer leaves that to the engineer.
+
+## 7 · How to check it, with what you learned in labs 3.2 and 3.3
+
+1. **Split by well, and keep a fresh set.** Tune the limit on validation wells only; read test wells once; generate fresh wells after the rule is frozen.
+2. **Count false alarms per tour first.** A detector that is silent in this window can still raise 2.8 alarms per tour once the mask is gone. Break the attribution down: connections, mud additions, other.
+3. **Lead time against the crew, not accuracy.** Report kicks missed per well. Combining two scores hid a miss that each score alone would not have.
+4. **Ask what the model cannot know.** Rig state (pumps off), mud additions and sensor changes are yours to supply.
+5. **For agents:** every cited line goes through `verify_events`; every total goes through the report's own TOTAL HRS; and the engineer reads the open points.

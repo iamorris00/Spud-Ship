@@ -24,7 +24,7 @@ En el notebook, los datos de cada pozo se habían escalado con todo el registro,
 
 ## 2 · Tarjeta visual: trazas de sensores con el evento iluminado
 
-Una instancia real de Petrobras 3W: el pozo WELL-00011, un **cierre espurio de la válvula de seguridad de fondo (DHSV)**, seis horas de promedios de 1 minuto. Pasa el cursor por encima. Las líneas punteadas marcan cuándo termina el ajuste del escalador (60 min), cuándo empieza el evento (el transitorio, minuto 107), cuándo el detector levanta la alarma (minuto 116) y cuándo empieza la etiqueta del operador (minuto 301). Mientras el cursor está dentro del evento, la barra superior lo nombra.
+Una instancia real de Petrobras 3W: el pozo WELL-00011, un **cierre espurio de la válvula de seguridad de fondo (DHSV)**, seis horas de promedios de 1 minuto. La ventana sombreada va del inicio del evento a la etiqueta del operador: el tiempo que un detector puede ganar. En el carril del puntaje, la línea punteada horizontal es el umbral de alarma (8). El puntaje escalado con el pasado lo cruza dentro de la ventana; el escalado con toda la serie ni se le acerca. Pasa el cursor por encima. Las líneas punteadas verticales marcan cuándo termina el ajuste del escalador (60 min), cuándo empieza el evento (el transitorio, minuto 107), cuándo el detector levanta la alarma (minuto 116) y cuándo empieza la etiqueta del operador (minuto 301). Mientras el cursor está dentro del evento, la barra superior lo nombra.
 
 <TimeSeriesChart
 	lang="es"
@@ -34,8 +34,16 @@ Una instancia real de Petrobras 3W: el pozo WELL-00011, un **cierre espurio de l
 		{ channels: ['P-TPT'], colors: ['c2'] },
 		{ channels: ['P-ANULAR'], colors: ['c4'] },
 		{ channels: ['T-TPT'], colors: ['c5'] },
-		{ channels: ['score_causal', 'score_leaky'], colors: ['accent', 'muted'], min: 0, max: 40, size: 1.4 },
+		{
+			channels: ['score_causal', 'score_leaky'],
+			colors: ['accent', 'muted'],
+			min: 0,
+			max: 40,
+			size: 1.6,
+			thresholds: [{ value: 'threshold', label: 'scoreThreshold', color: 'ink' }],
+		},
 	]}
+	bands={[{ from: 'event_start', to: 'operator_label', label: 'eventWindow', color: 'c6' }]}
 />
 
 | Traza | Qué te dice | Qué mirar |
