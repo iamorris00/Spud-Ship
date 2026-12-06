@@ -1007,5 +1007,8 @@
         "s8": "Densidad del lodo 1,32 SG, sin cambios en todo el día."
       }
     }
+  },
+  "frontier": {
+    "sidebar": "IA de frontera en el campo"
   }
 }
