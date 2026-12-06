@@ -57,6 +57,11 @@ GRID = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0]   # mos
 THREADS = 4
 
 
+def fmt(r: dict) -> str:
+    """lab 3.2's table line; a detector that never alarms has no precision."""
+    return L32.fmt({**r, 'precision': r['precision'] if r['precision'] is not None else float('nan')})
+
+
 def binned(x: np.ndarray) -> np.ndarray:
     n = len(x) // BIN * BIN
     return x[:n].reshape(-1, BIN).mean(axis=1)
@@ -206,7 +211,7 @@ def main() -> None:
             att = {k: sum(attribute(wells[s], flags[s], *events[s])[k] for s in ss)
                    for k in ("connection", "mud_add", "other")}
             ok = r["fa_per_tour"] <= L32.FA_LIMIT and r["detected"] == r["kicks"] and (r["lead_min_min"] or -1) >= L32.LEAD_MIN
-            print(f"  {n:13s} {L32.fmt(r)} | criterion {'PASS' if ok else 'FAIL'}")
+            print(f"  {n:13s} {fmt(r)} | criterion {'PASS' if ok else 'FAIL'}")
             print(f"  {'':13s} false alarms on: {att} | per well: " + ", ".join(
                 f"{x['well']} {x['false_alarms']} FA / lead {'-' if x['lead_min'] is None else round(x['lead_min'], 1)}"
                 for x in res))
@@ -222,13 +227,13 @@ def main() -> None:
         flags = {s: fm_flag(s, lim, False) for s in ss}
         r = K.summarize([K.evaluate(wells[s], flags[s]) for s in ss])
         att = {k: sum(attribute(wells[s], flags[s], *events[s])[k] for s in ss) for k in ("connection", "mud_add", "other")}
-        print(f"  limit {lim:5.1f}: {L32.fmt(r)} | false alarms on: {att}")
+        print(f"  limit {lim:5.1f}: {fmt(r)} | false alarms on: {att}")
     for which in ("dq", "pit"):
         ss = L32.TEST + L32.FRESH
         flags = {s: fm_flag(s, chosen["fm_masked"] or 3.0, True, which) for s in ss}
         r = K.summarize([K.evaluate(wells[s], flags[s]) for s in ss])
         att = {k: sum(attribute(wells[s], flags[s], *events[s])[k] for s in ss) for k in ("connection", "mud_add", "other")}
-        print(f"  masked, {which:3s} score only, same limit: {L32.fmt(r)} | false alarms on: {att}")
+        print(f"  masked, {which:3s} score only, same limit: {fmt(r)} | false alarms on: {att}")
 
     cpu_all, wall_all = time.process_time() - cpu0, time.perf_counter() - wall0
     print(f"\nCPU time: lab 3.2 layers (load, features, fit, tune) {cpu_lab:.1f} s | model load {load_cpu:.1f} s CPU "
