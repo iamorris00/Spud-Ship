@@ -20,7 +20,7 @@ Outputs (site/public/data/frontier/production/):
 
 Run (needs torch CPU, chronos-forecasting, timesfm; see the page for the exact versions):
   uv run --python 3.12 --with numpy --with torch --with chronos-forecasting --with "timesfm[torch]" \
-      python site/scripts/frontier_production.py [--no-timesfm] [--cache DIR]
+      python site/scripts/frontier_production.py [--timesfm] [--cache DIR]
 Seeded: the split and the Arps bootstrap use lab 5.1's seeds; the foundation models are deterministic on CPU.
 """
 from __future__ import annotations
@@ -210,8 +210,7 @@ def demo_file(wells: list[F.Series], models: dict, widen_q: dict, step: int, n_b
         Ts = list(F.origins(s, step))
         res = {}
         for name, (model, masked) in models.items():
-            res[name] = np.exp(model.predict([context(s, T, masked) for T in Ts]).astype(float))
-            res[name] = np.exp(np.sort(np.log(np.maximum(res[name], FLOOR)), axis=2))
+            res[name] = np.sort(np.maximum(model.predict([context(s, T, masked) for T in Ts]).astype(float), FLOOR), axis=2)
         for i, T in enumerate(Ts):
             arps = F.forecast_arps(s, T, np.random.default_rng([F.SEED, 0, T]), n_boot)
             methods = {}
@@ -247,7 +246,7 @@ def demo_file(wells: list[F.Series], models: dict, widen_q: dict, step: int, n_b
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--no-timesfm", action="store_true")
+    ap.add_argument("--timesfm", action="store_true", help="also run TimesFM 2.5 (about 8 s per forecast on this CPU: hours for the full backtest)")
     ap.add_argument("--cache", default=None, help="model cache dir (default: the Hugging Face default)")
     ap.add_argument("--step", type=int, default=6)
     ap.add_argument("--explore", action="store_true", help="print the worst Chronos misses per test well and stop")
@@ -258,7 +257,7 @@ def main(argv: list[str] | None = None) -> None:
     print("wells", len(train), len(cal), len(test), "| test:", [s.well_id for s in test])
 
     models, load_s = {}, {}
-    for cls in (Chronos,) + (() if args.no_timesfm else (TimesFM,)):
+    for cls in (Chronos,) + ((TimesFM,) if args.timesfm else ()):
         t0 = time.perf_counter()
         m = cls(args.cache)
         load_s[cls.name] = time.perf_counter() - t0
