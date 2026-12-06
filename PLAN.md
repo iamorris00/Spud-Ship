@@ -35,13 +35,17 @@ Ticked as steps land. Decisions log at the bottom.
 - [x] Correctness and security reviews; fixes merged
 
 ## Step 7: Wave 4, visuals and frontier AI
-- [ ] Research: frontier AI techniques per field; public cement-bond data
-- [ ] Visual audit of all 20 labs against the lab 1.2 before/after bar
-- [ ] Component upgrades (categorical facies track, band overlays, chart bands)
-- [ ] 6.2 becomes "Read the cement bond" (CBL/VDL/ultrasonic); leak classifier moves to the Critique Gallery
-- [ ] Frontier AI shown per module, with how each technique behaves
+- [x] Research: frontier AI techniques per field; public cement-bond data
+- [x] Visual audit of all 20 labs against the lab 1.2 before/after bar
+- [x] Component upgrades (categorical facies track, band overlays, chart bands)
+- [x] 6.2 becomes "Read the cement bond" (CBL/VDL/ultrasonic); leak classifier moves to the Critique Gallery
+- [x] Frontier AI shown per module, with how each technique behaves
 - [ ] Record real agent sessions to replace authored critiques
 - [ ] Native Spanish review; screen-reader and real-phone checks
+- [ ] Small leftovers: petrophysics matrix Basement column clipped at 1440 px; one English well name in the ES integrity caption; light-mode and 375 px screenshots not all viewed
+
+## Step 8: Wave 4 shipped
+- [x] Frontier AI section (production, petrophysics, seismic, drilling, integrity, regulations), lab 6.2 cement bond, visual upgrades to labs 1.2, 2.1, 2.2, 3.1, 3.2, 3.3, 4.1, 4.2, 5.2, 5.3, 6.1, 7.1; merged to main via PR
 
 ## Later (parked)
 - US well files via the WellDatabase API: commercial aggregator, its terms likely forbid redistribution. Use privately for testing only; for course data, pull the same wells from the public agency (KGS, Texas RRC, NDIC, Colorado ECMC) and cite it.
@@ -62,3 +66,4 @@ Ticked as steps land. Decisions log at the bottom.
 - 2026-12-05: Keep the ANP SQLite subset in lab 5.1 (HF copy labelled CC BY 4.0; ANP portal footer shows CC BY-ND 3.0 for site content) and the committed regulation excerpts in lab 7.1 (US public domain, Havtil reuse with credit, Colombian official acts) (owner decision).
 - 2026-12-05: Synthetic six-well field published at https://huggingface.co/datasets/KoopaK/spud-ship-synthwell.
 - 2026-12-05: Module 6: lab 6.2 becomes cement bond evaluation (CBL/VDL, ultrasonic); the leak classifier moves to the Critique Gallery. Use real open-source cement-bond data where it exists (owner decision).
+- 2026-12-06: TabPFN v2 only (Prior Labs License 1.1 = Apache 2.0 + attribution; newer versions non-commercial). Frontier petrophysics page carries "Built with PriorLabs-TabPFN".
