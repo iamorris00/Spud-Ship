@@ -1,0 +1,326 @@
+{
+ "id": "lab7-1-co8",
+ "title": {
+  "en": "What the answer says vs what the clause says",
+  "es": "Lo que dice la respuesta vs lo que dice la cláusula"
+ },
+ "prompt": {
+  "label": {
+   "en": "Golden question co8, asked in English",
+   "es": "Pregunta de referencia co8, hecha en inglés"
+  },
+  "text": "In Colombia, what pipe weight must be set down on a cement plug to test it?"
+ },
+ "sources": [
+  {
+   "id": "Resolucion 40164 de 2026 articulo 59",
+   "label": {
+    "en": "Res. 40164/2026 art. 59 · Prueba con peso",
+    "es": "Res. 40164/2026 art. 59 · Prueba con peso"
+   },
+   "meta": {
+    "en": "Resolucion 40164 de 2026 (MinEnergia) · Colombian rule · https://normativame.minenergia.gov.co/normatividad/7660/norma/",
+    "es": "Resolucion 40164 de 2026 (MinEnergia) · norma colombiana · https://normativame.minenergia.gov.co/normatividad/7660/norma/"
+   },
+   "numbered": false,
+   "mono": false,
+   "lines": [
+    {
+     "n": 1,
+     "text": "Prueba con peso. El Operador deberá probar con peso cada uno de los tapones que se instalen por debajo del tapón de superficie, la prueba con peso de la tubería no debe ser inferior a 10.000 libras (4.536 Kilogramos) sobre el tapón a evaluar. En el caso de abandonos con tubería flexible el peso de tubería para la prueba de tapones será evaluado caso a caso, de acuerdo con la configuración del pozo. Esta prueba no aplica para operaciones con equipos rigless. Parágrafo. Este peso podrá ser inferior a 10.000 libras (4.536 Kilogramos), previa autorización del Ente de Fiscalización, en aquellos casos en que el Operador justifique técnicamente la imposibilidad de aplicar dicho peso."
+    }
+   ]
+  },
+  {
+   "id": "30 CFR 250.1715",
+   "label": {
+    "en": "30 CFR 250.1715 · How must I permanently plug a well?",
+    "es": "30 CFR 250.1715 · How must I permanently plug a well?"
+   },
+   "meta": {
+    "en": "30 CFR Part 250 Subpart Q (BSEE) · US rule · https://www.ecfr.gov/current/title-30/section-250.1715",
+    "es": "30 CFR Part 250 Subpart Q (BSEE) · norma de EE. UU. · https://www.ecfr.gov/current/title-30/section-250.1715"
+   },
+   "numbered": false,
+   "mono": false,
+   "lines": [
+    {
+     "n": 1,
+     "text": "(a) You must permanently plug wells according to the table in this section. The District Manager may require additional well plugs as necessary."
+    },
+    {
+     "n": 2,
+     "text": "Permanent Well Plugging Requirements"
+    },
+    {
+     "n": 3,
+     "text": "If you have . . ."
+    },
+    {
+     "n": 4,
+     "text": "Then you must use . . ."
+    },
+    {
+     "n": 5,
+     "text": "(1) Zones in open hole,"
+    },
+    {
+     "n": 6,
+     "text": "Cement plug(s) set from at least 100 feet below the bottom to 100 feet above the top of oil, gas, and fresh-water zones to isolate fluids in the strata"
+    },
+    {
+     "n": 7,
+     "text": "(2) Open hole below casing,"
+    },
+    {
+     "n": 8,
+     "text": "(i) A cement plug, set by the displacement method, at least 100 feet above and below deepest casing shoe;"
+    },
+    {
+     "n": 9,
+     "text": "(ii) A cement retainer with effective back-pressure control set 50 to 100 feet above the casing shoe, and a cement plug that extends at least 100 feet below the casing shoe and at least 50 feet above the retainer; or"
+    },
+    {
+     "n": 10,
+     "text": "(iii) A bridge plug set 50 feet to 100 feet above the shoe with 50 feet of cement on top of the bridge plug, for expected or known lost circulation conditions"
+    },
+    {
+     "n": 11,
+     "text": "(3) A perforated zone that is currently open and not previously squeezed or isolated,"
+    },
+    {
+     "n": 12,
+     "text": "(i) A method to squeeze cement to all perforations;"
+    },
+    {
+     "n": 13,
+     "text": "(ii) A cement plug set by the displacement method, at least 100 feet above to 100 feet below the perforated interval, or down to a casing plug, whichever is less; or"
+    },
+    {
+     "n": 14,
+     "text": "(iii) If the perforated zones are isolated from the hole below, you may use any of the plugs specified in paragraphs (a)(3)(iii)(A) through (E) of this section instead of those specified in paragraphs (a)(3)(i) and (a)(3)(ii) of this section."
+    },
+    {
+     "n": 15,
+     "text": "(A) A cement retainer with effective back-pressure control set 50 to 100 feet above the top of the perforated interval, and a cement plug that extends at least 100 feet below the bottom of the perforated interval with at least 50 feet of cement above the retainer;"
+    },
+    {
+     "n": 16,
+     "text": "(B) A casing bridge plug set 50 to 100 feet above the top of the perforated interval and at least 50 feet of cement on top of the bridge plug;"
+    },
+    {
+     "n": 17,
+     "text": "(C) A cement plug at least 200 feet in length, set by the displacement method, with the bottom of the plug no more than 100 feet above the perforated interval;"
+    },
+    {
+     "n": 18,
+     "text": "(D) A through-tubing basket plug set no more than 100 feet above the perforated interval with at least 50 feet of cement on top of the basket plug; or"
+    },
+    {
+     "n": 19,
+     "text": "(E) A tubing plug set no more than 100 feet above the perforated interval topped with a sufficient volume of cement so as to extend at least 100 feet above the uppermost packer in the wellbore and at least 300 feet of cement in the casing annulus immediately above the packer."
+    },
+    {
+     "n": 20,
+     "text": "(4) A casing stub where the stub end is within the casing,"
+    },
+    {
+     "n": 21,
+     "text": "(i) A cement plug set at least 100 feet above and below the stub end;"
+    },
+    {
+     "n": 22,
+     "text": "(ii) A cement retainer or bridge plug set at least 50 to 100 feet above the stub end with at least 50 feet of cement on top of the retainer or bridge plug; or"
+    },
+    {
+     "n": 23,
+     "text": "(iii) A cement plug at least 200 feet long with the bottom of the plug set no more than 100 feet above the stub end."
+    },
+    {
+     "n": 24,
+     "text": "(5) A casing stub where the stub end is below the casing,"
+    },
+    {
+     "n": 25,
+     "text": "A plug as specified in paragraph (a)(1) or (a)(2) of this section, as applicable."
+    },
+    {
+     "n": 26,
+     "text": "(6) An annular space that communicates with open hole and extends to the mud line,"
+    },
+    {
+     "n": 27,
+     "text": "A cement plug at least 200 feet long set in the annular space. For a well completed above the ocean surface, you must pressure test each casing annulus to verify isolation."
+    },
+    {
+     "n": 28,
+     "text": "(7) A subsea well with unsealed annulus,"
+    },
+    {
+     "n": 29,
+     "text": "A cutter to sever the casing, and you must set a stub plug as specified in paragraphs (a)(4) and (a)(5) of this section."
+    },
+    {
+     "n": 30,
+     "text": "(8) A well with casing,"
+    },
+    {
+     "n": 31,
+     "text": "A cement surface plug at least 150 feet long set in the smallest casing that extends to the mud line with the top of the plug no more than 150 feet below the mud line."
+    },
+    {
+     "n": 32,
+     "text": "(9) Fluid left in the hole,"
+    },
+    {
+     "n": 33,
+     "text": "A fluid in the intervals between the plugs that is dense enough to exert a hydrostatic pressure that is greater than the formation pressures in the intervals."
+    },
+    {
+     "n": 34,
+     "text": "(10) Permafrost areas,"
+    },
+    {
+     "n": 35,
+     "text": "(i) A fluid to be left in the hole that has a freezing point below the temperature of the permafrost, and a treatment to inhibit corrosion; and"
+    },
+    {
+     "n": 36,
+     "text": "(ii) Cement plugs designed to set before freezing and have a low heat of hydration."
+    },
+    {
+     "n": 37,
+     "text": "(11) Removed the barriers required in § 250.420(b)(3) for the well to be completed"
+    },
+    {
+     "n": 38,
+     "text": "Two independent barriers, one of which must be a mechanical barrier, in the center wellbore as described in § 250.420(b)(3) once the well is to be placed in a permanent or temporary abandonment"
+    },
+    {
+     "n": 39,
+     "text": "(b) You must test the first plug below the surface plug and all plugs in lost circulation areas that are in open hole. The plug must pass one of the following tests to verify plug integrity:"
+    },
+    {
+     "n": 40,
+     "text": "(1) A pipe weight of at least 15,000 pounds on the plug; or"
+    },
+    {
+     "n": 41,
+     "text": "(2) A pump pressure of at least 1,000 pounds per square inch. Ensure that the pressure does not drop more than 10 percent in 15 minutes. The District Manager may require you to tests other plug(s)."
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "grounded",
+   "label": {
+    "en": "Grounded answer",
+    "es": "Respuesta fundamentada"
+   },
+   "note": {
+    "en": "Retrieved with the golden set's Spanish query and the Colombia filter: top hit Res. 40164/2026 art. 59 (BM25 38.88).",
+    "es": "Recuperada con la consulta en español del conjunto de referencia y el filtro Colombia: primer resultado Res. 40164/2026 art. 59 (BM25 38.88)."
+   },
+   "claims": [
+    {
+     "id": "g1",
+     "head": "Res. 40164/2026 art. 59",
+     "text": {
+      "en": "Set down at least 10,000 lb (4,536 kg) of pipe weight on each plug below the surface plug: \"la prueba con peso de la tubería no debe ser inferior a 10.000 libras (4.536 Kilogramos) sobre el tapón a evaluar\" [Resolucion 40164 de 2026 articulo 59].",
+      "es": "Asentar como mínimo 10,000 lb (4,536 kg) de peso de tubería sobre cada tapón por debajo del tapón de superficie: \"la prueba con peso de la tubería no debe ser inferior a 10.000 libras (4.536 Kilogramos) sobre el tapón a evaluar\" [Resolucion 40164 de 2026 articulo 59]."
+     },
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Res. 40164/2026 art. 59 exists, is Colombian, and contains the quoted words.",
+      "es": "Res. 40164/2026 art. 59 existe, es colombiana y contiene las palabras citadas."
+     },
+     "checker": "{\"clause_id\": \"Resolucion 40164 de 2026 articulo 59\", \"exists\": true, \"jurisdiction\": \"CO\", \"right_jurisdiction\": true, \"quote_found\": true}",
+     "spans": [
+      {
+       "source": "Resolucion 40164 de 2026 articulo 59",
+       "line": 1,
+       "start": 128,
+       "end": 241,
+       "role": "quote"
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "head": "Res. 40164/2026 art. 59",
+     "text": {
+      "en": "Less weight only with the regulator's prior approval and a technical justification: \"previa autorización del Ente de Fiscalización\" [Resolucion 40164 de 2026 articulo 59].",
+      "es": "Menos peso solo con autorización previa del regulador y una justificación técnica: \"previa autorización del Ente de Fiscalización\" [Resolucion 40164 de 2026 articulo 59]."
+     },
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Res. 40164/2026 art. 59 exists, is Colombian, and contains the quoted words.",
+      "es": "Res. 40164/2026 art. 59 existe, es colombiana y contiene las palabras citadas."
+     },
+     "checker": "{\"clause_id\": \"Resolucion 40164 de 2026 articulo 59\", \"exists\": true, \"jurisdiction\": \"CO\", \"right_jurisdiction\": true, \"quote_found\": true}",
+     "spans": [
+      {
+       "source": "Resolucion 40164 de 2026 articulo 59",
+       "line": 1,
+       "start": 538,
+       "end": 583,
+       "role": "quote"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ungrounded",
+   "label": {
+    "en": "Ungrounded answer (the agent's, from the critique)",
+    "es": "Respuesta sin fundamento (la del agente, de la crítica)"
+   },
+   "note": {
+    "en": "The English question with no filter retrieves 30 CFR 250.1715 first (BM25 20.98). With the Colombia filter but the English words, the top hit is Res. 40164/2026 art. 4 (BM25 6.22): still not article 59.",
+    "es": "La pregunta en inglés sin filtro trae primero 30 CFR 250.1715 (BM25 20.98). Con el filtro Colombia pero las palabras en inglés, el primer resultado es Res. 40164/2026 art. 4 (BM25 6.22): sigue sin ser el artículo 59."
+   },
+   "claims": [
+    {
+     "id": "u1",
+     "head": "30 CFR 250.1715",
+     "text": {
+      "en": "Each plug is tested with \"a pipe weight of at least 15,000 pounds on the plug\" or 1,000 psi of pump pressure [30 CFR 250.1715].",
+      "es": "Cada tapón se prueba con \"a pipe weight of at least 15,000 pounds on the plug\" o con 1,000 psi de presión de bomba [30 CFR 250.1715]."
+     },
+     "verdict": "wrong_value",
+     "rejected": true,
+     "reason": {
+      "en": "The quote is in 30 CFR 250.1715, word for word, but that is the US rule; the question is about Colombia.",
+      "es": "La cita está en 30 CFR 250.1715, palabra por palabra, pero es la norma de EE. UU.; la pregunta es sobre Colombia."
+     },
+     "checker": "{\"clause_id\": \"30 CFR 250.1715\", \"exists\": true, \"jurisdiction\": \"US\", \"right_jurisdiction\": false, \"quote_found\": true}",
+     "spans": [
+      {
+       "source": "30 CFR 250.1715",
+       "line": 40,
+       "start": 4,
+       "end": 55,
+       "role": "quote"
+      },
+      {
+       "source": "Resolucion 40164 de 2026 articulo 59",
+       "line": 1,
+       "start": 161,
+       "end": 197,
+       "role": "value"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "script": "site/scripts/lab7_1_evidence.py",
+  "checker": "spudship_assistant.regs.check_citations",
+  "credit": "Resolución 40164 de 2026, MinEnergía (official act, text machine-extracted from the PDF); 30 CFR 250.1715, eCFR (US public domain). Teaching copy: check the official source."
+ }
+}
