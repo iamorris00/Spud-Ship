@@ -2,10 +2,13 @@
 // forecast fan, crosshair readout across all lanes, brush zoom + reset, keyboard cursor.
 import {
 	type Band,
+	type BandSpec,
 	type Channel,
+	type Threshold,
 	type ForecastFan,
 	type TimeSeriesJson,
 	fanPolygons,
+	flagRuns,
 	formatElapsed,
 	formatTime,
 	dataDecimals,
@@ -19,7 +22,10 @@ import {
 	niceTicks,
 	offBottomBands,
 	onBottomMask,
+	resolveBands,
 	segments,
+	shiftStepText,
+	thresholdValue,
 	timeIncreasing,
 	timeTicks,
 	unitLabel,
@@ -50,6 +56,11 @@ export interface ChartLabels {
 	timeNotIncreasing: string;
 	/** Word after a count of months (unit 'mo'), e.g. "months". */
 	months?: string;
+	/** Legend for excluded (greyed-out) spans when `excluded.label` is not given. */
+	excluded?: string;
+	/** Readout of a flag row (lane kind 'flags') when raised / not raised. */
+	flagOn?: string;
+	flagOff?: string;
 }
 
 export interface LaneSpec {
@@ -64,14 +75,22 @@ export interface LaneSpec {
 	colors?: string[];
 	/** Lane height relative to the others (default 1). */
 	size?: number;
+	/** 'flags': each channel is one row, shaded where its value is not 0 (alarm timelines). Default 'line'. */
+	kind?: 'line' | 'flags';
+	/** Horizontal lines with a label, e.g. an alarm limit or a mean (line lanes only). */
+	thresholds?: Threshold[];
 }
 
 export interface ChartOptions {
 	lanes?: LaneSpec[];
 	/** Lane plot height in CSS px (phones get 70 %). */
 	laneHeight?: number;
-	/** Shaded bands; default: the off-bottom runs of data.on_bottom, or of `onBottom` below. */
-	bands?: Band[];
+	/** Shaded bands; default: the off-bottom runs of data.on_bottom, or of `onBottom` below.
+	 *  Bands with a `label` are named time windows (own colour, legend entry); `from`/`to` take times from data.events. */
+	bands?: BandSpec[];
+	/** Spans greyed out over the data, e.g. rows left out of an average. `offBottom` adds the off-bottom runs
+	 *  (and then replaces the default off-bottom bands). */
+	excluded?: { spans?: BandSpec[]; offBottom?: boolean; label?: string };
 	/** Derive the on-bottom mask from two channels when data.on_bottom is absent. */
 	onBottom?: { bit: string; hole: string; threshold?: number };
 	forecast?: ForecastFan | null;
@@ -112,6 +131,9 @@ const DEFAULT_LABELS: ChartLabels = {
 	p50: 'P50',
 	timeNotIncreasing: 'Time is not increasing; the file cannot be shown',
 	months: 'months',
+	excluded: 'Excluded',
+	flagOn: 'on',
+	flagOff: 'off',
 };
 
 const TOKENS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'ink', 'accent', 'muted']);
@@ -136,6 +158,9 @@ interface Lane {
 	values: HTMLSpanElement[];
 	/** Decimals per channel for the readout (what the data carries). */
 	digits: number[];
+	flags: boolean;
+	/** Resolved threshold lines (value found in the options or in data.stats). */
+	marks: Array<{ value: number; tag: string; color: string; text: string }>;
 }
 
 export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJson, options: ChartOptions = {}): ChartHandle {
@@ -163,7 +188,11 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 		const hole = byId.get(options.onBottom.hole);
 		if (bit && hole) mask = onBottomMask(bit.values, hole.values, options.onBottom.threshold ?? 0.5);
 	}
-	const bands = options.bands ?? (mask ? offBottomBands(t, mask) : []);
+	const events = data.events ?? [];
+	const ex = options.excluded;
+	const bands: Band[] = options.bands ? resolveBands(options.bands, events) : mask && !ex?.offBottom ? offBottomBands(t, mask) : [];
+	const excluded: Band[] = [...(ex?.spans ? resolveBands(ex.spans, events) : []), ...(ex?.offBottom && mask ? offBottomBands(t, mask) : [])];
+	const excludedLabel = ex?.label ?? L.excluded ?? '';
 
 	// ---- lanes ------------------------------------------------------------------
 	const specs: LaneSpec[] = options.lanes ?? data.channels.map((c) => ({ channels: [c.id] }));
@@ -208,13 +237,32 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 			chip.append(html('span', 'tsc-swatch'), name, u, v);
 			head.append(chip);
 		}
+		const flags = spec.kind === 'flags';
+		const marks: Lane['marks'] = [];
+		if (!flags) {
+			const u0 = channels[0].unit && channels[0].unit.trim() ? ` ${channels[0].unit}` : '';
+			for (const th of spec.thresholds ?? []) {
+				const value = thresholdValue(th, data.stats);
+				if (value === null) continue;
+				const color = colorCss(th.color ?? 'ink');
+				const tag = formatTick(value, locale);
+				const label = th.label ?? '';
+				const text = th.showValue === false ? label : `${label}${label ? ': ' : ''}${tag}${u0}`;
+				marks.push({ value, tag, color, text });
+				const key = html('span', 'tsc-mark');
+				key.style.setProperty('--tsc-color', color);
+				key.append(html('span', 'tsc-mark-swatch'), document.createTextNode(text));
+				head.append(key);
+			}
+		}
 		const scale = html('span', 'tsc-scale');
 		head.append(scale);
 		const canvas = html('canvas', 'tsc-canvas');
 		canvas.setAttribute('aria-hidden', 'true');
 		el.append(head, canvas);
+		if (flags) el.classList.add('is-flags');
 		lanesEl.append(el);
-		lanes.push({ spec, channels, colors, min: 0, max: 1, clipped: false, el, canvas, values, digits: channels.map((c) => dataDecimals(c.values)) });
+		lanes.push({ spec, channels, colors, min: 0, max: 1, clipped: false, el, canvas, values, digits: channels.map((c) => dataDecimals(c.values)), flags, marks });
 	});
 
 	// Lane scales follow the visible window (zooming in rescales each lane), unless the lane fixes min/max.
@@ -224,7 +272,8 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 		if (key === domainKey) return;
 		domainKey = key;
 		for (const lane of lanes) {
-			const extra: number[] = [];
+			if (lane.flags) continue;
+			const extra: number[] = lane.marks.map((m) => m.value);
 			if (fan && lane.channels.some((c) => c.id === fan!.channel)) {
 				fan.t.forEach((ft, j) => {
 					if (ft < view.t0 || ft > view.t1) return;
@@ -256,7 +305,7 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 	const foot = html('div', 'tsc-foot');
 	const startNote = html('span', 'tsc-start');
 	if (start && unit !== 'mo') startNote.textContent = L.start.replace('{start}', start.replace('T', ' ').slice(0, 16));
-	const hint = html('span', 'tsc-hint', L.hint);
+	const hint = html('span', 'tsc-hint', L.hint.replace('{shift}', shiftStepText(t, unit, L.months, 30, locale)));
 	hint.id = `tsc-hint-${Math.random().toString(36).slice(2, 8)}`;
 	root.setAttribute('aria-describedby', hint.id);
 	foot.append(startNote, hint);
@@ -268,10 +317,23 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 
 	function buildLegend() {
 		legend.replaceChildren();
-		if (bands.length) {
+		if (bands.some((b) => b.label === undefined)) {
 			const b = html('span', 'tsc-key tsc-key-band');
 			b.append(html('span', 'tsc-key-swatch'), document.createTextNode(L.offBottomBand));
 			legend.append(b);
+		}
+		const named = new Map<string, string>();
+		for (const b of bands) if (b.label !== undefined && !named.has(b.label)) named.set(b.label, colorCss(b.color ?? 'accent'));
+		for (const [label, color] of named) {
+			const k = html('span', 'tsc-key tsc-key-window');
+			k.style.setProperty('--tsc-color', color);
+			k.append(html('span', 'tsc-key-swatch'), document.createTextNode(label));
+			legend.append(k);
+		}
+		if (excluded.length) {
+			const k = html('span', 'tsc-key tsc-key-excluded');
+			k.append(html('span', 'tsc-key-swatch'), document.createTextNode(excludedLabel));
+			legend.append(k);
 		}
 		if (fan) {
 			const f = html('span', 'tsc-key tsc-key-fan');
@@ -360,19 +422,24 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 				const f = (v - lane.min) / span;
 				return lane.spec.invert ? pad + f * (H - 2 * pad) : H - pad - f * (H - 2 * pad);
 			};
-			// off-bottom bands
-			ctx.fillStyle = band;
+			// off-bottom bands (grey) and labelled time windows (tinted)
 			for (const b of bands) {
 				if (b.t1 < view.t0 || b.t0 > view.t1) continue;
 				const x0 = Math.max(0, xOf(b.t0));
 				const x1 = Math.min(w, xOf(b.t1));
+				if (b.label === undefined) ctx.fillStyle = band;
+				else {
+					ctx.fillStyle = resolve(colorCss(b.color ?? 'accent'));
+					ctx.globalAlpha = 0.14;
+				}
 				ctx.fillRect(x0, 0, Math.max(1 / dpr, x1 - x0), H);
+				ctx.globalAlpha = 1;
 			}
 			// grid
 			ctx.lineWidth = 1 / dpr;
 			ctx.strokeStyle = grid;
 			ctx.beginPath();
-			const vTicks = niceTicks(lane.min, lane.max, H < 50 ? 2 : 3);
+			const vTicks = lane.flags ? [] : niceTicks(lane.min, lane.max, H < 50 ? 2 : 3);
 			for (const v of vTicks) {
 				const y = snap(yOf(v));
 				ctx.moveTo(0, y);
@@ -430,8 +497,33 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 				ctx.stroke();
 				ctx.setLineDash([]);
 			});
+			// flag rows: one row per channel, a filled bar wherever the flag is raised, the row name above it
+			if (lane.flags) {
+				const rowH = H / lane.channels.length;
+				const nameH = rowH >= 20 ? 11 : 0;
+				lane.channels.forEach((c, k) => {
+					const color = resolve(lane.colors[k]);
+					const top = k * rowH;
+					const barTop = top + nameH + 2;
+					const barH = Math.max(3, rowH - nameH - 4);
+					ctx.fillStyle = grid;
+					ctx.fillRect(0, snap(barTop + barH), w, 1 / dpr);
+					ctx.fillStyle = color;
+					for (const r of flagRuns(t, c.values)) {
+						if (r.t1 < view.t0 || r.t0 > view.t1) continue;
+						const x0 = Math.max(0, xOf(r.t0));
+						const x1 = Math.min(w, xOf(r.t1));
+						ctx.fillRect(x0, barTop, Math.max(2, x1 - x0), barH);
+					}
+					if (nameH) {
+						ctx.font = `10px ${font}`;
+						ctx.textBaseline = 'top';
+						ctx.fillText(c.label, 3, top + 1);
+					}
+				});
+			}
 			// series: one subpath per run of real samples, so gaps stay gaps
-			lane.channels.forEach((c, k) => {
+			if (!lane.flags) lane.channels.forEach((c, k) => {
 				const color = resolve(lane.colors[k]);
 				ctx.strokeStyle = color;
 				ctx.fillStyle = color;
@@ -447,6 +539,71 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 				}
 				ctx.stroke();
 			});
+			// excluded spans: the data underneath is greyed out and hatched
+			for (const b of excluded) {
+				if (b.t1 < view.t0 || b.t0 > view.t1) continue;
+				const x0 = Math.max(0, xOf(b.t0));
+				const x1 = Math.min(w, xOf(b.t1));
+				const bw = Math.max(1 / dpr, x1 - x0);
+				ctx.globalAlpha = 0.6;
+				ctx.fillStyle = paper;
+				ctx.fillRect(x0, 0, bw, H);
+				ctx.globalAlpha = 1;
+				ctx.fillStyle = band;
+				ctx.fillRect(x0, 0, bw, H);
+				ctx.save();
+				ctx.beginPath();
+				ctx.rect(x0, 0, bw, H);
+				ctx.clip();
+				ctx.strokeStyle = muted;
+				ctx.globalAlpha = 0.35;
+				ctx.lineWidth = 1 / dpr;
+				ctx.beginPath();
+				for (let hx = Math.floor((x0 - H) / 6) * 6; hx < x1; hx += 6) {
+					ctx.moveTo(hx, H);
+					ctx.lineTo(hx + H, 0);
+				}
+				ctx.stroke();
+				ctx.restore();
+			}
+			// threshold lines, with the value tagged at the right end
+			for (const m of lane.marks) {
+				const y = snap(yOf(m.value));
+				if (y < 0 || y > H) continue;
+				const color = resolve(m.color);
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 1.5;
+				ctx.setLineDash([6, 4]);
+				ctx.beginPath();
+				ctx.moveTo(0, y);
+				ctx.lineTo(w, y);
+				ctx.stroke();
+				ctx.setLineDash([]);
+				ctx.font = `bold 10px ${font}`;
+				ctx.textBaseline = 'middle';
+				const tw = ctx.measureText(m.tag).width;
+				const ty = Math.min(Math.max(y, 7), H - 7);
+				ctx.fillStyle = paper;
+				ctx.fillRect(w - tw - 8, ty - 6, tw + 6, 12);
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 1;
+				ctx.strokeRect(w - tw - 7.5, ty - 5.5, tw + 5, 11);
+				ctx.fillStyle = color;
+				ctx.fillText(m.tag, w - tw - 5, ty);
+			}
+			// labelled windows: the name inside the band in the first lane, when it fits
+			if (lane === lanes[0]) {
+				ctx.font = `10px ${font}`;
+				ctx.textBaseline = 'top';
+				for (const b of bands) {
+					if (b.label === undefined || b.t1 < view.t0 || b.t0 > view.t1) continue;
+					const x0 = Math.max(0, xOf(b.t0));
+					const x1 = Math.min(w, xOf(b.t1));
+					if (x1 - x0 < ctx.measureText(b.label).width + 8) continue;
+					ctx.fillStyle = resolve(colorCss(b.color ?? 'accent'));
+					ctx.fillText(b.label, x0 + 4, 3);
+				}
+			}
 		}
 		drawAxis(ticks);
 		probe.remove();
@@ -537,8 +694,9 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 		const m = inData && mask ? mask[i] : null;
 		stateOut.textContent = mask ? (m === 1 ? L.onBottom : m === 0 ? L.offBottom : L.unknown) : '';
 		stateOut.className = `tsc-state ${m === 0 ? 'is-off' : m === 1 ? 'is-on' : ''}`;
-		const active = (data.events ?? []).filter((e) => x >= e.t && x <= e.t + (e.duration ?? 0));
-		eventOut.textContent = active.map((e) => options.eventLabels?.[e.kind] ?? e.label ?? e.kind).join(', ');
+		const active = events.filter((e) => x >= e.t && x <= e.t + (e.duration ?? 0));
+		const inWindows = bands.filter((b) => b.label !== undefined && x >= b.t0 && x <= b.t1).map((b) => b.label as string);
+		eventOut.textContent = [...active.map((e) => options.eventLabels?.[e.kind] ?? e.label ?? e.kind), ...inWindows].join(', ');
 		const spoken: string[] = [];
 		const f = fanAt(x);
 		for (const lane of lanes) {
@@ -555,6 +713,9 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 					if (isGap(v)) {
 						text = L.noValue;
 						el.classList.add('is-null');
+					} else if (lane.flags) {
+						text = v === 0 ? (L.flagOff ?? '0') : (L.flagOn ?? '1');
+						if (v === 0) el.classList.add('is-null');
 					} else {
 						text = formatFixed(v as number, lane.digits[k], locale);
 						if ((v as number) < lane.min || (v as number) > lane.max) {

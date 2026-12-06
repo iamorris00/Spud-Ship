@@ -2,7 +2,80 @@
 // off-bottom bands come from bit depth vs hole depth with a 0.5 ft threshold.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type ForecastFan, fanPolygons, formatElapsed, formatTime, mean, offBottomBands, onBottomMask, runs, segments, timeTicks } from '../src/core.ts';
+import {
+	type ForecastFan,
+	fanPolygons,
+	flagRuns,
+	formatElapsed,
+	formatTime,
+	mean,
+	medianStep,
+	offBottomBands,
+	onBottomMask,
+	resolveBands,
+	runs,
+	segments,
+	shiftStepText,
+	statValue,
+	thresholdValue,
+	timeTicks,
+} from '../src/core.ts';
+
+test('labelled bands: times given directly or taken from event kinds; unresolvable specs are dropped', () => {
+	const events = [
+		{ t: 16.3, kind: 'mud_add' },
+		{ t: 191.333, kind: 'kick_onset' },
+		{ t: 198.333, kind: 'kick_crew' },
+		{ t: 207, kind: 'kick_shut_in' },
+		{ t: 107, kind: 'event_start', duration: 194 },
+	];
+	assert.deepEqual(resolveBands([{ t0: 10, t1: 20, label: 'Window' }]), [{ t0: 10, t1: 20, label: 'Window' }]);
+	assert.deepEqual(resolveBands([{ from: 'kick_onset', to: 'kick_shut_in', label: 'Kick', color: 'c4' }], events), [
+		{ t0: 191.333, t1: 207, label: 'Kick', color: 'c4' },
+	]);
+	// `to` absent: the `from` event's duration closes the band
+	assert.deepEqual(resolveBands([{ from: 'event_start' }], events), [{ t0: 107, t1: 301 }]);
+	// a missing event, a `to` before the start, or a backwards band is never guessed
+	assert.deepEqual(resolveBands([{ from: 'nope', to: 'kick_shut_in' }, { from: 'kick_shut_in', to: 'mud_add' }, { t0: 5, t1: 1 }], events), []);
+	// unlabelled bands keep the original off-bottom shape
+	assert.deepEqual(resolveBands([{ t0: 30, t1: 50 }]), [{ t0: 30, t1: 50 }]);
+});
+
+test('threshold values: a number, or a dotted path into data.stats (lab 2.2 means, lab 3.2 limits, lab 5.2 score)', () => {
+	const stats = { rop_mean_all_rows_ft_h: 14.4, thresholds: { naive: 0.1, threshold: 0.015 }, threshold: 8, note: 'x' };
+	assert.equal(thresholdValue({ value: 8 }, stats), 8);
+	assert.equal(thresholdValue({ value: 'rop_mean_all_rows_ft_h' }, stats), 14.4);
+	assert.equal(thresholdValue({ value: 'thresholds.threshold' }, stats), 0.015);
+	assert.equal(thresholdValue({ value: 'thresholds.missing' }, stats), null, 'a missing stat draws no line');
+	assert.equal(statValue(stats, 'note'), null, 'a non-number is not a threshold');
+	assert.equal(statValue(undefined, 'threshold'), null);
+	assert.equal(thresholdValue({ value: Number.NaN }, stats), null);
+});
+
+test('flag rows (alarm timeline): raised runs shade up to the next sample; gaps are not raised', () => {
+	const t = [0, 1, 2, 3, 4, 5, 6];
+	assert.deepEqual(flagRuns(t, [0, 1, 1, 0, null, 1, 1]), [
+		{ t0: 1, t1: 3 },
+		{ t0: 5, t1: 6 },
+	]);
+	assert.deepEqual(flagRuns(t, [0, 0, 0, 0, 0, 0, 0]), []);
+	assert.deepEqual(flagRuns([0, 1, 2], [1, Number.NaN, 1]), [
+		{ t0: 0, t1: 1 },
+		{ t0: 2, t1: 2 },
+	]);
+});
+
+test('keyboard hint: Shift + arrow distance in the data unit (never "5 min" on monthly data)', () => {
+	const tenSec = Array.from({ length: 100 }, (_, i) => i * 10);
+	assert.equal(medianStep(tenSec), 10);
+	assert.equal(shiftStepText(tenSec, 's'), '5 min', 'FORGE 10 s data: unchanged from the old hint');
+	assert.equal(shiftStepText(Array.from({ length: 50 }, (_, i) => Number((i / 6).toFixed(4))), 'min'), '5 min', 'synthwell 10 s rows in minutes');
+	assert.equal(shiftStepText(Array.from({ length: 50 }, (_, i) => i), 'min'), '30 min', '3W 1-minute means');
+	assert.equal(shiftStepText(Array.from({ length: 50 }, (_, i) => i), 'mo', 'months'), '30 months');
+	assert.equal(shiftStepText(Array.from({ length: 50 }, (_, i) => i), 'mo', 'meses', 30, 'es'), '30 meses');
+	assert.equal(shiftStepText([0, 1, 2], 's'), '30 s');
+	assert.equal(shiftStepText([0, 0.25, 0.5], 'h'), '7.5 h');
+});
 
 test("unit 'mo': month ticks on calendar boundaries and YYYY-MM labels; other units unchanged", () => {
 	assert.deepEqual(timeTicks(0, 40, 'mo', 4, '2005-11'), [2, 14, 26, 38]); // yearly step: Jan 2006, 2007, 2008, 2009
