@@ -1,0 +1,81 @@
+---
+title: "Integridad de pozo: machine learning en registros de cemento"
+description: Agrupamiento sin etiquetas de un registro real de evaluación de cemento (VDL e impedancia ultrasónica), junto a la lectura física, y dónde falla.
+sidebar:
+  label: Integridad de pozo
+  order: 5
+---
+
+import WaterfallViewer from '../../../../components/WaterfallViewer.astro';
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
+
+## Qué es
+
+Un registro de evaluación de cemento dice si hay cemento sólido detrás del revestimiento. Leerlo es trabajo de experto: la amplitud del CBL, las ondas del VDL y el mapa de impedancia ultrasónica se leen juntos, profundidad por profundidad. Hay trabajos publicados que entrenan modelos para hacer esa lectura:
+
+- **CNN sobre imágenes de VDL.** Un artículo de investigación de 2022 entrenó redes convolucionales con 5 500 muestras de VDL etiquetadas del campo Tarim y reporta una red multiescala que califica la calidad del cemento mejor que las redes estándar ([Fang et al., *Applied Sciences* 12(21):10997](https://doi.org/10.3390/app122110997)). Un artículo de revista de 2024 usa transfer learning sobre imágenes de VDL ([Abdollahian et al., *Geoenergy Science and Engineering*, 212960](https://doi.org/10.1016/j.geoen.2024.212960); solo leímos su ficha bibliográfica, no el artículo).
+- **Comparación de patrones en mapas ultrasónicos.** Un artículo del SPWLA de 2021 clasifica la calidad de adherencia y la canalización a partir de un registro ultrasónico azimutal más la onda del CBL de 5 ft, comparando contra una biblioteca de respuestas interpretadas ([Imrie, SPWLA 62nd Symposium](https://doi.org/10.30632/spwla-2021-0068)). Un artículo de la OTC de 2026 describe un flujo de trabajo que combina CBL y datos ultrasónicos ([Eltaher et al., OTC-36818-MS](https://doi.org/10.4043/36818-ms)).
+
+Todos necesitan **registros etiquetados**: profundidades donde un intérprete ya escribió "buena adherencia", "canal", "tubería libre". No hay etiquetas públicas para ningún pozo del curso. Por eso esta página muestra lo que *sí* se puede hacer sin etiquetas, **agrupamiento no supervisado** (clustering), sobre el registro de cemento real del pozo FORGE 16B(78)-32, y lo pone al lado de la lectura física que aprendes en el curso.
+
+## Cómo se comporta: grupos junto a la física
+
+Para cada 2 ft del revestimiento de 11.75 in (2 409 profundidades, de 0 a 4 816 ft MD), el script calcula cuatro números: el nivel del VDL en la ventana de arribos del revestimiento (460–600 µs), la energía del VDL en una ventana de formación (650–1 050 µs), y la mediana y la dispersión (P90 − P10) de la impedancia ultrasónica alrededor de la tubería. Una mezcla gaussiana con cuatro grupos agrupa las profundidades. No entra ninguna etiqueta, ningún umbral, ninguna profundidad.
+
+La ventana de abajo va de 500 a 1 300 ft, donde están el tope del cemento y los collares. Arriba a la izquierda: el mapa ultrasónico (72 sectores de 5°, sin orientar). Abajo a la izquierda: el VDL. Al lado de cada uno, la misma franja: la columna **1** es el grupo del modelo, la columna **2** es la lectura física. Las cuatro abren en 300 m (984 ft), justo debajo del tope del cemento; haz clic o usa las flechas para mover el corte.
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))', gap: '0 1rem', alignItems: 'start' }}>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="es" src="/data/frontier/integrity/usit_zoom.json" height={560} initialX={180} initialY={300} title="Impedancia ultrasónica" xLabel="Sector azimutal (sin orientar)" yLabel="MD desde KB" zLabel="Impedancia" note="Ventana de 500-1300 ft MD de site/public/data/cement-bond/usit_ai.json; los valores por encima de 10 Mrayl (collares) se muestran como 10 para mejorar el contraste de color. Utah FORGE: Well 16B(78)-32 Logs from Schlumberger Technologies, Geothermal Data Repository, https://gdr.openei.org/submissions/1531, CC BY 4.0." /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="es" src="/data/frontier/integrity/strip_zoom.json" height={560} initialX={1} initialY={300} title="1 modelo · 2 física" xLabel="Columna" yLabel="MD desde KB" zLabel="Código (ver leyenda)" note="Columna 1: grupo 0-3 de la mezcla gaussiana sobre variables del VDL y del ultrasónico, ordenado por impedancia mediana (site/scripts/frontier_integrity.py, semilla 0). Columna 2: lectura física, 0 sin sólido (< 1.0 Mrayl), 1 bajo 2.6 Mrayl, 2 sólido (>= 2.6 Mrayl), 3 collar según el CCL. Utah FORGE 16B(78)-32, GDR 1531, CC BY 4.0." /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="es" src="/data/frontier/integrity/vdl_zoom.json" height={560} initialX={500} initialY={300} title="VDL" xLabel="Tiempo" yLabel="MD desde KB" zLabel="Amplitud" note="Ventana de 500-1300 ft MD de site/public/data/cement-bond/vdl.json, valores sin cambios. Utah FORGE: Well 16B(78)-32 Logs from Schlumberger Technologies, Geothermal Data Repository, https://gdr.openei.org/submissions/1531, CC BY 4.0." /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="es" src="/data/frontier/integrity/strip_zoom.json" height={560} initialX={1} initialY={300} title="1 modelo · 2 física" xLabel="Columna" yLabel="MD desde KB" zLabel="Código (ver leyenda)" note="Columna 1: grupo 0-3 de la mezcla gaussiana sobre variables del VDL y del ultrasónico, ordenado por impedancia mediana (site/scripts/frontier_integrity.py, semilla 0). Columna 2: lectura física, 0 sin sólido (< 1.0 Mrayl), 1 bajo 2.6 Mrayl, 2 sólido (>= 2.6 Mrayl), 3 collar según el CCL. Utah FORGE 16B(78)-32, GDR 1531, CC BY 4.0." /></div>
+</div>
+
+**Cómo leer la franja.** Columna 1, grupo del modelo (numerado por impedancia mediana; los nombres son **nuestra suposición**, el modelo solo da números): **0** impedancia baja · **1** mixto · **2** impedancia alta, estable · **3** tipo collar. Columna 2, lectura física: **0** sin sólido (< 1.0 Mrayl) · **1** bajo el umbral de cemento de 2.6 Mrayl · **2** sólido (≥ 2.6 Mrayl) · **3** collar (según el CCL).
+
+| Grupo (nuestro nombre) | Profundidades | Impedancia mediana | Dispersión de impedancia | VDL, ventana del revestimiento | CBL | Lecturas físicas dentro |
+|---|---|---|---|---|---|---|
+| 0 "impedancia baja" | 604 | 1.90 Mrayl | 1.80 | 13.4 % | 45.5 mV | 200 sin sólido, 248 bajo 2.6, 150 sólido, 6 collar |
+| 1 "mixto" | 896 | 3.20 Mrayl | 3.68 | 11.8 % | 44.0 mV | 9, 225, 566, 96 |
+| 2 "alta, estable" | 822 | 4.95 Mrayl | 2.69 | 14.4 % | 46.4 mV | 0, 5, 809, 8 |
+| 3 "tipo collar" | 87 | 7.75 Mrayl | 11.13 | 4.5 % | 21.1 mV | 13, 1, 2, 71 |
+
+Lo que acierta, en este pozo:
+
+- **Encuentra el tope del cemento.** El grupo 0 cubre el 84 % de las profundidades por encima de 450 ft y el 72 % de 450 a 950 ft. Baja a menos del 20 % de los 50 ft siguientes en **948 ft**. La lectura física (sólido en el 80 % de los 50 ft siguientes) empieza en **926 ft**. Más abajo, el grupo 2 ocupa el 58 % de 950–3 500 ft, donde la mediana ultrasónica es 4.80 Mrayl.
+- **Encuentra collares.** 71 de las 87 profundidades del grupo 3 caen sobre un collar según el CCL (82 %). Los collares perturban las dos herramientas (ventana del revestimiento en el VDL de 4.5 % en vez de 12–14 %, dispersión de impedancia de 11 Mrayl), así que resaltan sin que nadie lo pida.
+- **Es estable frente a su propia semilla.** Otras cuatro semillas coinciden con la semilla 0 con un índice de Rand ajustado de 0.99 a 1.00.
+
+Toda la sarta, con las variables, los dos códigos, el CBL y el localizador de collares, de 0 a 4 816 ft:
+
+<LogTrackViewer lang="es" src="/data/frontier/integrity/tracks.json" height={720} />
+
+## Dónde falla
+
+Cada falla de abajo está en este pozo real, no es una hipótesis:
+
+- **No distingue un microanillo de un canal ni de tubería libre.** El CBL lee de 44.0 a 46.4 mV en los grupos 0, 1 y 2, es decir del 94 al 99 % de la referencia de tubería libre de 47 mV, incluso en el grupo "alta, estable" donde la mediana ultrasónica es 4.95 Mrayl. CBL alto sobre impedancia de sólido es el patrón clásico de microanillo, pero un canal con fluido y la tubería libre también dan un CBL alto. Para separarlos hace falta una corrida con presión en el revestimiento (el microanillo se cierra y el CBL baja) o etiquetas interpretadas. Este registro no tiene ninguna de las dos, y ningún agrupamiento de estas variables puede inventar esa información.
+- **Sus grupos mezclan lo que un ingeniero separa.** El grupo 0 tiene 200 profundidades que la física llama "sin sólido", 248 "bajo 2.6 Mrayl" y 150 "sólido". Por encima de 450 ft la mediana ultrasónica es −0.40 Mrayl (nada sólido, dentro del revestimiento de 16 in); de 450 a 950 ft es 2.15 Mrayl (algo débil). El modelo pone las dos en un solo grupo, porque juntas se diferencian del resto.
+- **Los nombres de los grupos son nuestra suposición, no del modelo.** El modelo devuelve 0, 1, 2, 3. "Tipo collar" es nuestra lectura de la tabla. k-means sobre las mismas variables coincide con la mezcla gaussiana con un índice de Rand ajustado de apenas **0.34**, así que otro método traza otros límites sobre los mismos datos. Y el número de grupos también lo elegimos nosotros: el BIC sigue bajando de 21 285 con dos grupos a 18 558 con ocho, sin un mejor claro.
+- **Se le escapan la mayoría de los collares.** El grupo 3 es casi todo collares, pero solo tiene 71 de las 181 profundidades con collar. 96 caen en el grupo 1.
+- **No puede dar la orientación de un canal.** El mapa ultrasónico de este archivo no tiene referencia de orientación: el sector 0° es el marco propio de la herramienta, no el lado alto ni el norte. La variable de dispersión dice que la impedancia cambia alrededor de la tubería, no dónde. Un canal en el lado alto y uno en el lado bajo se ven igual.
+
+## Madurez
+
+**Investigación y pilotos de compañías de servicio.** Las fuentes de arriba son un artículo de investigación de 2022 (datos de un solo campo), un artículo de simposio de 2021 (comparación con biblioteca), un artículo de revista de 2024 y uno de conferencia de 2026. Ninguno de los resúmenes que leímos reporta exactitud en pozos de un campo con el que el modelo no fue entrenado. El agrupamiento no supervisado de esta página es un método exploratorio estándar, no un producto: ayuda a mirar un registro largo, no califica el cemento.
+
+## Costo
+
+- **Corre en una laptop.** El [script](https://github.com/iamorris00/Spud-Ship/blob/main/site/scripts/frontier_integrity.py) (numpy y scikit-learn, CPU, semilla 0) termina en menos de un minuto, incluida la preparación del entorno.
+- **Datos:** FORGE 16B(78)-32, Utah FORGE, envío 1531 del Geothermal Data Repository, CC BY 4.0. El eje de tiempo del VDL es inferido (10 µs por muestra, según el intervalo del digitalizador); el archivo no trae ninguno.
+- **El costo real son las etiquetas.** Un calificador supervisado necesita profundidades que un intérprete con experiencia ya leyó, idealmente confirmadas con una corrida con presión o una prueba de presión, de más de un campo.
+
+## Cómo verificarlo
+
+Usa lo que aprendes en el [laboratorio 6.2, el de adherencia del cemento](../../m6/6-2/):
+
+1. **Compara con la referencia de tubería libre.** Divide el CBL entre los 47 mV de tubería libre de esta corrida. Si un grupo llamado "bueno" está al 95 % de tubería libre, el CBL no está de acuerdo, y tienes que decir por qué.
+2. **Revisa los collares contra el CCL.** Un grupo que coincide con los picos del CCL está encontrando el revestimiento, no el cemento.
+3. **Revisa el tope contra el umbral ultrasónico.** El tope del sólido por impedancia ultrasónica (≥ 2.6 Mrayl) empieza aquí cerca de 926 ft. Un tope del modelo que difiere en más de un tubo necesita explicación.
+4. **Pregunta qué no pueden ver las variables.** Sin corrida con presión no hay prueba de microanillo. Sin orientación no hay posición del canal. Escríbelo en el informe junto a los grupos.
+5. **Deja un pozo afuera.** Si algún día hay etiquetas, evalúa el calificador en un pozo, y en un campo, que nunca vio.
