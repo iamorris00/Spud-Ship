@@ -1,0 +1,272 @@
+/* Tile gallery. Theme with the --tg-* variables; falls back to Starlight's palette when present. */
+.tg {
+	--tg-ink: var(--sl-color-white, #15181b);
+	--tg-muted: var(--sl-color-gray-3, #5b6168);
+	--tg-body: var(--sl-color-gray-2, #353a40);
+	--tg-rule: var(--sl-color-gray-5, #c9ccd1);
+	--tg-paper: var(--sl-color-black, #fbfaf6);
+	--tg-accent: var(--sl-color-accent, #b8460b);
+	--tg-good: #2f9e63;
+	--tg-bad: #d6453d;
+	--tg-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
+	--tg-s0: #c9d4ee;
+	--tg-s1: #8aa2dc;
+	--tg-s2: #4f6fd0;
+	--tg-s3: #8d949b;
+
+	container: tg / inline-size;
+	color: var(--tg-ink);
+	background: var(--tg-paper);
+	border: 1px solid var(--tg-ink);
+	outline: 1px solid var(--tg-rule);
+	outline-offset: 3px;
+	margin: 4px;
+	padding: 0.8rem;
+	line-height: 1.4;
+	min-width: 0;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .tg {
+		--tg-ink: #e8e6e1;
+		--tg-muted: #9aa0a6;
+		--tg-body: #c9ccd1;
+		--tg-rule: #3a4046;
+		--tg-paper: #121518;
+		--tg-accent: #f07a32;
+		--tg-good: #55c389;
+		--tg-bad: #f0746c;
+		--tg-s0: #3a4a78;
+		--tg-s1: #5a77c0;
+		--tg-s2: #8fb0ff;
+		--tg-s3: #8d949b;
+	}
+}
+:root[data-theme='dark'] .tg {
+	--tg-good: #55c389;
+	--tg-bad: #f0746c;
+	--tg-s0: #3a4a78;
+	--tg-s1: #5a77c0;
+	--tg-s2: #8fb0ff;
+}
+.tg i {
+	display: inline-block;
+	width: 0.7rem;
+	height: 0.7rem;
+	margin-right: 0.35rem;
+	border-radius: 2px;
+	vertical-align: -1px;
+	flex: none;
+}
+.tg :focus-visible {
+	outline: 2px solid var(--tg-accent);
+	outline-offset: 2px;
+}
+.tg-h {
+	margin: 0 0 0.45rem;
+	font-family: var(--tg-mono);
+	font-size: var(--sl-text-xs, 0.75rem);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--tg-muted);
+}
+
+/* query picker */
+.tg-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin-bottom: 0.8rem;
+}
+.tg-tab {
+	display: inline-flex;
+	align-items: center;
+	font: inherit;
+	font-size: var(--sl-text-sm, 0.875rem);
+	color: var(--tg-ink);
+	background: transparent;
+	border: 1px solid var(--tg-rule);
+	padding: 0.3rem 0.6rem;
+	cursor: pointer;
+}
+.tg-tab[aria-selected='true'] {
+	border-color: var(--tg-ink);
+	background: color-mix(in srgb, var(--tg-ink) 9%, var(--tg-paper));
+	font-weight: 600;
+}
+
+/* tiles */
+.tg-panel[hidden] {
+	display: none;
+}
+.tg-row {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 1rem 1.4rem;
+	align-items: start;
+}
+.tg-col {
+	min-width: 0;
+}
+.tg-neigh {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+	gap: 0.8rem 0.6rem;
+}
+.tg-tile {
+	margin: 0;
+	width: 7rem;
+	max-width: 100%;
+}
+.tg-tile img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	border: 3px solid;
+	background: #888;
+	margin: 0;
+}
+.tg-tile figcaption {
+	display: grid;
+	gap: 0.15rem;
+	margin-top: 0.3rem;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--tg-body);
+}
+.tg-name {
+	display: flex;
+	align-items: flex-start;
+	color: var(--tg-ink);
+	line-height: 1.2;
+}
+.tg-name i {
+	margin-top: 0.15rem;
+}
+.tg-mark {
+	font-weight: 600;
+}
+.tg-mark--yes {
+	color: var(--tg-good);
+}
+.tg-mark--no {
+	color: var(--tg-bad);
+}
+.tg-meta {
+	font-family: var(--tg-mono);
+	color: var(--tg-muted);
+}
+.tg-mix {
+	display: flex;
+	height: 0.4rem;
+	border: 1px solid var(--tg-rule);
+	overflow: hidden;
+}
+.tg-mix span {
+	display: block;
+	height: 100%;
+}
+.tg-prec {
+	margin: 0.9rem 0 0;
+	font-size: var(--sl-text-sm, 0.875rem);
+	border-left: 3px solid var(--tg-accent);
+	padding-left: 0.6rem;
+	color: var(--tg-body);
+}
+.tg-note {
+	margin: 0.7rem 0 0;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--tg-muted);
+}
+.tg-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2rem 1rem;
+	list-style: none;
+	margin: 0.6rem 0 0;
+	padding: 0;
+	font-size: var(--sl-text-xs, 0.75rem);
+	color: var(--tg-body);
+}
+
+/* chart */
+.tg-chart {
+	margin-top: 1.2rem;
+	padding-top: 0.9rem;
+	border-top: 1px solid var(--tg-rule);
+}
+.tg-groups {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+	gap: 0.9rem 1.4rem;
+}
+.tg-group-name {
+	margin: 0 0 0.25rem;
+	font-size: var(--sl-text-sm, 0.875rem);
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+}
+.tg-bars {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.2rem;
+}
+.tg-bar {
+	display: grid;
+	grid-template-columns: 6.3rem 1fr 2.4rem;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: var(--sl-text-xs, 0.75rem);
+}
+.tg-bar-name {
+	color: var(--tg-body);
+	line-height: 1.15;
+}
+.tg-bar-track {
+	height: 0.7rem;
+	background: color-mix(in srgb, var(--tg-ink) 7%, var(--tg-paper));
+}
+.tg-bar-fill {
+	display: block;
+	height: 100%;
+	background: var(--tg-s0);
+}
+.tg-bar--s1 .tg-bar-fill {
+	background: var(--tg-s1);
+}
+.tg-bar--s2 .tg-bar-fill {
+	background: var(--tg-s2);
+}
+.tg-bar--s3 .tg-bar-fill {
+	background: var(--tg-s3);
+}
+.tg-bar--ref .tg-bar-fill {
+	background: repeating-linear-gradient(45deg, var(--tg-s3) 0 4px, transparent 4px 7px);
+	outline: 1px solid var(--tg-s3);
+	outline-offset: -1px;
+}
+.tg-bar-val {
+	font-family: var(--tg-mono);
+	text-align: right;
+	color: var(--tg-ink);
+}
+
+@container tg (max-width: 30rem) {
+	.tg-row {
+		grid-template-columns: 1fr;
+	}
+	.tg-neigh {
+		grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+	}
+	.tg-tile {
+		width: 6rem;
+	}
+	.tg-bar {
+		grid-template-columns: 5.2rem 1fr 2.2rem;
+	}
+}
