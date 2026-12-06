@@ -26,7 +26,7 @@ A model can, but only if it is honest about the lines it has not seen. A facies 
 
 A CNN looks at seismic through small windows. A **kernel** is a 3 × 3 grid of numbers. Slide it over the section: at each position, multiply the nine amplitudes under it by the nine numbers and add them up. One kernel responds to flat, continuous reflectors; another to a dipping edge; another to chaotic, low-coherence texture. Every layer has many kernels, and each layer reads the output of the one before, so deeper layers see bigger neighbourhoods: reflector patterns, then packages of reflectors, then something an interpreter would call a mass transport deposit. A **U-Net** shrinks the picture to see context, grows it back, and passes the fine detail across, so it paints a class on every cell.
 
-Below is one inline from the **held-out area** (inline 120 of the 196 in the file, one the model never trained on; the nearest training inline is 20 away). Same grid in all three panels: crossline across, time down. Click any panel for profiles.
+Below is one inline from the **held-out area** (inline 120 of the 196 in the file, one the model never trained on; the nearest training inline is 20 away). Same grid in all four panels: crossline across, time down. Every panel opens with its profiles drawn at the same slice, crossline 478 and 1,624 ms, where the model and the interpreter disagree most (25.1% of that crossline and 55.8% of that time slice). Click anywhere to move them.
 
 <WaterfallViewer lang="en" src="/data/parihaka/seismic.json" height={300} />
 
@@ -34,13 +34,16 @@ Below is one inline from the **held-out area** (inline 120 of the 196 in the fil
 
 <WaterfallViewer lang="en" src="/data/parihaka/facies_pred.json" height={300} />
 
+<WaterfallViewer lang="en" src="/data/parihaka/facies_mismatch.json" height={300} />
+
 | Panel | What it tells you | What to watch |
 |---|---|---|
 | **Seismic** (scaled amplitude) | What the model sees: only this, no labels | Reflector continuity changes at facies boundaries |
-| **Interpreted facies** (class 0–5) | What a human interpreter picked | Large, smooth packages |
-| **Predicted facies** (class 0–5) | What the U-Net painted on a line it never saw | 84.5% of cells match here, but the boundaries are ragged: every ragged edge is a pick to delete or move |
+| **Interpreted facies** | What a human interpreter picked | Large, smooth packages |
+| **Predicted facies** | What the U-Net painted on a line it never saw | 84.5% of cells match here, but the boundaries are ragged: every ragged edge is a pick to delete or move |
+| **Prediction vs interpreter** | Red where the two differ; the profiles put the predicted (left, upper) and interpreted (right, lower) facies side by side | 31,187 of 36,897 cells agree. The model never paints slope valley: all 538 of its cells on this inline are wrong |
 
-Colours are class numbers (0 basement/other, 1 slope mudstone A, 2 mass transport deposit, 3 slope mudstone B, 4 slope valley, 5 submarine canyon system), not a physical quantity. Parihaka 3D, New Zealand; labels from the SEAM AI / SEG 2020 challenge; CC BY 4.0. The sections are averaged over 4 × 4 blocks to keep the files small.
+Facies are shown by name, in the same fixed colours in every panel (the files store the class values 0–5: 0 basement/other, 1 slope mudstone A, 2 mass transport deposit, 3 slope mudstone B, 4 slope valley, 5 submarine canyon system, the names on the dataset card). A class value is a label, not a physical quantity. Parihaka 3D, New Zealand; labels from the SEAM AI / SEG 2020 challenge; CC BY 4.0. The sections are averaged over 4 × 4 blocks to keep the files small.
 
 ## 3 · Spec it
 
