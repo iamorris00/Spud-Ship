@@ -24,6 +24,7 @@
    },
    "numbered": false,
    "mono": false,
+   "fold": true,
    "lines": [
     {
      "n": 1,
@@ -43,6 +44,7 @@
    },
    "numbered": false,
    "mono": false,
+   "fold": true,
    "lines": [
     {
      "n": 1,

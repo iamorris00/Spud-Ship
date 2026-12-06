@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import EvidenceView from '../../../../components/EvidenceView.astro';
 import LabChecklist from '../../../../components/LabChecklist.astro';
 import LabQuiz from '../../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
@@ -34,6 +35,10 @@ Haz clic en cada etapa. Las cuatro primeras son el flujo habitual de generación
 | Noruega | Havtil, Activities Regulations §§81–89, Facilities Regulations §§48–54 | 16 | traducción al inglés |
 | Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | español |
 | Brasil | ANP Res. 46/2016 y 817/2020 | pendiente | portugués |
+
+Así trabaja la quinta etapa con la pregunta de referencia `co8`, una pregunta en inglés sobre Colombia. A la izquierda están las cláusulas que citan las dos respuestas; a la derecha, las respuestas, con una afirmación por cita. Selecciona una afirmación para ver las palabras que cita. La respuesta fundamentada cita el artículo 59 de la Resolución 40164. La que no tiene fundamento es la respuesta del agente en la crítica de este laboratorio: la cita es textual, pero de la norma de EE. UU., porque la pregunta en inglés trae el texto en inglés. Los veredictos salen de `check_citations` de la solución de referencia.
+
+<EvidenceView lang="es" src="/data/evidence/lab7-1_co8.json" />
 
 ## 3 · Escribe la spec
 

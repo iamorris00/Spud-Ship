@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import EvidenceView from '../../../components/EvidenceView.astro';
 import LabChecklist from '../../../components/LabChecklist.astro';
 import LabQuiz from '../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../components/PipelineDiagram.astro';
@@ -34,6 +35,10 @@ Click each stage. The first four are the usual retrieval-augmented generation (R
 | Norway | Havtil Activities Regulations §§81–89, Facilities Regulations §§48–54 | 16 | English translation |
 | Colombia | Resolución 40164 de 2026 (MinEnergía), arts. 1–73 | 73 | Spanish |
 | Brazil | ANP Res. 46/2016 and 817/2020 | pending | Portuguese |
+
+Here is the fifth stage at work on golden question `co8`, an English question about Colombia. On the left are the clauses the two answers cite; on the right, the answers, one claim per citation. Select a claim to see the words it quotes. The grounded answer quotes article 59 of Resolución 40164. The ungrounded one is the agent's answer from this lab's critique: its quote is word for word, but from the US rule, because the English question pulls up the English text. The verdicts come from `check_citations` in the reference solution.
+
+<EvidenceView lang="en" src="/data/evidence/lab7-1_co8.json" />
 
 ## 3 · Spec it
 

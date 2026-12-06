@@ -120,7 +120,7 @@ def main() -> None:
             "label": {"en": f"{short(cid)} · {c['title']}", "es": f"{short(cid)} · {c['title']}"},
             "meta": {"en": f"{c['instrument']} · {JUR[c['jurisdiction']]['en']} rule · {c['source_url']}",
                      "es": f"{c['instrument']} · norma {JUR[c['jurisdiction']]['es']} · {c['source_url']}"},
-            "numbered": False, "mono": False,
+            "numbered": False, "mono": False, "fold": True,  # long clauses: lines no claim touches fold away
             "lines": [{"n": i, "text": t} for i, t in enumerate(c["text"].split("\n"), 1)],
         })
     lines_of = {s["id"]: [ln["text"] for ln in s["lines"]] for s in sources}

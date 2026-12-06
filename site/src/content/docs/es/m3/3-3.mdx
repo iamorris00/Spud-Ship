@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
+import EvidenceView from '../../../../components/EvidenceView.astro';
 import LabChecklist from '../../../../components/LabChecklist.astro';
 import LabQuiz from '../../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
@@ -24,7 +25,11 @@ Los reportes diarios de perforación son el mejor registro de lo que pasó en un
 
 ## 2 · Tarjeta visual: de PDF a eventos estructurados
 
-Recorre las cinco etapas, o pulsa Reproducir:
+Empieza por el resultado. A la izquierda está el registro de tiempos del reporte del 10 nov 2020 del pozo Utah FORGE 16A(78)-32, línea por línea, tal como lo lee el extractor de texto. A la derecha están los eventos extraídos de él: los cinco eventos de referencia revisados a mano y, debajo, los tres eventos que escribió el agente en la crítica de este laboratorio. Selecciona un evento para ver la línea que cita y la profundidad tal como la escribe el reporte. Cada veredicto sale de `verify_events`, el tipo de verificador que construyes en este laboratorio: acepta los cinco eventos de referencia y rechaza los tres del agente.
+
+<EvidenceView lang="es" src="/data/evidence/lab3-3_ddr_20201110.json" />
+
+Ahora, el flujo que produce esos eventos. Recorre las cinco etapas, o pulsa Reproducir:
 
 <PipelineDiagram lang="es" card="ddr-pipeline" />
 

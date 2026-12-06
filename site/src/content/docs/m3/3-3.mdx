@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import CritiqueViewer from '../../../components/CritiqueViewer.astro';
+import EvidenceView from '../../../components/EvidenceView.astro';
 import LabChecklist from '../../../components/LabChecklist.astro';
 import LabQuiz from '../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../components/PipelineDiagram.astro';
@@ -24,7 +25,11 @@ Daily drilling reports hold the best record of what happened on a well, as PDF t
 
 ## 2 · Visual card: from PDF to structured events
 
-Click through the five stages, or press Play:
+Start with the result. On the left is the time log of the 10 Nov 2020 report of Utah FORGE well 16A(78)-32, line by line as the text extractor reads it. On the right are events extracted from it: the five hand-checked gold events, then the three events the agent wrote in this lab's critique. Select an event to see the line it cites and the depth as the report writes it. Every verdict comes from `verify_events`, the kind of checker you build in this lab: it accepts all five gold events and rejects all three agent events.
+
+<EvidenceView lang="en" src="/data/evidence/lab3-3_ddr_20201110.json" />
+
+Now the pipeline that produces those events. Click through the five stages, or press Play:
 
 <PipelineDiagram lang="en" card="ddr-pipeline" />
 

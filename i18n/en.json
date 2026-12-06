@@ -275,6 +275,34 @@
       "reset": "Start again"
     }
   },
+  "evidence": {
+    "source": "Source",
+    "claims": "Claims",
+    "verdicts": {
+      "supported": "Supported",
+      "not_in_source": "Not in source",
+      "wrong_value": "Wrong value"
+    },
+    "rejected": "Rejected",
+    "roles": {
+      "quote": "Text the claim cites",
+      "value": "What the source actually writes",
+      "context": "Rest of the cited block"
+    },
+    "legend": "Legend",
+    "hint": "Hover over or select a claim to highlight the source text it rests on. Arrow keys move between claims.",
+    "status": "Showing {claim}: rests on {where}",
+    "checker": "Checker output",
+    "line": "l.",
+    "fold": {
+      "one": "Show {n} more line",
+      "other": "Show {n} more lines"
+    },
+    "ariaSource": "Source text",
+    "ariaClaims": "Claims, each with the checker verdict",
+    "provenance": "Verdicts from {checker}, run by {script}.",
+    "noscript": "Turn on JavaScript to select other claims. The first claim and its source span are shown."
+  },
   "pipeline": {
     "play": "Play",
     "pause": "Pause",
