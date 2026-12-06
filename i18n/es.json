@@ -183,8 +183,8 @@
       "builds": "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS."
     },
     "6.2": {
-      "title": "¿Fuga o no fuga?",
-      "builds": "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas."
+      "title": "Leer la adherencia del cemento",
+      "builds": "Un intérprete de registros de cemento que combina CBL, CCL y el mapa ultrasónico, con la evidencia de cada intervalo."
     },
     "6.3": {
       "title": "Critica al agente (lab central)",
