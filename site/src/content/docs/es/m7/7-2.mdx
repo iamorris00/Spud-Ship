@@ -10,6 +10,8 @@ import LabChecklist from '../../../../components/LabChecklist.astro';
 import LabQuiz from '../../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
 
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 **Etapa del pozo:** Taponamiento y abandono · **Paso del oficio:** Entregar · **Disciplina:** todas · **Tiempo:** 90–120 min
 
 **Criterio de aceptación:** alguien que nunca te conoció puede volver a correr, auditar o apagar la herramienta solo con los documentos, y cada número del informe se rastrea hasta un archivo, un commit y un comando.
@@ -27,6 +29,34 @@ Los pozos terminan con un plan: tapones de cemento, prueba de barreras, un regis
 <PipelineDiagram lang="es" card="tool-lifecycle" />
 
 Es el arco de todo el curso: spec, construir, probar, desplegar, monitorear, entregar, dar de baja. La mayoría de las herramientas llegan a las primeras cuatro y se abandonan. Las últimas tres permiten que un extraño tome el control, o la detenga sin riesgo.
+
+Los gráficos de abajo salen del informe del Asistente sobre dos pozos reales. El mismo código dibujó los dos, y cada uno rotula lo que su archivo no dice. Esa es la etapa de entrega en acción: un extraño puede distinguir lo que se sabe de lo que no.
+
+<div class="lab72-tracks not-content">
+  <figure class="lab72-well lab72-well--tall">
+    <a class="lab72-img" href={`${base}/data/lab7-2/kgs-prouse-l1-35.tracks.png`}><img src={`${base}/data/lab7-2/kgs-prouse-l1-35.tracks.png`} alt="Gráfico de pistas de Prouse L 1-35: GR, CN y CD contra profundidad de unos 1,036 a 1,439 m. El eje de profundidad dice m, unknown, ref unknown; la pista GR dice unit not stated; CD está en blanco por encima de unos 1,289 m." width="706" height="880" loading="lazy" decoding="async" /></a>
+    <figcaption><strong>Kansas, Prouse 'L' 1-35</strong> (Kansas Geological Survey). El encabezado no da referencia de profundidad, ni MD o TVD, ni unidad para GR, así que el eje dice <em>m, unknown, ref unknown</em> y la pista GR <em>unit not stated</em>. Profundidad convertida desde ft. Las 1,662 muestras nulas de CD por encima de 1,289 m quedan en blanco, nunca se dibujan como −999.25. Informe: 6 hallazgos de QC (3 advertencias, 3 informativos).</figcaption>
+  </figure>
+  <figure class="lab72-well">
+    <div class="lab72-scroll" tabindex="0"><a href={`${base}/data/lab7-2/forge-16a78-32-r08.tracks.png`}><img src={`${base}/data/lab7-2/forge-16a78-32-r08.tracks.png`} alt="Gráfico de pistas de Utah FORGE 16A(78)-32, corrida 8: 13 curvas (cuatro de porosidad neutrón, ATCO90, cinco resistividades, RMUD, DTCO_MH, GR_TMG) contra profundidad de unos 1,524 a 3,337 m, con el eje rotulado m, MD, ref KB." width="2684" height="880" loading="lazy" decoding="async" /></a></div>
+    <figcaption><strong>Utah FORGE 16A(78)-32, corrida 8</strong> (CC BY 4.0, Gilmour et al. 2021). Este encabezado sí declara KB y MD, así que el eje también: <em>m, MD, ref KB</em>, de 1,524 a 3,337 m. Cada pista conserva la unidad que da el archivo (%, OHMM, US/F, GAPI). Informe: 16 hallazgos de QC, todos advertencias. En el teléfono, desliza el gráfico hacia los lados o ábrelo en tamaño completo.</figcaption>
+  </figure>
+</div>
+
+<style>{`
+.lab72-tracks { margin: 1.5rem 0; display: grid; gap: 1.25rem; }
+.lab72-lead { margin: 0; }
+.lab72-well { display: grid; gap: 0.6rem; margin: 0; min-width: 0; }
+.lab72-well--tall { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 46rem) { .lab72-well--tall { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: start; } }
+.lab72-img { display: block; background: #fff; border: 1px solid var(--sl-color-gray-5); padding: 4px; }
+.lab72-img img { display: block; width: 100%; height: auto; }
+.lab72-scroll { overflow-x: auto; border: 1px solid var(--sl-color-gray-5); background: #fff; padding: 4px; }
+@media (max-width: 46rem) { .lab72-scroll a { display: block; min-width: 56rem; } }
+.lab72-scroll img { display: block; width: 100%; height: auto; }
+.lab72-well figcaption { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); border-left: 3px solid var(--sl-color-accent); padding-left: 0.6rem; }
+.lab72-well figcaption strong { color: var(--sl-color-white); }
+`}</style>
 
 ## 3 · Especifícalo
 

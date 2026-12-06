@@ -1,10 +1,11 @@
 ---
-title: "6.2 · ¿Fuga o no fuga?"
-description: "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas."
+title: "6.2 · Leer la adherencia del cemento"
+description: "Un intérprete de registros de cemento que combina CBL, CCL y el mapa ultrasónico, y da la evidencia de cada intervalo y del tope de cemento."
 sidebar:
   order: 2
 ---
 
+import LogTrackViewer from '../../../../components/LogTrackViewer.astro';
 import WaterfallViewer from '../../../../components/WaterfallViewer.astro';
 import LabChecklist from '../../../../components/LabChecklist.astro';
 import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
@@ -12,108 +13,116 @@ import LabQuiz from '../../../../components/LabQuiz.astro';
 
 **Etapa del pozo:** Intervención e integridad · **Paso del oficio:** Depurar y criticar · **Disciplina:** integridad · **Tiempo:** 90–120 min
 
-**Criterio de aceptación:** en grabaciones de un sitio o un sensor que el modelo nunca escuchó, igual encuentra las fugas, y puedes mostrar qué frecuencias usó.
+**Criterio de aceptación:** cada intervalo que reporta la herramienta dice qué evidencia de registro lo respalda, y las cuplas, un microanular o un mapa sin orientación nunca se reportan como adherencia o canal sin esa evidencia.
 
 ## 1 · Historia de campo
 
-> "La presentación del proveedor decía 98% de exactitud. Pusimos el sensor en nuestra línea y marcó fuga en todas las corridas, incluso después de reparar la junta."
+> "El CBL lee como tubería libre de arriba a abajo. El ultrasónico dice que hay cemento. ¿Cuál le digo al regulador?"
 >
-> *Historia ilustrativa, compuesta a partir de experiencias comunes en campo.*
+> *Historia ilustrativa, un compuesto de experiencias comunes de campo.*
 
-El 98% era real, en el banco de pruebas del propio proveedor. El modelo había aprendido ese banco: su bomba, su tubería, su sensor. En una línea nueva nada de eso estaba. En este lab construyes un clasificador acústico de fugas con datos sustitutos (hidrófonos en una red de agua de laboratorio, no un pozo) y aprendes a hacer la pregunta que ese proveedor nunca hizo: **¿qué aprendió realmente el modelo?**
+Los dos registros tienen razón, y miden cosas distintas. El CBL mide qué tan acoplado está el tubo a lo que tiene detrás; el ultrasónico mide la impedancia de lo que está detrás. En este lab lees una evaluación de cemento real, Utah FORGE 16B(78)-32, revestidor intermedio de 11.75 in (08 de mayo de 2023, CC BY 4.0), y construyes un intérprete que nunca hace una interpretación sin decir qué registro la respalda. Estos datos traen dos límites honestos: **no hay ningún intervalo con buena adherencia en el CBL** y el mapa ultrasónico **no tiene orientación**.
 
-## 2 · Tarjeta visual: sonido → espectrograma → clase
+## 2 · Tarjeta visual: registros crudos → interpretación
 
-El sonido es presión en el tiempo. Un **espectrograma** lo corta en ventanas cortas y muestra cuánta potencia hay en cada frecuencia en cada ventana: el tiempo avanza a la derecha, la frecuencia sube, el color es la potencia. El clasificador nunca oye el sonido. Ve números tomados de esta imagen: la fracción de potencia en 24 bandas entre 4 y 200 Hz, por cada ventana de 2 s.
+**Antes: los registros crudos.** Amplitud del CBL (mV) con tiempo de tránsito, rayos gamma, localizador de cuplas (CCLU) y la impedancia ultrasónica promedio (AIAV), cada 0.5 ft. La profundidad es m MD desde KB, 0–1,475 m (0–4,839 ft). El CBL está en 38–48 mV en todas las medianas de 250 ft, cerca de la referencia de tubería libre de 47 mV de la compañía de servicio. Pasa el cursor para ver valores.
 
-Mismo trazado (en lazo), mismo hidrófono (H1), sin demanda de caudal, sin ruido de fondo. Solo cambia la fuga:
+<LogTrackViewer lang="es" src="/data/cement-bond/cbl_tracks.json" height={620} />
 
-<WaterfallViewer lang="es" src="/data/leak-acoustics/leak.json" height={300} title="Fuga por orificio (LO_OL_ND_NN_H1)" xLabel="Tiempo" yLabel="Frecuencia" zLabel="Densidad espectral de potencia" note="Banco de pruebas de una red de agua a escala de laboratorio, hidrófono H1, trazado en lazo, sin demanda, sin ruido de fondo, 8 kHz, primeros 30 s, 0–400 Hz. Aghashahi, Sela y Banks, Mendeley Data, doi:10.17632/xw44wv2g88.2. Cambios: media restada, espectrograma en dB, recortado a 0–400 Hz." />
+**Las mismas profundidades, como formas de onda y como imagen.** El VDL (primera figura) muestra la forma de onda completa a cada profundidad: x es el tiempo después del disparo, 200–1,200 us (el eje de tiempo se **supone** de 10 us por muestra a partir del intervalo del digitalizador DSIN; el archivo no trae uno). El mapa ultrasónico muestra la impedancia detrás del revestidor en 72 celdas de 5° alrededor del tubo, en el marco de la herramienta, sin orientar. Bajo 2.6 Mrayl (el umbral de cemento de la compañía de servicio) es líquido o gas; sobre ese valor es sólido.
 
-<WaterfallViewer lang="es" src="/data/leak-acoustics/no_leak.json" height={300} title="Sin fuga (LO_NL_ND_NN_H1)" xLabel="Tiempo" yLabel="Frecuencia" zLabel="Densidad espectral de potencia" note="Banco de pruebas de una red de agua a escala de laboratorio, hidrófono H1, trazado en lazo, sin demanda, sin ruido de fondo, 8 kHz, primeros 30 s, 0–400 Hz. Aghashahi, Sela y Banks, Mendeley Data, doi:10.17632/xw44wv2g88.2. Cambios: media restada, espectrograma en dB, recortado a 0–400 Hz." />
+<WaterfallViewer lang="es" src="/data/cement-bond/vdl.json" height={420} />
 
-| Paso | Qué es | Qué preguntar |
+<WaterfallViewer lang="es" src="/data/cement-bond/usit_ai.json" height={420} />
+
+**Después: la interpretación** (mismo eje de profundidad, 2 ft). `CBL_XC` es el CBL sin las cuplas, `BI` el índice de adherencia (tubería libre 47 mV de la hoja de la compañía de servicio; 100 % de adherencia 1 mV **supuesto**, porque aquí ningún intervalo permite calibrarlo), `SOLID` la fracción de celdas ultrasónicas sobre 2.6 Mrayl, `SOLID_100FT` su mediana móvil sobre 100 ft (la que usa el tope de cemento) y `LIQ_SECTOR` el sector líquido contiguo más ancho, en grados.
+
+<LogTrackViewer lang="es" src="/data/cement-bond/interpretation.json" height={620} />
+
+| Profundidad (ft) | Interpretación | Evidencia (CBL, mapa ultrasónico) |
 |---|---|---|
-| **Sonido** | 30 s a 8 000 muestras por segundo, 32 bits, sin encabezado | ¿De dónde sale el 8 000? No del archivo |
-| **Espectrograma** | Potencia por frecuencia por ventana, en dB | En este par la fuga suena 12 a 13 dB más fuerte entre 60 y 200 Hz. ¿Es la fuga, o esta corrida? |
-| **Variables** | Fracción de potencia en 24 bandas de 8.2 Hz, por ventana de 2 s | ¿Cambiarían si cambiara la ganancia del sensor? |
-| **Clase** | Fuga o no fuga, con una regresión logística | ¿Qué bandas usó, medido en grabaciones que nunca vio? |
+| 0–700 | tubería libre | CBL 43–51 mV (BI 0.00–0.02); 0–27 % sólido |
+| 700–900 | posible canal | CBL 40–43 mV; 37–48 % sólido, sector líquido de 80–88° |
+| 900–1,000 | desconocido | CBL 39 mV; 64 % sólido, sin sector líquido de 60°: caso límite |
+| 1,000–1,200 | posible microanular | CBL 38–39 mV (BI 0.05); 82–92 % sólido |
+| 1,300–1,900 y 2,000–3,300 | posible microanular | CBL 42–50 mV (BI 0.00–0.03); 74–97 % sólido |
+| 3,600–4,200 | posible canal | CBL 48–51 mV; 35–53 % sólido, sector líquido de 60–98° |
+| 4,700–4,800 | posible microanular | CBL 30 mV (BI 0.11); 83 % sólido |
+| 4,800–4,839 | desconocido | sin muestras válidas en la ventana |
 
-Dos espectrogramas son una anécdota. Un modelo entrenado con 120 grabaciones aprende lo que mejor las separe, y en este banco lo más fácil de separar es la instalación: los mismos niveles por banda dicen qué trazado se grabó con 95.7% de acierto, y qué hidrófono con 96.3%.
+Las 19 interpretaciones suman: tubería libre 243.8 m, **adherido 0 m**, posible microanular 701.0 m, posible canal 365.8 m, desconocido 164.3 m. **Tope de cemento: 235 m (770 ft), entre 163 y 291 m (534–954 ft)**, a partir de la fracción sólida ultrasónica; el CBL no lo puede ubicar. Sobre 1,100 ft esta sarta está dentro del revestidor de 16 in, así que el "anular" queda entre dos revestidores.
+
+Las interpretaciones son una hipótesis, no un hallazgo: los archivos no registran una pasada con presión, así que un microanular no se puede confirmar, y el mapa no tiene orientación, así que un canal tiene ancho pero no lado.
 
 ## 3 · Especifícalo
 
-Llena la [spec](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
+Llena la [especificación](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/spec.md). El criterio de aceptación va primero. Luego, para estos datos:
 
-- **Frecuencia de muestreo:** los `.raw` no tienen encabezado. La página del dataset dice 8 000 Hz. Anótalo, con su fuente.
-- **Sitio y sensor:** un sitio es un trazado (ramificado BR, en lazo LO); un sensor es un hidrófono (H1, H2). H1 y H2 escucharon la misma corrida al mismo tiempo.
-- **Partición:** ¿qué ventanas nunca pueden quedar a ambos lados de la partición?
-- **Puntaje:** el 80% de las ventanas son fuga. ¿Cuánto saca un modelo que siempre dice "fuga"?
-- **Frecuencias:** ¿cómo vas a mostrar qué bandas usó el modelo, y sobre qué datos?
+- **Referencias:** la amplitud de tubería libre (47 mV, CBRA en la hoja de la compañía de servicio) y la de 100 % de adherencia. Este pozo no tiene intervalo con buena adherencia, así que la segunda es un supuesto: anótala y muestra qué tan poco mueve la respuesta cerca de tubería libre (una lectura de 40 mV da BI 0.04 con 1 mV y 0.06 con 3 mV).
+- **Cuplas:** ¿cómo las encuentras (picos del CCL) y cuántos pies alrededor de cada una blanqueas del CBL?
+- **Umbral:** ¿qué fracción sólida significa "sólido detrás del revestidor", cuál "líquido", y cómo llamas los casos intermedios?
+- **Lo que los datos no dicen:** un lado del pozo para un canal, y un microanular como hecho.
 
-Pregúntate: si el agente me muestra 98%, ¿cómo sé en 30 segundos si encontró fugas o reconoció la tubería?
+Pregúntate: si la herramienta dice "adherido" o "canal", ¿puedo nombrar en 30 segundos las líneas del registro que lo dicen?
 
 ## 4 · Constrúyelo con tu agente
 
-1. **Instala las librerías:** `pip install numpy scipy scikit-learn` (o `uv add numpy scipy scikit-learn`).
-2. **Descarga los datos** (64 MB, CC BY 4.0): `python data/fetch.py leak-hydrophone-acoustic`. Lee las [notas del starter](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/starter/README.md): ahí están las trampas de estos datos.
-3. **Corre el starter.** [`leak_starter.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/starter/leak_starter.py) lee las grabaciones directo del zip, arma las variables por banda y se detiene en un `TODO(human)`: la partición.
-4. **Evalúalo en lo que nunca escuchó.** Deja fuera un trazado, luego un hidrófono. Reporta el ROC AUC de cada grupo dejado fuera junto al AUC de la partición aleatoria.
-5. **Muestra las frecuencias.** Importancia por permutación por banda: baraja una banda en las ventanas dejadas fuera y mide cuánto cae el AUC.
+1. **Instala:** `pip install numpy`. Los datos ya están en el repositorio (unos 2 MB en `site/public/data/cement-bond/`); el archivo fuente de 490 MB solo hace falta para reconstruirlos (`python data/fetch.py forge16b-intcasing-cbl`, luego `site/scripts/lab6_2_cement_extract.py`).
+2. **Lee las notas del starter:** [`starter/README.md`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/starter/README.md) lista las trampas de estos datos.
+3. **Corre el starter.** [`cement_starter.py`](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/starter/cement_starter.py) encuentra las cuplas (117, espaciamiento mediano 41.5 ft), quita el CBL a su alrededor, calcula el índice de adherencia y la fracción sólida, y se detiene en un `TODO(human)`: la regla que convierte evidencia en una interpretación.
+4. **Escribe primero la razón.** Para cada interpretación la herramienta imprime los números que la respaldan. Decide la redacción del microanular y del canal antes de dejar que el agente la escriba.
+5. **Elige el tope de cemento** con la fracción sólida ultrasónica, con un rango (primer sólido, 50 %, 70 %), no una sola profundidad.
 
 | Ruta | Modo |
 |---|---|
-| 🟢 Campo | **Copiloto:** el agente construye; tú eliges la partición y lees cada número dejado fuera |
-| 🔵 Ingeniero y 🟣 Científico de datos | **Tutor:** llena tú el `TODO(human)`, y escribe la importancia por banda antes de que el agente explique nada |
+| 🟢 Campo | **Copiloto:** el agente construye; tú lees cada interpretación contra los tres registros |
+| 🔵 Ingeniería y 🟣 Ciencia de datos | **Tutor:** llena tú el `TODO(human)` y luego compara con la regla de referencia |
 
-## 5 · Checklist petrolero
+## 5 · Lista de verificación de campo
 
-Revisa tu clasificador, no el resumen que el agente hace de él:
-
-<LabChecklist lang="es" lab="6.2-leak-or-no-leak" />
+<LabChecklist lang="es" lab="6.2" />
 
 ## 6 · Critica al agente
 
-Lee la sesión ["El clasificador que reconocía la tubería"](../../critiques/6-2/) ([JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-leak-or-no-leak/critique.json)). Un agente construye este clasificador a partir de un prompt de dos líneas. Hay **3 errores plantados**: **STAT**, **ENG** y **AI**. Encuéntralos antes de abrir las pistas.
+Lee la sesión ["Los anillos de cemento cada 40 pies"](../../critiques/6-2/) ([JSON en GitHub](https://github.com/iamorris00/Spud-Ship/blob/main/labs/6.2-read-the-cement-bond/critique.json)). Un agente al que se le pide el tope de cemento y el aislamiento zonal responde solo con el CBL. Hay **3 errores plantados**: dos **ENG** y uno **AI**. Encuéntralos antes de abrir las pistas.
 
 <CritiqueViewer lang="es" lab="6.2" headingLevel={3} />
 
-Los números son reales. La partición aleatoria del agente da **98.3%**. Entrenado en un trazado y probado en el otro, el mismo modelo da **80.0%** en BR (exactamente la base de "siempre fuga") y **73.1%** en LO (por debajo).
+Los números son reales. La regla de "buena adherencia" del agente (CBL bajo 10 mV) encuentra 55 muestras bajo 25 ft; 53 están a menos de 3 ft de una cupla y 2 (en 3,679 ft) no. Cada bloque de 500 ft tiene BI mediano de 0.00–0.04, así que el agente llama todo "sin cemento", mientras que 81–92 % de las celdas ultrasónicas son sólidas de 1,000 a 3,500 ft.
+
+*El clasificador de fugas que era este lab sigue en la [Galería de críticas](../../critiques/) como extra.*
 
 ## 7 · Entrégalo
 
-Este lab es independiente: el Asistente Digital de Pozo todavía no tiene datos acústicos propios (un pozo sintético los aportará más adelante). La solución de referencia está en [`leak_classifier.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/leak_classifier.py). Su resultado honesto:
+Este es el lector de integridad del Asistente Digital de Pozos. La solución de referencia es [`cement.py`](https://github.com/iamorris00/Spud-Ship/blob/main/assistant/src/spudship_assistant/cement.py): `bond_index` recibe sus dos referencias como argumentos, `find_collars` y `collar_mask` sacan las caídas de cupla de toda estadística, `solid_fraction` y `liquid_sector_deg` leen el mapa, `classify_intervals` devuelve cada interpretación con su razón y `top_of_cement` devuelve el tope con su rango. Córrelo:
 
-| Dejado fuera | ROC AUC (fracción por banda) | ROC AUC (niveles absolutos) |
-|---|---|---|
-| Nada (ventanas al azar) | 0.93 | 0.94 |
-| Trazado BR | **0.57** | 0.58 |
-| Trazado LO | 0.92 | 0.83 |
-| Hidrófono H1 | 0.72 | 0.64 |
-| Hidrófono H2 | 0.73 | 0.52 |
+```
+cd assistant && uv run --frozen python -m spudship_assistant.cement ../site/public/data/cement-bond
+```
 
-Las bandas que usó en grabaciones dejadas fuera: **4–12 Hz** y **37–45 Hz** (caída de AUC 0.13 y 0.12), luego 118–126 Hz y 143–151 Hz (0.09 y 0.08). Frente a un AUC ≥ 0.7 en cada grupo dejado fuera, **no pasa en BR**. Dilo en tu informe. Sube tu clasificador a tu repositorio y escribe un párrafo:
+Reporta 117 cuplas, 107 muestras de CBL bajo 10 mV (58 a menos de 3 ft de una cupla, 47 en los primeros 25 ft, 2 en otro lugar) y las interpretaciones de arriba. Sube la tuya y escribe un párrafo:
 
-> "Construí ___. Sé que funciona (o dónde no) porque ___."
+> "Construí ___. Sé que funciona porque ___."
 
-La segunda oración debe nombrar un AUC dejado fuera que tú corriste, no un número que te dijo el agente.
+La segunda frase debe nombrar una interpretación que verificaste contra los registros, como el CBL y la fracción sólida de un intervalo, no un resumen que te dio el agente.
 
-## 8 · Agent Log
+## 8 · Bitácora del agente
 
-El registro de cómo se construyó este lab (spec, prompts, transcripción y diffs) estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.2-leak-or-no-leak/agent-log), con los comandos detrás de cada número de esta página. Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
+La bitácora de cómo se construyó este lab estará en [`agent-log/`](https://github.com/iamorris00/Spud-Ship/tree/main/labs/6.2-read-the-cement-bond/agent-log), con los comandos detrás de cada número de esta página. Se grabó con un agente de referencia; el lab se puede completar con cualquier agente que lea `AGENTS.md`.
 
 ## 9 · Quiz + reflexión
 
-<LabQuiz lang="es" lab="6.2-leak-or-no-leak" />
+<LabQuiz lang="es" lab="6.2" />
 
-Luego escribe tres líneas en `REFLECTION.md`: ¿qué aprendió tu modelo que no era la fuga, y qué corrida te lo mostró?
+Luego escribe tres líneas en `REFLECTION.md`: ¿qué interpretación no firmarías y qué medición la cambiaría?
 
 ## 10 · Bajo el capó
 
 🟣 *Opcional.*
 
-- **Aprendizaje por atajos.** Un modelo toma el camino más fácil hacia las etiquetas. Si el sitio, el sensor o el día de grabación separan las clases mejor que la física, aprende eso. La única prueba es una partición que se los quite: dejar fuera sitios enteros y sensores enteros, nunca ventanas al azar.
-- **Por qué fracción por banda.** Dividir las bandas de cada ventana por su total quita la ganancia del sensor. Ayuda (hidrófono dejado fuera: 0.72 y 0.73, contra 0.64 y 0.52 con niveles absolutos) pero no quita todo lo que cambia entre sitios.
-- **Un archivo crudo no conoce su frecuencia de muestreo.** Declarar 44 100 Hz en lugar de 8 000 Hz sube cada frecuencia 5.51 veces sin ningún error. Comprueba un dato conocido: 240 000 muestras deben durar 30 s.
-- **Optimismo.** Las variables de referencia se eligieron después de probar una docena de conjuntos en estos mismos grupos dejados fuera, así que sus AUC son optimistas. Una prueba limpia necesita un tercer sitio.
-- **Pregunta de entrevista.** "Tu modelo de fugas saca 98%. ¿Qué revisas antes de llevarlo a una línea nueva?" Respuesta esperada: cómo se hizo la partición (¿sitios y sensores enteros fuera?), la base de "siempre fuga", y qué frecuencias usó en datos dejados fuera.
+- **Índice de adherencia.** BI = ln(A_libre / A) / ln(A_libre / A_100), recortado a 0–1. Con 47 mV de tubería libre y 1 mV supuesto para 100 % de adherencia, la mediana del CBL lejos de las cuplas (46.1 mV, P10–P90 36.8–51.3 mV) da BI 0.01.
+- **Por qué el CBL es plano aquí.** El TT es plano en 382.6–384.1 us (medianas de 250 ft): sin saltos de ciclo ni señal de excentricidad, así que el CBL alto no es un artefacto de la herramienta. El 0 mV cerca de la superficie (primeros 25 ft) es el mapa ultrasónico sin ver sólido; no es adherencia perfecta.
+- **Microanular.** Un espacio delgado entre tubo y cemento deja el CBL alto con cemento presente. La prueba habitual es una segunda pasada de CBL con presión en el revestidor: si la amplitud baja, el espacio se cierra. Esta corrida no registra ninguna, así que la interpretación sigue siendo "posible".
+- **Canal y orientación.** El sector contiguo más ancho bajo 2.6 Mrayl es un ancho en el marco de la herramienta. Ubicarlo en el lado alto o al norte requiere aplicar al mapa el rumbo relativo de la herramienta; el archivo no lo trae aplicado y el lab no lo hace.
+- **Decisiones, no ajustes.** 70 % y 30 % sólido, BI 0.6, un sector de 60° y ventanas de 100 ft son decisiones de ingeniería. Con ventanas de 50 ft la misma evidencia da 36 intervalos en lugar de 19. Aquí no hay núcleo, pasada con presión ni prueba hidráulica contra la cual calificarlas.
+- **Pregunta de entrevista.** "El CBL lee tubería libre y el ultrasónico dice sólido. ¿Qué le dices al regulador?" Respuesta esperada: posible microanular, con los números de ambos registros, lo que no se sabe (sin pasada con presión, sin orientación) y la prueba que lo resolvería.

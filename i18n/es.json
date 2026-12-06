@@ -183,8 +183,8 @@
       "builds": "Detección de zonas de flujo con DTS (warmback) y de eventos con DAS."
     },
     "6.2": {
-      "title": "¿Fuga o no fuga?",
-      "builds": "Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas."
+      "title": "Leer la adherencia del cemento",
+      "builds": "Un intérprete de registros de cemento que combina CBL, CCL y el mapa ultrasónico, con la evidencia de cada intervalo."
     },
     "6.3": {
       "title": "Critica al agente (lab central)",
@@ -214,7 +214,22 @@
     "licence": "Licencia",
     "attribution": "Atribución",
     "outOfRange": "fuera de escala",
-    "depthNotIncreasing": "La profundidad no es creciente; el archivo no se puede mostrar"
+    "depthNotIncreasing": "La profundidad no es creciente; el archivo no se puede mostrar",
+    "tracks": "Mostrar",
+    "legend": "Leyenda",
+    "noClass": "clase desconocida",
+    "match": "coincide con la etiqueta",
+    "differs": "difiere de la etiqueta",
+    "mismatchCount": "{n} de {total} muestras ({pct})",
+    "band": "Banda P10–P90",
+    "median": "P50",
+    "measured": "medido",
+    "outOfBand": "fuera de la banda",
+    "outOfBandCount": "fuera de la banda: {n} de {total} muestras ({pct})",
+    "severityError": "Error de QC",
+    "severityWarning": "Advertencia de QC",
+    "severityInfo": "Nota de QC",
+    "severityContext": "Contexto (no viene del archivo)"
   },
   "critique": {
     "sidebar": "Galería de críticas",
@@ -438,6 +453,53 @@
           "example": "art. 59   existe  CO  cita hallada   ok\n250.1715  existe  US  país errado    x"
         }
       }
+    },
+    "shipPipeline": {
+      "title": "Del commit al Space: el pipeline de despliegue",
+      "caption": "Un build en verde no es un servicio seguro. La última etapa es la que tiene que decir que no.",
+      "verdict": {
+        "title": "Veredicto sobre un pozo real",
+        "badge": "Rechazado: fuera de dominio",
+        "text": "Utah FORGE 16A (granito) contra 12 pozos FORCE 2020 del Mar del Norte: ninguno de sus 13 nombres de curva coincide con el dominio, así que el chequeo de deriva devuelve unassessed y la compuerta detiene el pozo. Renombrado a mano sigue muy lejos: mediana de DTC 52.6 us/ft contra 119, PSI 8.14, KS 0.98."
+      },
+      "stages": {
+        "tests": {
+          "title": "Pruebas",
+          "body": "Antes de construir nada, el script de despliegue corre todas las pruebas del Asistente con las dependencias bloqueadas (uv.lock) y se detiene en la primera falla.",
+          "watch": "¿Las pruebas llegan a la API y al chequeo de deriva, o solo a las funciones auxiliares?",
+          "example": "$ uv run --frozen pytest -q\n181 passed in 75.25s\n  API 38 · deriva 17 · higiene de despliegue 9"
+        },
+        "build": {
+          "title": "Build de la imagen",
+          "body": "Solo los archivos rastreados por git se copian a una carpeta vacía, y la imagen se construye desde ahí: una etapa de build resuelve uv.lock en un entorno virtual, y un runtime slim de Python 3.12 recibe ese entorno y los pozos de muestra.",
+          "watch": "COPY . ., un ENV o ARG con un token, o un contenedor que corre como root.",
+          "example": "spudship-assistant   332 MB en disco\nusuario       assistant (uid 1000)\nHEALTHCHECK   GET /health cada 30 s"
+        },
+        "audit": {
+          "title": "Auditoría de secretos",
+          "body": "audit_image.py lee lo que cualquiera que descargue la imagen puede leer: su entorno, cada paso del build en su historial y sus archivos. También falla si corre como root o si falta el HEALTHCHECK. La carpeta preparada se revisa antes del build y otra vez antes de subirla.",
+          "watch": "Un token que está en la imagen pero no en el Dockerfile. Solo el historial y los archivos lo muestran.",
+          "example": "$ python audit_image.py spudship-assistant\nPASSED: spudship-assistant (0 problem(s))"
+        },
+        "deploy": {
+          "title": "Despliegue",
+          "body": "Con --push, la carpeta revisada sube a un Space de Hugging Face (SDK Docker, CPU gratis, puerto 7860), que construye la imagen por su cuenta. HF_TOKEN se lee en el momento de subir; nunca se escribe en un archivo ni se pasa a docker build.",
+          "watch": "Las cargas siguen cerradas hasta que SPUDSHIP_API_KEY se define como secreto del Space. Nunca pongas SPUDSHIP_ALLOW_ANONYMOUS en un Space público.",
+          "example": "auth_mode   POST /qc sin token\nlocked      401   sin clave (por defecto)\nkey         401   requiere Bearer <clave>\nanonymous   200   solo en tu laptop"
+        },
+        "health": {
+          "title": "/health",
+          "body": "La primera llamada después de desplegar. Dice qué versión corre, quién puede subir archivos, los límites y contra qué dominio de deriva se comparan los pozos nuevos. Los límites se cumplen: un archivo de 22 MB recibe 413 antes de leerse, y una tercera carga simultánea recibe 503.",
+          "watch": "¿Qué dominio es ese id? El de la imagen por defecto es un solo pozo sintético (synth-a), un sustituto hasta que sirvas el tuyo.",
+          "example": "\"auth_mode\": \"key\",\n\"max_upload_bytes\": 5242880,          5 MB\n\"limits\": {\"max_curves\": 200, \"max_rows\": 200000,\n           \"max_values\": 1000000, \"concurrent_uploads\": 2},\n\"drift_domain\": {\"id\": \"59876d41f32e\",\n                 \"name\": \"FORCE 2020, 12 wells, seed 42\"}"
+        },
+        "drift": {
+          "title": "Chequeo de deriva",
+          "body": "Cada pozo que se sube se compara, curva por curva, con los pozos detrás de los modelos: PSI sobre los deciles del dominio (alerta por encima de 0.25) y distancia KS (alerta por encima de 0.20). Las curvas se emparejan por nombre y unidad, nunca se adivinan. Si no se pudo comparar ninguna curva, el estado es unassessed, nunca ok.",
+          "watch": "Calibra primero: tres pozos del Mar del Norte dejados fuera del dominio también llegan a alerta (PSI 0.09 a 3.27). El estado pide que una persona mire; no prueba que el pozo esté bien.",
+          "example": "Utah FORGE 16A vs FORCE 2020 (12 pozos)\nnombres crudos  0 de 13 curvas coinciden  unassessed\nDTC mapeada     mediana 52.6 vs 119 us/ft\n                PSI 8.14  KS 0.98  98% fuera   alert"
+        }
+      }
     }
   },
   "split": {
@@ -476,6 +538,16 @@
     "clear": "Borrar perfiles",
     "invalid": "Estos datos no se pueden mostrar ({codes}).",
     "colorbar": "Escala de color",
+    "legend": "Leyenda",
+    "agree": "coinciden",
+    "differ": "difieren",
+    "comparison": "Comparación",
+    "mismatchTitle": "{z} vs. {ref}",
+    "differenceTitle": "{z} menos {ref}",
+    "agreement": "{pct}% de las celdas coinciden ({n} de {total})",
+    "profilePairV": "{z} (izquierda) y {ref} (derecha) en {axis} = {value}",
+    "profilePairH": "{z} (arriba) y {ref} (abajo) en {axis} = {value}",
+    "profileLines": "{z} (continua) y {ref} (discontinua) en {axis} = {value}",
     "provenance": "Procedencia",
     "syntheticNote": "Datos sintéticos: no es un pozo real.",
     "licence": "Licencia"

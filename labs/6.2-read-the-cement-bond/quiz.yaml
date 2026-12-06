@@ -1,0 +1,37 @@
+# Step 9 · Post-quiz
+- id: q1
+  q:
+    es: Debajo de 25 ft, 55 muestras del CBL leen menos de 10 mV, a unos 40 ft una de otra. 53 de ellas están a menos de 3 ft de un pico del CCL. ¿Qué son?
+    en: Below 25 ft, 55 CBL samples read under 10 mV, about 40 ft apart. 53 of them are within 3 ft of a CCL peak. What are they?
+  options:
+    - {es: "Anillos de buen cemento que sellan el anular", en: "Rings of good cement that seal the annulus"}
+    - {es: "Cuplas: la amplitud cae en cada cupla de una tubería libre, y no dicen nada del cemento", en: "Collars: the amplitude drops at every collar of free pipe, and they say nothing about cement"}
+    - {es: "Saltos de ciclo del TT", en: "TT cycle skips"}
+  answer: 1
+  why:
+    es: Un tubo mide unos 40 pies y el CCL encuentra 117 cuplas con espaciamiento mediano de 41.5 pies. La caída en la cupla es una firma de tubería libre. Solo 2 muestras bajas (en 3,679 pies) están lejos de una cupla. El TT es plano (383–384 us), sin saltos.
+    en: A casing joint is about 40 ft long and the CCL finds 117 collars with a median spacing of 41.5 ft. The dip at a collar is a free-pipe signature. Only 2 low samples (at 3,679 ft) are away from a collar. TT is flat (383–384 us), with no skips.
+- id: q2
+  q:
+    es: De 1,000 a 3,500 ft el CBL lee cerca de la referencia de tubería libre de 47 mV (BI 0.00–0.04), y 81–92 % de las celdas ultrasónicas están sobre 2.6 Mrayl. ¿Qué reportas?
+    en: From 1,000 to 3,500 ft the CBL reads near the 47 mV free-pipe reference (BI 0.00–0.04), and 81–92 % of the ultrasonic bins are above 2.6 Mrayl. What do you report?
+  options:
+    - {es: "Sin cemento: el CBL manda", en: "No cement: the CBL rules"}
+    - {es: "Buena adherencia: el ultrasónico manda", en: "Good bond: the ultrasonic log rules"}
+    - {es: "Posible microanular: sólido detrás del tubo que el CBL no siente. Es una hipótesis hasta una pasada con presión en el revestidor", en: "Possible microannulus: solid behind the pipe that the CBL does not feel. A hypothesis until a pass with pressure on the casing"}
+  answer: 2
+  why:
+    es: El CBL mide el acoplamiento del tubo, el ultrasónico la impedancia de lo que está detrás. Un espacio delgado entre tubo y cemento deja el CBL alto con cemento presente. La corrida no registra pasada con presión, así que no se puede afirmar ni descartar.
+    en: The CBL measures how the pipe is coupled; the ultrasonic log measures the impedance of what is behind it. A thin gap between pipe and cement leaves the CBL high with cement present. The run records no pressure pass, so it can be neither confirmed nor ruled out.
+- id: q3
+  q:
+    es: Entre 3,600 y 4,200 ft hay 35–53 % de celdas sólidas y un sector líquido contiguo de 60–98° en el marco de la herramienta. El mapa no tiene referencia de orientación. ¿Qué puedes decir del canal?
+    en: Between 3,600 and 4,200 ft, 35–53 % of the bins are solid and there is a contiguous liquid sector of 60–98° in the tool frame. The map has no orientation reference. What can you say about the channel?
+  options:
+    - {es: "Posible canal de 60–98° de ancho, sin saber de qué lado del pozo está", en: "A possible channel 60–98° wide, with no way to tell which side of the hole it is on"}
+    - {es: "Canal en el lado alto, entre 0 y 90°", en: "A channel on the high side, between 0 and 90°"}
+    - {es: "Nada: con 35–53 % sólido no hay canal", en: "Nothing: with 35–53 % solid there is no channel"}
+  answer: 0
+  why:
+    es: El ángulo de las celdas está en el marco de la herramienta, que gira. Sin una referencia (lado alto o norte) aplicada al mapa, un canal tiene ancho pero no dirección. Decir "lado alto" sería inventar.
+    en: The bin angle is in the tool frame, and the tool rotates. Without a reference (high side or north) applied to the map, a channel has a width but no direction. Saying "high side" would be invention.

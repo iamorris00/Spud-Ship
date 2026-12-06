@@ -23,7 +23,7 @@ sidebar:
 | Lab | Lo que construyes | Estado |
 |---|---|---|
 | [6.1 Leer la temperatura, escuchar el pozo](6-1/) | Detección de zonas de flujo con DTS (warmback) y de eventos con DAS. | Listo |
-| [6.2 ¿Fuga o no fuga?](6-2/) | Un clasificador acústico de fugas sobre datos sustitutos, con espectrogramas. | Listo |
+| [6.2 Leer la adherencia del cemento](6-2/) | Un intérprete de registros de cemento (CBL, CCL, mapa ultrasónico) que da la evidencia de cada intervalo y del tope de cemento. | Listo |
 | [6.3 Critica al agente (lab central)](6-3/) | Una revisión completa de un diagnóstico hecho por un agente en los cuatro tipos de corrección: encuentra, prioriza y corrige cada error, escribe la revisión y compárala con la de un agente revisor. | Listo |
 
 ## Criterio de aceptación de ingeniería
@@ -38,7 +38,9 @@ El paso de crítica de cada lab los esconde. Encuéntralos; cada uno está etiqu
 
 - **6.1** `ENG` Línea base geotérmica equivocada
 - **6.1** `CODE` Ejes de profundidad y tiempo intercambiados en un paso
-- **6.2** `STAT` El clasificador separa dispositivos de grabación, no fugas
+- **6.2** `ENG` Caídas en las cuplas leídas como buena adherencia
+- **6.2** `ENG` CBL alto llamado "sin cemento" donde el mapa ultrasónico dice sólido
+- **6.2** `AI` Un tope de cemento y una aprobación de aislamiento sin respaldo
 - **6.3** `CODE` Plantado en el código del diagnóstico
 - **6.3** `ENG` Plantado en la física del diagnóstico
 - **6.3** `STAT` Plantado en la validación del diagnóstico
@@ -50,12 +52,12 @@ El paso de crítica de cada lab los esconde. Encuéntralos; cada uno está etiqu
 |---|---|---|
 | [Utah FORGE 16B(78)-32 DTS](https://gdr.openei.org/submissions/1617) | CC BY 4.0 | Interpretación de temperatura |
 | [Serie DAS de Utah FORGE](https://data.openei.org/submissions/7503) | CC BY 4.0 (verificar por ítem) | Cascadas y eventos DAS (previsto; el lab 6.1 usa DAS sintético por ahora) |
-| Acústica de fugas en redes de agua ([Mendeley](https://data.mendeley.com/datasets/xw44wv2g88)) | CC BY 4.0 | Sustituto para el clasificador de fugas (grabaciones de hidrófono) |
+| [Utah FORGE 16B(78)-32, evaluación de cemento](https://gdr.openei.org/submissions/1531) (revestidor de 11.75 in: CBL, VDL, mapa ultrasónico) | CC BY 4.0 | Interpretación de la adherencia del cemento |
 
 ## Tarjetas visuales
 
 - **6.1** Cascada profundidad x tiempo (temperatura y DAS)
-- **6.2** Sonido, espectrograma, clase
+- **6.2** CBL, VDL y mapa ultrasónico alineados en profundidad, y luego la interpretación
 - **6.3** Transcripción anotada con errores ocultos
 
 ## Bajo el capó

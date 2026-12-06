@@ -12,18 +12,20 @@ interface Props {
 const { lang, id } = Astro.props;
 const entry = findCritique(id)!;
 const p = t(lang).critique.page;
-const lesson = labTitle(lang, id);
+// Extras have no lab folder and no lesson page: their own label and description replace the lab ones.
+const lesson = entry.extra ? undefined : labTitle(lang, id);
 ---
 
 <StarlightPage
 	frontmatter={{
 		title: entry.critique.title[lang],
-		description: fill(p.description, { id }),
+		description: entry.extra ? entry.extra.about[lang] : fill(p.description, { id }),
 		tableOfContents: false,
 	}}
 >
 	<div class="cvp-head not-content">
-		<p class="cvp-eyebrow">{fill(p.eyebrow, { id })}</p>
+		<p class="cvp-eyebrow">{entry.extra ? entry.extra.label[lang] : fill(p.eyebrow, { id })}</p>
+		{entry.extra && <p class="cvp-about">{entry.extra.about[lang]}</p>}
 		<nav class="cvp-nav">
 			<a href={critiqueHref(lang)}>← {p.back}</a>
 			{lesson && <a href={lessonHref(lang, id)}>{fill(p.lesson, { title: lesson })} →</a>}
@@ -51,6 +53,12 @@ const lesson = labTitle(lang, id);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--sl-color-gray-3);
+		margin: 0;
+	}
+	.cvp-about {
+		max-width: 60ch;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
 		margin: 0;
 	}
 	.cvp-nav {

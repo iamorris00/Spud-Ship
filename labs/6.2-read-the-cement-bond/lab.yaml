@@ -1,0 +1,34 @@
+# Lab 6.2 — schema documented in labs/README.md
+id: "6.2"
+slug: read-the-cement-bond
+module: 6
+wave: 4
+discipline: [integrity]
+title:
+  es: Leer la adherencia del cemento
+  en: Read the cement bond
+builds:
+  es: Un intérprete de registros de cemento que combina CBL, CCL y el mapa ultrasónico, y da la evidencia de cada intervalo y del tope de cemento.
+  en: A cement log interpreter that combines CBL, CCL and the ultrasonic map, and gives the evidence for every interval and for the top of cement.
+craft_focus:
+  es: Pedir la evidencia detrás de cada interpretación. Un registro solo no es la respuesta.
+  en: Asking for the evidence behind every call. One log alone is not the answer.
+modes: {field: copilot, engineer: tutor, data_scientist: tutor}
+acceptance_criterion:
+  es: Cada intervalo que reporta la herramienta dice qué evidencia de registro lo respalda, y las cuplas, un microanular o un mapa sin orientación nunca se reportan como adherencia o canal sin esa evidencia.
+  en: Every interval call the tool makes states the log evidence behind it, and collars, a microannulus or an unoriented map are never reported as bond or as a channel without that evidence.
+datasets: [forge16b-intcasing-cbl, lab6-2-cement-bond-web]   # ids in data/manifest.yaml
+visual_card:
+  component: log-track-viewer
+  id: cement-bond
+  title: {es: "CBL, VDL y mapa ultrasónico → interpretación", en: "CBL, VDL and ultrasonic map → interpretation"}
+files:
+  spec: spec.md
+  checklist: checklist.yaml
+  critique: critique.json
+  quiz: quiz.yaml
+  starter: starter/
+  agent_log: agent-log/
+lesson_pages:
+  en: site/src/content/docs/m6/6-2.mdx
+  es: site/src/content/docs/es/m6/6-2.mdx

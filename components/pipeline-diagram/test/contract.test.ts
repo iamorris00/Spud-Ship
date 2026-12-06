@@ -2,7 +2,17 @@
 // and Play / Pause is a small state machine that plays one pass and hands control back on any selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type PlayEvent, type PlayState, initialState, navigate, reduce, tabStop } from '../src/core.ts';
+import {
+	type PipelineSpec,
+	type PlayEvent,
+	type PlayState,
+	defaultIndex,
+	initialState,
+	navigate,
+	reduce,
+	resolveVerdict,
+	tabStop,
+} from '../src/core.ts';
 
 test('keyboard navigation order: loop wraps, linear stops at the ends', () => {
 	const walk = (keys: string[], layout: 'loop' | 'linear', n: number, from = -1) => {
@@ -67,4 +77,38 @@ test('play / pause state machine', () => {
 	assert.equal(reduce(idle, { type: 'pause' }), idle);
 	assert.equal(reduce(idle, { type: 'tick' }), idle);
 	assert.equal(reduce(initialState(0), { type: 'play' }).mode, 'stopped', 'nothing to play');
+});
+
+const stages = ['tests', 'build', 'audit', 'deploy', 'health', 'drift'].map((id) => ({ id, title: id, body: id }));
+
+test('default stage: the diagram opens with that stage selected, so the panel is never empty', () => {
+	const spec: PipelineSpec = { id: 'ship', layout: 'linear', stages, defaultStage: 'drift' };
+	assert.equal(defaultIndex(spec), 5);
+	const s = initialState(stages.length, defaultIndex(spec));
+	assert.deepEqual(s, { mode: 'stopped', index: 5, n: 6 });
+	assert.equal(tabStop(s.index, s.n), 5, 'the default stage is the one in the Tab order');
+	// Play from the last stage restarts at the first; from a middle stage it starts there
+	assert.equal(reduce(s, { type: 'play' }).index, 0);
+	assert.equal(reduce(initialState(6, 2), { type: 'play' }).index, 2);
+	// while only the default is shown, Play runs the whole pipeline: restart starts at stage 1
+	assert.equal(reduce(initialState(6, 2), { type: 'play', restart: true }).index, 0);
+	assert.equal(reduce(initialState(6, 2), { type: 'toggle', restart: true }).index, 0);
+	const pausedAt3 = { mode: 'paused' as const, index: 3, n: 6 };
+	assert.equal(reduce(pausedAt3, { type: 'play', restart: true }).index, 3, 'resume ignores restart');
+	// Esc still clears it (the hint comes back)
+	assert.equal(reduce(s, { type: 'clear' }).index, -1);
+	// absent or unknown ids: nothing selected, exactly as before
+	assert.equal(defaultIndex({ stages }), -1);
+	assert.equal(defaultIndex({ stages, defaultStage: 'nope' }), -1);
+	assert.deepEqual(initialState(6), { mode: 'stopped', index: -1, n: 6 });
+	for (const bad of [-1, 6, 2.5, Number.NaN]) assert.equal(initialState(6, bad).index, -1, `index ${bad}`);
+});
+
+test('verdict footer: drawn only for a known status with text', () => {
+	const v = { status: 'refused' as const, text: 'FORGE 16A: 0 of 13 curves match the domain.' };
+	assert.deepEqual(resolveVerdict({ verdict: v }), v);
+	assert.equal(resolveVerdict({ verdict: { status: 'pass', text: 'ok', badge: 'Aprobado', title: 'Veredicto' } })?.badge, 'Aprobado');
+	assert.equal(resolveVerdict({}), null, 'no verdict, no footer (existing cards unchanged)');
+	assert.equal(resolveVerdict({ verdict: { status: 'fail', text: '   ' } }), null);
+	assert.equal(resolveVerdict({ verdict: { status: 'maybe' as never, text: 'x' } }), null);
 });

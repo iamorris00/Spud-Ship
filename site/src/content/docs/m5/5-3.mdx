@@ -8,6 +8,7 @@ sidebar:
 import LabChecklist from '../../../components/LabChecklist.astro';
 import CritiqueViewer from '../../../components/CritiqueViewer.astro';
 import LabQuiz from '../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../components/PipelineDiagram.astro';
 
 **Well stage:** Production · **Craft step:** Deploy & monitor · **Discipline:** all · **Time:** 2–3 h
 
@@ -23,18 +24,11 @@ A tool on your laptop answers to you. A deployed tool answers to anyone who uplo
 
 ## 2 · Visual card: from commit to Space
 
-The deployment pipeline, stage by stage. Each stage has one thing that can go wrong and one piece of evidence that it did not.
+The deployment pipeline, stage by stage, with the numbers from the reference Assistant. It opens on the last stage, because that is where the pipeline has to say no; press Play to walk it from the tests.
 
-| Stage | What happens | What to watch | Evidence |
-|---|---|---|---|
-| **1 · Commit** | Code, `uv.lock`, `Dockerfile` and `.dockerignore` go to the repo | A `.env` or token committed by mistake | `git check-ignore -v .env`; no token-shaped string in the diff |
-| **2 · Test (CI)** | `uv run pytest` on every push that touches `assistant/` | Tests that pass without testing the API or the drift check | The workflow log: test count, all green |
-| **3 · Build** | `docker build` from a staged folder with only the files the image needs | `COPY . .`, `ENV HF_TOKEN=...`, running as root | `docker history --no-trunc` shows no secret |
-| **4 · Audit** | `audit_image.py` reads the image's env, history and files | A secret that is in the image but not in the Dockerfile | `PASSED: ... (0 problem(s))` |
-| **5 · Deploy** | Upload the staged folder (git-tracked files only) to a Hugging Face Space (Docker SDK, free CPU) | An untracked `.env` in the upload; an open, unauthenticated endpoint | The folder scan passes; the API key is a Space secret; `/health` says `"auth_mode": "key"` |
-| **6 · Run** | Each uploaded well gets QC findings **and** a drift report | "ok" when nothing could be compared | `/health` shows the drift domain id; a foreign well comes back `alert` or `unassessed` |
+<PipelineDiagram lang="en" card="ship-pipeline" />
 
-The stages light up in order; a red stage stops the line. The dangerous failures are the quiet ones: stage 3 builds fine with a token inside, and stage 6 answers fine on a well from another basin.
+The dangerous failures are the quiet ones: the image builds fine with a token inside (the audit is what catches it), and the service answers fine on a well from another basin (the drift check is what refuses it). The verdict above is a real run: the Utah FORGE 16A log against a domain of 12 FORCE 2020 North Sea wells.
 
 ## 3 · Spec it
 

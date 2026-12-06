@@ -8,6 +8,7 @@ sidebar:
 import LabChecklist from '../../../../components/LabChecklist.astro';
 import CritiqueViewer from '../../../../components/CritiqueViewer.astro';
 import LabQuiz from '../../../../components/LabQuiz.astro';
+import PipelineDiagram from '../../../../components/PipelineDiagram.astro';
 
 **Etapa del pozo:** Producción · **Paso del oficio:** Desplegar y monitorear · **Disciplina:** todas · **Tiempo:** 2–3 h
 
@@ -23,18 +24,11 @@ Una herramienta en tu laptop te responde a ti. Una herramienta desplegada le res
 
 ## 2 · Tarjeta visual: del commit al Space
 
-El pipeline de despliegue, etapa por etapa. Cada etapa tiene una cosa que puede salir mal y una evidencia de que no salió mal.
+El pipeline de despliegue, etapa por etapa, con los números del Asistente de referencia. Abre en la última etapa, porque ahí es donde el pipeline tiene que decir que no; pulsa Reproducir para recorrerlo desde las pruebas.
 
-| Etapa | Qué pasa | Qué vigilar | Evidencia |
-|---|---|---|---|
-| **1 · Commit** | Código, `uv.lock`, `Dockerfile` y `.dockerignore` van al repositorio | Un `.env` o un token comiteado por error | `git check-ignore -v .env`; ninguna cadena con forma de token en el diff |
-| **2 · Pruebas (CI)** | `uv run pytest` en cada push que toca `assistant/` | Pruebas que pasan sin probar la API ni el chequeo de deriva | El log del workflow: cantidad de pruebas, todo en verde |
-| **3 · Build** | `docker build` desde una carpeta preparada solo con lo que la imagen necesita | `COPY . .`, `ENV HF_TOKEN=...`, correr como root | `docker history --no-trunc` no muestra ningún secreto |
-| **4 · Auditoría** | `audit_image.py` lee el entorno, el historial y los archivos de la imagen | Un secreto que está en la imagen pero no en el Dockerfile | `PASSED: ... (0 problem(s))` |
-| **5 · Despliegue** | Subir la carpeta preparada (solo archivos rastreados por git) a un Space de Hugging Face (SDK Docker, CPU gratis) | Un `.env` sin rastrear en la subida; un endpoint abierto sin autenticación | La revisión de la carpeta pasa; la clave de la API es un secreto del Space; `/health` dice `"auth_mode": "key"` |
-| **6 · Operación** | Cada pozo subido recibe hallazgos de QC **y** un reporte de deriva | "ok" cuando no se pudo comparar nada | `/health` muestra el id del dominio de deriva; un pozo ajeno vuelve como `alert` o `unassessed` |
+<PipelineDiagram lang="es" card="ship-pipeline" />
 
-Las etapas se encienden en orden; una etapa en rojo detiene la línea. Las fallas peligrosas son las silenciosas: la etapa 3 construye bien con un token adentro, y la etapa 6 responde bien con un pozo de otra cuenca.
+Las fallas peligrosas son las silenciosas: la imagen se construye bien con un token adentro (la auditoría es la que lo atrapa), y el servicio responde bien con un pozo de otra cuenca (el chequeo de deriva es el que lo rechaza). El veredicto de arriba es una corrida real: el registro de Utah FORGE 16A contra un dominio de 12 pozos FORCE 2020 del Mar del Norte.
 
 ## 3 · Escribe la spec
 
