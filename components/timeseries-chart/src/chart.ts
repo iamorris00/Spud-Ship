@@ -566,7 +566,8 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 				ctx.stroke();
 				ctx.restore();
 			}
-			// threshold lines, with the value tagged at the right end
+			// threshold lines, with the value tagged at the right end (tags that would overlap step to the left)
+			const placed: Array<{ x0: number; ty: number }> = [];
 			for (const m of lane.marks) {
 				const y = snap(yOf(m.value));
 				if (y < 0 || y > H) continue;
@@ -583,13 +584,17 @@ export function createTimeSeriesChart(container: HTMLElement, data: TimeSeriesJs
 				ctx.textBaseline = 'middle';
 				const tw = ctx.measureText(m.tag).width;
 				const ty = Math.min(Math.max(y, 7), H - 7);
+				let right = w - 2;
+				for (const p of placed) if (Math.abs(p.ty - ty) < 13) right = Math.min(right, p.x0 - 4);
+				const x0 = right - tw - 6;
+				placed.push({ x0, ty });
 				ctx.fillStyle = paper;
-				ctx.fillRect(w - tw - 8, ty - 6, tw + 6, 12);
+				ctx.fillRect(x0, ty - 6, tw + 6, 12);
 				ctx.strokeStyle = color;
 				ctx.lineWidth = 1;
-				ctx.strokeRect(w - tw - 7.5, ty - 5.5, tw + 5, 11);
+				ctx.strokeRect(x0 + 0.5, ty - 5.5, tw + 5, 11);
 				ctx.fillStyle = color;
-				ctx.fillText(m.tag, w - tw - 5, ty);
+				ctx.fillText(m.tag, x0 + 3, ty);
 			}
 			// labelled windows: the name inside the band in the first lane, when it fits
 			if (lane === lanes[0]) {

@@ -515,7 +515,7 @@
     "unknown": "Desconocido",
     "offBottomBand": "Broca fuera de fondo",
     "reset": "Restablecer zoom",
-    "hint": "Arrastre sobre los carriles para ampliar; doble clic o Restablecer para volver. Teclado: ← → mueven el cursor (Mayús: 5 min), + − zoom, 0 restablece.",
+    "hint": "Arrastre sobre los carriles para ampliar; doble clic o Restablecer para volver. Teclado: ← → mueven el cursor (Mayús: {shift}), + − zoom, 0 restablece.",
     "ariaLabel": "Canales de perforación en el tiempo, un carril por canal. Use las flechas izquierda y derecha para mover el cursor de tiempo.",
     "offScale": "fuera de escala",
     "forecast": "Pronóstico",
@@ -530,7 +530,20 @@
     "events": {
       "slips_set": "Cuñas puestas"
     },
-    "months": "meses"
+    "months": "meses",
+    "excluded": "Excluido",
+    "flagOn": "sí",
+    "flagOff": "no",
+    "marks": {
+      "offBottomExcluded": "Barrena fuera de fondo: fuera del promedio en fondo",
+      "ropMeanAll": "ROP media, todas las filas",
+      "ropMeanOnBottom": "ROP media, solo en fondo",
+      "kickWindow": "Influjo: inicio a cierre del pozo",
+      "naiveLimit": "Límite de la alarma ingenua (media de 30 s, sin máscara)",
+      "layer1Limit": "Límite de la alarma 1 (media de 60 s, enmascarada)",
+      "eventWindow": "Evento: inicio a etiqueta del operador",
+      "scoreThreshold": "Umbral de alarma"
+    }
   },
   "start": {
     "sidebar": "Empieza aquí",

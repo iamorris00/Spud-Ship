@@ -515,7 +515,7 @@
     "unknown": "Unknown",
     "offBottomBand": "Bit off bottom",
     "reset": "Reset zoom",
-    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: 5 min), + − zoom, 0 resets.",
+    "hint": "Drag across the lanes to zoom; double-click or Reset to go back. Keyboard: ← → move the cursor (Shift: {shift}), + − zoom, 0 resets.",
     "ariaLabel": "Drilling channels over time, one lane per channel. Use the left and right arrow keys to move the time cursor.",
     "offScale": "off scale",
     "forecast": "Forecast",
@@ -530,7 +530,20 @@
     "events": {
       "slips_set": "Slips set"
     },
-    "months": "months"
+    "months": "months",
+    "excluded": "Excluded",
+    "flagOn": "on",
+    "flagOff": "off",
+    "marks": {
+      "offBottomExcluded": "Bit off bottom: left out of the on-bottom mean",
+      "ropMeanAll": "Mean ROP, all rows",
+      "ropMeanOnBottom": "Mean ROP, on bottom only",
+      "kickWindow": "Kick: onset to shut-in",
+      "naiveLimit": "Naive alarm limit (30 s mean, no mask)",
+      "layer1Limit": "Alarm 1 limit (60 s mean, masked)",
+      "eventWindow": "Event: start to operator label",
+      "scoreThreshold": "Alarm threshold"
+    }
   },
   "start": {
     "sidebar": "Start here",

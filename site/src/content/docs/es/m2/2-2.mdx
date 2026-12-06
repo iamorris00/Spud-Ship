@@ -5,6 +5,8 @@ sidebar:
   order: 2
 ---
 
+import TimeSeriesChart from '../../../../components/TimeSeriesChart.astro';
+
 **Etapa del pozo:** Spud · **Paso del oficio:** Herramientas · **Disciplina:** perforación · **Tiempo:** 60–90 min
 
 **Criterio de aceptación:** el tablero muestra cada canal con su unidad (o "unidad no declarada"), sombrea en gris el tiempo fuera de fondo y nunca promedia un parámetro de perforación sobre filas fuera de fondo.
@@ -19,7 +21,29 @@ Los dos leían los mismos datos. El reporte promedió la ROP sobre todas las fil
 
 ## 2 · Tarjeta visual: el pulso del taladro
 
-Abre la [gráfica en tiempo real](../../components/timeseries-chart/): WOB, RPM, torque y ROP moviéndose juntos.
+Datos reales a 10 segundos del pozo Utah FORGE 16A(78)-32: 24 de noviembre de 2020, de 13:00 a 20:45 en el reloj del taladro. Se perforan dos paradas y luego la barrena sale de fondo para circular y sacar tubería. El gris rayado marca el tiempo con la barrena fuera de fondo (la propia bandera On Bottom del taladro). Las dos líneas punteadas del carril de ROP son el mismo canal promediado de dos maneras.
+
+<TimeSeriesChart
+	lang="es"
+	src="/data/forge-16a78-32/drilling_window.json"
+	lanes={[
+		{ channels: ['wob'], colors: ['c1'] },
+		{ channels: ['rpm'], colors: ['c2'] },
+		{ channels: ['torque'], colors: ['c3'] },
+		{
+			channels: ['rop'],
+			colors: ['c4'],
+			min: 0,
+			max: 80,
+			size: 1.8,
+			thresholds: [
+				{ value: 'rop_mean_all_rows_ft_h', label: 'ropMeanAll', color: 'ink' },
+				{ value: 'rop_mean_on_bottom_ft_h', label: 'ropMeanOnBottom', color: 'accent' },
+			],
+		},
+	]}
+	excluded={{ offBottom: true, label: 'offBottomExcluded' }}
+/>
 
 | Canal | Qué te dice | Lo que debes vigilar |
 |---|---|---|
@@ -29,6 +53,8 @@ Abre la [gráfica en tiempo real](../../components/timeseries-chart/): WOB, RPM,
 | **ROP** (ft/h) | Qué tan rápido se profundiza el hueco | Cero siempre que la barrena está fuera de fondo |
 
 Cuando los cuatro suben y bajan juntos, el taladro está perforando. Cuando todos se aplanan, la barrena está fuera de fondo: una conexión, un survey o un viaje. Ese tiempo plano es real y cuesta dinero, pero no es velocidad de perforación. Sombréalo en gris y déjalo fuera de todo promedio de perforación.
+
+En esta ventana, la ROP promediada sobre todas las filas es **14.4 ft/h**. Promediada solo mientras la barrena está en fondo (1,673 de 2,769 filas, 60.4%), es **23.8 ft/h**. Todas las filas fuera de fondo marcan 0 ft/h, así que contarlas baja el promedio cerca de 40%. El carril de ROP está fijo en 0–80 ft/h, así que unos pocos picos en fondo (hasta 211 ft/h) se salen por arriba; la lectura los marca "fuera de escala". Pasa el cursor por la gráfica, o enfócala y usa ← →, para leer todos los canales en un mismo instante. La [página de la gráfica](../../components/timeseries-chart/) muestra la misma ventana con profundidad, peso en el gancho, presión de bomba, caudal y volumen de tanque.
 
 ## 3 · Escribe la spec
 
