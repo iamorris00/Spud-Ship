@@ -267,6 +267,8 @@ export function createPipelineDiagram(container: HTMLElement, spec: PipelineSpec
 	// ---- state ---------------------------------------------------------------------------------
 	// a default stage opens the panel filled; it is not announced (nothing changed for the reader)
 	let state = initialState(n, defaultIndex(spec));
+	// true while the panel shows only the default stage: Play then runs the whole pipeline from stage 1
+	let pristine = state.index >= 0;
 	let timer = 0;
 	let stepStarted = 0;
 	let remaining = dwell;
@@ -321,6 +323,7 @@ export function createPipelineDiagram(container: HTMLElement, spec: PipelineSpec
 	function onClick(e: MouseEvent) {
 		const b = (e.target as Element).closest<HTMLButtonElement>('.pd-node');
 		if (!b || !canvas.contains(b)) return;
+		pristine = false;
 		dispatch({ type: 'select', index: Number(b.dataset.index) });
 	}
 	function onKey(e: KeyboardEvent) {
@@ -330,17 +333,20 @@ export function createPipelineDiagram(container: HTMLElement, spec: PipelineSpec
 		if (e.key === 'Escape') {
 			if (state.index < 0 && state.mode === 'stopped') return;
 			e.preventDefault();
+			pristine = false;
 			dispatch({ type: 'clear' });
 			return;
 		}
 		const to = navigate(e.key, Number(b.dataset.index), n, spec.layout);
 		if (to === null) return;
 		e.preventDefault();
+		pristine = false;
 		dispatch({ type: 'select', index: to });
 		nodes[to].focus();
 	}
 	function onPlay() {
-		dispatch({ type: 'toggle' });
+		dispatch({ type: 'toggle', restart: pristine });
+		pristine = false;
 	}
 	canvas.addEventListener('click', onClick);
 	canvas.addEventListener('keydown', onKey);
@@ -361,7 +367,10 @@ export function createPipelineDiagram(container: HTMLElement, spec: PipelineSpec
 	render(state);
 
 	return {
-		select: (index) => dispatch({ type: 'select', index }),
+		select: (index) => {
+			pristine = false;
+			dispatch({ type: 'select', index });
+		},
 		play: () => dispatch({ type: 'play' }),
 		pause: () => dispatch({ type: 'pause' }),
 		state: () => state,

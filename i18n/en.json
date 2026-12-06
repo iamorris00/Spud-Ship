@@ -438,6 +438,53 @@
           "example": "art. 59   exists  CO  quote found     ok\n250.1715  exists  US  wrong country   x"
         }
       }
+    },
+    "shipPipeline": {
+      "title": "From commit to Space: the deployment pipeline",
+      "caption": "A green build is not a safe service. The last stage is the one that has to say no.",
+      "verdict": {
+        "title": "Verdict on a real well",
+        "badge": "Refused: out of domain",
+        "text": "Utah FORGE 16A (granite) against 12 FORCE 2020 North Sea wells: none of its 13 curve names matches the domain, so the drift check returns unassessed and the gate stops the well. Renamed by hand it is still far out: DTC median 52.6 us/ft against 119, PSI 8.14, KS 0.98."
+      },
+      "stages": {
+        "tests": {
+          "title": "Tests",
+          "body": "Before anything is built, the deploy script runs the whole Assistant test suite against the locked dependencies (uv.lock) and stops at the first failure.",
+          "watch": "Do the tests reach the API and the drift check, or only the helpers?",
+          "example": "$ uv run --frozen pytest -q\n181 passed in 75.25s\n  API 38 · drift 17 · deploy hygiene 9"
+        },
+        "build": {
+          "title": "Image build",
+          "body": "Only git-tracked files are copied into an empty folder, and the image is built from there: a build stage resolves uv.lock into a virtual environment, and a slim Python 3.12 runtime gets that environment and the sample wells.",
+          "watch": "COPY . ., an ENV or ARG holding a token, or a container that runs as root.",
+          "example": "spudship-assistant   332 MB on disk\nuser          assistant (uid 1000)\nHEALTHCHECK   GET /health every 30 s"
+        },
+        "audit": {
+          "title": "Secret audit",
+          "body": "audit_image.py reads what anyone who pulls the image can read: its environment, every build step in its history, and its files. It also fails a root user or a missing HEALTHCHECK. The staged folder is scanned before the build and again before the upload.",
+          "watch": "A token that is in the image but not in the Dockerfile. Only the history and the files show it.",
+          "example": "$ python audit_image.py spudship-assistant\nPASSED: spudship-assistant (0 problem(s))"
+        },
+        "deploy": {
+          "title": "Deploy",
+          "body": "With --push, the scanned folder goes to a Hugging Face Space (Docker SDK, free CPU, port 7860), which builds the image itself. HF_TOKEN is read at the moment of the upload, never written to a file or passed to docker build.",
+          "watch": "Uploads stay closed until SPUDSHIP_API_KEY is set as a Space secret. Never set SPUDSHIP_ALLOW_ANONYMOUS on a public Space.",
+          "example": "auth_mode   POST /qc without a token\nlocked      401   no key set (the default)\nkey         401   Bearer <key> required\nanonymous   200   your laptop only"
+        },
+        "health": {
+          "title": "/health",
+          "body": "The first call after a deploy. It says which version runs, who may upload, the limits, and which drift domain new wells are compared with. The limits hold: a 22 MB upload gets 413 before it is parsed, and a third upload at once gets 503.",
+          "watch": "Which domain is that id? The image default is one synthetic well (synth-a), a stand-in until you serve your own.",
+          "example": "\"auth_mode\": \"key\",\n\"max_upload_bytes\": 5242880,          5 MB\n\"limits\": {\"max_curves\": 200, \"max_rows\": 200000,\n           \"max_values\": 1000000, \"concurrent_uploads\": 2},\n\"drift_domain\": {\"id\": \"59876d41f32e\",\n                 \"name\": \"FORCE 2020, 12 wells, seed 42\"}"
+        },
+        "drift": {
+          "title": "Drift check",
+          "body": "Every uploaded well is compared, curve by curve, with the wells behind the models: PSI over the domain's deciles (alert above 0.25) and KS distance (alert above 0.20). Curves are matched by name and unit, never guessed. If no curve could be compared, the status is unassessed, never ok.",
+          "watch": "Calibrate first: three held-out North Sea wells also reach alert (PSI 0.09 to 3.27). The status asks a person to look; it does not prove a well is fine.",
+          "example": "Utah FORGE 16A vs FORCE 2020 (12 wells)\nraw names    0 of 13 curves match    unassessed\nmapped DTC   median 52.6 vs 119 us/ft\n             PSI 8.14  KS 0.98  98% outside   alert"
+        }
+      }
     }
   },
   "split": {

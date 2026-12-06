@@ -135,9 +135,10 @@ export interface PlayState {
 }
 
 export type PlayEvent =
-	| { type: 'play' }
+	/** `restart`: from stopped, start at the first stage whatever is selected (used while only the default stage is shown). */
+	| { type: 'play'; restart?: boolean }
 	| { type: 'pause' }
-	| { type: 'toggle' }
+	| { type: 'toggle'; restart?: boolean }
 	| { type: 'tick' }
 	| { type: 'select'; index: number }
 	| { type: 'clear' };
@@ -149,7 +150,8 @@ export function initialState(n: number, index = -1): PlayState {
 }
 
 /**
- * - play: from stopped, start at the selected stage (or the first; the last restarts at the first); from paused, resume.
+ * - play: from stopped, start at the selected stage (or the first; the last restarts at the first; `restart` always
+ *   starts at the first); from paused, resume.
  * - tick (playing only): advance one stage; after the last stage, stop there (one pass, never an endless loop).
  * - pause: playing → paused. toggle: pause if playing, else play.
  * - select / clear: the user takes over; playback stops.
@@ -160,13 +162,13 @@ export function reduce(state: PlayState, event: PlayEvent): PlayState {
 		case 'play': {
 			if (n === 0 || state.mode === 'playing') return state;
 			if (state.mode === 'paused') return { ...state, mode: 'playing' };
-			const start = state.index < 0 || state.index >= n - 1 ? 0 : state.index;
+			const start = event.restart || state.index < 0 || state.index >= n - 1 ? 0 : state.index;
 			return { ...state, mode: 'playing', index: start };
 		}
 		case 'pause':
 			return state.mode === 'playing' ? { ...state, mode: 'paused' } : state;
 		case 'toggle':
-			return reduce(state, { type: state.mode === 'playing' ? 'pause' : 'play' });
+			return reduce(state, state.mode === 'playing' ? { type: 'pause' } : { type: 'play', restart: event.restart });
 		case 'tick':
 			if (state.mode !== 'playing') return state;
 			return state.index < n - 1 ? { ...state, index: state.index + 1 } : { ...state, mode: 'stopped' };

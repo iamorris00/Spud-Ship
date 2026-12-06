@@ -11,11 +11,14 @@ interface Props {
 	card: CardId;
 	/** Show the card's caption under the diagram (default true). */
 	caption?: boolean;
+	/** Stage id selected on open; overrides the card's own `defaultStage`. */
+	defaultStage?: string;
 }
 
-const { lang, card, caption = true } = Astro.props;
+const { lang, card, caption = true, defaultStage } = Astro.props;
 const p = t(lang).pipeline;
-const { spec, title, caption: captionText } = resolveCard(card, lang);
+const { spec, title, caption: captionText } = resolveCard(card, lang, defaultStage);
+const verdict = spec.verdict;
 const labels = {
 	play: p.play,
 	pause: p.pause,
@@ -34,7 +37,7 @@ const labels = {
 		<ol class="pd-fallback">
 			{
 				spec.stages.map((s) => (
-					<li>
+					<li class={s.id === spec.defaultStage ? 'is-default' : undefined}>
 						<strong>{s.title}</strong>
 						<span>{s.body}</span>
 						{s.watch && (
@@ -49,6 +52,13 @@ const labels = {
 				))
 			}
 		</ol>
+		{
+			verdict && (
+				<p class={`pd-fallback-verdict pd-fallback-verdict--${verdict.status}`}>
+					<strong>{verdict.badge ?? verdict.status}</strong> {verdict.text}
+				</p>
+			)
+		}
 	</div>
 	{caption && captionText && <figcaption class="pd-caption">{captionText}</figcaption>}
 </figure>
@@ -100,6 +110,11 @@ const labels = {
 	.pd-fallback li {
 		display: grid;
 		gap: 0.1rem;
+	}
+	.pd-fallback-verdict {
+		margin: 0.75rem 0 0;
+		padding-left: 0.6rem;
+		border-left: 3px solid var(--sl-color-gray-3);
 	}
 	.pd-fallback pre {
 		margin: 0;

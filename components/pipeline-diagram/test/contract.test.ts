@@ -90,6 +90,11 @@ test('default stage: the diagram opens with that stage selected, so the panel is
 	// Play from the last stage restarts at the first; from a middle stage it starts there
 	assert.equal(reduce(s, { type: 'play' }).index, 0);
 	assert.equal(reduce(initialState(6, 2), { type: 'play' }).index, 2);
+	// while only the default is shown, Play runs the whole pipeline: restart starts at stage 1
+	assert.equal(reduce(initialState(6, 2), { type: 'play', restart: true }).index, 0);
+	assert.equal(reduce(initialState(6, 2), { type: 'toggle', restart: true }).index, 0);
+	const pausedAt3 = { mode: 'paused' as const, index: 3, n: 6 };
+	assert.equal(reduce(pausedAt3, { type: 'play', restart: true }).index, 3, 'resume ignores restart');
 	// Esc still clears it (the hint comes back)
 	assert.equal(reduce(s, { type: 'clear' }).index, -1);
 	// absent or unknown ids: nothing selected, exactly as before
