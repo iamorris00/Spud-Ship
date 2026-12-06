@@ -66,7 +66,7 @@
    "status": "ok"
   },
   {
-   "kind": "narration",
+   "kind": "draft",
    "text": "Draft: \"The rig lost 20.0 h to NPT on 10 Nov.\" (adds the NPT hours of every event the search returned)"
   },
   {
@@ -91,7 +91,7 @@
    "status": "ok"
   },
   {
-   "kind": "narration",
+   "kind": "draft",
    "text": "Draft cause: \"Mud pump 1 main bearing bolt broke\", cited to line 69, in the repair row, because that row carries the NPT code."
   },
   {

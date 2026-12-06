@@ -1,0 +1,16 @@
+{
+  "name": "@spud-ship/agent-trace",
+  "version": "0.1.0",
+  "description": "Agent trace: a tool-using agent's run as an ordered step list, with real tool output and the checks that caught its drafts (TypeScript, HTML string, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/agent-trace.css"
+  },
+  "scripts": {
+    "test": "node --test test/contract.test.ts"
+  }
+}

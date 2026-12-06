@@ -119,7 +119,7 @@ def main() -> None:
     # Mistake 1: sum NPT hours over everything the search returned.
     both = [e for f in files for e in events[f]]
     npt_sum = sum(e["hours"] for e in both if e["npt"])
-    say("draft_sum")
+    say("draft_sum", "draft")
     chk = total_hours_check(both, index)
     tool("total_hours_check(events_from_both_files)",
          [f"{c['date']}: {c['reports']} reports, event hours {c['event_hours']:.1f}, TOTAL HRS {c['total_hrs']:.1f}"
@@ -141,7 +141,7 @@ def main() -> None:
     wrong = {**row, "description": "Mud pump 1 main bearing bolt broke", "depth_md": None, "depth_unit": None,
              "quote": "the bolt for main bearing broke",
              "source": {"file": canon, "page": 1, "line": repair_line}}
-    say("draft_cite")
+    say("draft_cite", "draft")
     ok, bad = ddr.verify_events([wrong], index)
     tool(f'verify_events([{{"start": "{wrong["start"]}", "end": "{wrong["end"]}", '
          f'"quote": "{wrong["quote"]}", "line": {repair_line}}}])',

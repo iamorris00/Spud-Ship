@@ -66,7 +66,7 @@
    "status": "ok"
   },
   {
-   "kind": "narration",
+   "kind": "draft",
    "text": "Borrador: \"El equipo perdió 20.0 h por NPT el 10 nov.\" (suma las horas de NPT de todos los eventos que devolvió la búsqueda)"
   },
   {
@@ -91,7 +91,7 @@
    "status": "ok"
   },
   {
-   "kind": "narration",
+   "kind": "draft",
    "text": "Borrador de la causa: \"Se rompió el perno del cojinete principal de la bomba de lodo 1\", citado a la línea 69, en la fila de reparación, porque esa fila lleva el código de NPT."
   },
   {

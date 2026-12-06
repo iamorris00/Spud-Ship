@@ -1,0 +1,66 @@
+---
+// Astro wrapper for components/agent-trace. Reads an agent_trace.json (contract in the component README) from
+// site/public at build time and renders the step list as plain HTML: no script, readable without JavaScript.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/agent-trace/src/agent-trace.css';
+import { renderTrace, type Trace } from '../../../components/agent-trace/src/index.ts';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public, e.g. /data/frontier/drilling/agent_trace.en.json */
+	src: string;
+}
+
+const { lang, src } = Astro.props;
+const s = t(lang).trace;
+const trace = JSON.parse(readFileSync(join(process.cwd(), 'public', src.replace(/^\/+/, '')), 'utf8')) as Trace;
+const html = renderTrace(trace, {
+	question: s.question,
+	narration: s.narration,
+	draft: s.draft,
+	tool: s.tool,
+	result: s.result,
+	answer: s.answer,
+	ok: s.ok,
+	caught: s.caught,
+	summary: s.summary,
+	steps: s.steps,
+});
+const source = trace.source ?? {};
+---
+
+<figure class="at-figure not-content" lang={lang}>
+	<Fragment set:html={html} />
+	<figcaption class="at-caption">
+		{source.name && <strong>{source.name}</strong>}
+		{source.attribution && <span>{source.attribution}</span>}
+		{source.licence && <span>{s.licence}: {source.licence}</span>}
+		{source.url && (
+			<span>
+				{s.source}: <a href={source.url}>{source.url}</a>
+			</span>
+		)}
+	</figcaption>
+</figure>
+
+<style>
+	.at-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.at-caption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+	.at-caption strong {
+		color: var(--sl-color-white);
+	}
+</style>

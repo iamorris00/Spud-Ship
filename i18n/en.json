@@ -658,6 +658,20 @@
       "contributing": "How to contribute"
     }
   },
+  "trace": {
+    "question": "Question",
+    "narration": "Narration (written for the course, not model output)",
+    "draft": "Agent draft (written for the course)",
+    "tool": "Tool call (really executed)",
+    "result": "Real output",
+    "answer": "Answer (written for the course from the checked output)",
+    "ok": "check passed",
+    "caught": "caught by the check",
+    "summary": "{tools} tool calls, all executed on the real reports; {caught} drafts caught by a check",
+    "steps": "Agent steps, in order",
+    "source": "Source",
+    "licence": "Licence"
+  },
   "ai": {
     "sidebar": "How the AI works",
     "common": {
