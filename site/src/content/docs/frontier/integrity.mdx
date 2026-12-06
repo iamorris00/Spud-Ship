@@ -22,12 +22,13 @@ All of them need **labelled logs**: depths where an interpreter has already writ
 
 For every 2 ft of the 11.75 in casing (2 409 depths, 0 to 4 816 ft MD), the script computes four numbers: the VDL level in the casing-arrival window (460–600 µs), the VDL energy in a formation window (650–1 050 µs), and the median and the spread (P90 − P10) of the ultrasonic impedance around the pipe. A Gaussian mixture with four clusters groups the depths. No label, no threshold, no depth goes in.
 
-The window below is 500–1 300 ft, where the cement top and the collars are. Left: the ultrasonic map (72 bins of 5°, unoriented). Middle: the VDL. Right: column **1** is the model's cluster, column **2** is the physics call.
+The window below is 500–1 300 ft, where the cement top and the collars are. Top left: the ultrasonic map (72 bins of 5°, unoriented). Bottom left: the VDL. Beside each, the same strip: column **1** is the model's cluster, column **2** is the physics call. All four open at 300 m (984 ft), just below the cement top; click or use the arrow keys to move the slice.
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))', gap: '0 1rem', alignItems: 'start' }}>
-<WaterfallViewer lang="en" src="/data/frontier/integrity/usit_zoom.json" height={560} title="Ultrasonic impedance" xLabel="Azimuth bin (unoriented)" zLabel="Impedance" />
-<WaterfallViewer lang="en" src="/data/frontier/integrity/vdl_zoom.json" height={560} title="VDL" xLabel="Time" zLabel="Amplitude" />
-<WaterfallViewer lang="en" src="/data/frontier/integrity/strip_zoom.json" height={560} title="1 model · 2 physics" xLabel="Column" />
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="en" src="/data/frontier/integrity/usit_zoom.json" height={560} initialX={180} initialY={300} title="Ultrasonic impedance" xLabel="Azimuth bin (unoriented)" yLabel="MD from KB" zLabel="Impedance" /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="en" src="/data/frontier/integrity/strip_zoom.json" height={560} initialX={1} initialY={300} title="1 model · 2 physics" xLabel="Column" yLabel="MD from KB" zLabel="Code" /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="en" src="/data/frontier/integrity/vdl_zoom.json" height={560} initialX={500} initialY={300} title="VDL" xLabel="Time" yLabel="MD from KB" zLabel="Amplitude" /></div>
+<div style={{ minWidth: 0 }}><WaterfallViewer lang="en" src="/data/frontier/integrity/strip_zoom.json" height={560} initialX={1} initialY={300} title="1 model · 2 physics" xLabel="Column" yLabel="MD from KB" zLabel="Code" /></div>
 </div>
 
 **How to read the strip.** Column 1, model cluster (numbered by median impedance; the names are **our guess**, the model gives only numbers): **0** low impedance · **1** mixed · **2** high impedance, steady · **3** collar-like. Column 2, physics call: **0** no solid (< 1.0 Mrayl) · **1** below the 2.6 Mrayl cement threshold · **2** solid (≥ 2.6 Mrayl) · **3** collar (from the CCL).

@@ -9,7 +9,8 @@ site/scripts/lab6_2_cement_extract.py):
   site/public/data/cement-bond/usit_ai.json      ultrasonic acoustic impedance AIBK, depth x 72 unoriented bins, 2 ft
   site/public/data/cement-bond/cbl_tracks.json   CBL (mV), CCLU, AIAV, 0.5 ft step
 Outputs (committed, each < 1.5 MB) in site/public/data/frontier/integrity/:
-  usit_zoom.json, vdl_zoom.json   waterfall contract, the 500-1300 ft window (cement top and collars)
+  usit_zoom.json, vdl_zoom.json   waterfall contract, the 500-1300 ft window (cement top and collars);
+                                  usit_zoom shows impedance capped at 10 Mrayl (display only, stated in its note)
   strip_zoom.json                 waterfall contract, 2 columns: 1 = model cluster, 2 = physics call (codes below)
   tracks.json                     log-track-viewer contract, whole string: features, clusters, physics call, CBL, CCL
 
@@ -48,6 +49,7 @@ K = 4
 FREE_PIPE_MV = 47.0   # CBRA, vendor free-pipe reference (CBL print)
 ZTCM = 2.6            # vendor cement impedance threshold, Mrayl
 ZOOM_FT = (500, 1300)
+AI_CLIP = 10.0        # display only: collars reach 24 Mrayl and would flatten the colour scale
 ATTR = ("Utah FORGE: Well 16B(78)-32 Logs from Schlumberger Technologies [Data set]. Geothermal Data Repository. "
         "Energy and Geoscience Institute at the University of Utah. https://gdr.openei.org/submissions/1531. Licensed CC BY 4.0.")
 
@@ -161,13 +163,14 @@ def main() -> None:
     print("Outputs:")
     z = (fpt >= ZOOM_FT[0]) & (fpt <= ZOOM_FT[1])
     y = {"label": "Depth MD from KB", "unit": "m", "values": [round(float(d), 3) for d in md[z]], "direction": "down"}
-    note = f"Window {ZOOM_FT[0]}-{ZOOM_FT[1]} ft MD of site/public/data/cement-bond/%s, unchanged values. {ATTR}"
+    note = f"Window {ZOOM_FT[0]}-{ZOOM_FT[1]} ft MD of site/public/data/cement-bond/%s, %s. {ATTR}"
     dump("usit_zoom.json", {**usit, "title": "Ultrasonic impedance, 500-1300 ft (real data)", "y": y,
-                            "z": {**usit["z"], "values": rows(A[z], 1)},
-                            "provenance": {"synthetic": False, "licence": "CC-BY-4.0", "note": note % "usit_ai.json"}})
+                            "z": {**usit["z"], "values": rows(np.minimum(A[z], AI_CLIP), 1)},
+                            "provenance": {"synthetic": False, "licence": "CC-BY-4.0", "note": note % (
+                                "usit_ai.json", f"values above {AI_CLIP:.0f} Mrayl (collars) shown as {AI_CLIP:.0f} for colour contrast")}})
     dump("vdl_zoom.json", {**vdl, "title": "VDL, 500-1300 ft (real data)", "y": y,
                            "z": {**vdl["z"], "values": rows(V[z], 0)},
-                           "provenance": {"synthetic": False, "licence": "CC-BY-4.0", "note": note % "vdl.json"}})
+                           "provenance": {"synthetic": False, "licence": "CC-BY-4.0", "note": note % ("vdl.json", "unchanged values")}})
     dump("strip_zoom.json", {
         "title": "Model clusters vs physics call",
         "x": {"label": "1 = model cluster, 2 = physics call", "unit": "column", "values": [1, 2]},
@@ -180,14 +183,14 @@ def main() -> None:
             "1 below 2.6 Mrayl, 2 solid (>= 2.6 Mrayl), 3 collar from CCL. " + ATTR)},
     })
     curves = [
-        ("CLUSTER", "code", "Gaussian-mixture cluster 0-3 (0 = lowest median impedance), unsupervised", lab, 0),
-        ("PHYSICS", "code", "Physics call: 0 no solid, 1 below 2.6 Mrayl, 2 solid, 3 collar", phys, 0),
-        ("AI_MED", "Mrayl", "Median ultrasonic impedance over 72 bins", ai_med, 2),
-        ("AI_SPREAD", "Mrayl", "P90 - P10 of impedance over 72 bins", ai_spr, 2),
-        ("VDL_CAS", "%", "VDL mean, 460-600 us (casing arrivals)", cas, 1),
-        ("VDL_FRM", "%", "VDL RMS, 650-1050 us (formation window)", frm, 1),
+        ("CLUS", "code", "Gaussian-mixture cluster 0-3 (0 = lowest median impedance), unsupervised", lab, 0),
+        ("PHYS", "code", "Physics call: 0 no solid, 1 below 2.6 Mrayl, 2 solid, 3 collar", phys, 0),
+        ("AI", "Mrayl", "Median ultrasonic impedance over 72 bins", ai_med, 2),
+        ("AISP", "Mrayl", "P90 - P10 of impedance over 72 bins", ai_spr, 2),
+        ("VDLC", "%", "VDL mean, 460-600 us (casing arrivals)", cas, 1),
+        ("VDLF", "%", "VDL RMS, 650-1050 us (formation window)", frm, 1),
         ("CBL", "mV", "CBL amplitude, median within 1 ft (free pipe 47 mV)", cbl2, 1),
-        ("CCL_ABS", "in", "max |CCLU| within 1 ft (collar locator)", ccl2, 2),
+        ("CCL", "in", "max |CCLU| within 1 ft (collar locator)", ccl2, 2),
     ]
     dump("tracks.json", {
         "well": logs["well"],
