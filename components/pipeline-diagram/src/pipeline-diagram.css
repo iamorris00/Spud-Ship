@@ -494,16 +494,20 @@
 }
 /* a glyph as well as a colour, so the status never rests on colour alone */
 .pd-verdict--pass .pd-verdict-badge::before {
-	content: '¹3 a0';
+	content: '\2713';
+	margin-right: 0.35em;
 }
 .pd-verdict--fail .pd-verdict-badge::before {
-	content: '¹5 a0';
+	content: '\2715';
+	margin-right: 0.35em;
 }
 .pd-verdict--refused .pd-verdict-badge::before {
-	content: '98 a0';
+	content: '\2298';
+	margin-right: 0.35em;
 }
 .pd-verdict-text {
-	flex: 1 1 16rem;
+	/* its own line under the heading and badge: a long badge never squeezes the sentence */
+	flex: 1 1 100%;
 	min-width: 0;
 	font-size: 0.9rem;
 	color: var(--pd-ink);
