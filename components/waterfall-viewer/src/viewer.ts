@@ -159,7 +159,8 @@ export function createWaterfallViewer(container: HTMLElement, source: WaterfallJ
 	// what the image paints: z itself, or z compared with the reference
 	const shown = ref && data.compare ? compareRows(rows, ref, data.compare.mode) : rows;
 	const cmap = mode === 'difference' ? 'diverging' : isColormap(data.colormap) ? data.colormap : 'thermal';
-	const range = (zRange(shown, cmap) ?? [-1, 1]) as [number, number];
+	// the file's colour limits (clipped outliers) win over the data range; classes ignore them
+	const range = (data.range && !legendMode ? [data.range[0], data.range[1]] : (zRange(shown, cmap) ?? [-1, 1])) as [number, number];
 	const agreed = mode === 'mismatch' && ref ? agreement(rows, ref) : null;
 	const xMap: AxisMap = axisMap(xs, false);
 	const yMap: AxisMap = axisMap(ys, data.y.direction === 'up');

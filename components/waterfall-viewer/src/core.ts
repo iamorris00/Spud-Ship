@@ -53,6 +53,8 @@ export interface WaterfallJson {
 	compare?: CompareSpec;
 	/** Optional: profiles drawn on load at this slice, in axis values (nearest cell). */
 	initial?: { x?: number; y?: number };
+	/** Optional: colour limits [lo, hi] (clip outliers); values beyond show at the end colours. Readout and profiles stay true. */
+	range?: [number, number];
 }
 
 export type RGB = [number, number, number];
@@ -103,6 +105,10 @@ export function validateWaterfall(data: WaterfallJson): string[] {
 		const c = data.compare;
 		if (c?.mode !== 'mismatch' && c?.mode !== 'difference') errors.push('compare-mode');
 		if (shapeOk && (!Array.isArray(c?.values) || !sameShape(c.values, rows))) errors.push('compare-shape');
+	}
+	if (data?.range !== undefined) {
+		const r = data.range;
+		if (!Array.isArray(r) || r.length !== 2 || isGap(r[0]) || isGap(r[1]) || !(r[1] > r[0])) errors.push('range');
 	}
 	if (data?.initial !== undefined) {
 		const i = data.initial;

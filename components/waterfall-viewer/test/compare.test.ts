@@ -123,9 +123,21 @@ test('initial: finite axis values or the file is refused', () => {
 	assert.deepEqual(validateWaterfall({ ...data, initial: { y: 'top' as never } }), ['initial']);
 });
 
+test('range: explicit colour limits clip outliers to the end colours', () => {
+	const data = base([[0, 500]]);
+	assert.deepEqual(validateWaterfall({ ...data, range: [-60, 60] }), []);
+	assert.deepEqual(validateWaterfall({ ...data, range: [5, 1] }), ['range']);
+	assert.deepEqual(validateWaterfall({ ...data, range: [0, Number.NaN] }), ['range']);
+	assert.deepEqual(validateWaterfall({ ...data, range: [1] as never }), ['range']);
+	// a value beyond the limit paints the same colour as the limit itself (full colour, not hidden)
+	const at = (v: number) => Array.from(renderPixels([[v]], [[0, 0]], [[0, 0]], 'diverging', [-60, 60]));
+	assert.deepEqual(at(-200), at(-60));
+	assert.deepEqual(at(500), at(60));
+});
+
 test('files without the new options validate as before', () => {
 	const data = base([[0.5, 1.5]]);
-	assert.equal('categories' in data || 'compare' in data || 'initial' in data, false);
+	assert.equal('categories' in data || 'compare' in data || 'initial' in data || 'range' in data, false);
 	assert.deepEqual(validateWaterfall(data), []);
 });
 

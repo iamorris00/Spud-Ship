@@ -151,6 +151,12 @@ def real() -> None:
     print(f"  coldest event: {D[i, j]:+.2f} degC at {zc:.1f} m MD, t={tc_h:.2f} h "
           f"({V[keep][i, 0]:.2f} -> {V[keep][i, tcols[j]]:.2f} degC); largest rise {np.nanmax(D):+.2f} degC; "
           f"panel {md[keep][0]:.1f}-{md[keep][-1]:.1f} m MD, {int(keep.sum())} depths x {tcols.size} traces")
+    # Colour limits: a few glitch cells (up to +122 degC) would set a +/-122 degC scale and wash the event out.
+    # Clip symmetrically at the 98th percentile of |change| in the event zone, rounded to 10 degC.
+    ev = np.abs(D[md[keep] >= md[cold].min()])
+    clip = float(np.round(np.nanpercentile(ev, 98) / 10.0) * 10.0)
+    print(f"  colour limits: 98th percentile of |change| at {md[cold].min():.0f}-{md[-1]:.0f} m MD = "
+          f"{np.nanpercentile(ev, 98):.1f} degC -> +/-{clip:.0f} degC; {int((np.abs(D) > clip).sum())} of {D.size} cells beyond")
     doc = {
         "title": "Utah FORGE 16B(78)-32 DTS: change since the first trace (2 April 2024 17:57 UTC)",
         "x": {"label": "Time since 2024-04-02 17:57 UTC", "unit": "h", "values": [round(float(h), 3) for h in hours[tcols]]},
@@ -158,12 +164,15 @@ def real() -> None:
         "z": {"label": "T minus first trace", "unit": "°C", "values": rows(D)},
         "colormap": "diverging",
         "initial": {"x": round(tc_h, 3), "y": round(zc, 1)},
+        "range": [-clip, clip],
         "provenance": {"synthetic": False, "licence": "CC-BY-4.0",
                        "note": ("Jurick, D., & Guzik, A. (2024). Utah FORGE: Well 16B(78)-32 Distributed Temperature Sensing Data "
                                 "from April and May 2024 [Data set]. Geothermal Data Repository. https://doi.org/10.15121/2407047. "
                                 "CC BY 4.0. Changes: first 79 h of the first HDF5 file, every 40th 30 s trace (20 min), degF to "
                                 f"degC, ft to m, down leg of the fibre only, cropped to {CROP_TOP_M:,.0f}-{md[-1]:,.0f} m MD; each "
-                                "trace minus the first trace (t = 0).")},
+                                f"trace minus the first trace (t = 0). Colour scale clipped at +/-{clip:.0f} degC (98th percentile "
+                                f"of |change| below {md[cold].min():,.0f} m MD); larger changes show at full colour, the readout "
+                                "and the profiles keep the true values.")},
     }
     write(doc, "forge16b_dts.json")
 
