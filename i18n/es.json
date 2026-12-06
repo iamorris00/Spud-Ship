@@ -523,7 +523,16 @@
     "source": "Fuente",
     "licence": "Licencia",
     "attribution": "Atribución",
-    "changes": "Cambios"
+    "changes": "Cambios",
+    "trueStrip": "Real",
+    "predRandom": "Al azar",
+    "predByWell": "Por pozo",
+    "mismatch": "predicho ≠ real",
+    "matchLabel": "aciertos",
+    "wellAgree": "{well}: la predicción con división aleatoria coincide con la clase real en {r} de {n} bloques; la predicción por pozo, en {w} de {n}.",
+    "predNote": "Las columnas predichas son fuera de pliegue. División aleatoria: cada bloque lo predijo un modelo entrenado con los otros pliegues, que incluyen a sus vecinos. Por pozo: cada pozo lo predijo un modelo que nunca lo vio.",
+    "errorTitle": "Error por pozo",
+    "errorLimit": "límite de aceptación {v}"
   },
   "waterfall": {
     "title": "Visor de cascada / imagen",

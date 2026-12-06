@@ -24,14 +24,16 @@ The test set was feet picked at random from wells the model had already seen. A 
 
 ## 2 · Visual card: random split vs by-well split
 
-Move between **Random split** and **By-well split** and watch the score fall. Then tick **Add depth as a feature**.
+Each well shows the true ROP band next to the band the model predicted with a random split and with a by-well split. Compare the two predicted columns, then press **By-well split** and watch the scores fall. Then tick **Add depth as a feature**.
 
 <SplitSimulator lang="en" src="/data/forge-rop/split_results.json" />
 
 How to read it, for this lab:
 
-- The four columns are four real Utah FORGE wells. Each row is a block of hole; the colour is its ROP band (terciles of all feet: slow, medium, fast). The card's captions mention lithology, because it is shared with other labs: here the classes are ROP bands.
-- "Accuracy" is the share of feet whose predicted ROP lands in the right band. Random split: **78.7%**. By well: **29.1%**. With depth added, random goes up to **82.9%** and by well does not recover (**28.2%**).
+- One panel per real Utah FORGE well, named at the top. Each row is a block of hole, shallow at the top: one fortieth of the well's feet, about 55 to 72 m. **True** is the ROP band the rig drilled (terciles of all feet: slow below 12.4 m/h, fast from 31.1 m/h). **Random** and **By well** are the bands the model predicted. Hatched blocks are wrong; the number under each column counts the blocks it gets right.
+- With the random split the prediction matches almost everywhere: 37, 38, 31 and 39 of 40 blocks (16A, 16B, 56-32, 58-32). By well: 3, 15, 25 and 5. Same model, same inputs; only the split changed.
+- The bars under the wells are this lab's acceptance measure, the median error of stand-average ROP on each well. 16A: **11%** with the random split, **140%** by well. The dashed line is the 30% limit: by well, no well meets it.
+- "Band accuracy" is the share of feet whose predicted ROP lands in the right band. Random split: **78.7%**. By well: **29.1%**. With depth added, random goes up to **82.9%** and by well does not recover (**28.2%**).
 - The by-well numbers are what a new well will see. The gap is the whole lesson.
 
 ## 3 · Spec it
