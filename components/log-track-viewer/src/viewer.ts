@@ -32,6 +32,7 @@ import {
 	percent,
 	resolveDisplay,
 	unitLabel,
+	withDescriptions,
 } from './core.ts';
 
 export interface ViewerLabels {
@@ -71,6 +72,8 @@ export interface ViewerOptions {
 	display?: DisplaySpec;
 	/** Language of the strings in the display block ("en", "es"). */
 	lang?: string;
+	/** Curve descriptions by mnemonic, replacing the file's `description` in the tooltips (e.g. the Spanish page). */
+	descriptions?: Record<string, string>;
 }
 
 export interface ViewerHandle {
@@ -132,6 +135,7 @@ const severityColor = (s: IntervalSeverity) => `var(--ltv-int-${s})`;
 const scaleLabel = (v: number) => String(Number(v.toPrecision(4)));
 
 export function createLogTrackViewer(container: HTMLElement, data: LogsJson, options: ViewerOptions = {}): ViewerHandle {
+	if (options.descriptions) data = withDescriptions(data, options.descriptions);
 	const L = { ...DEFAULT_LABELS, ...options.labels };
 	const H = options.height ?? 640;
 	if (!depthsIncreasing(data.depth.values)) {

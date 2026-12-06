@@ -229,7 +229,19 @@
     "severityError": "QC error",
     "severityWarning": "QC warning",
     "severityInfo": "QC note",
-    "severityContext": "Context (not from the file)"
+    "severityContext": "Context (not from the file)",
+    "curveDescriptions": {
+      "frontierIntegrity": {
+        "CLUS": "Gaussian-mixture cluster 0-3 (0 = lowest median impedance), unsupervised",
+        "PHYS": "Physics call: 0 no solid, 1 below 2.6 Mrayl, 2 solid, 3 collar",
+        "AI": "Median ultrasonic impedance over 72 bins",
+        "AISP": "P90 - P10 of impedance over 72 bins",
+        "VDLC": "VDL mean, 460-600 us (casing arrivals)",
+        "VDLF": "VDL RMS, 650-1050 us (formation window)",
+        "CBL": "CBL amplitude, median within 1 ft (free pipe 47 mV)",
+        "CCL": "max |CCLU| within 1 ft (collar locator)"
+      }
+    }
   },
   "critique": {
     "sidebar": "Critique Gallery",
@@ -532,7 +544,12 @@
     "wellAgree": "{well}: the random-split prediction matches the true class in {r} of {n} blocks; the by-well prediction in {w} of {n}.",
     "predNote": "Predicted columns are out-of-fold. Random split: each block was predicted by a model trained on the other folds, which include its neighbours. By well: each well was predicted by a model that never saw it.",
     "errorTitle": "Error per well",
-    "errorLimit": "acceptance limit {v}"
+    "errorLimit": "acceptance limit {v}",
+    "classNames": {
+      "Slow": "Slow",
+      "Medium": "Medium",
+      "Fast": "Fast"
+    }
   },
   "waterfall": {
     "title": "Waterfall / image viewer",

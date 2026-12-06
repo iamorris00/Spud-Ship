@@ -68,7 +68,7 @@ Léelo sin adornos: con un puñado de etiquetas, los rasgos congelados superan u
 | Un tile y **su propia copia volteada en el tiempo** (de cabeza, algo que ninguna sección real puede ser) | 0.957 |
 | Un tile y su mejor coincidencia entre los tiles de entrenamiento | 0.960 |
 
-Invertir la polaridad cambia el significado de cada reflexión, y una sección de cabeza es físicamente imposible, pero el modelo las considera más cercanas al original que el mejor vecino real. Los rasgos registran el patrón de franjas, no el signo de un contraste de impedancia ni el orden de depositación.
+Invertir la polaridad cambia el significado de cada reflexión, y una sección de cabeza es físicamente imposible, pero el modelo considera la copia con polaridad invertida (0.990) más cercana al original que el mejor vecino real (0.960), y el volteo en el tiempo (0.957) queda casi tan cerca como ese vecino. Los rasgos registran el patrón de franjas, no el signo de un contraste de impedancia ni el orden de depositación.
 
 **Las facies delgadas y raras fallan.** El valle de talud es 1.3% de las celdas reservadas y el depósito de transporte en masa 4.8%; entre los 1,624 tiles del conjunto, ninguno tiene una de esas facies en la mitad de su área. Mira las pestañas *Valle de talud* y *Depósito de transporte en masa*: las cinco respuestas son casi todas lodolita de talud A, porque eso es lo que ocupa la mayor parte de cada tile. Con 20 tiles etiquetados, el sondeo por parche saca IoU 0.07 en el valle y 0.13 en transporte en masa. Es mejor que el 0.00 de la U-Net en el valle, y aun así inservible como interpretación.
 

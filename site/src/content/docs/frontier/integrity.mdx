@@ -42,13 +42,13 @@ The window below is 500–1 300 ft, where the cement top and the collars are. To
 
 What it gets right, on this well:
 
-- **It finds the cement top.** Cluster 0 covers 84 % of the depths above 450 ft and 72 % from 450 to 950 ft. It falls under 20 % of the next 50 ft at **948 ft**. The physics reading (solid on 80 % of the next 50 ft) starts at **926 ft**. Below that, cluster 2 holds 58 % of 950–3 500 ft, where the ultrasonic median is 4.80 Mrayl.
+- **It finds the cement top.** Cluster 0 covers 84 % of the depths above 450 ft and 72 % from 450 to 950 ft. It falls under 20 % of the next 50 ft at **948 ft**. The physics reading (solid on 80 % of the next 50 ft) starts at **926 ft**. [Lab 6.2](../../m6/6-2/) picks **770 ft** (range 534–954 ft) for the same well. The picks differ because the rules differ: lab 6.2 takes the first depth where the share of the 72 ultrasonic bins at or above 2.6 Mrayl, as a running median over 100 ft centred on the depth, reaches 50 %, so it picks the start of the transition. The 926 ft rule needs the median impedance of the row to be solid on 80 % of the next 50 ft, so it picks where the cement is established. Below that, cluster 2 holds 58 % of 950–3 500 ft, where the ultrasonic median is 4.80 Mrayl.
 - **It finds collars.** 71 of the 87 depths in cluster 3 sit on a collar from the CCL (82 %). Collars disturb both tools (VDL casing window 4.5 % instead of 12–14 %, impedance spread 11 Mrayl), so they stand out without anyone asking.
 - **It is stable to its own seed.** Four other seeds agree with seed 0 at an adjusted Rand index of 0.99 to 1.00.
 
 The whole string, with the features, both codes, the CBL and the collar locator, 0 to 4 816 ft:
 
-<LogTrackViewer lang="en" src="/data/frontier/integrity/tracks.json" height={720} />
+<LogTrackViewer lang="en" src="/data/frontier/integrity/tracks.json" height={720} descriptions="frontierIntegrity" />
 
 ## Where it breaks
 
@@ -76,6 +76,6 @@ Use what you learn in [lab 6.2, the cement bond lab](../../m6/6-2/):
 
 1. **Compare with the free-pipe reference.** Divide the CBL by the 47 mV free-pipe reading of this run. If a cluster called "good" sits at 95 % of free pipe, the CBL disagrees, and you must say why.
 2. **Check the collars against the CCL.** A cluster that lines up with the CCL spikes is finding the casing, not the cement.
-3. **Check the top against the ultrasonic threshold.** The top of the solid by ultrasonic impedance (≥ 2.6 Mrayl) here starts near 926 ft. A model top that differs by more than a joint needs an explanation.
+3. **Check the top against the ultrasonic threshold.** The top of the solid by ultrasonic impedance (≥ 2.6 Mrayl) here starts near 926 ft with this rule, and lab 6.2's looser rule gives 770 ft. Compare your model's top with both, and state which rule you used. A gap that the rules and windows do not explain needs an explanation.
 4. **Ask what the features cannot see.** No pressure pass means no microannulus test. No orientation means no channel position. Write that in the report next to the clusters.
 5. **Hold out a well.** If labels ever exist, score the grader on a well, and a field, it never saw.

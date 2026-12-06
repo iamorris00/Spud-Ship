@@ -48,10 +48,11 @@ const labels = {
 	errorTitle: s.errorTitle,
 	errorLimit: s.errorLimit,
 };
+const classNames = s.classNames;
 ---
 
 <figure class="spl-figure not-content">
-	<div class="spl-mount" data-spl-src={url} data-spl-labels={JSON.stringify(labels)} data-spl-error={s.error}>
+	<div class="spl-mount" data-spl-src={url} data-spl-labels={JSON.stringify(labels)} data-spl-classes={JSON.stringify(classNames)} data-spl-error={s.error}>
 		<p class="spl-status">{s.loading}</p>
 	</div>
 	<figcaption class="spl-caption">
@@ -71,7 +72,7 @@ const labels = {
 	import { createSplitSimulator } from '../../../components/split-simulator/src/index.ts';
 
 	for (const el of document.querySelectorAll<HTMLElement>('.spl-mount')) {
-		const { splSrc, splLabels, splError } = el.dataset;
+		const { splSrc, splLabels, splClasses, splError } = el.dataset;
 		if (!splSrc) continue;
 		fetch(splSrc)
 			.then((r) => {
@@ -79,7 +80,7 @@ const labels = {
 				return r.json();
 			})
 			.then((data) => {
-				createSplitSimulator(el, data, { labels: splLabels ? JSON.parse(splLabels) : undefined });
+				createSplitSimulator(el, data, { labels: splLabels ? JSON.parse(splLabels) : undefined, classNames: splClasses ? JSON.parse(splClasses) : undefined });
 			})
 			.catch(() => {
 				el.textContent = splError ?? 'Error';

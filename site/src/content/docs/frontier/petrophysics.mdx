@@ -21,7 +21,7 @@ Same folds as lab 4.1: five groups of wells, each group held out once. TabPFN ge
 
 <ConfusionMatrix lang="en" src="/data/frontier/petrophysics/confusion.json" />
 
-First matrix (left when the page is wide enough): LightGBM trained on all the other wells' rows (lab 4.1's model). Second matrix: TabPFN with 3,000 context rows. Both are the by-well result. Read down the diagonal: shale and sandstone are found, the rest is mostly confused with shale and sandstone/shale.
+The matrix titled **LightGBM (lab 4.1)**: LightGBM trained on all the other wells' rows (lab 4.1's model). The matrix titled **TabPFN v2**: TabPFN with 3,000 context rows. On a wide screen they sit side by side; on a phone, one above the other. Both are the by-well result. Read down the diagonal: shale and sandstone are found, the rest is mostly confused with shale and sandstone/shale.
 
 | Model | Rows it learned from | Accuracy | Macro-F1 |
 |---|---|---|---|

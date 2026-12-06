@@ -25,9 +25,9 @@ Both logs are right, and they measure different things. The CBL measures how wel
 
 ## 2 · Visual card: raw logs → interpretation
 
-**Before: the raw logs.** CBL amplitude (mV) with transit time, gamma ray, casing collar locator (CCLU) and the ultrasonic average impedance (AIAV), every 0.5 ft. Depth is m MD from KB, 0–1,475 m (0–4,839 ft). The CBL sits at 38–48 mV in every 250 ft median, close to the vendor's 47 mV free-pipe reference. Hover for values.
+**Before: the raw logs.** CBL amplitude (mV) with transit time, gamma ray, casing collar locator (CCLU) and the ultrasonic average impedance (AIAV), every 0.5 ft. Depth is m MD from KB, 0–1,475 m (0–4,839 ft). The CBL sits at 38–48 mV in every 250 ft median, close to the vendor's 47 mV free-pipe reference. The transit-time track has a fixed scale of 370–400 us, so a few outliers do not flatten it: 56 of the 9,625 valid samples fall outside it (47 above 400 us, 41 of them in the top 25 ft; 9 below 370 us, all in the top 5 ft). They are drawn at the edge, and the readout marks them off scale. Hover for values.
 
-<LogTrackViewer lang="en" src="/data/cement-bond/cbl_tracks.json" height={620} />
+<LogTrackViewer lang="en" src="/data/cement-bond/cbl_tracks.json" height={620} display={{ tracks: [{ curves: ['CBL'] }, { curves: [{ mnemonic: 'TT', left: 370, right: 400 }] }, { curves: ['GR_EDTC'] }, { curves: ['CCLU'] }, { curves: ['AIAV'] }] }} />
 
 **The same depths, as waveforms and as an image.** The VDL (first figure) shows the full waveform at each depth: x is time after firing, 200–1,200 us (the time axis is **assumed** at 10 us per sample from the digitizer interval DSIN; the file does not attach one). The ultrasonic map shows impedance behind the casing in 72 bins of 5° around the pipe, in the tool frame, not oriented. Below 2.6 Mrayl (the vendor cement threshold) is liquid or gas; above it is solid.
 

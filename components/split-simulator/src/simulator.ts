@@ -57,6 +57,8 @@ export interface SimulatorOptions {
 	lang?: string;
 	/** Which by-well fold is drawn (default 0). */
 	fold?: number;
+	/** Display names replacing `classes[].name`, keyed by the file's name (e.g. the Spanish page). Missing keys keep the file's name. */
+	classNames?: Record<string, string>;
 }
 
 export interface SimulatorHandle {
@@ -311,7 +313,7 @@ export function createSplitSimulator(root: HTMLElement, data: unknown, opts: Sim
 	const shown = new Set(r.wells.flatMap((w) => w.strip));
 	const lithLegend = el('p', 'spl-legend spl-lith-legend');
 	for (const c of r.classes.filter((c) => shown.has(c.id))) {
-		const chip = el('span', 'spl-chip', c.name);
+		const chip = el('span', 'spl-chip', opts.classNames?.[c.name] ?? c.name);
 		chip.style.setProperty('--spl-chip', c.color ?? `var(--spl-c${c.id % 12})`);
 		lithLegend.append(chip);
 	}

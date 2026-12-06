@@ -12,7 +12,7 @@ createConfusionMatrix(el, matricesJson, { labels: { truth: 'Litología real' } }
 - Rows are the truth, columns the prediction, both named (never class numbers). Each row shows its row count and its recall.
 - Cell colour is the share of the row (opacity = square root of the share, so small confusions stay visible); the number in the cell is that share in %. Empty cells are blank, shares under 0.5% show `<1`. The diagonal has a heavier outline.
 - Hovering a cell shows the raw count. Each matrix has accuracy and mean recall (macro recall) above it.
-- The matrices sit side by side when there is room (two columns from about 60 rem) and stack on a phone. Each table scrolls sideways on its own and is keyboard-focusable.
+- The matrices sit side by side from a 64 rem viewport (two columns, compact cells) and stack below that, e.g. on a phone. Each table scrolls sideways on its own and is keyboard-focusable.
 - Light and dark via `--cfm-*` variables (fall back to Starlight's palette). Visible strings come in through `labels` (the site passes them from `/i18n/*.json`, key `confusion`).
 - The component never computes a model; it draws counts.
 

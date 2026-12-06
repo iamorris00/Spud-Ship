@@ -99,3 +99,13 @@ test('predicted strips must match the true strip and the class list; errors must
 	assert.ok(validateResults(partial), 'predicted is optional per well');
 	assert.equal(hasPredictions(partial), false, 'the predicted layout needs every well');
 });
+
+test('i18n split.classNames covers every class name of the lab 3.1 file, in both languages', () => {
+	const names = (lang: string): Record<string, string> =>
+		JSON.parse(readFileSync(fileURLToPath(new URL(`../../../i18n/${lang}.json`, import.meta.url)), 'utf8')).split.classNames;
+	for (const lang of ['en', 'es']) {
+		for (const c of read(FORGE).classes) assert.equal(typeof names(lang)[c.name], 'string', `${lang}: ${c.name}`);
+	}
+	assert.deepEqual(read(FORGE).classes.map((c) => names('es')[c.name]), ['Lento', 'Medio', 'Rápido']);
+	assert.deepEqual(read(FORGE).classes.map((c) => names('en')[c.name]), ['Slow', 'Medium', 'Fast'], 'the English page is unchanged');
+});

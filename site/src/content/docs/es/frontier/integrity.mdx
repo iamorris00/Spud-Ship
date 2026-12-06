@@ -42,13 +42,13 @@ La ventana de abajo va de 500 a 1 300 ft, donde están el tope del cemento y los
 
 Lo que acierta, en este pozo:
 
-- **Encuentra el tope del cemento.** El grupo 0 cubre el 84 % de las profundidades por encima de 450 ft y el 72 % de 450 a 950 ft. Baja a menos del 20 % de los 50 ft siguientes en **948 ft**. La lectura física (sólido en el 80 % de los 50 ft siguientes) empieza en **926 ft**. Más abajo, el grupo 2 ocupa el 58 % de 950–3 500 ft, donde la mediana ultrasónica es 4.80 Mrayl.
+- **Encuentra el tope del cemento.** El grupo 0 cubre el 84 % de las profundidades por encima de 450 ft y el 72 % de 450 a 950 ft. Baja a menos del 20 % de los 50 ft siguientes en **948 ft**. La lectura física (sólido en el 80 % de los 50 ft siguientes) empieza en **926 ft**. El [laboratorio 6.2](../../m6/6-2/) elige **770 ft** (rango 534–954 ft) para el mismo pozo. Las elecciones difieren porque las reglas difieren: el laboratorio 6.2 toma la primera profundidad donde la fracción de los 72 sectores ultrasónicos con 2.6 Mrayl o más, como mediana móvil sobre 100 ft centrada en la profundidad, llega al 50 %, así que marca el inicio de la transición. La regla de 926 ft exige que la mediana de impedancia de la fila sea sólida en el 80 % de los 50 ft siguientes, así que marca donde el cemento ya está establecido. Más abajo, el grupo 2 ocupa el 58 % de 950–3 500 ft, donde la mediana ultrasónica es 4.80 Mrayl.
 - **Encuentra collares.** 71 de las 87 profundidades del grupo 3 caen sobre un collar según el CCL (82 %). Los collares perturban las dos herramientas (ventana del revestimiento en el VDL de 4.5 % en vez de 12–14 %, dispersión de impedancia de 11 Mrayl), así que resaltan sin que nadie lo pida.
 - **Es estable frente a su propia semilla.** Otras cuatro semillas coinciden con la semilla 0 con un índice de Rand ajustado de 0.99 a 1.00.
 
 Toda la sarta, con las variables, los dos códigos, el CBL y el localizador de collares, de 0 a 4 816 ft:
 
-<LogTrackViewer lang="es" src="/data/frontier/integrity/tracks.json" height={720} />
+<LogTrackViewer lang="es" src="/data/frontier/integrity/tracks.json" height={720} descriptions="frontierIntegrity" />
 
 ## Dónde falla
 
@@ -76,6 +76,6 @@ Usa lo que aprendes en el [laboratorio 6.2, el de adherencia del cemento](../../
 
 1. **Compara con la referencia de tubería libre.** Divide el CBL entre los 47 mV de tubería libre de esta corrida. Si un grupo llamado "bueno" está al 95 % de tubería libre, el CBL no está de acuerdo, y tienes que decir por qué.
 2. **Revisa los collares contra el CCL.** Un grupo que coincide con los picos del CCL está encontrando el revestimiento, no el cemento.
-3. **Revisa el tope contra el umbral ultrasónico.** El tope del sólido por impedancia ultrasónica (≥ 2.6 Mrayl) empieza aquí cerca de 926 ft. Un tope del modelo que difiere en más de un tubo necesita explicación.
+3. **Revisa el tope contra el umbral ultrasónico.** El tope del sólido por impedancia ultrasónica (≥ 2.6 Mrayl) empieza aquí cerca de 926 ft con esta regla, y la regla más laxa del laboratorio 6.2 da 770 ft. Compara el tope de tu modelo con ambos e indica qué regla usaste. Una diferencia que las reglas y las ventanas no explican necesita explicación.
 4. **Pregunta qué no pueden ver las variables.** Sin corrida con presión no hay prueba de microanillo. Sin orientación no hay posición del canal. Escríbelo en el informe junto a los grupos.
 5. **Deja un pozo afuera.** Si algún día hay etiquetas, evalúa el calificador en un pozo, y en un campo, que nunca vio.

@@ -583,3 +583,8 @@ export function fill(template: string, values: Record<string, string | number>):
 export function percent(part: number, whole: number): string {
 	return whole > 0 ? `${((100 * part) / whole).toFixed(1)}%` : '–';
 }
+
+/** A copy of the file whose curve descriptions are replaced by `map[mnemonic]` where given; other curves keep theirs. */
+export function withDescriptions(data: LogsJson, map: Record<string, string>): LogsJson {
+	return { ...data, curves: data.curves.map((c) => (typeof map[c.mnemonic] === 'string' ? { ...c, description: map[c.mnemonic] } : c)) };
+}

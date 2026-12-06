@@ -229,7 +229,19 @@
     "severityError": "Error de QC",
     "severityWarning": "Advertencia de QC",
     "severityInfo": "Nota de QC",
-    "severityContext": "Contexto (no viene del archivo)"
+    "severityContext": "Contexto (no viene del archivo)",
+    "curveDescriptions": {
+      "frontierIntegrity": {
+        "CLUS": "Grupo 0-3 de la mezcla gaussiana (0 = menor impedancia mediana), no supervisado",
+        "PHYS": "Lectura física: 0 sin sólido, 1 bajo 2.6 Mrayl, 2 sólido, 3 collar",
+        "AI": "Impedancia ultrasónica mediana sobre 72 sectores",
+        "AISP": "P90 - P10 de la impedancia sobre 72 sectores",
+        "VDLC": "Media del VDL, 460-600 us (arribos del revestimiento)",
+        "VDLF": "RMS del VDL, 650-1050 us (ventana de formación)",
+        "CBL": "Amplitud del CBL, mediana dentro de 1 ft (tubería libre 47 mV)",
+        "CCL": "máximo de |CCLU| dentro de 1 ft (localizador de cuplas)"
+      }
+    }
   },
   "critique": {
     "sidebar": "Galería de críticas",
@@ -532,7 +544,12 @@
     "wellAgree": "{well}: la predicción con división aleatoria coincide con la clase real en {r} de {n} bloques; la predicción por pozo, en {w} de {n}.",
     "predNote": "Las columnas predichas son fuera de pliegue. División aleatoria: cada bloque lo predijo un modelo entrenado con los otros pliegues, que incluyen a sus vecinos. Por pozo: cada pozo lo predijo un modelo que nunca lo vio.",
     "errorTitle": "Error por pozo",
-    "errorLimit": "límite de aceptación {v}"
+    "errorLimit": "límite de aceptación {v}",
+    "classNames": {
+      "Slow": "Lento",
+      "Medium": "Medio",
+      "Fast": "Rápido"
+    }
   },
   "waterfall": {
     "title": "Visor de cascada / imagen",
