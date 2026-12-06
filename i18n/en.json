@@ -183,8 +183,8 @@
       "builds": "DTS warmback / flow-zone detection and DAS event detection."
     },
     "6.2": {
-      "title": "Leak or no leak?",
-      "builds": "An acoustic leak classifier on stand-in data, with spectrograms."
+      "title": "Read the cement bond",
+      "builds": "A cement log interpreter that combines CBL, CCL and the ultrasonic map, with the evidence for every interval."
     },
     "6.3": {
       "title": "Critique the agent (core lab)",
