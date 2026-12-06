@@ -33,6 +33,17 @@ Pick a question and a language. Each column is one retriever's top 5, with its s
 
 Every question was asked twice. The golden file mixes languages (US and Norway in English, Colombia mostly in Spanish), so each question also got a translation into the other language, written for this page and marked under the question in the demo. The lab's own wording reproduces lab 7.1's BM25 numbers exactly (hit@3: US 7/7, Norway 6/6, Colombia 6/10; hit@5 Colombia 7/10).
 
+All results, no jurisdiction filter, hit@3 / hit@5 (number of questions found; US 7, Norway 6, Colombia 10 questions per language):
+
+| Retriever | English: US | English: NO | English: CO | Spanish: US | Spanish: NO | Spanish: CO |
+|---|---|---|---|---|---|---|
+| BM25 (lab 7.1) | 7 / 7 | 6 / 6 | 0 / 0 | 0 / 0 | 0 / 1 | 9 / 10 |
+| Dense | 6 / 7 | 6 / 6 | 3 / 5 | 0 / 0 | 1 / 1 | 10 / 10 |
+| Hybrid | 7 / 7 | 6 / 6 | 0 / 0 | 0 / 0 | 0 / 0 | 10 / 10 |
+| Dense + rerank | 7 / 7 | 6 / 6 | 9 / 9 | 0 / 0 | 1 / 1 | 10 / 10 |
+
+The demo's table shows the same numbers, and the same with the filter on.
+
 **The headline question: does dense retrieval find the Colombian clause from an English question, where BM25 needed a translation?** Partly.
 
 | Colombia, questions in English (10) | BM25 | Dense | Hybrid | Dense + rerank |
