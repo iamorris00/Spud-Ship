@@ -62,7 +62,7 @@ test('opens with the first claim selected and its source span marked; text is es
 	assert.match(html, /Bajar hasta 4,885 ft/, 'Spanish text picked');
 	assert.match(html, /Fish a cutter &lt;at 4,920 m&gt;/);
 	assert.match(html, /class="ev-rejected">Rejected</);
-	assert.match(html, /aria-live="polite" data-ev-status>Showing 20:00–22:30: rests on l\.2</);
+	assert.match(html, /aria-live="polite" data-ev-status>Highlighted in the source: l\.2</);
 	// selecting another claim at render time moves the marks
 	const html2 = renderEvidence(tiny, { lang: 'en', selected: 'c2' });
 	assert.doesNotMatch(html2, /<mark/);

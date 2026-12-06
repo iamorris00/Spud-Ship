@@ -16,17 +16,17 @@ returns the full markup as a string with the first claim already selected and it
 `mountEvidenceView(root, doc, options)` attaches the behaviour. So the view opens in a useful state, even without
 JavaScript.
 
-- **Layout.** Two columns (source | claims) when the view itself is at least 46rem wide (container query). Narrower,
+- **Layout.** Two columns (source | claims) when the view itself is at least 40rem wide (container query). Narrower,
   the source stacks on top. The source panel is sticky under the site header and scrolls inside its own box, so
   the highlighted span stays in sight while the claims scroll; selecting a claim scrolls that box, never the page.
 - **Highlight.** Three span roles: `quote` (the text the claim cites, yellow), `value` (what the source actually
   writes, the token the verdict hinges on, bold with a blue underline) and `context` (a whole block such as a time
-  row, faint band). A line with an inline span gets an accent bar and its number in the accent colour. The legend
+  row, faint band). A line with an inline span gets an accent tint and its number in the accent colour. Claim cards have a full 1px border and a light background in their verdict tint (no one-sided accent borders). The legend
   only lists roles the data uses, and counts each verdict.
 - **Interaction.** Every claim is a `<button aria-pressed>`. Click, Enter or Space selects; ArrowUp/ArrowDown
   (and Left/Right), Home and End move the selection and focus. Hover or keyboard focus previews a claim's spans;
   leaving restores the selected one. A polite live region says which claim is shown and where it rests
-  ("Showing 20:00–22:30: rests on l.76"). The source panel is focusable so it can be scrolled from the keyboard.
+  ("Highlighted in the source: l.76"). The source panel is focusable so it can be scrolled from the keyboard.
 - **Verdicts.** Colour, icon and word together (✓ Supported, ✗ Not in source, ≠ Wrong value), plus a "Rejected"
   chip when the checker rejected the claim. The checker's own output, verbatim, shows in the selected claim.
 - **Folds.** A source with `fold: true` collapses runs of 3 or more lines that no claim touches (keeping one line

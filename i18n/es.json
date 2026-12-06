@@ -291,7 +291,7 @@
     },
     "legend": "Leyenda",
     "hint": "Pasa el cursor sobre una afirmación, o selecciónala, para resaltar el texto de la fuente en que se apoya. Las flechas pasan de una afirmación a otra.",
-    "status": "Mostrando {claim}: se apoya en {where}",
+    "status": "Resaltado en la fuente: {where}",
     "checker": "Salida del verificador",
     "line": "l.",
     "fold": {

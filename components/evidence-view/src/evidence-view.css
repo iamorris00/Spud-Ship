@@ -1,5 +1,5 @@
 /* Evidence view. Theme with the --ev-* variables; falls back to Starlight's palette when present.
-   Two columns (source | claims) when the view itself is at least 46rem wide, else the source stacks on top
+   Two columns (source | claims) when the view itself is at least 40rem wide, else the source stacks on top
    and stays pinned while the claims scroll under it. */
 .ev {
 	--ev-ink: var(--sl-color-white, #15181b);
@@ -15,6 +15,7 @@
 	--ev-quote-bg: color-mix(in srgb, #f2c94c 55%, var(--ev-paper));
 	--ev-value: #1f5fbf;
 	--ev-context-bg: color-mix(in srgb, var(--ev-ink) 7%, var(--ev-paper));
+	--ev-cited-bg: color-mix(in srgb, var(--ev-accent) 16%, var(--ev-paper));
 	--ev-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
 	--ev-sticky-top: calc(var(--sl-nav-height, 3.5rem) + 0.5rem);
 	color: var(--ev-ink);
@@ -106,7 +107,11 @@
 }
 .ev-swatch--context {
 	background: var(--ev-context-bg);
-	border-left: 3px solid var(--ev-line);
+	border: 1px solid var(--ev-line);
+}
+.ev-swatch--cited {
+	background: var(--ev-cited-bg);
+	border: 1px solid var(--ev-accent);
 }
 .ev-hint {
 	font-size: var(--sl-text-xs, 0.8rem);
@@ -194,7 +199,7 @@
 .ev-claims {
 	min-width: 0;
 }
-@container (min-width: 46rem) {
+@container (min-width: 40rem) {
 	.ev-body {
 		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 		align-items: start;
@@ -238,8 +243,10 @@
 	grid-template-columns: 1fr;
 	padding: 0.05rem 0.75rem;
 	margin: 0;
-	border-left: 3px solid transparent;
 	color: var(--ev-text);
+}
+.ev .ev-line[hidden] {
+	display: none;
 }
 .ev-lines--numbered .ev-line {
 	grid-template-columns: 2.6ch 1fr;
@@ -261,11 +268,9 @@
 }
 .ev .ev-line--context {
 	background: var(--ev-context-bg);
-	border-left-color: var(--ev-line);
 }
 .ev .ev-line--cited {
-	background: var(--ev-context-bg);
-	border-left-color: var(--ev-accent);
+	background: var(--ev-cited-bg);
 	color: var(--ev-ink);
 }
 .ev-line--cited .ev-ln {
@@ -338,20 +343,23 @@
 	color: var(--ev-text);
 	background: var(--ev-paper);
 	border: 1px solid var(--ev-line);
-	border-left: 4px solid var(--ev-line);
 	border-radius: 6px;
 	padding: 0.5rem 0.7rem;
 	cursor: pointer;
 	transition: background-color 0.12s, border-color 0.12s;
 }
+/* Full 1px border and a light background in the verdict tint; the badge carries icon and word. */
 .ev-claim--supported {
-	border-left-color: var(--ev-ok);
+	border-color: color-mix(in srgb, var(--ev-ok) 45%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-ok) 5%, var(--ev-paper));
 }
 .ev-claim--not_in_source {
-	border-left-color: var(--ev-bad);
+	border-color: color-mix(in srgb, var(--ev-bad) 55%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-bad) 7%, var(--ev-paper));
 }
 .ev-claim--wrong_value {
-	border-left-color: var(--ev-warn);
+	border-color: color-mix(in srgb, var(--ev-warn) 55%, var(--ev-line));
+	background: color-mix(in srgb, var(--ev-warn) 7%, var(--ev-paper));
 }
 .ev-claim:hover {
 	background: var(--ev-sunk);

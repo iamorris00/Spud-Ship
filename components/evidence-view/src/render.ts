@@ -51,7 +51,7 @@ export const DEFAULT_LABELS: EvidenceLabels = {
 	},
 	legend: 'Legend',
 	hint: 'Hover over or select a claim to highlight the source text it rests on. Arrow keys move between claims.',
-	status: 'Showing {claim}: rests on {where}',
+	status: 'Highlighted in the source: {where}',
 	checker: 'Checker output',
 	line: 'l.',
 	fold: { one: 'Show {n} more line', other: 'Show {n} more lines' },
