@@ -1,0 +1,183 @@
+---
+// Astro wrapper for components/frontier-fan: two forecast fans (a foundation model on top, Arps below) on the same well,
+// history and origin, with a well picker, an origin slider and a raw / calibrated switch. Data: one JSON written by
+// site/scripts/frontier_production.py. EN/ES strings live here, like the lab 5.1 fan wrapper (SqlPlayground.astro).
+import '../../../components/sql-playground/src/sql-playground.css';
+import '../../../components/timeseries-chart/src/timeseries-chart.css';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public of the demo JSON. */
+	src: string;
+}
+
+const { lang, src } = Astro.props;
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${src.replace(/^\/+/, '')}`;
+
+const text = {
+	en: {
+		loading: 'Loading the forecasts…',
+		loadError: 'Could not load the forecast data.',
+		history: 'History (what the model saw)',
+		heldOut: 'Held out (what happened next)',
+		unit: 'bbl/d',
+		well: 'Well',
+		origin: 'Forecast from',
+		sliderLabel: 'Months of history shown to the models',
+		bands: 'Bands',
+		raw: 'As the model gives them (raw)',
+		cal: 'After conformal calibration',
+		methods: { chronos: 'Chronos-Bolt-small, zero-shot (no fitting)', arps: 'Arps hyperbolic, fitted to the last 36 months (lab 5.1)' },
+		panel: '{method}: {inside} of {scored} producing months inside P10–P90 (the band claims about 80%).',
+		caption:
+			'Well {well}, a lab 5.1 test well. Same history and origin in both panels. Monthly oil rate (bbl/d); shut-in months show as zeros, unpublished months as gaps. Data: ANP open data (Brazil) via the lab 5.1 SQLite, CC BY 4.0 label.',
+	},
+	es: {
+		loading: 'Cargando los pronósticos…',
+		loadError: 'No se pudieron cargar los pronósticos.',
+		history: 'Historia (lo que vio el modelo)',
+		heldOut: 'Reservado (lo que pasó después)',
+		unit: 'bbl/d',
+		well: 'Pozo',
+		origin: 'Pronóstico desde',
+		sliderLabel: 'Meses de historia que ven los modelos',
+		bands: 'Bandas',
+		raw: 'Tal como las da el modelo (crudas)',
+		cal: 'Después de la calibración conforme',
+		methods: { chronos: 'Chronos-Bolt-small, sin entrenamiento (zero-shot)', arps: 'Arps hiperbólico, ajustado a los últimos 36 meses (lab 5.1)' },
+		panel: '{method}: {inside} de {scored} meses productivos dentro de P10–P90 (la banda promete cerca del 80%).',
+		caption:
+			'Pozo {well}, un pozo de prueba del lab 5.1. Misma historia y mismo origen en los dos paneles. Tasa mensual de petróleo (bbl/d); los meses cerrados aparecen como ceros y los no publicados como huecos. Datos: datos abiertos de la ANP (Brasil) vía la SQLite del lab 5.1, etiqueta CC BY 4.0.',
+	},
+}[lang];
+
+const ts = t(lang).timeseries;
+const chartLabels = {
+	time: ts.time, clock: ts.clock, elapsed: ts.elapsed, start: ts.start, noValue: ts.noValue, unitNotStated: ts.unitNotStated,
+	onBottom: ts.onBottom, offBottom: ts.offBottom, unknown: ts.unknown, offBottomBand: ts.offBottomBand, reset: ts.reset,
+	hint: ts.hint, ariaLabel: ts.ariaLabel, offScale: ts.offScale, forecast: ts.forecast, p10p90: ts.p10p90, p50: ts.p50,
+	timeNotIncreasing: ts.timeNotIncreasing, months: ts.months,
+};
+const config = { labels: text, chartLabels, locale: lang };
+---
+
+<figure class="ffan-figure not-content">
+	<div class="ffan-mount" data-ffan-src={url} data-ffan-config={JSON.stringify(config)}>
+		<p class="ffan-loading">{text.loading}</p>
+	</div>
+	<figcaption class="ffan-caption">{text.caption.replace('{well}', '')}</figcaption>
+</figure>
+
+<script>
+	import { compareView, openOrigin, type FrontierFanData, type BandMode } from '../../../components/frontier-fan/src/index.ts';
+	import { fill } from '../../../components/sql-playground/src/core.ts';
+	import { createTimeSeriesChart, type ChartHandle } from '../../../components/timeseries-chart/src/index.ts';
+
+	const METHODS = ['chronos', 'arps'];
+
+	for (const el of document.querySelectorAll<HTMLElement>('.ffan-mount')) {
+		const { ffanSrc, ffanConfig } = el.dataset;
+		if (!ffanSrc || !ffanConfig) continue;
+		const cfg = JSON.parse(ffanConfig);
+		const L = cfg.labels;
+		fetch(ffanSrc)
+			.then((r) => {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json() as Promise<FrontierFanData>;
+			})
+			.then((data) => {
+				el.textContent = '';
+				const uid = Math.random().toString(36).slice(2, 8);
+				const controls = document.createElement('div');
+				controls.className = 'sqlp-fan-controls';
+				const wellSel = document.createElement('select');
+				wellSel.setAttribute('aria-label', L.well);
+				data.wells.forEach((w, i) => wellSel.append(new Option(`${L.well} ${w.well_id}`, String(i))));
+				const modeSel = document.createElement('select');
+				modeSel.setAttribute('aria-label', L.bands);
+				modeSel.append(new Option(L.raw, 'raw'), new Option(L.cal, 'cal'));
+				const slider = document.createElement('input');
+				slider.type = 'range';
+				slider.min = '0';
+				slider.step = '1';
+				slider.id = `ffan-slider-${uid}`;
+				slider.setAttribute('aria-label', L.sliderLabel);
+				const sliderLabel = document.createElement('label');
+				sliderLabel.htmlFor = slider.id;
+				const originText = document.createElement('span');
+				sliderLabel.append(`${L.origin} `, originText);
+				controls.append(wellSel, modeSel, sliderLabel, slider);
+				el.append(controls);
+				const panels = METHODS.map(() => {
+					const head = document.createElement('p');
+					head.className = 'sqlp-fan-readout ffan-head';
+					head.setAttribute('role', 'status');
+					const mount = document.createElement('div');
+					el.append(head, mount);
+					return { head, mount, chart: null as ChartHandle | null };
+				});
+				const setWell = () => {
+					const w = data.wells[Number(wellSel.value)];
+					slider.max = String(w.origins.length - 1);
+					slider.value = String(openOrigin(w));
+				};
+				const draw = () => {
+					const w = data.wells[Number(wellSel.value)];
+					const views = compareView(w, Number(slider.value), METHODS, modeSel.value as BandMode, { history: L.history, heldOut: L.heldOut, unit: L.unit });
+					originText.textContent = views[0].view.origin;
+					views.forEach((p, i) => {
+						const panel = panels[i];
+						panel.chart?.destroy();
+						panel.mount.textContent = '';
+						panel.chart = createTimeSeriesChart(panel.mount, p.view.json, {
+							lanes: [{ channels: ['history', 'held_out'], size: 2 }],
+							labels: cfg.chartLabels,
+							locale: cfg.locale,
+							forecast: p.view.fan,
+						});
+						panel.head.textContent = fill(L.panel, { method: L.methods[p.method] ?? p.method, inside: p.view.inside, scored: p.view.scored });
+					});
+					const cap = el.parentElement?.querySelector('.ffan-caption');
+					if (cap) cap.textContent = fill(L.caption, { well: w.well_id });
+				};
+				wellSel.addEventListener('change', () => {
+					setWell();
+					draw();
+				});
+				slider.addEventListener('input', draw);
+				modeSel.addEventListener('change', draw);
+				setWell();
+				draw();
+			})
+			.catch(() => {
+				el.textContent = L.loadError;
+			});
+	}
+</script>
+
+<style>
+	.ffan-figure {
+		margin: 1.5rem 0;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.ffan-loading {
+		font-family: var(--ss-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+	.ffan-figure :global(.ffan-head) {
+		margin-top: 0.75rem;
+		font-weight: 600;
+	}
+	.ffan-caption {
+		margin-top: 0.6rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		overflow-wrap: anywhere;
+	}
+</style>

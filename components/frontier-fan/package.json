@@ -1,0 +1,14 @@
+{
+  "name": "@spud-ship/frontier-fan",
+  "version": "0.1.0",
+  "description": "Two forecast fans on the same well, history and origin (a foundation model and Arps), for the Frontier AI production page. Vanilla TypeScript; reuses the lab 5.1 fan view.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/frontier-fan.test.ts"
+  }
+}
