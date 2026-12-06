@@ -24,7 +24,7 @@ A temperature log never shows a flow zone by itself. It shows a temperature, and
 
 ## 2 · Visual card: depth × time
 
-Each column is one DTS trace, a full temperature log along the fibre at one moment. Depth runs down, time runs right. Click the image to draw the profile at that time (right) and the history of that depth (below).
+Each column is one DTS trace, a full temperature log along the fibre at one moment. Depth runs down, time runs right. Both panels open with the profile at one time (right) and the history of one depth (below) already drawn; click the image to move them.
 
 **Synthetic well SW-1: departure from the stated baseline.** Colour is the observed temperature minus 14.00 °C + 31.00 °C/km × TVD, fitted on the pre-injection records over 100–1,100 m TVD. Blue is colder than the rock should be.
 
@@ -37,11 +37,11 @@ Each column is one DTS trace, a full temperature log along the fibre at one mome
 | Blue fading fast, except near 2,456 m | 60–168 h | Warmback. The rock that only saw a cold wellbore recovers in hours; the perforations at 2,430–2,480 m MD stored cold in the formation and recover slowly |
 | A thin line at 1,200 m in every column | always | The splice artifact: there before, during and after. Not flow |
 
-**Real well: Utah FORGE 16B(78)-32, from 2 April 2024 17:57 UTC.** Temperature in °C (converted from °F) along the fibre's down leg, 0–3,063 m MD, every 20 min for 79 h.
+**Real well: Utah FORGE 16B(78)-32, from 2 April 2024 17:57 UTC.** Colour is the change since the first trace: every trace minus the one at 0 h, in °C (converted from °F), every 20 min for 79 h. Blue is colder than at the start, red warmer, white unchanged. The panel shows the bottom of the fibre's down leg, 2,700–3,063 m MD, because that is where the events are: every cell that ends up 15 °C or more colder than its first reading lies between 2,975 and 3,063 m MD, while the 275 m above stay within −13.0 to +11.3 °C. It opens at the coldest event, −115.19 °C at 2,976 m MD after 40.3 h (207.68 → 92.49 °C): the profile at that time on the right, the history of that depth below.
 
-<WaterfallViewer lang="en" src="/data/lab6-1/forge16b_dts.json" initialX={60} initialY={2976} />
+<WaterfallViewer lang="en" src="/data/lab6-1/forge16b_dts.json" />
 
-Most of this well barely moves in 79 hours. The bottom ~90 m of the fibre does not: at 2,976 m MD it reads 207.7 °C at the start, about 100 °C at 40–60 h, 188.4 °C at 72 h and 100.7 °C at 79 h. Something cold is reaching the bottom of the fibre, on and off.
+Most of this well barely moves in 79 hours (the fibre above 2,700 m is not drawn here). The bottom ~90 m of the fibre does not: at 2,976 m MD it reads 207.7 °C at the start, about 100 °C at 40–60 h, 188.4 °C at 72 h and 100.7 °C at 79 h. Something cold is reaching the bottom of the fibre, on and off.
 
 ## 3 · Spec it
 
