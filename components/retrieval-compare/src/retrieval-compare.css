@@ -118,7 +118,7 @@
 
 .rc-grid {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 0.6rem;
 }
 .rc-card {
@@ -164,6 +164,9 @@
 	color: var(--rc-muted);
 	font-weight: 500;
 	font-size: 0.65rem;
+}
+.rc-table th:first-child {
+	white-space: nowrap;
 }
 .rc-num {
 	text-align: right !important;
@@ -242,11 +245,6 @@
 	margin: 0;
 }
 
-@media (max-width: 1100px) {
-	.rc-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
 @media (max-width: 560px) {
 	.rc {
 		padding: 0.5rem;
