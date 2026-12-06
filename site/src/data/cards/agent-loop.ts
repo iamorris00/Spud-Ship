@@ -5,6 +5,8 @@ export const agentLoop: PipelineCard = {
 	id: 'agent-loop',
 	key: 'agentLoop',
 	layout: 'loop',
+	// opens on Check: the step agents skip most (the card's caption)
+	defaultStage: 'check',
 	stages: ['read', 'plan', 'act', 'check'],
 	edges: [
 		{ from: 'read', to: 'plan' },

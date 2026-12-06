@@ -10,6 +10,8 @@ import LabChecklist from '../../../components/LabChecklist.astro';
 import LabQuiz from '../../../components/LabQuiz.astro';
 import PipelineDiagram from '../../../components/PipelineDiagram.astro';
 
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 **Well stage:** Plug and abandon · **Craft step:** Hand over · **Discipline:** all · **Time:** 90–120 min
 
 **Acceptance criterion:** someone who never met you can rerun, audit or switch off the tool from the documents alone, and every number in the report traces to a file, a commit and a command.
@@ -27,6 +29,34 @@ Wells end with a plan: cement plugs, a barrier test, a record of what was left i
 <PipelineDiagram lang="en" card="tool-lifecycle" />
 
 This is the arc of the whole course: spec, build, test, deploy, monitor, hand over, retire. Most tools get the first four and are abandoned. The last three are what let a stranger take over, or safely stop, what you built.
+
+The plots below come out of the Assistant's report on two real wells. The same code drew both, and each one labels what its file does not say. That is the hand-over stage at work: a stranger can tell what is known from what is not.
+
+<div class="lab72-tracks not-content">
+  <figure class="lab72-well lab72-well--tall">
+    <a class="lab72-img" href={`${base}/data/lab7-2/kgs-prouse-l1-35.tracks.png`}><img src={`${base}/data/lab7-2/kgs-prouse-l1-35.tracks.png`} alt="Track plot of Prouse L 1-35: GR, CN and CD against depth from about 1,036 to 1,439 m. The depth axis reads m, unknown, ref unknown; the GR track says unit not stated; CD is blank above about 1,289 m." width="706" height="880" loading="lazy" decoding="async" /></a>
+    <figcaption><strong>Kansas, Prouse 'L' 1-35</strong> (Kansas Geological Survey). The header gives no depth reference, no MD or TVD and no unit for GR, so the axis reads <em>m, unknown, ref unknown</em> and the GR track <em>unit not stated</em>. Depth converted from ft. The 1,662 null CD samples above 1,289 m stay blank, never drawn as −999.25. Report: 6 QC findings (3 warnings, 3 info).</figcaption>
+  </figure>
+  <figure class="lab72-well">
+    <div class="lab72-scroll" tabindex="0"><a href={`${base}/data/lab7-2/forge-16a78-32-r08.tracks.png`}><img src={`${base}/data/lab7-2/forge-16a78-32-r08.tracks.png`} alt="Track plot of Utah FORGE 16A(78)-32 run 8: 13 curves (four neutron porosity, ATCO90, five resistivities, RMUD, DTCO_MH, GR_TMG) against depth from about 1,524 to 3,337 m, axis labelled m, MD, ref KB." width="2684" height="880" loading="lazy" decoding="async" /></a></div>
+    <figcaption><strong>Utah FORGE 16A(78)-32, run 8</strong> (CC BY 4.0, Gilmour et al. 2021). This header states KB and MD, so the axis does too: <em>m, MD, ref KB</em>, 1,524 to 3,337 m. Each track keeps the unit the file gives (%, OHMM, US/F, GAPI). Report: 16 QC findings, all warnings. On a phone, scroll the plot sideways or open it full size.</figcaption>
+  </figure>
+</div>
+
+<style>{`
+.lab72-tracks { margin: 1.5rem 0; display: grid; gap: 1.25rem; }
+.lab72-lead { margin: 0; }
+.lab72-well { display: grid; gap: 0.6rem; margin: 0; min-width: 0; }
+.lab72-well--tall { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 46rem) { .lab72-well--tall { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: start; } }
+.lab72-img { display: block; background: #fff; border: 1px solid var(--sl-color-gray-5); padding: 4px; }
+.lab72-img img { display: block; width: 100%; height: auto; }
+.lab72-scroll { overflow-x: auto; border: 1px solid var(--sl-color-gray-5); background: #fff; padding: 4px; }
+@media (max-width: 46rem) { .lab72-scroll a { display: block; min-width: 56rem; } }
+.lab72-scroll img { display: block; width: 100%; height: auto; }
+.lab72-well figcaption { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); border-left: 3px solid var(--sl-color-accent); padding-left: 0.6rem; }
+.lab72-well figcaption strong { color: var(--sl-color-white); }
+`}</style>
 
 ## 3 · Spec it
 
