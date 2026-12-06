@@ -167,7 +167,8 @@ def main() -> None:
     say("answer", "answer")
     facts = {"hours": f"{npt_hours:.1f}", "rows": ", ".join(f"{e['start']}-{e['end']}" for e in npt_rows),
              "cause_line": cause_line, "npt_line": nptline, "code": npt_rows[0]["code"], "npt": npt_rows[0]["npt"],
-             "sum": f"{npt_sum:.1f}", "repair_line": repair_line}
+             "sum": f"{npt_sum:.1f}", "repair_line": repair_line,
+             "ready_line": next(i for i, l in enumerate(lines, 1) if "Pump 2 ready for duty" in l)}
     print("facts:", facts)
 
     TEXT = {
@@ -180,7 +181,7 @@ def main() -> None:
             "fix_sum": "The search returned the same report twice under two file names. Keep one report per date and check again.",
             "draft_cite": "Draft cause: \"Mud pump 1 main bearing bolt broke\", cited to line {repair_line}, in the repair row, because that row carries the NPT code.",
             "fix_cite": "Cite the line that says it, inside the row it belongs to (the 06:00-10:00 trip row), and verify the NPT rows themselves.",
-            "answer": "{hours} h of NPT, coded {code} / {npt}, in two rows ({rows}). Cause: while starting circulation after the trip in, mud pump 1 went down; \"the bolt for main bearing broke\" (p.1 l.{cause_line}). Pump 2's module was replaced and pump 1 repaired. Open point for the engineer: line {npt_line} of the 06:00-10:00 row says \"Frontier Rig on NPT\", but that row is coded Trips with no NPT code, so it is not in the {hours} h.",
+            "answer": "{hours} h of NPT, coded {code} / {npt}, in two rows ({rows}). Cause: while starting circulation after the trip in, mud pump 1 went down; \"the bolt for main bearing broke\" (p.1 l.{cause_line}). The crew replaced a module on pump 2 and worked on pump 1; pump 2 was ready for duty at 20:00 (l.{ready_line}). Open point for the engineer: line {npt_line} of the 06:00-10:00 row says \"Frontier Rig on NPT\", but that row is coded Trips with no NPT code, so it is not in the {hours} h.",
         },
         "es": {
             "title": "Un agente responde: ¿qué causó el NPT del 10 nov 2020?",
@@ -191,7 +192,7 @@ def main() -> None:
             "fix_sum": "La búsqueda devolvió el mismo reporte dos veces con dos nombres de archivo. Quedarse con un reporte por fecha y volver a revisar.",
             "draft_cite": "Borrador de la causa: \"Se rompió el perno del cojinete principal de la bomba de lodo 1\", citado a la línea {repair_line}, en la fila de reparación, porque esa fila lleva el código de NPT.",
             "fix_cite": "Citar la línea que lo dice, dentro de la fila a la que pertenece (la fila de viaje de 06:00-10:00), y verificar también las filas de NPT.",
-            "answer": "{hours} h de NPT, con código {code} / {npt}, en dos filas ({rows}). Causa: al iniciar la circulación después de bajar la sarta, la bomba de lodo 1 falló; \"the bolt for main bearing broke\" (p.1 l.{cause_line}). Se cambió el módulo de la bomba 2 y se reparó la bomba 1. Punto abierto para el ingeniero: la línea {npt_line} de la fila de 06:00-10:00 dice \"Frontier Rig on NPT\", pero esa fila tiene código Trips y ningún código de NPT, así que no entra en las {hours} h.",
+            "answer": "{hours} h de NPT, con código {code} / {npt}, en dos filas ({rows}). Causa: al iniciar la circulación después de bajar la sarta, la bomba de lodo 1 falló; \"the bolt for main bearing broke\" (p.1 l.{cause_line}). La cuadrilla cambió un módulo de la bomba 2 y trabajó en la bomba 1; la bomba 2 quedó lista para operar a las 20:00 (l.{ready_line}). Punto abierto para el ingeniero: la línea {npt_line} de la fila de 06:00-10:00 dice \"Frontier Rig on NPT\", pero esa fila tiene código Trips y ningún código de NPT, así que no entra en las {hours} h.",
         },
     }
     OUT.mkdir(parents=True, exist_ok=True)

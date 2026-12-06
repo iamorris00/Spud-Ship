@@ -122,7 +122,7 @@
   },
   {
    "kind": "answer",
-   "text": "10.0 h de NPT, con código Repair Rig / Equipment Failure, en dos filas (10:00-18:00, 18:00-20:00). Causa: al iniciar la circulación después de bajar la sarta, la bomba de lodo 1 falló; \"the bolt for main bearing broke\" (p.1 l.61). Se cambió el módulo de la bomba 2 y se reparó la bomba 1. Punto abierto para el ingeniero: la línea 65 de la fila de 06:00-10:00 dice \"Frontier Rig on NPT\", pero esa fila tiene código Trips y ningún código de NPT, así que no entra en las 10.0 h."
+   "text": "10.0 h de NPT, con código Repair Rig / Equipment Failure, en dos filas (10:00-18:00, 18:00-20:00). Causa: al iniciar la circulación después de bajar la sarta, la bomba de lodo 1 falló; \"the bolt for main bearing broke\" (p.1 l.61). La cuadrilla cambió un módulo de la bomba 2 y trabajó en la bomba 1; la bomba 2 quedó lista para operar a las 20:00 (l.73). Punto abierto para el ingeniero: la línea 65 de la fila de 06:00-10:00 dice \"Frontier Rig on NPT\", pero esa fila tiene código Trips y ningún código de NPT, así que no entra en las 10.0 h."
   }
  ]
 }
