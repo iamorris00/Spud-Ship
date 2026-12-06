@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Frontier AI page "Foundation-model features for seismic": DINOv2-small on Parihaka tiles, zero-shot.
 
-    python site/scripts/frontier_seismic.py --unet-results <facies.py out>/results.json
+    python site/scripts/frontier_seismic.py
 
 Needs: numpy torch transformers scikit-learn pillow. CPU only. Data (cached by data/fetch.py in SPUDSHIP_DATA_DIR):
 parihaka-hf-seismic and parihaka-hf-labels. Model: facebook/dinov2-small (Apache-2.0, checked on its model page),
 pinned to the revision below; about 90 MB, downloaded once into the Hugging Face cache.
 
+Training pool: every second inline of the training area (58 of 116) to keep the CPU run short.
 Same data handling as labs/1.2-cnn-seismic/starter/facies.py: sections are mean-pooled 4 x 4 (251 x 147 cells), tiles are
 64 x 64 cells with stride 32, and the blocked split holds out inlines 100..139 with a 20-inline buffer (train = the
 inlines < 80 and >= 160). Amplitude is scaled with the 1st-99th percentile of the training inlines only.
@@ -21,7 +22,7 @@ What it does (no fine-tuning, the encoder is frozen):
       patch probe : logistic regression on the patch tokens of the same labelled tiles; one facies per 4 x 4 cells.
     Scored on the held-out tiles exactly as the lab scores the U-Net: one confusion matrix over all test-tile cells.
  4. two texture checks: how similar a tile is to its own polarity-reversed and to its time-flipped copy.
-Writes site/public/data/frontier/seismic/tiles.json (component input) and results.json (numbers and run info).
+U-Net numbers are lab 1.2's published ones (not retrained). Writes site/public/data/frontier/seismic/tiles.json (component input) and results.json (numbers and run info).
 """
 import argparse
 import base64
@@ -51,6 +52,8 @@ POOL, TILE, STRIDE, PATCH = 4, 64, 32, 4  # PATCH: cells per DINOv2 patch side (
 SEED, TEST_LO, TEST_HI, BUFFER = 12, 100, 140, 20
 SHOTS, DRAWS, TOPK = (1, 5, 20), 10, 5
 QUERY_SEED = 7
+# Lab 1.2 blocked split, same tiles and scoring (lesson 1.2 step 4). Only the totals and the valley IoU are published there.
+UNET = {"pixel_acc": 0.778, "miou": 0.490, "iou": [None, None, None, None, 0.0, None]}
 
 
 def load_sections():
@@ -120,9 +123,6 @@ def pick_labelled(rng, share, pool, k):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--unet-results", type=Path, required=True, help="results.json written by facies.py --split blocked")
-    a = ap.parse_args()
     t_all = time.time()
     torch.set_num_threads(min(6, os.cpu_count() or 1))
     torch.manual_seed(SEED)
@@ -134,6 +134,7 @@ def main():
     test = np.flatnonzero((inl >= TEST_LO) & (inl < TEST_HI))
     train = np.flatnonzero((inl < TEST_LO - BUFFER) | (inl >= TEST_HI + BUFFER))
     lo, hi = np.percentile(seis[np.unique(inl[train])], [1, 99])
+    train = train[inl[train] % 2 == 0]  # every second training inline: half the embedding work, still 58 sections
     seis_n = np.clip((seis - lo) / (hi - lo) * 2 - 1, -1.5, 1.5).astype(np.float32)
     X = np.stack([seis_n[i, r : r + TILE, c : c + TILE] for i, r, c in tiles])
     Y = np.stack([lab[i, r : r + TILE, c : c + TILE] for i, r, c in tiles])
@@ -185,8 +186,14 @@ def main():
     # 3. few-shot facies
     scaler = StandardScaler().fit(feat[train])
     ftr = scaler.transform(feat)
-    scale_p = StandardScaler().fit(patches[train[::8]].reshape(-1, patches.shape[2]).astype(np.float32))
-    test_p = scale_p.transform(patches[test].reshape(-1, patches.shape[2]).astype(np.float32))
+    sub_p = patches[train[::8]].reshape(-1, patches.shape[2]).astype(np.float32)
+    p_mu, p_sd = sub_p.mean(0), sub_p.std(0) + 1e-6  # unlabelled training-area statistics; float32 keeps memory small
+    del sub_p
+
+    class scale_p:
+        transform = staticmethod(lambda a: (a.astype(np.float32) - p_mu) / p_sd)
+
+    test_p = scale_p.transform(patches[test].reshape(-1, patches.shape[2]))
 
     def eval_tile(clf):
         pred = clf.predict(ftr[test])
@@ -262,10 +269,10 @@ def main():
                         "chance": retrieval[CLASSES[c]]["chance"], "query": item(q),
                         "neighbours": [item(top[qi, j], top_sim[qi, j]) for j in range(TOPK)]})
 
-    unet = json.loads(a.unet_results.read_text())["blocked"]  # tile-level scores, like ours (not "full_sections")
     chart = {"metric": "iou", "categories": [*range(NC), "all"],
              "series": [{"id": f"k{k}", "values": [*rows[f"patch_k{k}"]["iou"], rows[f"patch_k{k}"]["miou"][0]]} for k in SHOTS]
-             + [{"id": "unet", "ref": True, "values": [*unet["iou"], unet["miou"]]}]}
+             + [{"id": "unet", "ref": True, "values": [*UNET["iou"], UNET["miou"]]}]}
+    queries = [queries[c] for c in (3, 5, 1, 0, 2, 4)]  # open on a clear success; the failures follow
     tiles_doc = {"id": "frontier-seismic", "classes": [{"id": i, "color": COLORS[i]} for i in range(NC)], "queries": queries,
                  "chart": chart,
                  "provenance": {"synthetic": False, "licence": "CC BY 4.0 data; model Apache-2.0",
@@ -277,7 +284,7 @@ def main():
                          "test_tiles": int(len(test))},
                "class_share_test_cells": [round(float((Y[test] == c).mean()), 4) for c in range(NC)],
                "tiles_where_facies_fills_half_train": [int((share[train, c] >= 0.5).sum()) for c in range(NC)],
-               "baseline_constant": baseline, "unet_blocked": {"acc": unet["pixel_acc"], "miou": unet["miou"], "iou": unet["iou"]},
+               "baseline_constant": baseline, "unet_blocked": {"acc": UNET["pixel_acc"], "miou": UNET["miou"], "iou": UNET["iou"]},
                "few_shot": rows, "retrieval": retrieval, "texture_checks": checks,
                "seconds": {"embed": round(t_embed), "probes": round(time.time() - t1), "total": round(total)},
                "env": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__,

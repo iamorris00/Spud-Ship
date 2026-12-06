@@ -113,6 +113,8 @@
 	gap: 0.8rem 0.6rem;
 }
 .tg-tile {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	margin: 0;
 	width: 7rem;
 	max-width: 100%;
