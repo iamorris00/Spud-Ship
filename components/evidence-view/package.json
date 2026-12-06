@@ -1,0 +1,17 @@
+{
+  "name": "@spud-ship/evidence-view",
+  "version": "0.1.0",
+  "description": "Source text next to extracted claims: each claim highlights the span it rests on and carries the checker's verdict (vanilla TypeScript, no dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./render": "./src/render.ts",
+    "./style.css": "./src/evidence-view.css"
+  },
+  "scripts": {
+    "test": "node --test test/evidence.test.ts"
+  }
+}

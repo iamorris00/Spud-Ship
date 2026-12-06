@@ -1,0 +1,865 @@
+{
+ "id": "lab3-3-ddr-20201110",
+ "title": {
+  "en": "What the extraction says vs what the report says",
+  "es": "Lo que dice la extracción vs lo que dice el reporte"
+ },
+ "sources": [
+  {
+   "id": "ddr",
+   "label": {
+    "en": "Daily drilling report, 10 Nov 2020, page 1: TIME BREAKDOWN",
+    "es": "Reporte diario de perforación, 10 nov 2020, página 1: TIME BREAKDOWN"
+   },
+   "meta": {
+    "en": "Utah FORGE 16A(78)-32 · text as pypdf extracts it · depths in ft (')",
+    "es": "Utah FORGE 16A(78)-32 · texto tal como lo extrae pypdf · profundidades en ft (')"
+   },
+   "numbered": true,
+   "mono": true,
+   "lines": [
+    {
+     "n": 53,
+     "text": "TIME BREAKDOWN "
+    },
+    {
+     "n": 54,
+     "text": "FROM TO HRS PHASE CODE NPT OPERATIONS"
+    },
+    {
+     "n": 55,
+     "text": "06:00 10:00 4.0"
+    },
+    {
+     "n": 56,
+     "text": "Intermediate Drilling Trips"
+    },
+    {
+     "n": 57,
+     "text": "PJSM (pre job safety meeting) with FORGE DSM's and Frontier Drilling."
+    },
+    {
+     "n": 58,
+     "text": "Complete pickup BHA #6"
+    },
+    {
+     "n": 59,
+     "text": "Trip in hole to  bottom 4,964' no issues, no fill"
+    },
+    {
+     "n": 60,
+     "text": "Start circulation the mud pump number one went down"
+    },
+    {
+     "n": 61,
+     "text": "Pick up off bottom, investigate the problem, the  bolt for main bearing  broke"
+    },
+    {
+     "n": 62,
+     "text": "The number 3 pump the only pump operating"
+    },
+    {
+     "n": 63,
+     "text": "The repair time for the pump number 2 and number 1 estimated 12 hrs."
+    },
+    {
+     "n": 64,
+     "text": "Pull bit back into the surface casing shoe at 1,629'"
+    },
+    {
+     "n": 65,
+     "text": "Frontier Rig on NPT"
+    },
+    {
+     "n": 66,
+     "text": "10:00 18:00 8.0"
+    },
+    {
+     "n": 67,
+     "text": "Intermediate Drilling Repair Rig Equipment Failure"
+    },
+    {
+     "n": 68,
+     "text": "Replace module on Pump 2. "
+    },
+    {
+     "n": 69,
+     "text": "Work on pump 1 repairing bolt for main bearing"
+    },
+    {
+     "n": 70,
+     "text": "18:00 20:00 2.0"
+    },
+    {
+     "n": 71,
+     "text": "Intermediate Drilling Repair Rig Equipment Failure"
+    },
+    {
+     "n": 72,
+     "text": "PJSM (pre job safety meeting) with FORGE DSM's and Frontier Drilling"
+    },
+    {
+     "n": 73,
+     "text": "Pump 2 ready for duty"
+    },
+    {
+     "n": 74,
+     "text": "20:00 22:30 2.5"
+    },
+    {
+     "n": 75,
+     "text": "Intermediate Drilling Trips"
+    },
+    {
+     "n": 76,
+     "text": "Trip in hole to 4,885'"
+    },
+    {
+     "n": 77,
+     "text": "Establish circulation"
+    },
+    {
+     "n": 78,
+     "text": "Perform precautionary wash to  bottom to flush possible cutter off bottom"
+    },
+    {
+     "n": 79,
+     "text": "No indication of any cutters on bottom"
+    },
+    {
+     "n": 80,
+     "text": "22:30 06:00 7.5"
+    },
+    {
+     "n": 81,
+     "text": "Intermediate Drilling Drilling"
+    },
+    {
+     "n": 82,
+     "text": "Drill ahead with BHA #6  from 4,964- 5,042',  78',  at 10.4 FPH  "
+    },
+    {
+     "n": 83,
+     "text": "WOB:  45 to 50K, ROT 40 rpm, 800 gpm, TQ  3,850 - 4,200 ft lbs,  SPP  3,200  - 3,400 psi, DIFF 90 -150 psi"
+    },
+    {
+     "n": 84,
+     "text": "Last Survey at  5024' Inc  1.27, AZM 159.42 "
+    },
+    {
+     "n": 85,
+     "text": "Lithology:  Granodiorite Light Grey, Decreasing amount of in-situ weathered Feldspar.  50 - 60% Fresh to slightly "
+    },
+    {
+     "n": 86,
+     "text": "altered Feldspar "
+    },
+    {
+     "n": 87,
+     "text": "20 - 30% Quartz grains,  10% Biotite, Occasional Epidote"
+    },
+    {
+     "n": 88,
+     "text": "TOTAL HRS 24.0"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "gold",
+   "label": {
+    "en": "Gold events (hand-checked)",
+    "es": "Eventos de referencia (revisados a mano)"
+   },
+   "note": {
+    "en": "5 of 5 accepted by verify_events.",
+    "es": "verify_events acepta 5 de 5."
+   },
+   "claims": [
+    {
+     "id": "g1",
+     "head": "06:00–10:00",
+     "text": {
+      "en": "Trip in to bottom at 4,964 ft; mud pump 1 fails; pull back to the casing shoe.",
+      "es": "Baja hasta el fondo a 4,964 ft; falla la bomba de lodo 1; saca la broca hasta el zapato del revestimiento."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Phase",
+        "es": "Fase"
+       },
+       "value": "Intermediate Drilling"
+      },
+      {
+       "label": {
+        "en": "Code",
+        "es": "Código"
+       },
+       "value": "Trips"
+      },
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "4,964 ft"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.59"
+      }
+     ],
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Quote on l.59, inside the 06:00-10:00 row, 4,964 ft on the line.",
+      "es": "Cita en la l.59, dentro del renglón 06:00-10:00, 4,964 ft en la línea."
+     },
+     "checker": "accepted",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 55,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 56,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 57,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 58,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 60,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 61,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 62,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 63,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 64,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 65,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 59,
+       "start": 0,
+       "end": 49,
+       "role": "quote"
+      },
+      {
+       "source": "ddr",
+       "line": 59,
+       "start": 24,
+       "end": 30,
+       "role": "value"
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "head": "10:00–18:00",
+     "text": {
+      "en": "Repair mud pumps 1 and 2.",
+      "es": "Reparación de las bombas de lodo 1 y 2."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Phase",
+        "es": "Fase"
+       },
+       "value": "Intermediate Drilling"
+      },
+      {
+       "label": {
+        "en": "Code",
+        "es": "Código"
+       },
+       "value": "Repair Rig"
+      },
+      {
+       "label": {
+        "en": "NPT",
+        "es": "NPT"
+       },
+       "value": "Equipment Failure"
+      },
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "—"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.68"
+      }
+     ],
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Quote on l.68, inside the 10:00-18:00 row.",
+      "es": "Cita en la l.68, dentro del renglón 10:00-18:00."
+     },
+     "checker": "accepted",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 66,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 67,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 69,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 68,
+       "start": 0,
+       "end": 25,
+       "role": "quote"
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "head": "18:00–20:00",
+     "text": {
+      "en": "Pump 2 back in service.",
+      "es": "La bomba 2 vuelve a servicio."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Phase",
+        "es": "Fase"
+       },
+       "value": "Intermediate Drilling"
+      },
+      {
+       "label": {
+        "en": "Code",
+        "es": "Código"
+       },
+       "value": "Repair Rig"
+      },
+      {
+       "label": {
+        "en": "NPT",
+        "es": "NPT"
+       },
+       "value": "Equipment Failure"
+      },
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "—"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.73"
+      }
+     ],
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Quote on l.73, inside the 18:00-20:00 row.",
+      "es": "Cita en la l.73, dentro del renglón 18:00-20:00."
+     },
+     "checker": "accepted",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 70,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 71,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 72,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 73,
+       "start": 0,
+       "end": 21,
+       "role": "quote"
+      }
+     ]
+    },
+    {
+     "id": "g4",
+     "head": "20:00–22:30",
+     "text": {
+      "en": "Trip in to 4,885 ft; wash to bottom; no sign of cutters.",
+      "es": "Baja hasta 4,885 ft; lava hasta el fondo; no hay señal de insertos."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Phase",
+        "es": "Fase"
+       },
+       "value": "Intermediate Drilling"
+      },
+      {
+       "label": {
+        "en": "Code",
+        "es": "Código"
+       },
+       "value": "Trips"
+      },
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "4,885 ft"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.76"
+      }
+     ],
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Quote on l.76, inside the 20:00-22:30 row, 4,885 ft on the line.",
+      "es": "Cita en la l.76, dentro del renglón 20:00-22:30, 4,885 ft en la línea."
+     },
+     "checker": "accepted",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 74,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 75,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 77,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 78,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 79,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 76,
+       "start": 0,
+       "end": 22,
+       "role": "quote"
+      },
+      {
+       "source": "ddr",
+       "line": 76,
+       "start": 16,
+       "end": 22,
+       "role": "value"
+      }
+     ]
+    },
+    {
+     "id": "g5",
+     "head": "22:30–06:00",
+     "text": {
+      "en": "Drill ahead with BHA 6 to 5,042 ft (78 ft) at 10.4 ft/h.",
+      "es": "Perfora con el BHA 6 hasta 5,042 ft (78 ft) a 10.4 ft/h."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Phase",
+        "es": "Fase"
+       },
+       "value": "Intermediate Drilling"
+      },
+      {
+       "label": {
+        "en": "Code",
+        "es": "Código"
+       },
+       "value": "Drilling"
+      },
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "5,042 ft"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.82"
+      }
+     ],
+     "verdict": "supported",
+     "rejected": false,
+     "reason": {
+      "en": "Quote on l.82, inside the 22:30-06:00 row, 5,042 ft on the line.",
+      "es": "Cita en la l.82, dentro del renglón 22:30-06:00, 5,042 ft en la línea."
+     },
+     "checker": "accepted",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 80,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 81,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 83,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 84,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 85,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 86,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 87,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 82,
+       "start": 0,
+       "end": 63,
+       "role": "quote"
+      },
+      {
+       "source": "ddr",
+       "line": 82,
+       "start": 37,
+       "end": 43,
+       "role": "value"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "label": {
+    "en": "The agent's events (critique)",
+    "es": "Eventos del agente (crítica)"
+   },
+   "note": {
+    "en": "3 of 3 rejected by verify_events.",
+    "es": "verify_events rechaza 3 de 3."
+   },
+   "claims": [
+    {
+     "id": "a1",
+     "head": "20:00–22:30",
+     "text": {
+      "en": "Trip in to 4,885 m.",
+      "es": "Bajar la sarta hasta 4,885 m."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "4,885 m"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.76"
+      }
+     ],
+     "verdict": "wrong_value",
+     "rejected": true,
+     "reason": {
+      "en": "The report writes 4,885 ft on l.76; the event says 4,885 m.",
+      "es": "El reporte escribe 4,885 ft en la l.76; el evento dice 4,885 m."
+     },
+     "checker": "depth 4885 m is written in ft on l.76",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 74,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 75,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 77,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 78,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 79,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 76,
+       "start": 0,
+       "end": 22,
+       "role": "quote"
+      },
+      {
+       "source": "ddr",
+       "line": 76,
+       "start": 16,
+       "end": 22,
+       "role": "value"
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "head": "22:00–22:30",
+     "text": {
+      "en": "Fish a lost PDC cutter with a junk basket at 4,920 m.",
+      "es": "Pescar con canasta un inserto PDC perdido a 4,920 m."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "4,920 m"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.78"
+      }
+     ],
+     "verdict": "not_in_source",
+     "rejected": true,
+     "reason": {
+      "en": "No time row 22:00-22:30: l.74 starts the 20:00-22:30 row. 4,920 m is not written on l.78. The description's 4,920 ft is nowhere in the row that starts at l.74.",
+      "es": "No hay renglón 22:00-22:30: la l.74 abre el renglón 20:00-22:30. 4,920 m no está escrito en la l.78. Los 4,920 ft de la descripción no aparecen en el renglón que empieza en la l.74."
+     },
+     "checker": "time 22:00-22:30 is not the row at l.74 (20:00-22:30); depth 4920 m is not on p.1 l.78; description depth 4920 ft is not in the row at l.74",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 74,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 75,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 76,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 77,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 79,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 78,
+       "start": 0,
+       "end": 73,
+       "role": "quote"
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "head": "22:30–06:00",
+     "text": {
+      "en": "Drill ahead with BHA 6 to 5,042 m at 10.4 ft/h.",
+      "es": "Perforar con el BHA 6 hasta 5,042 m a 10.4 ft/h."
+     },
+     "fields": [
+      {
+       "label": {
+        "en": "Depth (MD)",
+        "es": "Profundidad (MD)"
+       },
+       "value": "5,042 m"
+      },
+      {
+       "label": {
+        "en": "Cites",
+        "es": "Cita"
+       },
+       "value": "p.1 l.82"
+      }
+     ],
+     "verdict": "wrong_value",
+     "rejected": true,
+     "reason": {
+      "en": "The report writes 5,042 ft on l.82; the event says 5,042 m.",
+      "es": "El reporte escribe 5,042 ft en la l.82; el evento dice 5,042 m."
+     },
+     "checker": "depth 5042 m is written in ft on l.82",
+     "spans": [
+      {
+       "source": "ddr",
+       "line": 80,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 81,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 83,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 84,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 85,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 86,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 87,
+       "role": "context"
+      },
+      {
+       "source": "ddr",
+       "line": 82,
+       "start": 0,
+       "end": 63,
+       "role": "quote"
+      },
+      {
+       "source": "ddr",
+       "line": 82,
+       "start": 37,
+       "end": 43,
+       "role": "value"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "script": "site/scripts/lab3_3_evidence.py",
+  "checker": "spudship_assistant.ddr.verify_events",
+  "credit": "McLennan, J., Nash, G., Moore, J., Skowron, G., & Woolsey, S. (2021). Utah FORGE: Well 16A(78)-32 Drilling Data. Geothermal Data Repository. https://doi.org/10.15121/1776602. CC BY 4.0."
+ }
+}

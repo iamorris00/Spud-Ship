@@ -1,0 +1,67 @@
+---
+// Astro wrapper for components/evidence-view. Reads an evidence JSON from site/public at build time, renders
+// source and claims as HTML with the first claim selected, and the browser attaches selection and highlighting.
+// Usage in a lesson: <EvidenceView lang="en" src="/data/evidence/lab3-3_ddr_20201110.json" />
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import '../../../components/evidence-view/src/evidence-view.css';
+import { type EvidenceDoc, subset, validate } from '../../../components/evidence-view/src/core.ts';
+import { renderEvidence, type RenderOptions } from '../../../components/evidence-view/src/render.ts';
+import { t, type Lang } from '../data/course';
+
+interface Props {
+	lang: Lang;
+	/** Path under site/public, e.g. /data/evidence/lab7-1_co8.json */
+	src: string;
+	/** Level of the view's title; use 3 inside a lesson step (## n · …). Default 3. */
+	headingLevel?: 2 | 3 | 4 | 5;
+	/** Claim selected on load. Default: the first one. */
+	selected?: string;
+	/** Show only these claim groups (by id) and the sources they cite, e.g. ['gold']. Default: all groups. */
+	groups?: string[];
+}
+
+const { lang, src, headingLevel = 3, selected, groups } = Astro.props;
+const file = join(process.cwd(), 'public', src.replace(/^\/+/, ''));
+const full: EvidenceDoc = JSON.parse(readFileSync(file, 'utf8'));
+const errors = validate(full);
+if (errors.length) throw new Error(`EvidenceView ${src}: ${errors.join('; ')}`);
+const doc = groups ? subset(full, groups) : full;
+
+const s = t(lang).evidence;
+const { noscript, ...labels } = s;
+const opts: RenderOptions = { lang, labels, headingLevel, selected };
+const html = renderEvidence(doc, opts);
+// JSON inside <script>: escape "<" so the payload can never close the tag.
+const payload = JSON.stringify({ doc, opts }).replace(/</g, '\\u003c');
+---
+
+<div class="ev-mount not-content" data-ev-mount>
+	<Fragment set:html={html} />
+	<script is:inline type="application/json" data-ev-data set:html={payload} />
+	<noscript><p class="ev-noscript">{noscript}</p></noscript>
+</div>
+
+<script>
+	import { mountEvidenceView } from '../../../components/evidence-view/src/viewer.ts';
+
+	for (const mount of document.querySelectorAll<HTMLElement>('[data-ev-mount]')) {
+		const root = mount.querySelector<HTMLElement>('.ev');
+		const raw = mount.querySelector('script[data-ev-data]')?.textContent;
+		if (!root || !raw) continue;
+		const { doc, opts } = JSON.parse(raw);
+		mountEvidenceView(root, doc, opts);
+	}
+</script>
+
+<style>
+	.ev-mount {
+		min-width: 0;
+	}
+	.ev-noscript {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		border: 1px dashed var(--sl-color-gray-5);
+		padding: 0.6rem 0.8rem;
+	}
+</style>

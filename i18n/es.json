@@ -1082,5 +1082,33 @@
   },
   "frontier": {
     "sidebar": "IA de frontera en el campo"
+  },
+  "evidence": {
+    "source": "Fuente",
+    "claims": "Afirmaciones",
+    "verdicts": {
+      "supported": "Respaldada",
+      "not_in_source": "No está en la fuente",
+      "wrong_value": "Valor equivocado"
+    },
+    "rejected": "Rechazada",
+    "roles": {
+      "quote": "Texto que cita la afirmación",
+      "value": "Lo que la fuente escribe en realidad",
+      "context": "Resto del bloque citado"
+    },
+    "legend": "Leyenda",
+    "hint": "Pasa el cursor sobre una afirmación, o selecciónala, para resaltar el texto de la fuente en que se apoya. Las flechas pasan de una afirmación a otra.",
+    "status": "Resaltado en la fuente: {where}",
+    "checker": "Salida del verificador",
+    "line": "l.",
+    "fold": {
+      "one": "Mostrar {n} línea más",
+      "other": "Mostrar {n} líneas más"
+    },
+    "ariaSource": "Texto de la fuente",
+    "ariaClaims": "Afirmaciones, cada una con el veredicto del verificador",
+    "provenance": "Veredictos de {checker}, ejecutado por {script}.",
+    "noscript": "Activa JavaScript para seleccionar otras afirmaciones. Se muestra la primera afirmación con su texto de la fuente."
   }
 }
