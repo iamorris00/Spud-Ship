@@ -17,6 +17,8 @@ const viewer = createLogTrackViewer(el, logsJson, { height: 640, labels: { depth
 - Hover (or focus + ↑/↓, Shift, PageUp/PageDown, Home/End, Esc) shows a depth + value readout.
 - Visible strings come in through `labels` (the site passes them from `/i18n/*.json`).
 
+`descriptions` (option): a map from a curve's mnemonic to the text shown in its tooltip instead of the file's `description` (e.g. a translation). Mnemonics not in the map keep the file's text. The site passes it from `/i18n/*.json`, `logViewer.curveDescriptions.<key>`, through the `descriptions="<key>"` prop.
+
 ## Input contract (`logs.json`)
 
 ```json

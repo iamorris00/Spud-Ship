@@ -170,3 +170,12 @@ test('overlapping interval brackets get their own lanes', () => {
 	]);
 	assert.deepEqual(lanes, [0, 1, 2, 0, 0]);
 });
+
+test('withDescriptions replaces descriptions by mnemonic and leaves the rest and the input alone', async () => {
+	const { withDescriptions } = await import('../src/core.ts');
+	const data = { well: {}, depth: { reference: 'KB', type: 'MD', unit: 'm', values: [0, 1] }, curves: [{ mnemonic: 'A', unit: 'x', description: 'one', values: [1, 2] }, { mnemonic: 'B', unit: 'x', description: 'two', values: [1, 2] }] } as never as Parameters<typeof withDescriptions>[0];
+	const out = withDescriptions(data, { A: 'uno' });
+	assert.equal(out.curves[0].description, 'uno');
+	assert.equal(out.curves[1].description, 'two');
+	assert.equal(data.curves[0].description, 'one');
+});

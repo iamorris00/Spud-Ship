@@ -16,10 +16,13 @@ interface Props {
 	 * display.json, or the object itself. Overrides the `display` block inside the logs file.
 	 */
 	display?: string | Record<string, unknown>;
+	/** Key under logViewer.curveDescriptions in i18n: curve tooltips come from there instead of the file's English text. */
+	descriptions?: string;
 }
 
-const { lang, src, height = 640, display } = Astro.props;
+const { lang, src, height = 640, display, descriptions } = Astro.props;
 const s = t(lang).logViewer;
+const curveDescriptions = descriptions ? (s.curveDescriptions as Record<string, Record<string, string>>)[descriptions] : undefined;
 // `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
 const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
 const sitePath = src.replace(/^\/+/, '');
@@ -75,6 +78,7 @@ if (typeof display === 'string') {
 		data-ltv-labels={JSON.stringify(labels)}
 		data-ltv-error={s.error}
 		data-ltv-lang={lang}
+		data-ltv-descriptions={curveDescriptions ? JSON.stringify(curveDescriptions) : undefined}
 		data-ltv-display={displaySpec ? JSON.stringify(displaySpec) : undefined}
 	>
 		<p class="ltv-status">{s.loading}</p>
@@ -95,7 +99,7 @@ if (typeof display === 'string') {
 	import { createLogTrackViewer, type LogsJson } from '../../../components/log-track-viewer/src/index.ts';
 
 	for (const el of document.querySelectorAll<HTMLElement>('.ltv-mount')) {
-		const { ltvSrc, ltvHeight, ltvLabels, ltvError, ltvLang, ltvDisplay } = el.dataset;
+		const { ltvSrc, ltvHeight, ltvLabels, ltvError, ltvLang, ltvDisplay, ltvDescriptions } = el.dataset;
 		if (!ltvSrc) continue;
 		fetch(ltvSrc)
 			.then((r) => {
@@ -107,6 +111,7 @@ if (typeof display === 'string') {
 					height: Number(ltvHeight) || 640,
 					labels: ltvLabels ? JSON.parse(ltvLabels) : undefined,
 					lang: ltvLang,
+					descriptions: ltvDescriptions ? JSON.parse(ltvDescriptions) : undefined,
 					display: ltvDisplay ? JSON.parse(ltvDisplay) : undefined,
 				});
 			})
