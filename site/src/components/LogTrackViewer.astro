@@ -18,9 +18,11 @@ interface Props {
 	display?: string | Record<string, unknown>;
 	/** Key under logViewer.curveDescriptions in i18n: curve tooltips come from there instead of the file's English text. */
 	descriptions?: string;
+	/** Optional caption that replaces the file's well name (e.g. a translated one). */
+	caption?: string;
 }
 
-const { lang, src, height = 640, display, descriptions } = Astro.props;
+const { lang, src, height = 640, display, descriptions, caption } = Astro.props;
 const s = t(lang).logViewer;
 const curveDescriptions = descriptions ? (s.curveDescriptions as Record<string, Record<string, string>>)[descriptions] : undefined;
 // `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
@@ -84,7 +86,7 @@ if (typeof display === 'string') {
 		<p class="ltv-status">{s.loading}</p>
 	</div>
 	<figcaption class="ltv-caption">
-		{well.name && <strong>{well.name}</strong>}
+		{(caption ?? well.name) && <strong>{caption ?? well.name}</strong>}
 		{well.attribution && <span>{s.attribution}: {well.attribution}</span>}
 		{well.licence && <span>{s.licence}: {well.licence}</span>}
 		{well.source_url && (

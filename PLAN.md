@@ -42,7 +42,8 @@ Ticked as steps land. Decisions log at the bottom.
 - [x] Frontier AI shown per module, with how each technique behaves
 - [ ] Record real agent sessions to replace authored critiques
 - [ ] Native Spanish review; screen-reader and real-phone checks
-- [ ] Small leftovers: petrophysics matrix Basement column clipped at 1440 px; one English well name in the ES integrity caption; light-mode and 375 px screenshots not all viewed
+- [x] Small leftovers: petrophysics matrices fit side by side at 1440 px; ES integrity caption translated; 375 px and light-mode screenshots viewed
+- [ ] Frontier integrity log track: 8 tracks make the header labels collide at 1440 px
 
 ## Step 8: Wave 4 shipped
 - [x] Frontier AI section (production, petrophysics, seismic, drilling, integrity, regulations), lab 6.2 cement bond, visual upgrades to labs 1.2, 2.1, 2.2, 3.1, 3.2, 3.3, 4.1, 4.2, 5.2, 5.3, 6.1, 7.1; merged to main via PR
