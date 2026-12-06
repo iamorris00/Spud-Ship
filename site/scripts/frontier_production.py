@@ -52,7 +52,12 @@ DB = ROOT / "site" / "public" / "data" / "anp-production" / "production.sqlite"
 OUT = ROOT / "site" / "public" / "data" / "frontier" / "production"
 HORIZON = F.HORIZON
 FLOOR = 0.01  # bbl/d; a band edge at 0 cannot be put on a log scale
-DEMO_WELLS = ["7-CAM-123-RN"]  # replaced by the exploration run; see EXPLORE output
+# Demo wells (test wells only) and the origin each opens on, in months since the well's first record. Picked from the
+# --explore output: 7-GC-8-RN is a noisy well where the zero-shot model does well (None = open on the origin where its raw
+# band holds the most months more than Arps' raw band); the other three are origins where its raw band misses all 12
+# months and calibrated Arps holds them: shut-ins just before the origin (7-TQ-141-BA, 7-ML-40D-BA) and a step change
+# after the origin (9-CP-866-SE).
+DEMO_WELLS = {"7-GC-8-RN": None, "7-TQ-141-BA": 167, "9-CP-866-SE": 137, "7-ML-40D-BA": 131}
 MODELS = {"chronos": "amazon/chronos-bolt-small", "timesfm": "google/timesfm-2.5-200m-pytorch"}
 
 
@@ -101,7 +106,7 @@ class TimesFM:
         import torch
 
         torch.set_num_threads(4)
-        self.model = timesfm.TimesFM_2p5_200M_torch.from_pretrained(MODELS["timesfm"], cache_dir=cache)
+        self.model = timesfm.TimesFM_2p5_200M_torch.from_pretrained(MODELS["timesfm"], cache_dir=cache, torch_compile=False)
         self.model.compile(timesfm.ForecastConfig(max_context=1024, max_horizon=HORIZON, normalize_inputs=True,
                                                   use_continuous_quantile_head=True, force_flip_invariance=True,
                                                   infer_is_positive=True, fix_quantile_crossing=True))
@@ -224,6 +229,16 @@ def demo_file(wells: list[F.Series], models: dict, widen_q: dict, step: int, n_b
                     f[2] += wq
                     methods[f"{name}_{tag}"] = {k: [round(float(v), 1) for v in np.exp(f[j])] for j, k in enumerate(("p10", "p50", "p90"))}
             item["origins"].append({"T": T - first, "methods": methods})
+        open_T = DEMO_WELLS.get(s.well_id)
+        if open_T is None:
+            def inside(o, key):
+                b = o["methods"].get(key)
+                if b is None:
+                    return 0
+                return sum(1 for i in range(HORIZON) if o["T"] + 1 + i < len(item["q"]) and item["producing"][o["T"] + 1 + i]
+                           and b["p10"][i] <= item["q"][o["T"] + 1 + i] <= b["p90"][i])
+            open_T = max(item["origins"], key=lambda o: inside(o, "chronos_raw") - inside(o, "arps_raw"))["T"]
+        item["open_T"] = open_T
         out["wells"].append(item)
     return out
 
@@ -253,7 +268,7 @@ def main(argv: list[str] | None = None) -> None:
     runs = {}  # name -> (cal rec, test rec)
     timing = {}
     for mname, model in models.items():
-        for mode, masked in (("raw", False), ("masked", True)):
+        for mode, masked in (("raw", False),) + (() if args.explore else (("masked", True),)):
             key = f"{mname}_{mode}"
             c_rec, c_s, c_n, _ = backtest_model(model, cal, masked, args.step)
             t_rec, t_s, t_n, _ = backtest_model(model, test, masked, args.step)
@@ -283,6 +298,9 @@ def main(argv: list[str] | None = None) -> None:
               f"MdAPE(P50) {r['median_ape_p50']:.3f} bias {r['median_bias_p50']:+.3f} | band P90/P10 raw {r['median_band_ratio']:.2f} cal {c['median_band_ratio']:.2f}")
 
     results["buckets_raw"] = buckets({k: runs[k][1] for k in runs}, test)
+    for key, b in results["buckets_raw"].items():
+        print(f"{key:15s} " + " | ".join(f"{lab} n={v['n_rows']} cov {v['coverage']:.2f} vs {v['coverage_other']:.2f} "
+                                         f"MdAPE {v['mdape_p50']:.2f} vs {v['mdape_p50_other']:.2f}" for lab, v in b.items()))
 
     # How often is each foundation model's P50 better than Arps' P50, forecast by forecast (same well, origin, horizon)?
     def keyed(rec):
@@ -313,6 +331,20 @@ def main(argv: list[str] | None = None) -> None:
             ap_ = lambda r, mm: np.median(np.abs(np.exp(r["p50"][mm] - r["y"][mm]) - 1))
             print(f"{wi:2d} {s.well_id:18s} n={m.sum():3d} cov chr {cov(rec, m):.2f} arps {cov(arec, ma) if ma.any() else float('nan'):.2f} "
                   f"MdAPE chr {ap_(rec, m):.2f} arps {ap_(arec, ma) if ma.any() else float('nan'):.2f} shut-in {int((~s.producing).sum())} of {len(s.q)}")
+        print("\nEXPLORE origins where Chronos (raw) misses most and Arps (calibrated) does not: well, T, scored, inside chr, inside arps cal, "
+              "shut-ins in last 6 months of history, flags")
+        acal = F.widen(arec, widen_q["arps"])
+        rows = []
+        for (wi, T) in sorted({(int(w), int(t)) for w, t in zip(rec["well"], rec["T"])}):
+            m = (rec["well"] == wi) & (rec["T"] == T)
+            ma = (acal["well"] == wi) & (acal["T"] == T)
+            ins = lambda r, mm: int(((r["y"][mm] >= r["lo"][mm]) & (r["y"][mm] <= r["hi"][mm])).sum())
+            s = test[wi]
+            last6 = (s.month > T - 6) & (s.month <= T)
+            rows.append((ins(acal, ma) - ins(rec, m), s.well_id, T - int(s.month[0]), int(m.sum()), ins(rec, m), ins(acal, ma),
+                         int((~s.producing[last6]).sum()), flags(s, T)))
+        for r in sorted(rows, key=lambda r: -r[0])[:25]:
+            print(*r[1:])
         return
 
     by_id = {s.well_id: s for s in test}

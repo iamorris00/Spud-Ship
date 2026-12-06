@@ -10,9 +10,11 @@ interface Props {
 	lang: Lang;
 	/** Path under site/public of the demo JSON. */
 	src: string;
+	/** well_id the figure opens on (default: the first well in the JSON). */
+	well?: string;
 }
 
-const { lang, src } = Astro.props;
+const { lang, src, well = '' } = Astro.props;
 const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${src.replace(/^\/+/, '')}`;
 
 const text = {
@@ -63,7 +65,7 @@ const config = { labels: text, chartLabels, locale: lang };
 ---
 
 <figure class="ffan-figure not-content">
-	<div class="ffan-mount" data-ffan-src={url} data-ffan-config={JSON.stringify(config)}>
+	<div class="ffan-mount" data-ffan-src={url} data-ffan-config={JSON.stringify(config)} data-ffan-well={well}>
 		<p class="ffan-loading">{text.loading}</p>
 	</div>
 	<figcaption class="ffan-caption">{text.caption.replace('{well}', '')}</figcaption>
@@ -77,7 +79,7 @@ const config = { labels: text, chartLabels, locale: lang };
 	const METHODS = ['chronos', 'arps'];
 
 	for (const el of document.querySelectorAll<HTMLElement>('.ffan-mount')) {
-		const { ffanSrc, ffanConfig } = el.dataset;
+		const { ffanSrc, ffanConfig, ffanWell } = el.dataset;
 		if (!ffanSrc || !ffanConfig) continue;
 		const cfg = JSON.parse(ffanConfig);
 		const L = cfg.labels;
@@ -94,6 +96,7 @@ const config = { labels: text, chartLabels, locale: lang };
 				const wellSel = document.createElement('select');
 				wellSel.setAttribute('aria-label', L.well);
 				data.wells.forEach((w, i) => wellSel.append(new Option(`${L.well} ${w.well_id}`, String(i))));
+				wellSel.value = String(Math.max(0, data.wells.findIndex((w) => w.well_id === ffanWell)));
 				const modeSel = document.createElement('select');
 				modeSel.setAttribute('aria-label', L.bands);
 				modeSel.append(new Option(L.raw, 'raw'), new Option(L.cal, 'cal'));

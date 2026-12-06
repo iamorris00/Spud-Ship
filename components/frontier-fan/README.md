@@ -28,6 +28,6 @@ Written by `site/scripts/frontier_production.py` to `site/public/data/frontier/p
 
 ## Wrapper
 
-`<FrontierFan lang="en" src="/data/frontier/production/demo.json" />`: a well picker, a raw / calibrated switch, an origin slider (keyboard: arrow keys), and one chart per method with a status line (`role="status"`) giving the months inside the band. EN/ES strings live in the wrapper, like `SqlPlayground.astro`. Controls reuse the lab 5.1 fan styles (`.sqlp-fan-controls`), so light/dark and phone width behave the same.
+`<FrontierFan lang="en" src="/data/frontier/production/demo.json" well="7-TQ-141-BA" />` (`well` optional: the well it opens on, default the first): a well picker, a raw / calibrated switch, an origin slider (keyboard: arrow keys), and one chart per method with a status line (`role="status"`) giving the months inside the band. EN/ES strings live in the wrapper, like `SqlPlayground.astro`. Controls reuse the lab 5.1 fan styles (`.sqlp-fan-controls`), so light/dark and phone width behave the same.
 
 Tests: `node --test test/frontier-fan.test.ts` (open origin and fallback, same origin in both panels, raw vs calibrated keys, shut-in months not scored; plus the lesson JSON when present) (Node ≥ 22.18).
