@@ -1200,5 +1200,18 @@
       "k20": "20 tiles por facies",
       "unet": "U-Net del lab 1.2"
     }
+  },
+  "confusion": {
+    "truth": "Litología real",
+    "predicted": "Litología predicha",
+    "rows": "filas",
+    "accuracy": "Exactitud",
+    "macroRecall": "Recall promedio",
+    "hint": "Cada fila suma 100%: la parte de esa litología real que se predijo como cada columna. La diagonal es el recall. Pase el cursor sobre una celda para ver el conteo de filas.",
+    "cell": "real {truth}, predicha {predicted}: {count} filas ({share} de {truth} real)",
+    "ariaLabel": "Matriz de confusión: {title}",
+    "invalid": "Los datos de la matriz no tienen la forma esperada.",
+    "loading": "Cargando matrices…",
+    "error": "No se pudieron cargar las matrices."
   }
 }

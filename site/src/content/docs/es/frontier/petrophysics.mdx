@@ -1,0 +1,95 @@
+---
+title: "Petrofísica: un modelo fundacional tabular para litología"
+description: "TabPFN v2 sobre los pozos FORCE 2020 del lab 4.1: fuerte con mil filas y sin ajuste, y los mismos puntos ciegos por pozo."
+sidebar:
+  order: 2
+---
+
+import ConfusionMatrix from '../../../../components/ConfusionMatrix.astro';
+
+*Built with PriorLabs-TabPFN.* Esta página corre TabPFN v2 sobre los mismos 30 pozos del Mar del Norte, las mismas cinco curvas y los mismos folds por pozo del [lab 4.1](../../m4/4-1/), y lo compara con el LightGBM de ese lab.
+
+## Qué es
+
+**TabPFN** (Prior Labs) es un transformer entrenado una sola vez, con millones de tablas sintéticas, para clasificar. Usted no lo entrena con sus pozos. Le entrega sus filas con etiqueta como **contexto** y las filas por clasificar, y responde en una sola pasada. No hay paso de ajuste: esa es la propuesta. El artículo (Nature, 2025) reporta que supera a los conjuntos de árboles ajustados en datasets de hasta 10,000 muestras.
+
+Dos límites prácticos condicionan todo lo que sigue. El modelo vuelve a leer sus filas de contexto en cada predicción, así que el contexto debe ser pequeño (la versión para CPU se niega a usar más de 1,000 filas salvo que se fuerce). Y TabPFN v2 admite como máximo 10 clases; en estos pozos FORCE 2020 hay 12 litologías, así que el experimento lo envuelve en un código de salida que ajusta varios modelos de 10 clases y los combina.
+
+## Cómo se comporta: LightGBM y TabPFN, por pozo
+
+Mismos folds del lab 4.1: cinco grupos de pozos, cada uno retenido una vez. TabPFN recibe como contexto una muestra aleatoria de las filas de los otros pozos (sin balancear clases, sin ingeniería de variables, sin ajuste). Para limitar el tiempo de CPU, ambos modelos se evalúan cada 20 filas retenidas: 4,022 filas, separadas unos 15 m.
+
+<ConfusionMatrix lang="es" src="/data/frontier/petrophysics/confusion.json" />
+
+Primera matriz (a la izquierda si el ancho alcanza): LightGBM entrenado con todas las filas de los otros pozos (el modelo del lab 4.1). Segunda matriz: TabPFN con 3,000 filas de contexto. Ambos son resultado por pozo. Mire la diagonal: la lutita y la arenisca se encuentran; el resto se confunde sobre todo con lutita y con arenisca/lutita.
+
+| Modelo | Filas de las que aprendió | Exactitud | Macro-F1 |
+|---|---|---|---|
+| LightGBM, todas las filas (ajuste del lab 4.1) | unas 64,000 | 0.698 | 0.318 |
+| LightGBM, misma muestra pequeña | 1,000 | 0.689 | 0.204 |
+| TabPFN | 1,000 | 0.698 | 0.217 |
+| LightGBM, misma muestra pequeña | 3,000 | 0.690 | 0.253 |
+| TabPFN | 3,000 | 0.694 | 0.306 |
+
+Qué muestra esto:
+
+- **Fuerte con pocas filas.** Con 1,000 filas de contexto (cerca del 1.5% de las filas de entrenamiento) TabPFN iguala la exactitud de LightGBM entrenado con todo, sin ajuste. Con las mismas pocas filas, supera a LightGBM en macro-F1 (0.306 frente a 0.253 con 3,000).
+- **No supera al modelo completo.** Con todas las filas, LightGBM sigue teniendo el mejor macro-F1 (0.318 en estas filas; 0.332 en las 80,400). Más contexto ayudó poco: solo en el primer fold (814 filas evaluadas), la exactitud fue 0.720 con 1,000 filas de contexto, 0.687 con 3,000 y 0.708 con 10,000. Es un fold y una muestra: tome las diferencias como ruido, no como tendencia.
+- **La exactitud lo esconde.** Un modelo que siempre dice lutita saca cerca de 0.61 en estos pozos. 0.69 a 0.70 no está muy por encima. El recall por clase es donde los modelos se distinguen.
+
+## Dónde falla
+
+**1. Litologías raras.** Recall por pozo, sobre las 4,022 filas evaluadas (filas entre paréntesis):
+
+| Litología | LightGBM | TabPFN, 1,000 | TabPFN, 3,000 |
+|---|---|---|---|
+| Lutita (2,445) | 0.91 | 0.91 | 0.91 |
+| Arenisca (532) | 0.64 | 0.68 | 0.63 |
+| Arenisca/Lutita (470) | 0.18 | 0.16 | 0.21 |
+| Caliza (237) | 0.43 | 0.45 | 0.38 |
+| Marga (165) | 0.24 | 0.18 | 0.20 |
+| Tiza (62) | 0.06 | 0.00 | 0.05 |
+| Halita (38) | 0.00 | 0.00 | 0.00 |
+| Toba (36) | 0.11 | 0.03 | 0.14 |
+| Carbón (18) | 0.39 | 0.11 | 0.22 |
+| Dolomita (10) | 0.00 | 0.00 | 0.00 |
+| Anhidrita (8) | 0.63 | 0.00 | 0.75 |
+| Basamento (1) | 0.00 | 0.00 | 0.00 |
+
+El fallo concreto: una muestra uniforme de las filas de entrenamiento conserva las proporciones, así que las clases raras casi desaparecen del contexto. Con 1,000 filas, el fold mediano tenía 3 filas de dolomita, 2 de anhidrita y 0 de basamento, y en al menos un fold la anhidrita, el basamento, la dolomita o la halita no estaban en absoluto, de modo que el modelo no podía nombrarlas ahí. El recall de anhidrita fue 0.00 con 1,000 filas y 0.75 con 3,000 (pero son 8 filas evaluadas). Con 3,000 filas la halita, la dolomita y el basamento siguen sin encontrarse, las mismas clases que el LightGBM del lab 4.1 no encuentra. Un modelo fundacional no elimina el desbalance de clases: si la roca no está en el contexto, no está en la respuesta.
+
+**2. La brecha por pozo sigue ahí.** En una división aleatoria de filas (filas de los mismos pozos en ambos lados), TabPFN con 3,000 filas de contexto saca exactitud 0.784 y macro-F1 0.531, frente a 0.694 y 0.306 por pozo. LightGBM hace lo mismo (0.788 y 0.588 frente a 0.698 y 0.318). Haber sido preentrenado con millones de tablas no le enseñó que un pozo nuevo se ve distinto de los que conoció. El número de la división aleatoria es la fuga de la que advierte el lab 4.1, sin importar qué modelo lo produzca.
+
+**3. Tamaño del contexto, número de clases y una sola corrida.** La corrida de 10,000 filas se hizo en un solo fold (tardaba demasiado en CPU para repetirla); el contexto es un sorteo aleatorio, así que otra semilla da otro resultado; las 12 clases requirieron el envoltorio descrito. Los números son una semilla sobre 30 pozos.
+
+## Madurez
+
+- **Investigación con resultado publicado.** El modelo y sus afirmaciones están en un artículo revisado por pares (Hollmann et al., *Nature*, enero de 2025). El resumen dice que «outperforms all previous methods on datasets with up to 10,000 samples», en benchmarks tabulares generales, no en registros de pozo.
+- **Una biblioteca mantenida.** El README del proyecto dice que en CPU solo son viables datasets moderados, y que las versiones nuevas (2.5 en adelante) traen pesos con licencias no comerciales. Esta página usa la versión 2.
+- **Ningún benchmark publicado con registros de pozo que hayamos abierto.** Nuestra corrida es un experimento pequeño, no evidencia de que funcione en su campo.
+
+Fuentes abiertas: la [página del modelo y su licencia en Hugging Face](https://huggingface.co/Prior-Labs/TabPFN-v2-clf), el [README de TabPFN](https://github.com/PriorLabs/TabPFN) y el [artículo de Nature](https://www.nature.com/articles/s41586-024-08328-6).
+
+## Costo
+
+Medido en una CPU de 16 hilos lógicos, limitada a 4 hilos, sin GPU:
+
+- **LightGBM**, entrenando con todas las filas en los cinco folds y prediciendo todas las filas retenidas: 17 s de CPU.
+- **TabPFN, 1,000 filas de contexto**: 54 s de reloj (210 s de CPU) para los cinco folds, 760 MB de pico.
+- **TabPFN, 3,000 filas de contexto**: 305 s de reloj (1,210 s de CPU), 970 MB de pico. Triplicar el contexto cuesta casi seis veces más CPU.
+- **TabPFN, 10,000 filas de contexto**: un fold tardó 498 s de reloj (1,983 s de CPU) y 2.4 GB, para 814 filas predichas.
+
+El costo está en la predicción, porque el contexto se relee en cada lote, y crece con el número de filas que se clasifican. Clasificar un pozo completo de 10,000 muestras es trabajo para una GPU.
+
+**Licencia.** Los pesos v2 están bajo la Prior Labs License 1.1, una licencia Apache 2.0 con un párrafo añadido. Su sección 10 dice: «If You distribute or make available the Work or any Derivative Work thereof relating to any part of the source or model weights, or a product or service (including another AI model) that contains any source or model weights, You shall (A) provide a copy of this License with any such materials; and (B) prominently display "Built with PriorLabs-TabPFN" on each related website, user interface, blogpost, about page, or product documentation». Permite el uso, también comercial, sin costo. El código y los resultados aquí son públicos, los pesos no se redistribuyen y esta página lleva la atribución. Las versiones nuevas del modelo tienen otras licencias, no comerciales, por eso esta página usa v2.
+
+## Cómo verificarlo, con lo aprendido en el lab 4.1
+
+1. **Divida por pozo.** Cada número de arriba sale de pozos completos retenidos, nunca de filas al azar. Si un proveedor muestra una división aleatoria, pida la de por pozo.
+2. **Lea el recall por clase, no la exactitud.** Aquí, una exactitud de 0.69 escondía un recall de 0.00 en tres litologías.
+3. **Pregunte qué hay en el contexto.** Cuente las filas por litología que le entrega. Una clase con un puñado de filas es una clase que no va a encontrar.
+4. **Compare con la línea base simple** (siempre lutita: cerca de 0.61) **y con LightGBM sobre las mismas filas.** Un modelo nuevo tiene que ganarle al barato en las clases que le importan.
+5. **Revise el dominio.** Ambos modelos aprendieron pozos del Mar del Norte. Un pozo de granito, como el de Utah FORGE del lab 4.1, queda fuera, y esto no lo cambia.
+6. **Cuente el costo** de cada corrida de predicción, no solo del entrenamiento.
+
+Para reproducirlo: `site/scripts/frontier_petro.py` (con semilla; el comando está en su encabezado). Resultados: `site/public/data/frontier/petrophysics/`. Datos: registros de pozo FORCE 2020, CC BY 4.0 (Bormann et al., 2020, doi:10.5281/zenodo.4351156).

@@ -1200,5 +1200,18 @@
       "k20": "20 tiles per facies",
       "unet": "U-Net from lab 1.2"
     }
+  },
+  "confusion": {
+    "truth": "True lithology",
+    "predicted": "Predicted lithology",
+    "rows": "rows",
+    "accuracy": "Accuracy",
+    "macroRecall": "Mean recall",
+    "hint": "Each row adds up to 100%: the share of that true lithology that was predicted as each column. The diagonal is recall. Hover a cell for the row count.",
+    "cell": "true {truth}, predicted {predicted}: {count} rows ({share} of the true {truth})",
+    "ariaLabel": "Confusion matrix: {title}",
+    "invalid": "The matrix data does not have the expected shape.",
+    "loading": "Loading matrices…",
+    "error": "Could not load the matrices."
   }
 }
