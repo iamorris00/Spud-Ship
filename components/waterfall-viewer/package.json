@@ -11,6 +11,6 @@
     "./style.css": "./src/waterfall-viewer.css"
   },
   "scripts": {
-    "test": "node --test test/gaps.test.ts"
+    "test": "node --test test/gaps.test.ts test/compare.test.ts"
   }
 }

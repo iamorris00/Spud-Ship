@@ -22,9 +22,13 @@ interface Props {
 	zLabel?: string;
 	/** Replaces the file's provenance note in the caption (e.g. a translation). */
 	note?: string;
+	/** Class names replacing the file's `categories[].name`, in the same order (e.g. the Spanish page). */
+	categoryNames?: string[];
+	/** Replaces the file's `compare.label` (what z is compared against). */
+	compareLabel?: string;
 }
 
-const { lang, src, height = 420, initialX, initialY, title, xLabel, yLabel, zLabel, note } = Astro.props;
+const { lang, src, height = 420, initialX, initialY, title, xLabel, yLabel, zLabel, note, categoryNames, compareLabel } = Astro.props;
 const s = t(lang).waterfall;
 // `src` is site-relative ("/data/x.json"); resolve it against the deploy base (e.g. /Spud-Ship/).
 const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(src);
@@ -46,8 +50,18 @@ const labels = {
 	clear: s.clear,
 	invalid: s.invalid,
 	colorbar: s.colorbar,
+	legend: s.legend,
+	agree: s.agree,
+	differ: s.differ,
+	comparison: s.comparison,
+	mismatchTitle: s.mismatchTitle,
+	differenceTitle: s.differenceTitle,
+	agreement: s.agreement,
+	profilePairV: s.profilePairV,
+	profilePairH: s.profilePairH,
+	profileLines: s.profileLines,
 };
-const text = JSON.stringify({ title, x: xLabel, y: yLabel, z: zLabel });
+const text = JSON.stringify({ title, x: xLabel, y: yLabel, z: zLabel, categories: categoryNames, compare: compareLabel });
 const initial = initialX !== undefined || initialY !== undefined ? JSON.stringify({ x: initialX, y: initialY }) : undefined;
 ---
 

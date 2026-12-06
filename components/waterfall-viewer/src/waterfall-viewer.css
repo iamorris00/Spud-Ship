@@ -7,6 +7,9 @@
 	--wfv-paper: var(--sl-color-black, #fbfaf6);
 	--wfv-accent: var(--sl-color-accent, #b8460b);
 	--wfv-hatch: var(--sl-color-gray-5, #c9ccd1);
+	/* mismatch image: cells that agree (quiet) and cells that differ (loud) */
+	--wfv-agree: var(--sl-color-gray-5, #c9ccd1);
+	--wfv-differ: #c62828;
 	--wfv-mono: var(--ss-mono, ui-monospace, Menlo, Consolas, monospace);
 	--wfv-axis: 3.25rem;
 	--wfv-side: 6.5rem;
@@ -28,6 +31,8 @@
 		--wfv-grid: #3a4046;
 		--wfv-paper: #121518;
 		--wfv-hatch: #3a4046;
+		--wfv-agree: #3a4046;
+		--wfv-differ: #ef5350;
 	}
 }
 
@@ -106,6 +111,36 @@
 	top: -0.25rem;
 	height: 0.2rem;
 	border-left: 1px solid var(--wfv-ink);
+}
+
+/* legend of classes (categorical and mismatch images): replaces the colour bar */
+.wfv-scale.is-legend {
+	max-width: none;
+}
+.wfv-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.9rem;
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.wfv-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin: 0;
+}
+.wfv-legend-swatch {
+	display: inline-block;
+	flex: none;
+	width: 1.1rem;
+	height: 0.75rem;
+	border: 1px solid var(--wfv-ink);
+}
+.wfv-agreement {
+	margin: 0.3rem 0 0;
+	font-weight: 700;
 }
 
 /* plot grid: y axis | image | vertical profile */
