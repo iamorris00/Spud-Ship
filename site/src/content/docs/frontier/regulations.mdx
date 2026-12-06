@@ -1,0 +1,106 @@
+---
+title: "Regulations: multilingual search with embeddings and a reranker"
+description: Dense multilingual retrieval and a cross-encoder reranker on lab 7.1's real P&A corpus and golden set, against BM25. What it finds, where it breaks, what it costs.
+sidebar:
+  label: Regulations
+  order: 6
+---
+
+import RetrievalCompare from '../../../components/RetrievalCompare.astro';
+
+**Field:** Plug and abandonment, regulations · **Technique:** multilingual embeddings + cross-encoder reranking · **Data:** lab 7.1's corpus (US 30 CFR 250 Subpart Q, Norway's Havtil regulations, Colombia's Resolución 40164 de 2026) and its golden question set · **Runs on:** a laptop CPU
+
+## What it is
+
+In lab 7.1 you searched the rules with **BM25**: it scores a clause by the words it shares with the question. That works when the question and the rule use the same words, and fails when they don't. The Colombian resolution is in Spanish, so an English question about it shares almost no words with it, and the lab had to give BM25 a Spanish keyword query instead.
+
+Two newer pieces try to remove that problem:
+
+- **Dense retrieval.** A small neural model turns every clause, and the question, into a list of 384 numbers (an *embedding*). Texts that mean similar things get similar numbers, whatever the language. The search returns the clauses whose numbers are closest to the question's (cosine similarity). Model: [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small), 118 M parameters, trained on about 100 languages.
+- **A reranker.** A second model, a *cross-encoder*, reads the question and one clause **together** and gives a relevance score. It is slower, so it only re-orders the dense model's top 20. Model: [`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1), trained on a machine translation of the MS MARCO question set into 14 languages.
+
+We also try **hybrid** search: BM25 and dense lists merged by reciprocal rank fusion (each clause scores 1/(60 + rank) in each list, summed).
+
+Everything else is lab 7.1's, unchanged: the same 123 clauses cut into the same 225 chunks, the same jurisdiction filter, the same 23 graded golden questions (US 7, Norway 6, Colombia 10; the Brazilian ones are still pending), and the same rule: a question is a **hit@k** when one of the top *k* chunks belongs to an expected clause.
+
+## How it behaves
+
+Pick a question and a language. Each column is one retriever's top 5, with its score; the green row is the clause the golden set expects. The page opens on the lab's hardest case: an English question about the Colombian weight test.
+
+<RetrievalCompare lang="en" src="/data/frontier/regulations/retrieval_compare.json" initialQuery="co8" initialLang="en" />
+
+**Read it like this.** In English and without the filter, BM25, dense and hybrid all put the US clause 30 CFR 250.1715 on top: the US rule that asks for 15,000 lb of pipe weight. The Colombian rule asks for 10,000 lb. Only the reranker brings the Colombian article 59 into the top 3 (at rank 2, under article 62). Switch the filter on and dense finds it at rank 3, BM25 still does not.
+
+Every question was asked twice. The golden file mixes languages (US and Norway in English, Colombia mostly in Spanish), so each question also got a translation into the other language, written for this page and marked under the question in the demo. The lab's own wording reproduces lab 7.1's BM25 numbers exactly (hit@3: US 7/7, Norway 6/6, Colombia 6/10; hit@5 Colombia 7/10).
+
+**The headline question: does dense retrieval find the Colombian clause from an English question, where BM25 needed a translation?** Partly.
+
+| Colombia, questions in English (10) | BM25 | Dense | Hybrid | Dense + rerank |
+|---|---|---|---|---|
+| hit@3 / hit@5, no filter | 0 / 0 | 3 / 5 | 0 / 0 | 9 / 9 |
+| hit@3 / hit@5, jurisdiction filter on | 0 / 1 | 8 / 9 | 2 / 2 | 9 / 9 |
+
+- **Dense alone**, with the filter on, finds 8 of 10 in its top 3. Without the filter, the US and Norwegian rules on the same subject win, because they are in the question's language.
+- **Dense + rerank** finds 9 of 10 with or without the filter. This is the only setting that beats BM25-with-a-translation without anyone translating.
+- On the three questions the golden file itself asks in English (co8 to co10), BM25 finds 0 of 3; BM25 with the lab's Spanish keyword queries finds 3 of 3 in its top 3. Dense with the filter finds 2 of 3 in its top 3 and 3 of 3 in its top 5; dense + rerank finds 2 of 3.
+- **Hybrid did not help here.** When BM25 has no signal at all (a cross-language question), fusing its list with the dense list pulls the dense result down: hybrid got 0 of 10 where dense alone got 3.
+
+In Spanish the picture flips. Colombian questions are easy for every retriever (BM25 9/10 hit@3, the three neural ones 10/10). US and Norwegian questions asked in Spanish fail almost completely without the filter (hit@5 at most 1 of 13 for any retriever), because the Colombian text is the only Spanish in the corpus. With the filter, dense + rerank recovers US 6/7 and Norway 6/6; BM25 stays at US 0/7 and Norway 2/6.
+
+## Where it breaks
+
+**1. A near miss ranked first, with a score that looks like every other score.** *"Under BSEE rules, what test verifies the integrity of a permanent abandonment plug on the OCS?"* (filter on). Dense puts **30 CFR 250.1723** first at cosine 0.838. That section is about ending temporary abandonment; it mentions permanent plugging and refers to §250.1715, so it is about the right things, but it does not contain the test. The right clause, 250.1715, is at rank 5 with 0.819. BM25 had it at rank 1.
+
+The cosine gives no warning. Over all 46 questions (23 × 2 languages, no filter), dense top-1 results that were **right** scored from 0.818 upward (mean 0.885, 24 cases); top-1 results that were **wrong** scored up to 0.894 (mean 0.860, 22 cases). The ranges overlap, so no threshold on the score separates a good answer from a bad one.
+
+**2. Top-1 from the wrong country without the filter.** *"Según la regulación noruega, ¿por cuánto tiempo puede estar un pozo exploratorio en abandono temporal?"* Dense ranks Colombia's article 16 (on temporary abandonment) first, at 0.894, the highest score any wrong answer got. The Norwegian clause is not in its top 5. Counting top-1 results from another country, out of 23 questions with no filter:
+
+| Top-1 from the wrong country | BM25 | Dense | Hybrid | Dense + rerank |
+|---|---|---|---|---|
+| English questions | 10 | 7 | 10 | 3 |
+| Spanish questions | 12 | 13 | 13 | 11 |
+
+The filter brings these to 0 in English and to at most 1 in Spanish (the one Spanish question that says *noruegas*, which lab 7.1's keyword list does not recognise as Norway). A multilingual model does not know which country's rule you mean. Language is what it measures best, and language is a poor stand-in for jurisdiction.
+
+**3. The citation check is still needed, and it is not enough on its own.** We built an answer from each failure above: the golden key quote, cited to the clause the dense model ranked first. Then we ran lab 7.1's `check_citations` on it.
+
+- Near miss: `"A pipe weight of at least 15,000 pounds on the plug" [30 CFR 250.1723]` → **fails**: quote not in the cited clause.
+- Wrong country: `"shall not be temporarily abandoned beyond two years" [Resolucion 40164 de 2026 articulo 16]` → **fails twice**: wrong jurisdiction, and the quote is not in the clause.
+- But: *"BSEE: ¿qué debo presentar, y quién debe certificar el diseño, antes de taponar permanentemente un pozo?"* Dense ranks 30 CFR 250.1721 (temporary abandonment) first, over the expected 250.1712. 250.1721 repeats the certification sentence, so `"Certification by a Registered Professional Engineer of the well abandonment design and procedures" [30 CFR 250.1721]` **passes**. The check proves the quote is in the cited clause. It does not prove that clause is the one that governs your case.
+
+## How mature is it
+
+- **The models are established, open and small.** Multilingual E5 was released in mid-2023 and described in a technical report in February 2024 ([Wang et al., arXiv:2402.05672](https://arxiv.org/abs/2402.05672)). The reranker comes from the mMARCO work, which machine-translated MS MARCO and found multilingual rerankers fine-tuned on it beat English-only training in other languages ([Bonifacio et al., arXiv:2108.13897](https://arxiv.org/abs/2108.13897)).
+- **Out of domain, BM25 is a strong baseline.** The BEIR benchmark (18 datasets) found BM25 robust, reranking best on average but expensive, and dense retrievers often behind outside their training domain ([Thakur et al., arXiv:2104.08663](https://arxiv.org/abs/2104.08663)). Our result fits: in its own language BM25 is as good as anything here.
+- **In oil and gas: pilots and early deployments, mostly on private documents.** A 2026 study on oil and gas enterprise documents compared chunking strategies for retrieval and found structure-aware chunks best, with all methods weak on P&IDs ([arXiv:2603.24556](https://arxiv.org/abs/2603.24556)); its corpus is proprietary. ATHENA, a retrieval assistant for an SPE community of practice, was evaluated with 75 professionals on well-planning tasks and reported as integrated into an SPE resource ([arXiv:2608.19199](https://arxiv.org/abs/2608.19199)).
+- **For P&A regulations across countries we found no public evaluation.** That is why this page uses lab 7.1's golden set; with 23 draft questions, treat every number here as a small-sample result, not a benchmark.
+
+## What it costs
+
+Measured with `site/scripts/frontier_regs.py` on a desktop CPU, 4 threads, no GPU, other jobs running on the same machine (median of 92 calls each):
+
+| | BM25 | Dense (e5-small) | Reranker |
+|---|---|---|---|
+| Model download | none | 471 MB | 471 MB |
+| Licence (checked on the model page) | (rank_bm25: Apache-2.0) | MIT | Apache-2.0 |
+| Build the index (225 chunks) | instant | 26 s wall, 54 s CPU | none |
+| Index size | 202 KB (pickled) | 346 KB (225 × 384 float32) | none |
+| Per question | 1.2 ms | 59 ms (78 ms CPU) | 2.9 s wall (7.0 s CPU) for 20 chunks |
+
+The dense index is tiny; the cost is the reranker, about 3 s per question on a laptop-class CPU. Both models are open weights and run offline, so the regulation text never leaves the machine. We did not check the terms of the data the reranker was trained on (MS MARCO and its translation), only the licence of the published weights.
+
+## How to check it with what you learned in lab 7.1
+
+The same harness from lab 7.1 judges any retriever, old or new:
+
+1. **Run the golden set per jurisdiction, never as one average.** All four retrievers score 13/13 on US and Norway in English; the differences are all in Colombia. One overall number would hide that.
+2. **Run it in both languages.** A retriever that is good only in the question's own language will look perfect until a Spanish-speaking engineer asks about a US rule.
+3. **Keep the jurisdiction filter.** It is plain code that reads the country from the question, and it fixed more wrong-country results than any model did.
+4. **Never trust the score as a confidence.** Look at the overlap above: a cosine of 0.89 was the best wrong answer.
+5. **Keep `check_citations`, and add a human read of the cited clause.** The quote check catches a quote cited to the wrong clause. It does not catch a right quote in a clause that does not govern the question. The golden set's `expected_clauses` is what caught that here.
+
+To reproduce, from the repo root (downloads about 0.9 GB of weights once into `SPUDSHIP_DATA_DIR`):
+
+```bash
+uv run --with sentence-transformers --with rank_bm25 --with numpy python site/scripts/frontier_regs.py
+```
