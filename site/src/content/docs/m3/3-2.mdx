@@ -26,28 +26,34 @@ The alarm was not wrong about the physics: flow out really was higher than flow 
 
 ## 2 · Visual card: the kick, the connections and four alarms
 
-Synthetic well SW-1 (seed 42), 14:45 to 19:45 UTC. Drag across the lanes to zoom; the dashed lines are connections, a mud addition, the kick onset, the moment the crew detects it, and the shut-in.
+Synthetic well SW-1 (seed 42), 14:45 to 19:45 UTC. The shaded window runs from the kick onset to the shut-in. The bottom lane is the alarm timeline: one row per layer, a bar wherever that layer sounds. Compare the naive row, which rings at every connection, with the three tuned rows, which ring only inside the window. Drag across the lanes to zoom; the dashed vertical lines are connections, a mud addition, the kick onset, the moment the crew detects it, and the shut-in.
 
 <TimeSeriesChart
 	lang="en"
 	src="/data/synthwell-kick/kick_window.en.json"
 	lanes={[
 		{ channels: ['pit_volume'], colors: ['c8'], size: 1.3 },
-		{ channels: ['dq_raw', 'dq60_masked'], colors: ['muted', 'accent'], size: 1.3 },
+		{
+			channels: ['dq_raw', 'dq60_masked'],
+			colors: ['muted', 'accent'],
+			size: 1.8,
+			thresholds: [
+				{ value: 'thresholds.naive', label: 'naiveLimit', color: 'c3' },
+				{ value: 'thresholds.threshold', label: 'layer1Limit', color: 'c1' },
+			],
+		},
 		{ channels: ['hookload'], colors: ['c5'] },
-		{ channels: ['alarm_naive'], min: 0, max: 1, colors: ['c3'], size: 0.5 },
-		{ channels: ['alarm_threshold'], min: 0, max: 1, colors: ['c1'], size: 0.5 },
-		{ channels: ['alarm_cusum'], min: 0, max: 1, colors: ['c2'], size: 0.5 },
-		{ channels: ['alarm_ml'], min: 0, max: 1, colors: ['c4'], size: 0.5 },
+		{ channels: ['alarm_naive', 'alarm_threshold', 'alarm_cusum', 'alarm_ml'], kind: 'flags', colors: ['c3', 'c1', 'c2', 'c4'], size: 2.4 },
 	]}
+	bands={[{ from: 'kick_onset', to: 'kick_shut_in', label: 'kickWindow', color: 'c6' }]}
 />
 
 | Lane | What it tells you | What to watch |
 |---|---|---|
 | **Pit volume** (m³) | Mud in the active pit | Steps up 3 m³ at a mud addition (normal); climbs steadily in the kick |
-| **Flow out − flow in** (m³/min) | Grey: raw. Orange: 60 s mean with connections masked | Raw jumps at every connection (flowback, normal). The masked line has gaps there, and rises only in the kick |
+| **Flow out − flow in** (m³/min) | Grey: raw. Orange: 60 s mean with connections masked. Dashed: the naive alarm limit (0.1) and the layer-1 limit (0.015) | Raw jumps at every connection (flowback, normal). The masked line has gaps there, and rises only in the kick |
 | **Hookload** (kN) | Weight hanging from the block | Drops to ~300 kN in slips at each connection. No stuck pipe is planted in this well |
-| **Alarm lanes** (0/1) | When each layer would sound | The naive alarm rings at every connection; the three tuned layers ring once, minutes before the crew |
+| **Alarm timeline** (one row per layer) | When each layer would sound | The naive alarm rings at every connection; the three tuned layers ring once, minutes before the crew |
 
 In this window the naive alarm rings 4 times: the 3 connections and the kick. The three tuned layers ring once each, between 0.9 and 1.7 minutes after the influx starts. The crew reacts at a 1.4 m³ pit gain, 7.0 minutes after the start. On the three test wells, every tuned layer sounds while the pit gain is still under 0.1 m³.
 

@@ -64,6 +64,29 @@ export interface ForecastFan {
 export interface Band {
 	t0: number;
 	t1: number;
+	/** Visible name of a labelled time window (legend and, when it fits, inside the band). Unlabelled = off bottom. */
+	label?: string;
+	/** Palette token ('c1'...'c8', 'ink', 'accent', 'muted') or CSS colour for a labelled window. */
+	color?: string;
+}
+
+/** A band given by times, or by event kinds looked up in data.events (`to` falls back to `from` + its duration). */
+export interface BandSpec {
+	t0?: number;
+	t1?: number;
+	from?: string;
+	to?: string;
+	label?: string;
+	color?: string;
+}
+
+/** Horizontal line across one lane. `value` is a number, or a dotted path into `data.stats` (e.g. "thresholds.ml"). */
+export interface Threshold {
+	value: number | string;
+	label?: string;
+	color?: string;
+	/** Append the value and the lane unit to the label (default true). */
+	showValue?: boolean;
 }
 
 export type Point = [number, number];
@@ -369,4 +392,82 @@ export function formatTick(v: number, locale = 'en'): string {
 /** Visible unit: the unit, or the "unit not stated" label. Never blank, never guessed. */
 export function unitLabel(unit: string | null | undefined, notStated: string): string {
 	return unit && unit.trim() ? unit : notStated;
+}
+
+/**
+ * Resolve band specs to times. `from`/`to` name event kinds: t0 is the first `from` event, t1 the first `to` event at
+ * or after it (or `from` + its duration when `to` is absent). Specs that cannot be resolved, or that run backwards,
+ * are dropped rather than guessed.
+ */
+export function resolveBands(specs: BandSpec[], events: TimeEvent[] = []): Band[] {
+	const out: Band[] = [];
+	for (const s of specs) {
+		const start = s.from !== undefined ? events.find((e) => e.kind === s.from) : undefined;
+		const t0 = s.t0 ?? start?.t;
+		let t1 = s.t1;
+		if (t1 === undefined && s.to !== undefined && t0 !== undefined) t1 = events.find((e) => e.kind === s.to && e.t >= t0)?.t;
+		if (t1 === undefined && start?.duration !== undefined && s.to === undefined) t1 = start.t + start.duration;
+		if (t0 === undefined || t1 === undefined || !Number.isFinite(t0) || !Number.isFinite(t1) || t1 < t0) continue;
+		const b: Band = { t0, t1 };
+		if (s.label !== undefined) b.label = s.label;
+		if (s.color !== undefined) b.color = s.color;
+		out.push(b);
+	}
+	return out;
+}
+
+/** A number at a dotted path inside `stats` (e.g. "thresholds.threshold"), or null when absent or not finite. */
+export function statValue(stats: unknown, path: string): number | null {
+	let v: unknown = stats;
+	for (const k of path.split('.')) {
+		if (v === null || typeof v !== 'object') return null;
+		v = (v as Record<string, unknown>)[k];
+	}
+	return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+/** Threshold value: the number itself, or the number at `value` as a path in data.stats. Null when it cannot be found. */
+export function thresholdValue(th: Threshold, stats: unknown): number | null {
+	if (typeof th.value === 'number') return Number.isFinite(th.value) ? th.value : null;
+	return statValue(stats, th.value);
+}
+
+/**
+ * Spans where a 0/1 flag channel is raised (any real value other than 0). A run at samples i..j covers
+ * [t[i], t[j+1]) up to the next sample, or [t[i], t[j]] at the end. Gaps are neither raised nor bridged.
+ */
+export function flagRuns(t: number[], values: ArrayLike<number | null>): Band[] {
+	const out: Band[] = [];
+	let start = -1;
+	for (let i = 0; i <= values.length; i++) {
+		const on = i < values.length && !isGap(values[i]) && values[i] !== 0;
+		if (on && start < 0) start = i;
+		if (!on && start >= 0) {
+			out.push({ t0: t[start], t1: i < t.length ? t[i] : t[i - 1] });
+			start = -1;
+		}
+	}
+	return out;
+}
+
+/** Median spacing of a strictly increasing time index (up to `sample` steps), or 0 with fewer than two samples. */
+export function medianStep(t: number[], sample = 2000): number {
+	const d: number[] = [];
+	for (let i = 1; i < t.length && d.length < sample; i++) d.push(t[i] - t[i - 1]);
+	if (!d.length) return 0;
+	d.sort((a, b) => a - b);
+	return quantileSorted(d, 0.5);
+}
+
+/**
+ * What Shift + arrow jumps (`samples` samples), in the data's own time unit: "5 min" for 10 s data, "30 min" for
+ * 1-minute data, "30 months" (with `monthsWord`) for monthly data.
+ */
+export function shiftStepText(t: number[], unit: TimeIndex['unit'], monthsWord = 'months', samples = 30, locale = 'en'): string {
+	const step = medianStep(t) * samples;
+	if (unit === 'mo') return `${formatTick(Math.round(step), locale)} ${monthsWord}`;
+	const s = step * SECONDS[unit];
+	if (s < 90) return `${formatTick(Math.round(s), locale)} s`;
+	if (s < 5400) return `${formatTick(Math.round(s / 6) / 10, locale)} min`;
+	return `${formatTick(Math.round(s / 360) / 10, locale)} h`;
 }
