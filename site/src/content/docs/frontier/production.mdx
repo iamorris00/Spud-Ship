@@ -1,0 +1,81 @@
+---
+title: "Production: time-series foundation models"
+description: A pretrained forecasting model, used with no fitting, against Arps and the statistical baseline of lab 5.1 on the same 30 ANP test wells. Where it helps, where it breaks, and how to check it.
+sidebar:
+  order: 1
+---
+
+import FrontierFan from '../../../components/FrontierFan.astro';
+
+## What it is
+
+A **time-series foundation model** is a neural network pretrained on a very large number of time series from many domains (energy, retail, traffic, weather and synthetic curves). You give it the history of one series and it returns quantiles for the next steps. Nothing is fitted to your well: this is called **zero-shot** forecasting.
+
+Here we use **Chronos-Bolt-small** (Amazon, 48 M parameters, 191 MB of weights). It returns P10, P50 and P90 directly. We gave it the monthly oil rate of each well exactly as lab 5.1 did, and scored it with the same protocol: the same 30 test wells, the same rolling origins every 6 months, the same 12-month horizon, and only published, producing target months scored. For the calibrated column, its bands were widened on lab 5.1's 20 calibration wells (split-conformal, per horizon), the same way as Arps.
+
+We tried two inputs:
+
+- **raw:** the series as published, shut-in zeros included. This is what you get if you paste the column in.
+- **masked:** shut-in months (lab 5.1 definition) removed and filled by straight-line interpolation.
+
+## How it behaves
+
+The figure opens on well 7-GC-8-RN in mid-2018. The well has only 51 months of history, three shut-in zeros, a short burst at 30 bbl/d and gaps. Arps, fitted to that window, puts its P50 at 22.8 bbl/d. Chronos puts its P50 at 11.0 bbl/d. The well made 10.4 to 12.6 bbl/d over the next year: Chronos' raw band held 12 of 12 months, Arps' raw band 0 of 12. Move the slider, switch the bands between raw and calibrated, and pick other wells.
+
+<FrontierFan lang="en" src="/data/frontier/production/demo.json" well="7-GC-8-RN" />
+
+Across all test wells:
+
+| Method (30 test wells, 12-month horizon) | Raw coverage of P10–P90 | Calibrated coverage (1–3 / 4–6 / 7–12 months) | P50 median error | P50 median bias | Median P90/P10, calibrated |
+|---|---|---|---|---|---|
+| Chronos-Bolt-small, raw input | 81.0 % | 82.2 % (82 / 81 / 83) | 33.6 % | +4.2 % | 5.77 |
+| Chronos-Bolt-small, shut-ins masked | 78.5 % | 83.0 % (83 / 82 / 83) | 32.1 % | +7.8 % | 4.86 |
+| Arps, residual bootstrap (lab 5.1) | 54.8 % | 81.0 % (82 / 81 / 81) | 35.6 % | −11.2 % | 5.46 |
+| Statistical baseline (lab 5.1) | 71.4 % | 79.8 % (80 / 80 / 80) | 33.9 % | +1.4 % | 4.80 |
+
+Chronos scored 9,122 points, Arps 8,859 (Arps skips origins with fewer than 12 producing months in its window) and the baseline 9,088. The band claims 80 %. The Arps and baseline rows are lab 5.1's numbers, re-run by the same script.
+
+What it gets right:
+
+- **No fitting, and honest raw bands on average.** Its raw P10–P90 held 81 % of producing months with no calibration. Arps held 55 % before calibration.
+- **Noisy wells.** Compared point by point on the same 8,859 points, its P50 was closer to the actual than Arps' on 53.7 % of them (56.1 % with shut-ins masked). The plain statistical baseline also manages 53.7 %.
+- **It is not magic.** Its median error (33.6 %) is about the baseline's (33.9 %). A pretrained model that "knows" millions of series does not beat "keep the recent level" by much on oilfield monthly rates.
+
+## Where it breaks
+
+The averages hide the cases an engineer cares about. Raw-band coverage and P50 median error, split by the kind of origin:
+
+| Origin type (test points) | Chronos coverage | Chronos P50 error | Arps coverage (raw) | Arps P50 error |
+|---|---|---|---|---|
+| Step change: next year's median rate differs from the recent level by more than 1.5× (3,090) | **67 %** (88 % elsewhere) | **63 %** (25 % elsewhere) | 41 % | 63 % |
+| Shut-in month in the last 12 months of history (2,112) | 82 % | **48 %** (30 % elsewhere) | 49 % | 45 % |
+| Short history, 48 months or less (970) | 76 % (82 % elsewhere) | 31 % | 46 % | 40 % |
+
+**Shut-in zeros.** Pick well 7-TQ-141-BA. Its history up to January 2019 ends in three nearly dead months: 0.28, 0 and 0 bbl/d. Chronos does not know a zero means "the well was closed". It reads it as the new level: P50 0.0 bbl/d for the first month, 1.8 bbl/d at month 12, P90 at most 11.3 bbl/d. After one more shut-in month the well came back at 9.8 to 14.0 bbl/d. **None of the 11 producing months fell inside Chronos' band.** Arps, which excludes shut-ins from its fit (lab 5.1), had its P50 at 7.4 bbl/d and its calibrated band held all 11. Masking the shut-ins lowers Chronos' error after shut-ins from 48 % to 41 %, but it is an engineering decision the model will not make for you.
+
+**Step changes after a workover or an intervention.** Pick 9-CP-866-SE, mid-2016. The rate had climbed to 49 bbl/d; the month after, the well fell to 34 bbl/d and then to 11–18 bbl/d. Chronos extrapolated the recent level (P50 45 bbl/d, P10 36 to 22 bbl/d): **0 of 12 months inside**. Arps did not foresee the drop either, but its band was wide (calibrated P10 4.8 bbl/d) and held all 12. No model forecasts an event that is not in the history; what matters is whether the band admits it.
+
+**Overconfident bands where it matters.** On average Chronos' raw bands are honest (81 %). In the hard cases they are not: 67 % after a step change, 76 % on short histories. Calibration on held-out wells is still needed. It brought the overall coverage to 82–83 %, but one widening per horizon cannot fix a band that is narrow in exactly the wells you care about.
+
+## Maturity
+
+- **The models are research results with production tooling.** Chronos was published in 2024 ([arXiv 2403.07815](https://arxiv.org/abs/2403.07815)): on 42 datasets it beat classical models on datasets in its training corpus and was "comparable and occasionally superior" zero-shot on new ones. Chronos-2 (October 2025, [arXiv 2510.15821](https://arxiv.org/abs/2510.15821)) adds covariates and multiple series. TimesFM (Google, ICML 2024, [arXiv 2310.10688](https://arxiv.org/abs/2310.10688)) claims zero-shot accuracy "close to" supervised models. The model card says Chronos-Bolt is available on Amazon SageMaker JumpStart; the TimesFM card says the checkpoint is "not an officially supported Google product".
+- **The benchmarks are general, not oilfield.** GIFT-Eval ([arXiv 2410.10393](https://arxiv.org/abs/2410.10393)) covers 23 datasets in seven domains; none of them is well production. A study on cloud data ([arXiv 2502.12944](https://arxiv.org/abs/2502.12944)) found many well-known foundation models "outperformed consistently by simple linear baselines" in that domain.
+- **In production forecasting it is still research.** A 2026 paper on more than 35,000 wells ([arXiv 2609.22643](https://arxiv.org/abs/2609.22643)) found its diffusion model "competitive with, but not superior to, ensembled transformer forecasters", with calibrated intervals only after fitting one dispersion factor per jurisdiction. In the sources we opened, we found no published field deployment of a zero-shot foundation model for well production forecasts.
+
+## Cost
+
+- **Laptop time (this run, 16-thread desktop CPU, 4 threads used, no GPU):** Chronos-Bolt-small ran the 1,568 forecasts of the calibration and test wells in 11.9 s (7.6 ms per forecast; 9.5 ms masked) after a 14 s load. Lab 5.1's Arps bootstrap plus baseline took 37.8 s for the same origins (24 ms per origin). On a busy machine the same Chronos run took about 4 minutes. The first run downloads 191 MB.
+- **TimesFM 2.5 (200 M parameters, 925 MB, about 2 minutes to download)** did not fit the budget: on this CPU, without `torch.compile`, 64 forecasts took 545 s (8.5 s each) while other jobs were running. The full backtest would take hours, so it is not in the table.
+- **Licence:** Chronos-Bolt-small, Chronos-2 and TimesFM 2.5 are all Apache-2.0 on their Hugging Face model pages (`amazon/chronos-bolt-small`, `amazon/chronos-2`, `google/timesfm-2.5-200m-pytorch`): open weights, commercial use allowed. Software used: `chronos-forecasting` 3.0.0, `timesfm` 3.0.2, PyTorch 2.15 CPU.
+- **Reproduce:** `site/scripts/frontier_production.py` (seeded; uses lab 5.1's code for the split, the origins, Arps, the baseline and the conformal widening). The numbers are in `site/public/data/frontier/production/results.json`.
+
+## How to check it with lab 5.1
+
+A foundation model is one more method in the [lab 5.1](../../m5/5-1/) backtest, not a replacement for it:
+
+1. **Same split, same origins.** Score it on held-out wells, by well, with rolling origins. One good-looking fan (like 7-GC-8-RN above) proves nothing.
+2. **Coverage, not looks.** Count how often the actual falls inside P10–P90, by horizon, then calibrate on separate wells.
+3. **Slice the hard cases.** Report coverage after shut-ins, after step changes and on short histories, not only the average. That is where Chronos fell to 67 %.
+4. **Decide what a zero means.** The model treats a shut-in as production. Mask it, or forecast producing rate and shut-in risk separately, as lab 5.1 does.
+5. **Beat the baseline.** If it does not clearly beat "keep the recent level", the extra dependency is not worth it.
